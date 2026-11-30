@@ -19,5 +19,8 @@ export * from './api/edge'
 export * from './api/restaurants'
 export * from './api/queryKeys'
 
+// Cart (pure reducer + totals)
+export * from './cart/cart'
+
 // Translations (fr / en resources for i18next)
 export * from './i18n'

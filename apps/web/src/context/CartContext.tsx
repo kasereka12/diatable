@@ -1,19 +1,13 @@
-import { createContext, useContext, useState, useCallback, type ReactNode } from 'react'
-import type { CartItem } from '@diatable/core'
-
-type DeliveryMode = 'delivery' | 'pickup'
-
-interface CartState {
-  restaurantId:   string | null
-  restaurantName: string
-  items:          CartItem[]
-}
-
-interface PendingSwitch {
-  restaurantId:   string
-  restaurantName: string
-  item:           CartItem
-}
+import { createContext, useContext, useReducer, useState, useCallback, type ReactNode } from 'react'
+import {
+  cartReducer,
+  computeCartTotals,
+  initialCartModel,
+  type CartItem,
+  type CartState,
+  type DeliveryMode,
+  type PendingSwitch,
+} from '@diatable/core'
 
 interface CartContextValue {
   cart:                  CartState
@@ -38,77 +32,47 @@ interface CartContextValue {
 
 const CartContext = createContext<CartContextValue | null>(null)
 
-const EMPTY_CART: CartState = { restaurantId: null, restaurantName: '', items: [] }
-
+// Thin React layer over the pure cart reducer from @diatable/core.
+// Only the drawer state (isCartOpen) lives here.
 export function CartProvider({ children }: { children: ReactNode }) {
-  const [cart,                setCart]                = useState<CartState>(EMPTY_CART)
-  const [isCartOpen,          setIsCartOpen]          = useState(false)
-  const [deliveryMode,        setDeliveryMode]        = useState<DeliveryMode>('delivery')
-  const [deliveryFeeOverride, setDeliveryFeeOverride] = useState<number | null>(null)
-  const [pendingSwitch,       setPendingSwitch]       = useState<PendingSwitch | null>(null)
+  const [state,      dispatch]      = useReducer(cartReducer, initialCartModel)
+  const [isCartOpen, setIsCartOpen] = useState(false)
 
-  const itemCount  = cart.items.reduce((s, i) => s + i.quantity, 0)
-  const subtotal   = cart.items.reduce((s, i) => s + i.price * i.quantity, 0)
-  const deliveryFee = deliveryMode === 'pickup' ? 0 : (deliveryFeeOverride !== null ? deliveryFeeOverride : 0)
-  const total      = subtotal + deliveryFee
+  const { cart, deliveryMode, deliveryFeeOverride, pendingSwitch } = state
+  const { itemCount, subtotal, deliveryFee, total } = computeCartTotals(state)
 
   const addItem = useCallback((restaurantId: string, restaurantName: string, item: Omit<CartItem, 'quantity'>) => {
-    setCart(prev => {
-      if (prev.restaurantId && prev.restaurantId !== restaurantId) {
-        setPendingSwitch({ restaurantId, restaurantName, item: { ...item, quantity: 1 } })
-        return prev
-      }
-      const existing = prev.items.find(i => i.menuItemId === item.menuItemId)
-      if (existing) {
-        return {
-          ...prev,
-          restaurantId,
-          restaurantName,
-          items: prev.items.map(i =>
-            i.menuItemId === item.menuItemId ? { ...i, quantity: i.quantity + 1 } : i
-          ),
-        }
-      }
-      return {
-        ...prev,
-        restaurantId,
-        restaurantName,
-        items: [...prev.items, { ...item, quantity: 1 }],
-      }
-    })
+    dispatch({ type: 'addItem', restaurantId, restaurantName, item })
     setIsCartOpen(true)
   }, [])
 
   const confirmSwitch = useCallback(() => {
     if (!pendingSwitch) return
-    const { restaurantId, restaurantName, item } = pendingSwitch
-    setCart({ restaurantId, restaurantName, items: [{ ...item, quantity: 1 }] })
-    setPendingSwitch(null)
+    dispatch({ type: 'confirmSwitch' })
     setIsCartOpen(true)
   }, [pendingSwitch])
 
-  const cancelSwitch = useCallback(() => { setPendingSwitch(null) }, [])
+  const cancelSwitch = useCallback(() => { dispatch({ type: 'cancelSwitch' }) }, [])
 
   const removeItem = useCallback((menuItemId: string) => {
-    setCart(prev => {
-      const newItems = prev.items.filter(i => i.menuItemId !== menuItemId)
-      return newItems.length === 0 ? EMPTY_CART : { ...prev, items: newItems }
-    })
+    dispatch({ type: 'removeItem', menuItemId })
   }, [])
 
   const updateQuantity = useCallback((menuItemId: string, quantity: number) => {
-    if (quantity <= 0) { removeItem(menuItemId); return }
-    setCart(prev => ({
-      ...prev,
-      items: prev.items.map(i => i.menuItemId === menuItemId ? { ...i, quantity } : i),
-    }))
-  }, [removeItem])
+    dispatch({ type: 'updateQuantity', menuItemId, quantity })
+  }, [])
 
   const clearCart = useCallback(() => {
-    setCart(EMPTY_CART)
+    dispatch({ type: 'clear' })
     setIsCartOpen(false)
-    setDeliveryMode('delivery')
-    setDeliveryFeeOverride(null)
+  }, [])
+
+  const setDeliveryMode = useCallback((mode: DeliveryMode) => {
+    dispatch({ type: 'setDeliveryMode', mode })
+  }, [])
+
+  const setDeliveryFeeOverride = useCallback((fee: number | null) => {
+    dispatch({ type: 'setDeliveryFeeOverride', fee })
   }, [])
 
   return (
