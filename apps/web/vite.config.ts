@@ -1,9 +1,14 @@
+import { fileURLToPath } from 'node:url'
 import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 
+// .env lives at the repository root (monorepo), not in apps/web.
+const envDir = fileURLToPath(new URL('../..', import.meta.url))
+
 export default defineConfig(({ mode }) => {
-  const env = loadEnv(mode, process.cwd(), '')
+  const env = loadEnv(mode, envDir, '')
   return {
+    envDir,
     plugins: [
       react(),
       {
