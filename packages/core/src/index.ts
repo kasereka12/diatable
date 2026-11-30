@@ -9,3 +9,4 @@ export * from './validation/schemas'
 
 // Pure utilities
 export * from './utils/scheduleParser'
+export * from './utils/geo'
