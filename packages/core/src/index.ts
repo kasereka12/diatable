@@ -24,3 +24,6 @@ export * from './cart/cart'
 
 // Translations (fr / en resources for i18next)
 export * from './i18n'
+
+// Design tokens (raw values: colours, fonts, radii)
+export * from './tokens'
