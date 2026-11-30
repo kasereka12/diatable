@@ -754,5 +754,87 @@
     "premium_feat_8": "Manager de compte dédié",
     "premium_feat_9": "Rapport mensuel de performance",
     "premium_feat_10": "Accès anticipé aux nouvelles fonctionnalités"
+  },
+  "mobile": {
+    "tabs": {
+      "home": "Accueil",
+      "orders": "Commandes",
+      "profile": "Profil",
+      "runs": "Courses"
+    },
+    "auth": {
+      "sign_in_title": "Bon retour à table",
+      "sign_in_subtitle": "Connectez-vous pour commander et suivre vos livraisons.",
+      "sign_up_title": "Rejoindre la table",
+      "sign_up_subtitle": "Un compte pour commander chez les restaurants et les cuisiniers de la diaspora.",
+      "full_name": "Nom complet",
+      "email": "E-mail",
+      "password": "Mot de passe",
+      "sign_in": "Se connecter",
+      "sign_up": "Créer mon compte",
+      "no_account": "Pas encore de compte ?",
+      "create_account": "Créer un compte",
+      "have_account": "Déjà inscrit ?",
+      "pending_notice": "La connexion depuis l’app arrive bientôt. En attendant, explorez les tables sans compte.",
+      "browse_without_account": "Explorer sans compte",
+      "callback_title": "Connexion en cours",
+      "callback_body": "Nous finalisons votre connexion. Cela ne prend qu’un instant."
+    },
+    "orders": {
+      "title": "Vos commandes",
+      "signed_out_body": "Connectez-vous pour retrouver vos commandes et suivre une livraison en cours.",
+      "empty_body": "Vos commandes et leur suivi apparaîtront ici."
+    },
+    "profile": {
+      "title": "Profil",
+      "signed_out_body": "Connectez-vous pour gérer vos adresses, vos moyens de paiement et vos préférences.",
+      "language": "Langue",
+      "sign_in_cta": "Se connecter",
+      "sign_out": "Se déconnecter",
+      "version": "Version {{version}}"
+    },
+    "driver": {
+      "runs_title": "Vos courses",
+      "runs_body": "Les courses qui vous sont attribuées apparaîtront ici, avec l’adresse de retrait et celle du client.",
+      "profile_body": "Votre statut, vos documents et vos gains seront gérés ici."
+    },
+    "payment_return": {
+      "title": "Retour du paiement",
+      "body": "Nous vérifions votre paiement auprès de la banque.",
+      "back_home": "Revenir à l’accueil"
+    },
+    "home": {
+      "deliver_to": "Livrer à",
+      "any_city": "Tout le Maroc",
+      "greeting_morning": "Qu’est-ce qu’on mange ce matin ?",
+      "greeting_noon": "Qu’est-ce qu’on mange ce midi ?",
+      "greeting_evening": "Qu’est-ce qu’on mange ce soir ?",
+      "greeting_night": "Une petite faim cette nuit ?",
+      "search_placeholder": "Un plat, une cuisine, une table…",
+      "clear_search": "Effacer la recherche",
+      "segment_all": "Tout",
+      "segment_restaurants": "Restaurants",
+      "segment_homecook": "Fait maison",
+      "cuisine_all": "Toutes les cuisines",
+      "featured": "À la une",
+      "all_tables": "Toutes les tables",
+      "badge_homecook": "Fait maison",
+      "badge_verified": "Vérifié",
+      "promoted": "Mis en avant",
+      "new": "Nouveau",
+      "closed": "Fermé",
+      "rating_a11y": "Note {{rating}} sur 5, {{count}} avis",
+      "delivery_range": "{{min}}–{{max}} min",
+      "empty_title": "Aucune table ne correspond.",
+      "empty_body_filtered": "Essayez une autre cuisine ou une autre recherche.",
+      "empty_body": "Les premières tables arrivent bientôt.",
+      "clear_filters": "Effacer les filtres",
+      "error_title": "Impossible de charger les tables.",
+      "error_offline": "Vous semblez hors ligne. Vérifiez votre connexion puis réessayez.",
+      "error_server": "Le serveur n’a pas répondu. Réessayez dans un instant.",
+      "retry": "Réessayer",
+      "stale_banner": "Hors ligne · dernières tables chargées",
+      "load_more_error": "Impossible de charger la suite."
+    }
   }
 }
