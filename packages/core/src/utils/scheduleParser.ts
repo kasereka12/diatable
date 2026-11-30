@@ -28,7 +28,7 @@ function parseDays(str: string): number[] | null {
   const s = str.trim().toLowerCase()
   if (/tous\s*(les)?\s*jours/.test(s)) return [0, 1, 2, 3, 4, 5, 6]
   if (/week[ -]?ends?\s*(uniquement)?/.test(s)) return [6, 0]
-  const rangeMatch = s.match(/^([a-z]+)\s*(?:[–\-]|au)\s*([a-z]+)$/)
+  const rangeMatch = s.match(/^([a-z]+)\s*(?:[–-]|au)\s*([a-z]+)$/)
   if (rangeMatch) {
     const start = DAY_MAP[rangeMatch[1]]
     const end   = DAY_MAP[rangeMatch[2]]
@@ -56,11 +56,11 @@ export function parseSchedule(hoursStr: string | null | undefined): boolean | nu
   const now      = new Date()
   const todayJS  = now.getDay()
   const nowMins  = now.getHours() * 60 + now.getMinutes()
-  const segments = hoursStr.split(/[\/\n;]+/)
+  const segments = hoursStr.split(/[/\n;]+/)
   let parsedAny  = false
 
   for (const seg of segments) {
-    const timeMatch = seg.match(/(\d{1,2}h\d{0,2})\s*[–\-]\s*(\d{1,2}h\d{0,2})/i)
+    const timeMatch = seg.match(/(\d{1,2}h\d{0,2})\s*[–-]\s*(\d{1,2}h\d{0,2})/i)
     if (!timeMatch) continue
 
     const openMins  = parseMinutes(timeMatch[1])
