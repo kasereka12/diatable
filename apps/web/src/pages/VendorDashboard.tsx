@@ -17,7 +17,7 @@ import VendorOrders from '../components/vendor/VendorOrders'
 import VendorDrivers from '../components/vendor/VendorDrivers'
 import MessagingPanel from '../components/MessagingPanel'
 import AddressAutocomplete from '../components/AddressAutocomplete'
-import { getEffectivelyOpen, getClosedReason, parseSchedule } from '../lib/scheduleParser'
+import { getEffectivelyOpen, getClosedReason, parseSchedule } from '@diatable/core'
 import { openPaymentWindow } from '../lib/paymentWindow'
 import PaginationControls from '../components/ui/PaginationControls'
 

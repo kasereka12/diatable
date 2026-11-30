@@ -18,7 +18,7 @@ import {
   MessageCircle, ShieldCheck, Star, Facebook, Instagram, Utensils,
   Heart, Send, Pencil, Trash2, Plus, Check, ZoomIn, Power, X, ChefHat
 } from 'lucide-react'
-import { getEffectivelyOpen, getClosedReason } from '../lib/scheduleParser'
+import { getEffectivelyOpen, getClosedReason } from '@diatable/core'
 import AdBanner from '../components/AdBanner'
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i

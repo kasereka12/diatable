@@ -12,7 +12,7 @@ import PaginationControls from '../components/ui/PaginationControls'
 import HomeChefLoader from '../components/HomeChefLoader'
 import { Search, MapPin, ShieldCheck, ArrowRight, ChefHat, ChevronRight } from 'lucide-react'
 import { getGradient } from '../lib/gradients'
-import { getEffectivelyOpen } from '../lib/scheduleParser'
+import { getEffectivelyOpen } from '@diatable/core'
 
 export default function HomeChef() {
   const { t } = useTranslation()

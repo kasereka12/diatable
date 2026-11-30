@@ -12,7 +12,7 @@ import { getCuisineIcon } from '../lib/cuisineIcons'
 import PaginationControls from '../components/ui/PaginationControls'
 import { Search, MapPin, ShieldCheck, Utensils, Crown, Sparkles, Clock, ChevronRight } from 'lucide-react'
 import { getGradient } from '../lib/gradients'
-import { getEffectivelyOpen } from '../lib/scheduleParser'
+import { getEffectivelyOpen } from '@diatable/core'
 
 export default function Restaurants() {
   const { t } = useTranslation()
