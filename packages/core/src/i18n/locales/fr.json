@@ -291,6 +291,28 @@
     "lang_fr": "FR",
     "lang_en": "EN"
   },
+  "cart": {
+    "title": "Mon panier",
+    "empty_title": "Votre panier est vide",
+    "empty_hint": "Parcourez nos restaurants et ajoutez des plats",
+    "empty_hint_menu": "Ajoutez des plats du menu pour commencer votre commande.",
+    "explore": "Explorer les restaurants",
+    "order_from": "Commande chez",
+    "subtotal": "Sous-total",
+    "delivery_fee": "Frais de livraison",
+    "delivery_fee_pending": "À définir lors de la finalisation",
+    "total": "Total",
+    "checkout": "Passer la commande",
+    "clear": "Vider le panier",
+    "close": "Fermer le panier",
+    "decrease": "Retirer un {{name}}",
+    "increase": "Ajouter un {{name}}",
+    "remove": "Supprimer {{name}} du panier",
+    "view": "Voir le panier",
+    "items_one": "{{count}} article",
+    "items_other": "{{count}} articles",
+    "in_cart": "{{count}} dans le panier"
+  },
   "rd": {
     "popular": "Populaire",
     "restaurant_closed": "Restaurant fermé",
@@ -791,9 +813,13 @@
       "language": "Langue",
       "sign_in_cta": "Se connecter",
       "sign_out": "Se déconnecter",
-      "version": "Version {{version}}"
+      "version": "Version {{version}}",
+      "language_fr": "Français",
+      "language_en": "English",
+      "account": "Compte"
     },
     "driver": {
+      "overline": "Espace livreur",
       "runs_title": "Vos courses",
       "runs_body": "Les courses qui vous sont attribuées apparaîtront ici, avec l’adresse de retrait et celle du client.",
       "profile_body": "Votre statut, vos documents et vos gains seront gérés ici."
@@ -801,6 +827,14 @@
     "payment_return": {
       "title": "Retour du paiement",
       "body": "Nous vérifions votre paiement auprès de la banque.",
+      "back_home": "Revenir à l’accueil",
+      "failed_title": "Le paiement n’a pas abouti",
+      "failed_body": "Aucun montant n’a été débité. Vous pouvez réessayer ou choisir le paiement à la livraison.",
+      "order_ref": "Commande {{ref}}"
+    },
+    "not_found": {
+      "title": "Cette page n’existe pas.",
+      "body": "Le lien est peut-être ancien ou incomplet.",
       "back_home": "Revenir à l’accueil"
     },
     "home": {

@@ -17,6 +17,7 @@ export * from './api/edge'
 
 // Data loaders (client injected) + React Query keys
 export * from './api/restaurants'
+export * from './api/profiles'
 export * from './api/queryKeys'
 
 // Cart (pure reducer + totals)
