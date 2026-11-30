@@ -18,7 +18,7 @@ import {
   MessageCircle, ShieldCheck, Star, Facebook, Instagram, Utensils,
   Heart, Send, Pencil, Trash2, Plus, Check, ZoomIn, Power, X, ChefHat
 } from 'lucide-react'
-import { getEffectivelyOpen, getClosedReason } from '@diatable/core'
+import { getEffectivelyOpen, getClosedReason, queryKeys } from '@diatable/core'
 import AdBanner from '../components/AdBanner'
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -241,9 +241,9 @@ export default function RestaurantDetail() {
   const invalidateLikes = () =>
     queryClient.invalidateQueries({ queryKey: ['vendeur', id, 'likes'] })
   const invalidateAvis = () => {
-    queryClient.invalidateQueries({ queryKey: ['vendeur', id, 'avis'] })
+    queryClient.invalidateQueries({ queryKey: queryKeys.vendeurAvisAll(id) })
     queryClient.invalidateQueries({ queryKey: ['vendeur', id, 'userReview'] })
-    queryClient.invalidateQueries({ queryKey: ['vendeur', id] })
+    queryClient.invalidateQueries({ queryKey: queryKeys.vendeur(id) })
   }
 
   const toggleLikeMutation = useMutation({

@@ -4,7 +4,8 @@ import { Link } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import { useScrollReveal } from '../hooks/useScrollReveal'
 import { useRestaurantListings, PAGE_SIZE } from '../hooks/useRestaurantListings'
-import { fetchVendeurDetail } from '../hooks/useVendeurDetail'
+import { fetchVendeurDetail, queryKeys } from '@diatable/core'
+import { supabase } from '../lib/supabase'
 import { TABS } from '../data/restaurants'
 import StarRating from '../components/ui/StarRating'
 import { getCuisineIcon } from '../lib/cuisineIcons'
@@ -182,8 +183,8 @@ export default function HomeChef() {
                              transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_16px_40px_rgba(0,0,0,0.12)]"
                   style={{ backgroundColor: '#fff', border: '1.5px dashed rgba(197,97,26,0.35)' }}
                   onMouseEnter={() => queryClient.prefetchQuery({
-                    queryKey: ['vendeur', r.id, 'detail'],
-                    queryFn:  () => fetchVendeurDetail(r.id),
+                    queryKey: queryKeys.vendeurDetail(r.id),
+                    queryFn:  () => fetchVendeurDetail(supabase, r.id),
                   })}
                 >
                   {/* Chef "portrait" avatar, overlapping the card top — the defining visual break from the rectangular restaurant photo cards */}

@@ -15,5 +15,9 @@ export * from './utils/geo'
 export * from './api/client'
 export * from './api/edge'
 
+// Data loaders (client injected) + React Query keys
+export * from './api/restaurants'
+export * from './api/queryKeys'
+
 // Translations (fr / en resources for i18next)
 export * from './i18n'

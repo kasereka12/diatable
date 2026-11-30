@@ -5,7 +5,8 @@ import { Link } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import { useScrollReveal } from '../hooks/useScrollReveal'
 import { useRestaurantListings, PAGE_SIZE } from '../hooks/useRestaurantListings'
-import { fetchVendeurDetail } from '../hooks/useVendeurDetail'
+import { fetchVendeurDetail, queryKeys } from '@diatable/core'
+import { supabase } from '../lib/supabase'
 import { TABS } from '../data/restaurants'
 import StarRating from '../components/ui/StarRating'
 import { getCuisineIcon } from '../lib/cuisineIcons'
@@ -186,8 +187,8 @@ export default function Restaurants() {
                   className="bg-white rounded-xl overflow-hidden border border-black/[0.08] transition-all duration-300 block
                              hover:-translate-y-1 hover:shadow-[0_12px_32px_rgba(0,0,0,0.10)]"
                   onMouseEnter={() => queryClient.prefetchQuery({
-                    queryKey: ['vendeur', r.id, 'detail'],
-                    queryFn:  () => fetchVendeurDetail(r.id),
+                    queryKey: queryKeys.vendeurDetail(r.id),
+                    queryFn:  () => fetchVendeurDetail(supabase, r.id),
                   })}
                 >
                   <div className="relative">
