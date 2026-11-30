@@ -1,5 +1,4 @@
-import { createClient } from '@supabase/supabase-js'
-import type { Database } from '@diatable/core'
+import { createDiaTableSupabaseClient, createEdgeClient } from '@diatable/core'
 
 const required = {
   VITE_SUPABASE_URL: import.meta.env.VITE_SUPABASE_URL,
@@ -17,20 +16,15 @@ if (missing.length > 0) {
   )
 }
 
-// Adds X-Requested-With to every Supabase JS client request.
-// Browsers treat requests with this non-simple header as preflighted, which
-// prevents cross-origin simple-request exploits (e.g. form-based CSRF).
-const customFetch = (url: RequestInfo | URL, options: RequestInit = {}): Promise<Response> => {
-  const headers = new Headers(options.headers)
-  headers.set('X-Requested-With', 'XMLHttpRequest')
-  return fetch(url, { ...options, headers })
+const config = {
+  url:     import.meta.env.VITE_SUPABASE_URL as string,
+  anonKey: import.meta.env.VITE_SUPABASE_ANON_KEY as string,
 }
 
-export const supabase = createClient<Database>(
-  import.meta.env.VITE_SUPABASE_URL as string,
-  import.meta.env.VITE_SUPABASE_ANON_KEY as string,
-  { global: { fetch: customFetch } }
-)
+// The core factory adds X-Requested-With to every Supabase JS client request (CSRF protection).
+export const supabase = createDiaTableSupabaseClient(config)
+
+const edge = createEdgeClient(config)
 
 /**
  * Call a Supabase Edge Function with the required CSRF-safe headers.
@@ -44,21 +38,5 @@ export function callEdgeFunction(
   body?: unknown,
   options: RequestInit = {},
 ): Promise<Response> {
-  const url = `${import.meta.env.VITE_SUPABASE_URL as string}/functions/v1/${functionName}`
-  const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string
-  const headers = new Headers(options.headers)
-  headers.set('Content-Type', 'application/json')
-  headers.set('X-Requested-With', 'XMLHttpRequest')
-  headers.set('apikey', anonKey)
-  // Default to anon key; authenticated callers override with their user JWT
-  if (!headers.has('Authorization')) {
-    headers.set('Authorization', `Bearer ${anonKey}`)
-  }
-
-  return fetch(url, {
-    method: body !== undefined ? 'POST' : 'GET',
-    ...options,
-    headers,
-    ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
-  })
+  return edge.call(functionName, body, options)
 }

@@ -11,5 +11,9 @@ export * from './validation/schemas'
 export * from './utils/scheduleParser'
 export * from './utils/geo'
 
+// Supabase access (injectable: no env, no singleton)
+export * from './api/client'
+export * from './api/edge'
+
 // Translations (fr / en resources for i18next)
 export * from './i18n'
