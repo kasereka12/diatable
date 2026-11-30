@@ -1,7 +1,7 @@
 import { createContext, useContext, useState, useEffect, useCallback, type ReactNode } from 'react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from './AuthContext'
-import type { Notification } from '../types/supabase'
+import type { Notification } from '@diatable/core'
 
 interface NotificationContextValue {
   notifications:      Notification[]

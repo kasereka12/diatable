@@ -1,5 +1,5 @@
 import { useVendeurDetail } from './useVendeurDetail'
-import type { RestaurantDetail, MenuByCategory } from '../types/supabase'
+import type { RestaurantDetail, MenuByCategory } from '@diatable/core'
 
 // Single embedded query: restaurant + menu_items in one round-trip.
 // Review details are fetched separately (paginated) via useAvis.

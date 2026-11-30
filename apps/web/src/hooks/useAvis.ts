@@ -1,6 +1,6 @@
 import { useQuery, keepPreviousData } from '@tanstack/react-query'
 import { supabase } from '../lib/supabase'
-import type { Review, ReviewWithAuthor } from '../types/supabase'
+import type { Review, ReviewWithAuthor } from '@diatable/core'
 
 type ReviewWithProfile = Review & { profiles?: { full_name: string | null } | null }
 

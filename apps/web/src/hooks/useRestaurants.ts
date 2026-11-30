@@ -1,5 +1,5 @@
 import { useVendeurs } from './useVendeurs'
-import type { RestaurantWithPlan } from '../types/supabase'
+import type { RestaurantWithPlan } from '@diatable/core'
 
 interface RestaurantsFilters { cuisine?: string }
 

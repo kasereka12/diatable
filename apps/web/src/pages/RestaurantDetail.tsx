@@ -12,7 +12,7 @@ import { getGradient } from '../lib/gradients'
 import StarRating from '../components/ui/StarRating'
 import PaginationControls from '../components/ui/PaginationControls'
 import { getCuisineIcon } from '../lib/cuisineIcons'
-import type { MenuItem as MenuItemType, ReviewWithAuthor } from '../types/supabase'
+import type { MenuItem as MenuItemType, ReviewWithAuthor } from '@diatable/core'
 import {
   ArrowLeft, MapPin, Clock, CreditCard,
   MessageCircle, ShieldCheck, Star, Facebook, Instagram, Utensils,

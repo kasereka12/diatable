@@ -1,5 +1,5 @@
 import { createClient } from '@supabase/supabase-js'
-import type { Database } from '../types/supabase'
+import type { Database } from '@diatable/core'
 
 const required = {
   VITE_SUPABASE_URL: import.meta.env.VITE_SUPABASE_URL,

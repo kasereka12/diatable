@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { supabase } from '../lib/supabase'
-import type { RestaurantDetail, MenuItem, MenuByCategory } from '../types/supabase'
+import type { RestaurantDetail, MenuItem, MenuByCategory } from '@diatable/core'
 
 // Single round-trip: restaurant (incl. trigger-maintained rating/reviews
 // count) + menu items. Review *details* are fetched separately and

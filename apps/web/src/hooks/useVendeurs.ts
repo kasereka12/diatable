@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { supabase } from '../lib/supabase'
-import type { Restaurant, RestaurantWithPlan, VendeurStats } from '../types/supabase'
+import type { Restaurant, RestaurantWithPlan, VendeurStats } from '@diatable/core'
 
 type SubRow = { vendor_id: string | null; plan: string }
 

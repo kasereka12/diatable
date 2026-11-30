@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { supabase } from '../lib/supabase'
-import type { MenuItem, MenuByCategory } from '../types/supabase'
+import type { MenuItem, MenuByCategory } from '@diatable/core'
 
 export async function fetchPlats(restaurantId: string): Promise<MenuItem[]> {
   const { data, error } = await supabase

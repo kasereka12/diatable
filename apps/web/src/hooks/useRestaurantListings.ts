@@ -1,6 +1,6 @@
 import { useQuery, keepPreviousData } from '@tanstack/react-query'
 import { supabase } from '../lib/supabase'
-import type { RestaurantWithPlan } from '../types/supabase'
+import type { RestaurantWithPlan } from '@diatable/core'
 
 export const PAGE_SIZE = 24
 

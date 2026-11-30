@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { supabase } from '../lib/supabase'
-import type { Restaurant } from '../types/supabase'
+import type { Restaurant } from '@diatable/core'
 
 export async function fetchVendeur(id: string): Promise<Restaurant> {
   const { data, error } = await supabase

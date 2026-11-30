@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, useCallback, type ReactNode } from 'react'
-import type { CartItem } from '../types/supabase'
+import type { CartItem } from '@diatable/core'
 
 type DeliveryMode = 'delivery' | 'pickup'
 
