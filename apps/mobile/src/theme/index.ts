@@ -3,6 +3,7 @@ import { radii } from '@diatable/core/tokens'
 import { colors } from './colors'
 import { fonts, typeScale } from './typography'
 
+export { radii }
 export { colors, type ColorRole } from './colors'
 export { fontAssets, fonts, typeScale, MAX_FONT_SCALE, type TypeVariant } from './typography'
 
