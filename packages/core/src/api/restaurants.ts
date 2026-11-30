@@ -1,0 +1,190 @@
+import type { DiaTableClient } from './client'
+import type {
+  MenuByCategory,
+  MenuItem,
+  Restaurant,
+  RestaurantDetail,
+  RestaurantWithPlan,
+  Review,
+  ReviewWithAuthor,
+  VendeurStats,
+} from '../types/supabase'
+
+// Data loaders shared by every DiaTable app. Each one takes the Supabase client
+// as its first argument (no singleton, no env access in core).
+
+// ─── Restaurant listings ─────────────────────────────────────────────────────
+
+export const RESTAURANT_LISTINGS_PAGE_SIZE = 24
+
+export interface RestaurantListingsFilters {
+  cuisine?: string
+  city?: string
+  minRating?: number
+  search?: string
+  type?: 'restaurant' | 'homecook' | 'popup'
+}
+
+// Server-side filtered + paginated restaurant listing, backed by the
+// restaurant_listings view (restaurants pre-joined with current plan +
+// review stats, see migration 20260806). Replaces the old
+// fetch-everything-then-filter-in-JS approach in fetchVendeurs, which doesn't
+// scale past a small handful of restaurants.
+export async function fetchRestaurantListings(
+  client: DiaTableClient,
+  filters: RestaurantListingsFilters,
+  page: number,
+): Promise<{ data: RestaurantWithPlan[]; count: number }> {
+  const from = page * RESTAURANT_LISTINGS_PAGE_SIZE
+  const to = from + RESTAURANT_LISTINGS_PAGE_SIZE - 1
+
+  let query = client
+    .from('restaurant_listings')
+    .select('*', { count: 'exact' })
+
+  if (filters.type) query = query.eq('type', filters.type)
+  if (filters.cuisine && filters.cuisine !== 'all') query = query.eq('cuisine', filters.cuisine)
+  if (filters.city) query = query.eq('location', filters.city)
+  if (filters.minRating) query = query.gte('rating', filters.minRating)
+  if (filters.search) {
+    const term = `%${filters.search.replace(/[%_]/g, '')}%`
+    query = query.or(`name.ilike.${term},cuisine_label.ilike.${term}`)
+  }
+
+  const { data, error, count } = await query
+    .order('plan_rank', { ascending: false })
+    .order('reviews', { ascending: false })
+    .range(from, to)
+
+  if (error) throw error
+  return { data: (data || []) as unknown as RestaurantWithPlan[], count: count ?? 0 }
+}
+
+// ─── Vendeurs (all active restaurants, plan + stats merged client-side) ──────
+
+type SubRow = { vendor_id: string | null; plan: string }
+
+const PLAN_ORDER: Record<string, number> = { premium: 2, pro: 1, free: 0 }
+
+export async function fetchVendeurs(client: DiaTableClient, cuisine?: string): Promise<RestaurantWithPlan[]> {
+  const [restResult, subsResult, statsResult] = await Promise.all([
+    (() => {
+      let q = client.from('restaurants').select('*').eq('is_active', true)
+      if (cuisine) q = q.eq('cuisine', cuisine)
+      return q
+    })(),
+    client.from('subscriptions').select('vendor_id, plan').eq('status', 'active'),
+    client.from('vendeurs_stats').select('restaurant_id, review_count, avg_rating'),
+  ])
+
+  if (restResult.error) throw restResult.error
+
+  const rests    = (restResult.data  || []) as Restaurant[]
+  const planMap  = Object.fromEntries(((subsResult.data  || []) as SubRow[]).map(s => [s.vendor_id, s.plan]))
+  const statsMap = Object.fromEntries(((statsResult.data || []) as VendeurStats[]).map(s => [s.restaurant_id, s]))
+
+  return rests
+    .map(r => {
+      const stats = statsMap[r.id] as { review_count: number; avg_rating: number | null } | undefined
+      const plan  = (planMap[r.owner_id ?? ''] as RestaurantWithPlan['plan']) || 'free'
+      return { ...r, rating: stats?.avg_rating ?? null, reviews: stats?.review_count ?? 0, plan }
+    })
+    .sort((a, b) => {
+      const planDiff = (PLAN_ORDER[b.plan] || 0) - (PLAN_ORDER[a.plan] || 0)
+      return planDiff !== 0 ? planDiff : b.reviews - a.reviews
+    })
+}
+
+// ─── Single vendeur ──────────────────────────────────────────────────────────
+
+export async function fetchVendeur(client: DiaTableClient, id: string): Promise<Restaurant> {
+  const { data, error } = await client
+    .from('restaurants')
+    .select('*')
+    .eq('id', id)
+    .single()
+  if (error) throw error
+  return data
+}
+
+// Single round-trip: restaurant (incl. trigger-maintained rating/reviews
+// count) + menu items. Review *details* are fetched separately and
+// paginated via fetchAvis — embedding them here used to pull every review
+// row for the restaurant over the wire just to show the latest 20.
+export async function fetchVendeurDetail(client: DiaTableClient, id: string): Promise<RestaurantDetail> {
+  const { data, error } = await client
+    .from('restaurants')
+    .select(`
+      *,
+      menu_items(id, name, description, price, category, prep_time_min, image_url, is_available)
+    `)
+    .eq('id', id)
+    .single()
+
+  if (error) throw error
+
+  const rawMenuItems = (data as unknown as { menu_items: MenuItem[] }).menu_items || []
+  const menu_items: MenuItem[] = rawMenuItems
+    .filter((m: MenuItem) => m.is_available)
+    .sort((a: MenuItem, b: MenuItem) => (a.category || '').localeCompare(b.category || ''))
+
+  return { ...(data as unknown as RestaurantDetail), menu_items }
+}
+
+// ─── Menu ────────────────────────────────────────────────────────────────────
+
+export async function fetchPlats(client: DiaTableClient, restaurantId: string): Promise<MenuItem[]> {
+  const { data, error } = await client
+    .from('menu_items')
+    .select('*')
+    .eq('restaurant_id', restaurantId)
+    .eq('is_available', true)
+    .order('category')
+  if (error) throw error
+  return data || []
+}
+
+/** Groups menu items by category (items without a category go to 'Plats Principaux'). */
+export function groupMenuByCategory(items: MenuItem[]): MenuByCategory {
+  return items.reduce<MenuByCategory>((acc, item) => {
+    const cat = item.category || 'Plats Principaux'
+    if (!acc[cat]) acc[cat] = []
+    acc[cat].push(item)
+    return acc
+  }, {})
+}
+
+// ─── Avis (reviews) ──────────────────────────────────────────────────────────
+
+type ReviewWithProfile = Review & { profiles?: { full_name: string | null } | null }
+
+export const AVIS_PAGE_SIZE = 10
+
+export async function fetchAvis(
+  client: DiaTableClient,
+  restaurantId: string,
+  page = 0,
+): Promise<{ data: ReviewWithAuthor[]; count: number }> {
+  const from = page * AVIS_PAGE_SIZE
+  const to = from + AVIS_PAGE_SIZE - 1
+  const { data, error, count } = await client
+    .from('reviews')
+    .select('*, profiles(full_name)', { count: 'exact' })
+    .eq('restaurant_id', restaurantId)
+    .order('created_at', { ascending: false })
+    .range(from, to)
+  if (error) throw error
+
+  return {
+    data: ((data || []) as ReviewWithProfile[]).map(review => ({
+      ...review,
+      initials: (review.profiles?.full_name || 'U')
+        .split(' ').map((n: string) => n[0]).join('').toUpperCase().slice(0, 2),
+      name: review.profiles?.full_name || 'Utilisateur',
+      date: new Date(review.created_at).toLocaleDateString('fr-FR', {
+        day: 'numeric', month: 'long', year: 'numeric',
+      }),
+    })),
+    count: count ?? 0,
+  }
+}

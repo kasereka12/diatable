@@ -1,0 +1,19 @@
+import type { RestaurantListingsFilters } from './restaurants'
+
+type Id = string | null | undefined
+
+// Centralised React Query keys (plain arrays, no React Query dependency here).
+// Every key under ['vendeur', id] belongs to that restaurant, so invalidating
+// queryKeys.vendeur(id) refreshes all of them.
+export const queryKeys = {
+  restaurantListings: (filters: RestaurantListingsFilters, page: number) =>
+    ['restaurant-listings', filters, page] as const,
+
+  vendeurs: (cuisine: string | undefined) => ['vendeurs', { cuisine }] as const,
+
+  vendeur:        (id: Id)               => ['vendeur', id] as const,
+  vendeurDetail:  (id: Id)               => ['vendeur', id, 'detail'] as const,
+  vendeurPlats:   (id: Id)               => ['vendeur', id, 'plats'] as const,
+  vendeurAvisAll: (id: Id)               => ['vendeur', id, 'avis'] as const,
+  vendeurAvis:    (id: Id, page: number) => ['vendeur', id, 'avis', page] as const,
+}

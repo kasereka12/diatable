@@ -1,0 +1,26 @@
+// Public entry point of @diatable/core.
+// Consumed as TypeScript source (no build step): Vite compiles it for the web, Metro will for mobile.
+
+// Types (Supabase schema + derived app types)
+export * from './types/supabase'
+
+// Validation (zod schemas + error flattening)
+export * from './validation/schemas'
+
+// Pure utilities
+export * from './utils/scheduleParser'
+export * from './utils/geo'
+
+// Supabase access (injectable: no env, no singleton)
+export * from './api/client'
+export * from './api/edge'
+
+// Data loaders (client injected) + React Query keys
+export * from './api/restaurants'
+export * from './api/queryKeys'
+
+// Cart (pure reducer + totals)
+export * from './cart/cart'
+
+// Translations (fr / en resources for i18next)
+export * from './i18n'
