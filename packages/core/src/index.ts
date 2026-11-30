@@ -10,3 +10,6 @@ export * from './validation/schemas'
 // Pure utilities
 export * from './utils/scheduleParser'
 export * from './utils/geo'
+
+// Translations (fr / en resources for i18next)
+export * from './i18n'
