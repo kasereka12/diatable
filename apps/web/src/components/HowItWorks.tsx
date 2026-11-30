@@ -1,88 +1,60 @@
 import { useTranslation } from 'react-i18next'
 import { useScrollReveal } from '../hooks/useScrollReveal'
 import SectionHeader from './ui/SectionHeader'
-import { Search, MapPin, Utensils } from 'lucide-react'
 
 export default function HowItWorks() {
   const { t } = useTranslation()
   const ref = useScrollReveal()
 
   const STEPS = [
-    { num: '01', Icon: Search, title: t('how.step1_title'), desc: t('how.step1_desc') },
-    { num: '02', Icon: MapPin, title: t('how.step2_title'), desc: t('how.step2_desc') },
-    { num: '03', Icon: Utensils, title: t('how.step3_title'), desc: t('how.step3_desc') },
+    { num: '01', title: t('how.step1_title'), desc: t('how.step1_desc') },
+    { num: '02', title: t('how.step2_title'), desc: t('how.step2_desc') },
+    { num: '03', title: t('how.step3_title'), desc: t('how.step3_desc') },
   ]
 
   return (
-    <section id="about" className="py-24 relative overflow-hidden" style={{ backgroundColor: '#1f1f1f' }} ref={ref}>
-      {/* Glow central terracotta */}
-      <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full"
-          style={{ backgroundColor: 'rgba(197,97,26,0.04)' }} />
-      </div>
-
+    <section id="about" className="py-24 md:py-32 relative overflow-hidden" style={{ backgroundColor: '#1f1f1f' }} ref={ref}>
       <div className="max-w-6xl mx-auto px-6 relative">
         <SectionHeader label={t('how.label')} title={t('how.title')} light />
 
-        <div className="relative grid grid-cols-1 md:grid-cols-3 gap-0">
-          {/* Ligne de connexion desktop */}
-          <div
-            className="hidden md:block absolute top-12 h-px"
-            style={{
-              left: 'calc(16.66% + 24px)',
-              right: 'calc(16.66% + 24px)',
-              background: 'linear-gradient(90deg, #c5611a, rgba(189,159,135,0.25), #c5611a)',
-            }}
-          />
+        <div className="relative">
+        {/* Ligne de connexion desktop, à mi-hauteur des numéros */}
+        <div
+          aria-hidden="true"
+          className="hidden md:block absolute top-[3rem] h-px"
+          style={{ left: '16.66%', right: '16.66%', backgroundColor: 'rgba(217,114,42,0.45)' }}
+        />
+        <ol className="relative grid grid-cols-1 md:grid-cols-3 gap-y-14 md:gap-y-0">
 
           {STEPS.map((s, i) => (
-            <div
+            <li
               key={s.num}
               data-reveal
               data-delay={`${i * 0.15}s`}
-              className="text-center px-8 pb-12 pt-0 relative"
+              className="text-center px-8 relative list-none"
             >
-              {/* Numéro géant en filigrane */}
-              <div
-                className="absolute top-[-20px] left-1/2 -translate-x-1/2 font-serif font-black
-                           text-[4.5rem] leading-none select-none z-0"
-                style={{ color: 'rgba(197,97,26,0.10)' }}
-              >
-                {s.num}
+              {/* Le numéro porte la séquence : c'est l'ancre visuelle de l'étape */}
+              <div className="flex justify-center">
+                <span
+                  className="relative font-serif font-black leading-none px-5 lining-nums tabular-nums"
+                  style={{ fontSize: 'clamp(4.5rem, 8vw, 6rem)', color: '#d9722a', backgroundColor: '#1f1f1f' }}
+                >
+                  <span className="sr-only">{t('how.step')} </span>{s.num}
+                </span>
               </div>
 
-              {/* Cercle icône */}
-              <div
-                className="relative z-10 w-24 h-24 rounded-full mx-auto mb-7 flex items-center
-                           justify-center transition-all duration-300 hover:scale-110"
-                style={{
-                  backgroundColor: 'rgba(197,97,26,0.10)',
-                  border: '2px solid rgba(197,97,26,0.28)',
-                }}
-                onMouseEnter={e => {
-                  e.currentTarget.style.backgroundColor = 'rgba(197,97,26,0.22)'
-                  e.currentTarget.style.borderColor = '#c5611a'
-                }}
-                onMouseLeave={e => {
-                  e.currentTarget.style.backgroundColor = 'rgba(197,97,26,0.10)'
-                  e.currentTarget.style.borderColor = 'rgba(197,97,26,0.28)'
-                }}
+              <h3
+                className="font-serif font-black text-[1.6rem] leading-[1.15] mt-6 mb-4 text-balance"
+                style={{ color: '#f8f8f8' }}
               >
-                <s.Icon size={36} style={{ color: '#c5611a' }} />
-              </div>
-
-              <div className="text-[0.68rem] font-bold tracking-[0.15em] uppercase mb-3"
-                style={{ color: '#c5611a' }}>
-                {`${t('how.step')} ${s.num}`}
-              </div>
-              <h3 className="font-serif font-bold text-[1.3rem] mb-3" style={{ color: '#f8f8f8' }}>
                 {s.title}
               </h3>
-              <p className="text-sm leading-[1.75] max-w-[240px] mx-auto" style={{ color: '#bd9f87' }}>
+              <p className="text-[0.95rem] leading-[1.75] max-w-[260px] mx-auto" style={{ color: '#bd9f87' }}>
                 {s.desc}
               </p>
-            </div>
+            </li>
           ))}
+        </ol>
         </div>
       </div>
     </section>

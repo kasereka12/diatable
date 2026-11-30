@@ -64,12 +64,13 @@ export default function FeaturedCarousel() {
         {/* Header */}
         <div className="flex items-end justify-between mb-8">
           <div>
-            <p className="text-[0.68rem] font-bold uppercase tracking-[0.22em] text-[#c5611a] mb-1.5">
-              Sélection
-            </p>
-            <h2 className="font-serif text-2xl md:text-3xl font-black text-white leading-tight">
-              Nos <em className="not-italic text-[#f4a828]">coups de cœur</em>
+            <h2 className="font-serif text-3xl md:text-5xl font-black text-white leading-[1.05] tracking-[-0.015em]">
+              Nos <em className="italic text-[#f4a828]">coups de cœur</em>
             </h2>
+            <div className="flex items-center gap-3 mt-3">
+              <span className="h-px w-10 bg-[#d9722a]" aria-hidden="true" />
+              <span className="text-xs font-bold uppercase tracking-[0.18em] text-[#d9722a]">Sélection</span>
+            </div>
           </div>
 
           {/* Prev / Next */}

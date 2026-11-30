@@ -21,12 +21,15 @@ export default function AppPromo() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-14 items-center">
           {/* Text + badges */}
           <div data-reveal>
-            <p className="text-xs font-bold uppercase tracking-[0.22em] mb-4" style={{ color: '#f4a828' }}>
-              Bientôt disponible
-            </p>
-            <h2 className="font-serif text-3xl md:text-4xl font-black text-white mb-5 leading-tight">
+            <h2 className="section-title" style={{ color: '#ffffff' }}>
               DiaTable dans votre poche
             </h2>
+            <div className="flex items-center gap-3 mt-5 mb-6">
+              <span className="h-px w-10" style={{ backgroundColor: '#f4a828' }} aria-hidden="true" />
+              <span className="text-xs font-bold uppercase tracking-[0.18em]" style={{ color: '#f4a828' }}>
+                Bientôt disponible
+              </span>
+            </div>
             <p className="text-white/60 mb-8 leading-relaxed max-w-md">
               Commandez, suivez vos livraisons et découvrez de nouveaux vendeurs partout où vous êtes.
               L'application mobile DiaTable arrive bientôt sur iOS et Android.

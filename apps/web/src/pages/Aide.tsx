@@ -54,13 +54,14 @@ export default function Aide() {
     <div ref={ref}>
       <PageHero variant="tall" icon={LifeBuoy} eyebrow="Support"
         title={<>Aide &amp; <em style={{ color: '#f4a828', fontStyle: 'italic' }}>Support</em></>}>
-        <div className="relative max-w-xl mx-auto">
-          <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-white/50" />
+        <div className="relative max-w-xl">
+          <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-white/70" aria-hidden="true" />
           <input
             value={search}
             onChange={e => setSearch(e.target.value)}
             placeholder="Cherchez une question…"
-            className="w-full bg-white/15 border border-white/20 rounded-2xl pl-11 pr-5 py-3.5 text-white placeholder:text-white/50 text-sm focus:outline-none focus:border-white/50 transition-all"
+            aria-label="Cherchez une question"
+            className="w-full bg-white/15 border border-white/25 rounded-2xl pl-11 pr-5 py-3.5 text-white placeholder:text-white/70 text-sm focus:outline-none focus:border-white/60 transition-all"
           />
         </div>
       </PageHero>

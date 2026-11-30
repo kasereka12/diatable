@@ -203,7 +203,7 @@ export default function Hero() {
                 style={{ fontSize: 'clamp(2.4rem, 6vw, 5rem)', textShadow: '0 4px 24px rgba(0,0,0,0.45)' }}
               >
                 {t('hero.headline1')}{' '}
-                <span className="text-shimmer">{t('hero.headline_shimmer')}</span>
+                <em className="italic" style={{ color: '#f4a828' }}>{t('hero.headline_shimmer')}</em>
                 <br />
                 {t('hero.headline2')}
               </h1>
@@ -216,18 +216,17 @@ export default function Hero() {
             </div>
           ) : currentRestaurant ? (
             <div key={currentRestaurant.id} style={{ animation: 'fadeInUp 0.6s ease both' }}>
-              <p className="text-[0.68rem] font-bold uppercase tracking-[0.22em] mb-3"
-                style={{ color: '#f4a828' }}>
-                {currentRestaurant.flag}&nbsp; {currentRestaurant.cuisine_label}
-              </p>
               <h2
                 className="font-serif font-black text-white leading-[1.05] tracking-tight mb-4"
                 style={{ fontSize: 'clamp(2rem, 5vw, 4rem)', textShadow: '0 4px 24px rgba(0,0,0,0.55)' }}
               >
                 {currentRestaurant.name}
               </h2>
-              <p className="text-white/60 text-sm flex items-center gap-1.5 mb-7">
-                <MapPin size={13} /> {currentRestaurant.location}
+              <p className="text-white/80 text-sm flex flex-wrap items-center gap-x-3 gap-y-1 mb-7">
+                <span style={{ color: '#f4a828' }} className="font-semibold">
+                  {currentRestaurant.flag}&nbsp; {currentRestaurant.cuisine_label}
+                </span>
+                <span className="flex items-center gap-1.5"><MapPin size={13} /> {currentRestaurant.location}</span>
               </p>
               <Link
                 to={`/restaurants/${currentRestaurant.id}`}
