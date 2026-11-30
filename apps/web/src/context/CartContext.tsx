@@ -33,7 +33,8 @@ interface CartContextValue {
 const CartContext = createContext<CartContextValue | null>(null)
 
 // Thin React layer over the pure cart reducer from @diatable/core.
-// Only the drawer state (isCartOpen) lives here.
+// Only the drawer state (isCartOpen) lives here. Adding a dish does not open
+// the drawer: the restaurant page shows the cart in its own panel / bottom bar.
 export function CartProvider({ children }: { children: ReactNode }) {
   const [state,      dispatch]      = useReducer(cartReducer, initialCartModel)
   const [isCartOpen, setIsCartOpen] = useState(false)
@@ -43,14 +44,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const addItem = useCallback((restaurantId: string, restaurantName: string, item: Omit<CartItem, 'quantity'>) => {
     dispatch({ type: 'addItem', restaurantId, restaurantName, item })
-    setIsCartOpen(true)
   }, [])
 
   const confirmSwitch = useCallback(() => {
-    if (!pendingSwitch) return
     dispatch({ type: 'confirmSwitch' })
-    setIsCartOpen(true)
-  }, [pendingSwitch])
+  }, [])
 
   const cancelSwitch = useCallback(() => { dispatch({ type: 'cancelSwitch' }) }, [])
 

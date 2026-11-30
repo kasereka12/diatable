@@ -80,7 +80,7 @@ export default function ChatWidget() {
     <>
       {/* Floating panel */}
       {open && (
-        <div className="fixed bottom-24 right-6 z-[250] w-[min(360px,calc(100vw-2.5rem))] rounded-2xl overflow-hidden flex flex-col shadow-[0_16px_48px_rgba(0,0,0,0.25)]"
+        <div className="chat-panel fixed bottom-24 right-6 z-[250] w-[min(360px,calc(100vw-2.5rem))] rounded-2xl overflow-hidden flex flex-col shadow-[0_16px_48px_rgba(0,0,0,0.25)]"
           style={{ height: 480, maxHeight: 'calc(100vh - 140px)' }}
           role="dialog" aria-modal="true" aria-label="Assistant DiaTable">
           {/* Header */}
@@ -189,7 +189,7 @@ export default function ChatWidget() {
       <button
         onClick={() => setOpen(v => !v)}
         aria-label={open ? 'Fermer l\'assistant' : 'Ouvrir l\'assistant DiaTable'}
-        className="fixed bottom-6 right-6 z-[250] w-14 h-14 rounded-full flex items-center justify-center text-white shadow-[0_8px_24px_rgba(0,0,0,0.25)] hover:-translate-y-0.5 hover:shadow-[0_12px_32px_rgba(0,0,0,0.30)] transition-all duration-300"
+        className="chat-fab fixed bottom-6 right-6 z-[250] w-14 h-14 rounded-full flex items-center justify-center text-white shadow-[0_8px_24px_rgba(0,0,0,0.25)] hover:-translate-y-0.5 hover:shadow-[0_12px_32px_rgba(0,0,0,0.30)] transition-all duration-300"
         style={{ backgroundColor: '#c5611a' }}
       >
         {open ? <X size={22} /> : <MessageCircle size={22} />}

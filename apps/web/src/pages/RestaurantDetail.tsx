@@ -16,10 +16,13 @@ import type { MenuItem as MenuItemType, ReviewWithAuthor } from '@diatable/core'
 import {
   ArrowLeft, MapPin, Clock, CreditCard,
   MessageCircle, ShieldCheck, Star, Facebook, Instagram, Utensils,
-  Heart, Send, Pencil, Trash2, Plus, Check, ZoomIn, Power, X, ChefHat
+  Heart, Send, Pencil, Trash2, Plus, ZoomIn, Power, X, ChefHat
 } from 'lucide-react'
 import { getEffectivelyOpen, getClosedReason, queryKeys } from '@diatable/core'
 import AdBanner from '../components/AdBanner'
+import CartPanel from '../components/cart/CartPanel'
+import CartBar from '../components/cart/CartBar'
+import QuantityStepper from '../components/cart/QuantityStepper'
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
@@ -37,17 +40,22 @@ function Lightbox({ src, alt, onClose }: LightboxData & { onClose: () => void })
   )
 }
 
-interface MenuItemProps { item: MenuItemType; onAddToCart: (item: MenuItemType) => void; restaurantClosed: boolean; onImageClick: (src: string, alt: string) => void }
+interface MenuItemProps {
+  item: MenuItemType
+  /** Quantity of this dish already in the cart (0 if none, or cart from another restaurant). */
+  quantity: number
+  onAddToCart: (item: MenuItemType) => void
+  onSetQuantity: (item: MenuItemType, quantity: number) => void
+  restaurantClosed: boolean
+  onImageClick: (src: string, alt: string) => void
+}
 
-function MenuItem({ item, onAddToCart, restaurantClosed, onImageClick }: MenuItemProps) {
+function MenuItem({ item, quantity, onAddToCart, onSetQuantity, restaurantClosed, onImageClick }: MenuItemProps) {
   const { t } = useTranslation()
-  const [added, setAdded] = useState(false)
 
   function handleAdd() {
     if (restaurantClosed) return
     onAddToCart(item)
-    setAdded(true)
-    setTimeout(() => setAdded(false), 1500)
   }
 
   return (
@@ -79,30 +87,36 @@ function MenuItem({ item, onAddToCart, restaurantClosed, onImageClick }: MenuIte
         )}
       </div>
       <div className="flex items-center gap-3 flex-shrink-0">
-        <span className="font-bold text-sm" style={{ color: '#1f1f1f' }}>{item.price} MAD</span>
-        <button
-          onClick={handleAdd}
-          disabled={restaurantClosed}
-          className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition-all"
-          style={restaurantClosed ? {
-            backgroundColor: 'rgba(80,70,64,0.08)',
-            color: '#80716a',
-            cursor: 'not-allowed',
-          } : added ? {
-            backgroundColor: '#22c55e',
-            color: '#fff',
-            boxShadow: '0 2px 8px rgba(34,197,94,0.3)',
-          } : {
-            backgroundColor: '#c5611a',
-            color: '#f8f8f8',
-            boxShadow: '0 2px 8px rgba(197,97,26,0.3)',
-          }}
-          onMouseEnter={e => { if (!added && !restaurantClosed) e.currentTarget.style.backgroundColor = '#d9722a' }}
-          onMouseLeave={e => { if (!added && !restaurantClosed) e.currentTarget.style.backgroundColor = '#c5611a' }}
-          aria-label={restaurantClosed ? t('rd.restaurant_closed') : t('rd.add_to_cart', { name: item.name })}
-        >
-          {restaurantClosed ? t('rd.closed') : added ? <><Check size={14} /> {t('rd.added')}</> : <><Plus size={14} /> {t('rd.add')}</>}
-        </button>
+        <span className="font-bold text-sm tabular-nums" style={{ color: '#1f1f1f' }}>{item.price} MAD</span>
+        {quantity > 0 && !restaurantClosed ? (
+          <QuantityStepper
+            tone="solid"
+            quantity={quantity}
+            name={item.name}
+            onDecrease={() => onSetQuantity(item, quantity - 1)}
+            onIncrease={() => onSetQuantity(item, quantity + 1)}
+          />
+        ) : (
+          <button
+            onClick={handleAdd}
+            disabled={restaurantClosed}
+            className="flex items-center gap-1.5 h-10 px-4 rounded-full text-xs font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a04d12]"
+            style={restaurantClosed ? {
+              backgroundColor: 'rgba(80,70,64,0.08)',
+              color: '#80716a',
+              cursor: 'not-allowed',
+            } : {
+              backgroundColor: '#c5611a',
+              color: '#f8f8f8',
+              boxShadow: '0 2px 8px rgba(197,97,26,0.3)',
+            }}
+            onMouseEnter={e => { if (!restaurantClosed) e.currentTarget.style.backgroundColor = '#a04d12' }}
+            onMouseLeave={e => { if (!restaurantClosed) e.currentTarget.style.backgroundColor = '#c5611a' }}
+            aria-label={restaurantClosed ? t('rd.restaurant_closed') : t('rd.add_to_cart', { name: item.name })}
+          >
+            {restaurantClosed ? t('rd.closed') : <><Plus size={14} aria-hidden="true" /> {t('rd.add')}</>}
+          </button>
+        )}
       </div>
     </div>
   )
@@ -160,7 +174,7 @@ export default function RestaurantDetail() {
   // them the same as "no id" so the page falls through to the not-found UI.
   const id = rawId && UUID_RE.test(rawId) ? rawId : undefined
   const { user } = useAuth()
-  const { addItem } = useCart()
+  const { addItem, cart, updateQuantity } = useCart()
   const navigate = useNavigate()
   const { restaurant, menuByCategory, loading } = useRestaurantDetail(id)
   const queryClient = useQueryClient()
@@ -219,6 +233,16 @@ export default function RestaurantDetail() {
       name: item.name,
       price: Number(item.price),
     })
+  }
+
+  // Quantities shown on the menu rows only when the cart belongs to this restaurant.
+  const cartIsHere = !!restaurant && cart.restaurantId === restaurant.id
+  function quantityInCart(menuItemId: string) {
+    if (!cartIsHere) return 0
+    return cart.items.find(i => i.menuItemId === menuItemId)?.quantity ?? 0
+  }
+  function handleSetQuantity(item: MenuItemType, quantity: number) {
+    updateQuantity(item.id, quantity)
   }
 
   async function startConversation() {
@@ -480,10 +504,39 @@ export default function RestaurantDetail() {
 
       {/* Content */}
       <div className="max-w-5xl mx-auto px-6 py-10">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_21rem] gap-8">
 
           {/* Menu + Reviews */}
-          <div className="lg:col-span-2">
+          <div className="min-w-0">
+            {/* Infos pratiques */}
+            <section aria-label={t('rd.info')} className="rounded-2xl px-5 py-4 mb-8"
+              style={{ backgroundColor: '#f8f8f8', border: '1px solid rgba(80,70,64,0.06)' }}>
+              <dl className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
+                {[
+                  isHomecook
+                    ? { icon: MapPin, label: t('rd.zone'), value: restaurant.location }
+                    : { icon: MapPin, label: t('rd.address'), value: address },
+                  { icon: Clock, label: t('rd.hours'), value: hours },
+                  { icon: CreditCard, label: t('rd.payment'), value: t('rd.payment_value') },
+                ].map(({ icon: Icon, label, value }) => (
+                  <div key={label} className="flex items-start gap-2.5 min-w-0">
+                    <Icon size={16} className="flex-shrink-0 mt-0.5" style={{ color: '#a04d12' }} aria-hidden="true" />
+                    <div className="min-w-0">
+                      <dt className="font-semibold" style={{ color: '#1f1f1f' }}>{label}</dt>
+                      <dd style={{ color: '#80716a' }}>{value}</dd>
+                    </div>
+                  </div>
+                ))}
+              </dl>
+              {isHomecook && (
+                <p className="mt-4 pt-3 flex items-start gap-2.5 text-xs leading-relaxed"
+                  style={{ color: '#80716a', borderTop: '1px solid rgba(80,70,64,0.08)' }}>
+                  <ChefHat size={15} className="flex-shrink-0 mt-0.5" style={{ color: '#a04d12' }} aria-hidden="true" />
+                  {t('rd.homecook_note')}
+                </p>
+              )}
+            </section>
+
             <h2 className="font-serif text-2xl font-bold mb-6" style={{ color: '#1f1f1f' }} data-reveal>{t('rd.our_menu')}</h2>
 
             {!effectivelyOpen && (
@@ -533,7 +586,15 @@ export default function RestaurantDetail() {
             <div className="rounded-2xl p-6 shadow-sm" style={{ backgroundColor: '#f8f8f8', border: '1px solid rgba(80,70,64,0.06)' }} data-reveal>
               {currentItems.length > 0 ? (
                 currentItems.map(item => (
-                  <MenuItem key={item.id} item={item} onAddToCart={handleAddToCart} restaurantClosed={!effectivelyOpen} onImageClick={(src, alt) => setLightbox({ src, alt })} />
+                  <MenuItem
+                    key={item.id}
+                    item={item}
+                    quantity={quantityInCart(item.id)}
+                    onAddToCart={handleAddToCart}
+                    onSetQuantity={handleSetQuantity}
+                    restaurantClosed={!effectivelyOpen}
+                    onImageClick={(src, alt) => setLightbox({ src, alt })}
+                  />
                 ))
               ) : (
                 <p className="text-sm text-center py-6" style={{ color: '#80716a' }}>{t('rd.no_dishes')}</p>
@@ -669,52 +730,9 @@ export default function RestaurantDetail() {
                 ) : null}
               </div>
             </div>
-          </div>
 
-          {/* Sidebar */}
-          <div className="space-y-5">
-            <div className="rounded-2xl p-5 shadow-sm sticky top-24"
-              style={{ backgroundColor: '#f8f8f8', border: '1px solid rgba(80,70,64,0.06)' }} data-reveal>
-              <h3 className="font-serif font-bold text-base mb-4" style={{ color: '#1f1f1f' }}>{t('rd.info')}</h3>
-              <div className="space-y-3 text-sm">
-                {[
-                  isHomecook
-                    ? { icon: MapPin, label: t('rd.zone'), value: restaurant.location }
-                    : { icon: MapPin, label: t('rd.address'), value: address },
-                  { icon: Clock, label: t('rd.hours'), value: hours },
-                  { icon: CreditCard, label: t('rd.payment'), value: t('rd.payment_value') },
-                ].map(({ icon: Icon, label, value }) => (
-                  <div key={label} className="flex items-start gap-3">
-                    <Icon size={16} className="flex-shrink-0 mt-0.5" style={{ color: '#c5611a' }} />
-                    <div>
-                      <div className="font-semibold" style={{ color: '#1f1f1f' }}>{label}</div>
-                      <div style={{ color: '#80716a' }}>{value}</div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-              {isHomecook ? (
-                <div className="mt-5 pt-4 flex items-start gap-2.5" style={{ borderTop: '1px solid rgba(80,70,64,0.08)' }}>
-                  <ChefHat size={15} className="flex-shrink-0 mt-0.5" style={{ color: '#c5611a' }} />
-                  <p className="text-xs leading-relaxed" style={{ color: '#80716a' }}>{t('rd.homecook_note')}</p>
-                </div>
-              ) : (
-                <div className="mt-5 pt-4 space-y-2.5" style={{ borderTop: '1px solid rgba(80,70,64,0.08)' }}>
-                  <button
-                    onClick={user ? startConversation : () => navigate('/connexion')}
-                    className="flex items-center justify-center gap-2 w-full py-3 rounded-xl font-semibold text-sm transition-all"
-                    style={{ backgroundColor: '#c5611a', color: '#f8f8f8' }}
-                    onMouseEnter={e => e.currentTarget.style.backgroundColor = '#d9722a'}
-                    onMouseLeave={e => e.currentTarget.style.backgroundColor = '#c5611a'}
-                    aria-label={t('rd.contact_vendor')}
-                  >
-                    <MessageCircle size={16} /> {t('rd.contact_vendor')}
-                  </button>
-                </div>
-              )}
-            </div>
-
-            <div className="rounded-2xl p-5 shadow-sm"
+            {/* Partage */}
+            <div className="mt-10 rounded-2xl p-5 shadow-sm"
               style={{ backgroundColor: '#f8f8f8', border: '1px solid rgba(80,70,64,0.06)' }} data-reveal>
               <h3 className="font-serif font-bold text-sm mb-3" style={{ color: '#1f1f1f' }}>{t('rd.share')}</h3>
               <div className="flex gap-2">
@@ -735,10 +753,19 @@ export default function RestaurantDetail() {
               </div>
             </div>
           </div>
+
+          {/* Panier (desktop) : toujours visible à côté du menu */}
+          <div className="hidden lg:block">
+            <div className="sticky top-24">
+              <CartPanel />
+            </div>
+          </div>
         </div>
       </div>
 
       <AdBanner />
+
+      <CartBar />
 
       {lightbox && <Lightbox src={lightbox.src} alt={lightbox.alt} onClose={() => setLightbox(null)} />}
     </div>
