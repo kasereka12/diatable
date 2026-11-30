@@ -5,7 +5,7 @@ import { useScrollReveal } from '../hooks/useScrollReveal'
 import { useAuth } from '../context/AuthContext'
 import { Mail, MessageCircle, MapPin, Clock, CheckCircle, Send } from 'lucide-react'
 import { supabase } from '../lib/supabase'
-import { contactSchema, flattenErrors } from '../lib/schemas'
+import { contactSchema, flattenErrors } from '@diatable/core'
 import PageHero from '../components/ui/PageHero'
 
 export default function Contact() {

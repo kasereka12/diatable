@@ -5,7 +5,7 @@ import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { Eye, EyeOff } from 'lucide-react'
 import Logo from '../assets/Logo.png'
-import { loginSchema, flattenErrors } from '../lib/schemas'
+import { loginSchema, flattenErrors } from '@diatable/core'
 import { supabase } from '../lib/supabase'
 
 

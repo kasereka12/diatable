@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { useAuth } from '../context/AuthContext'
 import { Utensils, ChefHat, Bike, Check, Sparkles, Eye, EyeOff } from 'lucide-react'
 import Logo from '../assets/Logo.png'
-import { registerSchema, flattenErrors } from '../lib/schemas'
+import { registerSchema, flattenErrors } from '@diatable/core'
 
 export default function Register() {
   const { t } = useTranslation()

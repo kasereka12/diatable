@@ -5,7 +5,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useCart } from '../context/CartContext'
 import { useAuth } from '../context/AuthContext'
 import { supabase, callEdgeFunction } from '../lib/supabase'
-import { checkoutSchema, flattenErrors } from '../lib/schemas'
+import { checkoutSchema, flattenErrors } from '@diatable/core'
 import { openPaymentWindow } from '../lib/paymentWindow'
 import {
   ArrowLeft, ShoppingBag, MapPin, Phone, FileText,

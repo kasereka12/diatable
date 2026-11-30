@@ -7,7 +7,7 @@ import { useToast } from '../context/ToastContext'
 import { supabase } from '../lib/supabase'
 import { getCuisineIcon } from '../lib/cuisineIcons'
 import { getGradient } from '../lib/gradients'
-import { editProfileSchema, changePasswordSchema, flattenErrors } from '../lib/schemas'
+import { editProfileSchema, changePasswordSchema, flattenErrors } from '@diatable/core'
 import { FormInput } from '../components/ui/FormInput'
 import PaginationControls from '../components/ui/PaginationControls'
 import {

@@ -3,7 +3,7 @@ import type React from 'react'
 import { Link } from 'react-router-dom'
 import { Globe, Mail, CheckCircle, ArrowLeft } from 'lucide-react'
 import { callEdgeFunction } from '../lib/supabase'
-import { forgotPasswordSchema, flattenErrors } from '../lib/schemas'
+import { forgotPasswordSchema, flattenErrors } from '@diatable/core'
 
 export default function ForgotPassword() {
   const [email,       setEmail]       = useState('')

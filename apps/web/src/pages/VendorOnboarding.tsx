@@ -10,7 +10,7 @@ import { useAuth } from '../context/AuthContext'
 import {
   vendorStep0Schema, vendorStep1Schema, vendorStep2Schema, vendorStep3Schema,
   flattenErrors,
-} from '../lib/schemas'
+} from '@diatable/core'
 
 const VALUE_PROPS = [
   { icon: Users,       title: 'Une audience prête à acheter', desc: 'Touchez des milliers d\'expatriés et de locaux qui recherchent activement votre cuisine.' },

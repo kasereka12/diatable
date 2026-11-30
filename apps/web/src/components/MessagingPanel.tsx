@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react'
 import { useAuth } from '../context/AuthContext'
 import { useMessages } from '../context/MessageContext'
 import { supabase } from '../lib/supabase'
-import { messageSchema } from '../lib/schemas'
+import { messageSchema } from '@diatable/core'
 import { MessageCircle, Send, ArrowLeft, Search } from 'lucide-react'
 import { useSearchParams } from 'react-router-dom'
 
