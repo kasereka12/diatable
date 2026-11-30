@@ -27,3 +27,6 @@ dist-ssr
 .env
 .env.local
 .env.production
+
+# Mobile app environment (copy apps/mobile/.env.example)
+apps/mobile/.env
