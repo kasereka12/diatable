@@ -754,5 +754,87 @@
     "premium_feat_8": "Dedicated account manager",
     "premium_feat_9": "Monthly performance report",
     "premium_feat_10": "Early access to new features"
+  },
+  "mobile": {
+    "tabs": {
+      "home": "Home",
+      "orders": "Orders",
+      "profile": "Profile",
+      "runs": "Runs"
+    },
+    "auth": {
+      "sign_in_title": "Welcome back to the table",
+      "sign_in_subtitle": "Sign in to order and follow your deliveries.",
+      "sign_up_title": "Join the table",
+      "sign_up_subtitle": "One account to order from diaspora restaurants and home chefs.",
+      "full_name": "Full name",
+      "email": "Email",
+      "password": "Password",
+      "sign_in": "Sign in",
+      "sign_up": "Create my account",
+      "no_account": "No account yet?",
+      "create_account": "Create an account",
+      "have_account": "Already registered?",
+      "pending_notice": "Signing in from the app is coming soon. Meanwhile, browse the tables without an account.",
+      "browse_without_account": "Browse without an account",
+      "callback_title": "Signing you in",
+      "callback_body": "We are finishing your sign-in. This only takes a moment."
+    },
+    "orders": {
+      "title": "Your orders",
+      "signed_out_body": "Sign in to see your orders and follow a delivery in progress.",
+      "empty_body": "Your orders and their tracking will appear here."
+    },
+    "profile": {
+      "title": "Profile",
+      "signed_out_body": "Sign in to manage your addresses, payment methods and preferences.",
+      "language": "Language",
+      "sign_in_cta": "Sign in",
+      "sign_out": "Sign out",
+      "version": "Version {{version}}"
+    },
+    "driver": {
+      "runs_title": "Your runs",
+      "runs_body": "Runs assigned to you will appear here, with the pickup and customer addresses.",
+      "profile_body": "Your status, documents and earnings will be managed here."
+    },
+    "payment_return": {
+      "title": "Payment return",
+      "body": "We are checking your payment with the bank.",
+      "back_home": "Back to home"
+    },
+    "home": {
+      "deliver_to": "Deliver to",
+      "any_city": "All of Morocco",
+      "greeting_morning": "What are we eating this morning?",
+      "greeting_noon": "What’s for lunch?",
+      "greeting_evening": "What’s for dinner tonight?",
+      "greeting_night": "Late-night hunger?",
+      "search_placeholder": "A dish, a cuisine, a table…",
+      "clear_search": "Clear search",
+      "segment_all": "All",
+      "segment_restaurants": "Restaurants",
+      "segment_homecook": "Home-made",
+      "cuisine_all": "All cuisines",
+      "featured": "Featured",
+      "all_tables": "All tables",
+      "badge_homecook": "Home-made",
+      "badge_verified": "Verified",
+      "promoted": "Promoted",
+      "new": "New",
+      "closed": "Closed",
+      "rating_a11y": "Rated {{rating}} out of 5, {{count}} reviews",
+      "delivery_range": "{{min}}–{{max}} min",
+      "empty_title": "No table matches.",
+      "empty_body_filtered": "Try another cuisine or another search.",
+      "empty_body": "The first tables are coming soon.",
+      "clear_filters": "Clear filters",
+      "error_title": "Couldn’t load the tables.",
+      "error_offline": "You seem to be offline. Check your connection and try again.",
+      "error_server": "The server didn’t respond. Try again in a moment.",
+      "retry": "Try again",
+      "stale_banner": "Offline · last loaded tables",
+      "load_more_error": "Couldn’t load more."
+    }
   }
 }
