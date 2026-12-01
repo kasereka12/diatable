@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next'
 import { getEffectivelyOpen, type MenuItem } from '@diatable/core'
 import { CartBar } from '@/cart/CartBar'
 import { useFavoriteIds } from '@/features/favorites/useFavorites'
+import { useStartConversation } from '@/features/messaging/useMessaging'
 import { useCart } from '@/cart/CartProvider'
 import { deliveryWindow, formatRating, originLabel } from '@/features/home/format'
 import { CategoryTabs } from '@/features/restaurants/CategoryTabs'
@@ -17,7 +18,7 @@ import { useRestaurant } from '@/features/restaurants/useRestaurant'
 import { makeStyles, layout, radii, shadowSoft, space, useTheme } from '@/theme'
 import { Button } from '@/ui/Button'
 import { Icon } from '@/ui/Icon'
-import { ArrowLeft, Heart, Info, Star } from '@/ui/icons'
+import { ArrowLeft, Heart, Info, MessageCircle, Star } from '@/ui/icons'
 import { Segmented } from '@/ui/Segmented'
 import { SkeletonBlock, useSkeletonPulse } from '@/ui/Skeleton'
 import { Text } from '@/ui/Text'
@@ -85,6 +86,26 @@ export default function RestaurantScreen() {
     favorites.toggle(id)
   }
 
+  // "Contact": open (or create) the conversation with this table, like the web page.
+  const startConversation = useStartConversation()
+  const onContact = () => {
+    if (!r) return
+    if (!favorites.signedIn) {
+      Alert.alert(t('mobile.messages.contact'), t('mobile.messages.contact_sign_in'), [
+        { text: t('common.cancel'), style: 'cancel' },
+        { text: t('mobile.profile.sign_in_cta'), onPress: () => router.push('/connexion') },
+      ])
+      return
+    }
+    startConversation.mutate(
+      { id: r.id, owner_id: r.owner_id },
+      {
+        onSuccess: conversationId => router.push({ pathname: '/conversation/[id]', params: { id: conversationId } }),
+        onError: () => Alert.alert(t('mobile.messages.contact'), t('mobile.messages.contact_error')),
+      },
+    )
+  }
+
   const closed = r ? getEffectivelyOpen(r) === false : false
   const restaurantId = id
   const onAdd = useCallback(
@@ -147,7 +168,23 @@ export default function RestaurantScreen() {
                 <Text variant="meta" color="inkMuted">·</Text>
                 <Text variant="meta" color="inkMuted" tabular>{t('mobile.restaurant.minutes', { min, max })}</Text>
               </View>
-              <Text variant="meta" color="inkMuted">{originLabel(r)}{r.type === 'homecook' ? ` · ${t('mobile.home.badge_homecook')}` : ''}</Text>
+              <View style={styles.originRow}>
+                <Text variant="meta" color="inkMuted" numberOfLines={1} style={styles.flex}>{originLabel(r)}{r.type === 'homecook' ? ` · ${t('mobile.home.badge_homecook')}` : ''}</Text>
+                {r.owner_id ? (
+                  <Pressable
+                    onPress={onContact}
+                    disabled={startConversation.isPending}
+                    accessibilityRole="button"
+                    accessibilityLabel={t('mobile.messages.contact')}
+                    accessibilityState={{ busy: startConversation.isPending }}
+                    hitSlop={8}
+                    style={({ pressed }) => [styles.contact, pressed && styles.contactPressed]}
+                  >
+                    <Icon icon={MessageCircle} size="sm" color="ink" />
+                    <Text variant="label">{t('mobile.messages.contact')}</Text>
+                  </Pressable>
+                ) : null}
+              </View>
               {closed && (
                 <View style={styles.closed}>
                   <Icon icon={Info} size="sm" color="inkSecondary" />
@@ -279,6 +316,9 @@ const useStyles = makeStyles(colors => ({
   metaRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: space[1] },
   closed: { flexDirection: 'row', alignItems: 'center', gap: space[2], backgroundColor: colors.surface, borderRadius: radii.md, padding: space[3], marginTop: space[3] },
   segment: { marginTop: space[4] },
+  originRow: { flexDirection: 'row', alignItems: 'center', gap: space[3] },
+  contact: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 34, paddingHorizontal: space[3], borderRadius: radii.pill, backgroundColor: colors.surface },
+  contactPressed: { backgroundColor: colors.surfacePressed },
   section: { paddingHorizontal: layout.gutter },
   sectionTitle: { marginTop: space[5], marginBottom: space[1] },
   noMenu: { paddingHorizontal: layout.gutter, paddingTop: space[6] },
