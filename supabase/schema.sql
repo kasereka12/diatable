@@ -81,13 +81,16 @@ create trigger protect_profile_privileged_fields_trigger
 
 -- Trigger : crée un profil automatiquement à l'inscription
 create or replace function handle_new_user()
-returns trigger language plpgsql security definer set search_path = public as $$
+returns trigger language plpgsql security definer set search_path = public as $
+declare
+  requested text := new.raw_user_meta_data->>'role';
 begin
   insert into public.profiles (id, full_name, role, email)
   values (
     new.id,
     coalesce(new.raw_user_meta_data->>'full_name', split_part(new.email, '@', 1)),
-    coalesce(new.raw_user_meta_data->>'role', 'client'),
+    -- Only self-service roles; anything else (admin) becomes client (20261201_restrict_signup_role).
+    case when requested in ('client', 'vendor', 'driver') then requested else 'client' end,
     new.email
   );
   return new;

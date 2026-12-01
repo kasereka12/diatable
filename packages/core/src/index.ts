@@ -20,6 +20,7 @@ export * from './api/restaurants'
 export * from './api/profiles'
 export * from './api/favorites'
 export * from './api/orders'
+export * from './api/delivery'
 export * from './api/queryKeys'
 
 // Cart (pure reducer + totals)

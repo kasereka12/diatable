@@ -2,6 +2,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { router } from 'expo-router'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
+import { useSession } from '@/auth/SessionProvider'
 import { useCart } from '@/cart/CartProvider'
 import { makeStyles, layout, radii, space } from '@/theme'
 import { Button } from '@/ui/Button'
@@ -12,13 +13,13 @@ import { Text } from '@/ui/Text'
 
 /**
  * Cart (modal). Quantities, delivery or pickup, subtotal. Checkout itself
- * (address, delivery fee, payment, create-order) is the next step: the
- * button says so instead of pretending.
+ * (address, delivery fee, payment, create-order) happens on /commander.
  */
 export default function CartScreen() {
   const styles = useStyles()
   const { t } = useTranslation()
   const { model, totals, setQuantity, setDeliveryMode, clear } = useCart()
+  const { session } = useSession()
   const items = model.cart.items
   const pickup = model.deliveryMode === 'pickup'
 
@@ -92,8 +93,12 @@ export default function CartScreen() {
           </ScrollView>
 
           <View style={styles.footer}>
-            <Button large disabled label={`${t('mobile.cart.checkout')} · ${totals.subtotal} MAD`} />
-            <Text variant="caption" color="inkMuted" align="center">{t('mobile.cart.checkout_next')}</Text>
+            <Button
+              large
+              label={`${t('mobile.cart.checkout')} · ${totals.subtotal} MAD`}
+              onPress={() => router.push(session ? '/commander' : '/connexion')}
+            />
+            {!session && <Text variant="caption" color="inkMuted" align="center">{t('mobile.checkout.sign_in_needed')}</Text>}
           </View>
         </>
       )}
