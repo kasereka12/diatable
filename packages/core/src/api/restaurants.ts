@@ -181,9 +181,7 @@ export async function fetchAvis(
       initials: (review.profiles?.full_name || 'U')
         .split(' ').map((n: string) => n[0]).join('').toUpperCase().slice(0, 2),
       name: review.profiles?.full_name || 'Utilisateur',
-      date: new Date(review.created_at).toLocaleDateString('fr-FR', {
-        day: 'numeric', month: 'long', year: 'numeric',
-      }),
+      // created_at stays the raw ISO timestamp: each app formats dates in its own locale.
     })),
     count: count ?? 0,
   }

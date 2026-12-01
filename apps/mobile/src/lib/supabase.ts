@@ -48,9 +48,9 @@ const edge = createEdgeClient(supabaseConfig)
  * Call a Supabase Edge Function with the CSRF-safe headers from core.
  * Sends the user's access token when signed in, the anon key otherwise.
  *
- * Note: the auth Edge Functions still reject requests without an Origin
- * header (to be fixed in step 0). Native apps send no Origin, so do not wire
- * sign-in through them until then: see src/auth/signIn.ts.
+ * Note: Edge Functions that call validateOrigin (auth-login, auth-signup…)
+ * reject native requests, which carry no Origin header. Sign-in therefore
+ * goes through Supabase Auth directly: see src/auth/signIn.ts.
  */
 export async function callEdgeFunction(
   functionName: string,

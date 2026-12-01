@@ -8,6 +8,9 @@ type Id = string | null | undefined
 export const queryKeys = {
   restaurantListings: (filters: RestaurantListingsFilters, page: number) =>
     ['restaurant-listings', filters, page] as const,
+  /** All pages of a listing loaded one after another (infinite scroll). */
+  restaurantListingsInfinite: (filters: RestaurantListingsFilters) =>
+    ['restaurant-listings', filters, 'infinite'] as const,
 
   vendeurs: (cuisine: string | undefined) => ['vendeurs', { cuisine }] as const,
 
