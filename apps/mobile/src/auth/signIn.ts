@@ -2,9 +2,11 @@ import * as Linking from 'expo-linking'
 import { isAuthApiError, isAuthRetryableFetchError, isAuthWeakPasswordError } from '@supabase/supabase-js'
 import { fetchProfile } from '@diatable/core'
 import { supabase } from '@/lib/supabase'
+import { toMoroccanE164 } from './phone'
 
 /**
- * Email/password sign-in and sign-up for the mobile app, through Supabase
+ * Sign-in for the mobile app. Main method: phone number + SMS code (below).
+ * Secondary: email/password. Both go through Supabase
  * Auth directly (supabase.auth), not the auth-login / auth-signup Edge
  * Functions used by the web.
  *
@@ -39,6 +41,10 @@ export type AuthErrorKey =
   | 'account_suspended'
   | 'account_banned'
   | 'network'
+  | 'invalid_phone'
+  | 'invalid_code'
+  | 'sms_failed'
+  | 'missing_name'
   | 'generic'
 
 export interface Credentials {
@@ -57,7 +63,11 @@ function toFormError(error: unknown): AuthFormError {
       case 'invalid_credentials': return new AuthFormError('invalid_credentials')
       case 'email_not_confirmed': return new AuthFormError('email_not_confirmed')
       case 'over_request_rate_limit':
-      case 'over_email_send_rate_limit': return new AuthFormError('rate_limited')
+      case 'over_email_send_rate_limit':
+      case 'over_sms_send_rate_limit': return new AuthFormError('rate_limited')
+      case 'otp_expired': return new AuthFormError('invalid_code')
+      case 'sms_send_failed': return new AuthFormError('sms_failed')
+      case 'validation_failed': return new AuthFormError('invalid_phone')
       case 'user_already_exists':
       case 'email_exists': return new AuthFormError('already_registered')
       case 'weak_password': return new AuthFormError('weak_password')
@@ -113,6 +123,53 @@ export async function signUp(credentials: Credentials & { fullName: string }): P
     })
     if (error) throw error
     return data.session ? 'signed_in' : 'check_email'
+  } catch (error) {
+    throw toFormError(error)
+  }
+}
+
+// ─── Phone (main sign-in method on mobile) ────────────────────────────────────
+// One flow for sign-in and sign-up: the SMS code creates the account on first
+// use (role defaults to 'client'). SMS are sent by the project's provider
+// (Twilio Verify, configured in the Supabase dashboard).
+
+/** Sends a one-time code by SMS. Returns the normalised E.164 number. */
+export async function sendPhoneCode(rawPhone: string): Promise<string> {
+  const phone = toMoroccanE164(rawPhone)
+  if (!phone) throw new AuthFormError('invalid_phone')
+  try {
+    const { error } = await supabase.auth.signInWithOtp({ phone })
+    if (error) throw error
+    return phone
+  } catch (error) {
+    throw toFormError(error)
+  }
+}
+
+/** Checks the SMS code; on success the session is stored and the layouts redirect. */
+export async function verifyPhoneCode(phone: string, code: string): Promise<void> {
+  try {
+    const { data, error } = await supabase.auth.verifyOtp({ phone, token: code, type: 'sms' })
+    if (error) throw error
+    if (data.user) await endSessionIfBlocked(data.user.id)
+  } catch (error) {
+    throw toFormError(error)
+  }
+}
+
+/** First visit after a phone sign-up: the profile has no name yet. */
+export async function saveFullName(userId: string, fullName: string): Promise<void> {
+  const name = fullName.trim().replace(/\s+/g, ' ')
+  if (!name) throw new AuthFormError('missing_name')
+  try {
+    // core's hand-written Database type lacks the Relationships entries newer
+    // supabase-js expects, so .update() is typed `never` (the web casts the
+    // same way). RLS "Users can update own profile" allows this update.
+    const profiles = supabase.from('profiles') as unknown as {
+      update: (values: { full_name: string }) => { eq: (column: 'id', value: string) => PromiseLike<{ error: Error | null }> }
+    }
+    const { error } = await profiles.update({ full_name: name }).eq('id', userId)
+    if (error) throw error
   } catch (error) {
     throw toFormError(error)
   }

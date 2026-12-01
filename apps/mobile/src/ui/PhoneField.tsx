@@ -1,0 +1,70 @@
+import { useState } from 'react'
+import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native'
+import { MA_PREFIX } from '@/auth/phone'
+import { colors, MAX_FONT_SCALE, radii, space, typeScale } from '@/theme'
+import { Text } from './Text'
+
+export interface PhoneFieldProps extends Omit<TextInputProps, 'style' | 'value' | 'onChangeText'> {
+  label: string
+  value: string
+  onChangeText: (value: string) => void
+  invalid?: boolean
+}
+
+/**
+ * Moroccan mobile number: the +212 prefix is shown, not typed. People can
+ * still type 06…, 6… or paste +212… (normalised by toMoroccanE164).
+ */
+export function PhoneField({ label, value, onChangeText, invalid, ...rest }: PhoneFieldProps) {
+  const [focused, setFocused] = useState(false)
+  return (
+    <View style={styles.wrap}>
+      <Text variant="meta" color="inkSoft">{label}</Text>
+      <View style={[styles.field, focused && styles.focused, invalid && styles.invalid]}>
+        <View style={styles.prefix}>
+          <Text variant="bodyLg" tabular>{MA_PREFIX}</Text>
+        </View>
+        <TextInput
+          value={value}
+          onChangeText={onChangeText}
+          keyboardType="phone-pad"
+          textContentType="telephoneNumber"
+          autoComplete="tel"
+          maxLength={20}
+          placeholderTextColor={colors.inkMuted}
+          selectionColor={colors.terracotta}
+          maxFontSizeMultiplier={MAX_FONT_SCALE}
+          accessibilityLabel={`${label}, ${MA_PREFIX}`}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
+          style={styles.input}
+          {...rest}
+        />
+      </View>
+    </View>
+  )
+}
+
+const styles = StyleSheet.create({
+  wrap: { gap: space[2] },
+  field: {
+    flexDirection: 'row',
+    alignItems: 'stretch',
+    minHeight: 56,
+    borderRadius: radii.sm,
+    borderWidth: 1,
+    borderColor: colors.rule,
+    backgroundColor: colors.paperRaised,
+    overflow: 'hidden',
+  },
+  focused: { borderColor: colors.ink },
+  invalid: { borderColor: colors.danger },
+  prefix: {
+    justifyContent: 'center',
+    paddingHorizontal: space[4],
+    borderEndWidth: 1,
+    borderEndColor: colors.rule,
+    backgroundColor: colors.paperSunken,
+  },
+  input: { ...typeScale.bodyLg, flex: 1, color: colors.ink, paddingHorizontal: space[4], letterSpacing: 0.5 },
+})

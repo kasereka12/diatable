@@ -1,45 +1,61 @@
 import { useState } from 'react'
+import { StyleSheet, View } from 'react-native'
+import { router } from 'expo-router'
 import { useTranslation } from 'react-i18next'
-import { signInWithPassword } from '@/auth/signIn'
-import { AuthForm } from '@/features/auth/AuthForm'
-import { TextField } from '@/ui/TextField'
+import { AuthFormError, sendPhoneCode } from '@/auth/signIn'
+import { space } from '@/theme'
+import { Button } from '@/ui/Button'
+import { Mail } from '@/ui/icons'
+import { PhoneField } from '@/ui/PhoneField'
+import { Screen, ScreenTitle } from '@/ui/Screen'
+import { Text } from '@/ui/Text'
 
-export default function SignInScreen() {
+/**
+ * Main way in on mobile: Moroccan mobile number → SMS code. One flow for
+ * new and returning users (the code creates the account on first use).
+ */
+export default function PhoneSignInScreen() {
   const { t } = useTranslation()
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
+  const [phone, setPhone] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  async function submit() {
+    setBusy(true)
+    setError(null)
+    try {
+      const e164 = await sendPhoneCode(phone)
+      router.push({ pathname: '/code', params: { phone: e164 } })
+    } catch (e) {
+      setError(t(`mobile.auth.errors.${e instanceof AuthFormError ? e.messageKey : 'generic'}`))
+    } finally {
+      setBusy(false)
+    }
+  }
 
   return (
-    <AuthForm
-      overline="DiaTable"
-      title={t('mobile.auth.sign_in_title')}
-      intro={t('mobile.auth.sign_in_subtitle')}
-      fields={
-        <>
-          <TextField
-            label={t('mobile.auth.email')}
-            value={email}
-            onChangeText={setEmail}
-            autoCapitalize="none"
-            autoComplete="email"
-            keyboardType="email-address"
-            textContentType="emailAddress"
-          />
-          <TextField
-            label={t('mobile.auth.password')}
-            value={password}
-            onChangeText={setPassword}
-            secureTextEntry
-            autoComplete="current-password"
-            textContentType="password"
-          />
-        </>
-      }
-      submitLabel={t('mobile.auth.sign_in')}
-      onSubmit={() => signInWithPassword({ email, password })}
-      switchPrompt={t('mobile.auth.no_account')}
-      switchLabel={t('mobile.auth.create_account')}
-      switchHref="/inscription"
-    />
+    <Screen edges={['top', 'bottom']}>
+      <ScreenTitle overline="DiaTable" title={t('mobile.auth.phone_title')} intro={t('mobile.auth.phone_subtitle')} />
+      <PhoneField
+        label={t('mobile.auth.phone_label')}
+        placeholder={t('mobile.auth.phone_placeholder')}
+        value={phone}
+        onChangeText={value => { setPhone(value); setError(null) }}
+        invalid={!!error}
+        autoFocus
+        returnKeyType="send"
+        onSubmitEditing={() => void submit()}
+      />
+      {error && <Text variant="meta" color="danger" accessibilityLiveRegion="polite">{error}</Text>}
+      <View style={styles.actions}>
+        <Button label={t('mobile.auth.send_code')} loading={busy} large onPress={() => void submit()} />
+        <Button variant="secondary" icon={Mail} label={t('mobile.auth.use_email')} onPress={() => router.push('/connexion-email')} />
+        <Button variant="quiet" label={t('mobile.auth.browse_without_account')} onPress={() => router.replace('/')} />
+      </View>
+    </Screen>
   )
 }
+
+const styles = StyleSheet.create({
+  actions: { gap: space[3] },
+})
