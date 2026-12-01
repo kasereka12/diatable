@@ -175,6 +175,17 @@ export async function saveFullName(userId: string, fullName: string): Promise<vo
   }
 }
 
+/** New password for an email account (signed in). */
+export async function changePassword(password: string): Promise<void> {
+  if (!password) throw new AuthFormError('missing_fields')
+  try {
+    const { error } = await supabase.auth.updateUser({ password })
+    if (error) throw error
+  } catch (error) {
+    throw toFormError(error)
+  }
+}
+
 /** Clears the local (encrypted) session. */
 export async function signOut(): Promise<void> {
   await supabase.auth.signOut()

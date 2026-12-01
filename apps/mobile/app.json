@@ -35,7 +35,13 @@
           "backgroundColor": "#ffffff"
         }
       ],
-      "expo-image"
+      "expo-image",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "DiaTable utilise votre position pour vérifier que nous livrons chez vous et vous montrer les tables proches."
+        }
+      ]
     ]
   }
 }

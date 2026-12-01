@@ -900,8 +900,7 @@
       "load_more_error": "Impossible de charger la suite.",
       "homecook_filter": "Fait maison",
       "all_filter": "Tout",
-      "open_a11y": "Ouvrir {{name}}",
-      "any_city": "Tout le Maroc"
+      "open_a11y": "Ouvrir {{name}}"
     },
     "restaurant": {
       "back": "Retour",
@@ -913,7 +912,10 @@
       "no_menu": "Cette table n’a pas encore publié sa carte.",
       "error_title": "Impossible d’ouvrir cette table.",
       "reviews": "{{count}} avis",
-      "minutes": "{{min}}–{{max}} min"
+      "minutes": "{{min}}–{{max}} min",
+      "like": "Ajouter aux favoris",
+      "unlike": "Retirer des favoris",
+      "like_sign_in": "Connectez-vous pour enregistrer vos tables préférées."
     },
     "cart": {
       "view": "Voir le panier",
@@ -950,6 +952,51 @@
     "faq": {
       "title": "Questions fréquentes",
       "intro": "Les réponses aux questions les plus courantes sur DiaTable."
+    },
+    "location": {
+      "card_title": "Activez la localisation",
+      "card_body": "Pour vérifier que nous livrons chez vous et afficher votre quartier.",
+      "enable": "Activer",
+      "later": "Plus tard",
+      "denied_title": "Localisation désactivée",
+      "denied_body": "Activez-la dans les réglages du téléphone pour vérifier que nous livrons chez vous.",
+      "open_settings": "Ouvrir les réglages",
+      "outside_title": "Nous ne livrons pas encore ici",
+      "outside_body": "DiaTable livre pour l’instant uniquement à {{city}}. Vous pouvez quand même découvrir les tables.",
+      "settings_row": "Localisation",
+      "status_granted": "Autorisée",
+      "status_denied": "Refusée",
+      "status_undetermined": "Non demandée"
+    },
+    "account": {
+      "title": "Mon compte",
+      "manage": "Gérer mon compte",
+      "personal": "Informations personnelles",
+      "name": "Nom",
+      "save": "Enregistrer",
+      "saved": "Modifications enregistrées.",
+      "email": "E-mail",
+      "phone": "Téléphone",
+      "none": "Non renseigné",
+      "favorites": "Mes favoris",
+      "favorites_hint": "Les tables que vous aimez",
+      "favorites_empty_title": "Pas encore de favoris.",
+      "favorites_empty_body": "Touchez le cœur sur la fiche d’une table pour la retrouver ici.",
+      "security": "Sécurité",
+      "password": "Changer le mot de passe",
+      "password_hint": "Pour la connexion par e-mail",
+      "new_password": "Nouveau mot de passe",
+      "confirm_password": "Confirmer le mot de passe",
+      "password_mismatch": "Les deux mots de passe ne correspondent pas.",
+      "password_saved": "Mot de passe modifié.",
+      "danger": "Zone sensible",
+      "delete": "Supprimer mon compte",
+      "delete_hint": "Demande traitée sous 72 h",
+      "delete_confirm_title": "Supprimer votre compte ?",
+      "delete_confirm_body": "Nous allons ouvrir un e-mail de demande adressé à {{email}}. Votre compte et vos données seront supprimés sous 72 h.",
+      "delete_confirm": "Continuer",
+      "delete_no_mail": "Aucune application e-mail trouvée. Écrivez-nous à {{email}} depuis l’adresse de votre compte.",
+      "delete_subject": "Suppression de mon compte DiaTable"
     }
   }
 }

@@ -8,6 +8,7 @@ import { SessionProvider, useSession } from '@/auth/SessionProvider'
 import { CartProvider } from '@/cart/CartProvider'
 // Importing it initialises i18n (synchronously) before any screen renders.
 import { useSavedLanguage } from '@/lib/i18n'
+import { LocationProvider } from '@/location/LocationProvider'
 import { queryClient, useAppStateFocus } from '@/lib/queryClient'
 import { useSupabaseAutoRefresh } from '@/lib/supabase'
 import { ThemeProvider, useTheme } from '@/theme'
@@ -27,9 +28,11 @@ export default function RootLayout() {
       <SafeAreaProvider>
         <ThemeProvider>
           <SessionProvider>
-            <CartProvider>
-              <RootStack />
-            </CartProvider>
+            <LocationProvider>
+              <CartProvider>
+                <RootStack />
+              </CartProvider>
+            </LocationProvider>
           </SessionProvider>
         </ThemeProvider>
       </SafeAreaProvider>
@@ -66,6 +69,9 @@ function RootStack() {
           <Stack.Screen name="panier" options={{ presentation: 'modal' }} />
           <Stack.Screen name="parametres" />
           <Stack.Screen name="faq" />
+          <Stack.Screen name="compte" />
+          <Stack.Screen name="favoris" />
+          <Stack.Screen name="mot-de-passe" />
           <Stack.Screen name="bienvenue" />
           <Stack.Screen name="auth/callback" />
           <Stack.Screen name="paiement/retour" />

@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { useInfiniteQuery, type InfiniteData } from '@tanstack/react-query'
 import {
+  DEFAULT_CITY,
   fetchRestaurantListings,
   queryKeys,
   RESTAURANT_LISTINGS_PAGE_SIZE,
@@ -49,10 +50,12 @@ const flatten = (data: InfiniteData<Page> | undefined) => data?.pages.flatMap(p 
  */
 export function useRestaurantFeed(filters: FeedFilters) {
   const type = filters.type === 'all' ? undefined : filters.type
-  const baseFilters: RestaurantListingsFilters = {}
+  // Casablanca only for now (DEFAULT_CITY, core serviceArea).
+  const baseFilters: RestaurantListingsFilters = { city: DEFAULT_CITY }
   const search = filters.search.trim()
   const isFiltered = !!type || !!filters.cuisine || search.length > 0
   const listFilters: RestaurantListingsFilters = {
+    city: DEFAULT_CITY,
     type,
     cuisine: filters.cuisine ?? undefined,
     search: search || undefined,

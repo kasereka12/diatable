@@ -18,6 +18,7 @@ export * from './api/edge'
 // Data loaders (client injected) + React Query keys
 export * from './api/restaurants'
 export * from './api/profiles'
+export * from './api/favorites'
 export * from './api/queryKeys'
 
 // Cart (pure reducer + totals)
@@ -31,3 +32,6 @@ export * from './tokens'
 
 // Shared content (FAQ)
 export * from './content/faq'
+
+// Where DiaTable delivers (Casablanca for now)
+export * from './config/serviceArea'

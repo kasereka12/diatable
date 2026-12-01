@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState, type ComponentRef } from 'react'
-import { Animated, Pressable, RefreshControl, ScrollView, View, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native'
+import { Alert, Animated, Pressable, RefreshControl, ScrollView, View, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native'
 import { LinearGradient } from 'expo-linear-gradient'
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
 import { setStatusBarStyle } from 'expo-status-bar'
@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
 import { getEffectivelyOpen, type MenuItem } from '@diatable/core'
 import { CartBar } from '@/cart/CartBar'
+import { useFavoriteIds } from '@/features/favorites/useFavorites'
 import { useCart } from '@/cart/CartProvider'
 import { deliveryWindow, formatRating, originLabel } from '@/features/home/format'
 import { CategoryTabs } from '@/features/restaurants/CategoryTabs'
@@ -16,7 +17,7 @@ import { useRestaurant } from '@/features/restaurants/useRestaurant'
 import { makeStyles, layout, radii, shadowSoft, space, useTheme } from '@/theme'
 import { Button } from '@/ui/Button'
 import { Icon } from '@/ui/Icon'
-import { ArrowLeft, Info, Star } from '@/ui/icons'
+import { ArrowLeft, Heart, Info, Star } from '@/ui/icons'
 import { Segmented } from '@/ui/Segmented'
 import { SkeletonBlock, useSkeletonPulse } from '@/ui/Skeleton'
 import { Text } from '@/ui/Text'
@@ -69,6 +70,19 @@ export default function RestaurantScreen() {
     const y = sectionYs[index]
     if (y != null) scrollRef.current?.scrollTo({ y: Math.max(0, y - barHeight + 1), animated: true })
     setActive(index)
+  }
+
+  const favorites = useFavoriteIds()
+  const liked = favorites.isFavorite(id)
+  const onToggleFavorite = () => {
+    if (!favorites.signedIn) {
+      Alert.alert(t('mobile.restaurant.like'), t('mobile.restaurant.like_sign_in'), [
+        { text: t('common.cancel'), style: 'cancel' },
+        { text: t('mobile.profile.sign_in_cta'), onPress: () => router.push('/connexion') },
+      ])
+      return
+    }
+    favorites.toggle(id)
   }
 
   const closed = r ? getEffectivelyOpen(r) === false : false
@@ -185,6 +199,16 @@ export default function RestaurantScreen() {
       >
         <Icon icon={ArrowLeft} size="md" color="ink" />
       </Pressable>
+      <Pressable
+        onPress={onToggleFavorite}
+        accessibilityRole="button"
+        accessibilityLabel={liked ? t('mobile.restaurant.unlike') : t('mobile.restaurant.like')}
+        accessibilityState={{ selected: liked }}
+        hitSlop={8}
+        style={[styles.roundBack, styles.roundRight, { top: insets.top + 8 }]}
+      >
+        <Icon icon={Heart} size="md" color={liked ? 'accent' : 'ink'} fill={liked ? 'accent' : undefined} />
+      </Pressable>
 
       {/* Compact bar once the photo is scrolled away */}
       <Animated.View pointerEvents={compact ? 'auto' : 'none'} style={[styles.compact, { paddingTop: insets.top, opacity: barOpacity }]}>
@@ -193,6 +217,9 @@ export default function RestaurantScreen() {
             <Icon icon={ArrowLeft} size="md" color="ink" />
           </Pressable>
           <Text variant="name" numberOfLines={1} style={styles.flex}>{r?.name.trim()}</Text>
+          <Pressable onPress={onToggleFavorite} accessibilityRole="button" accessibilityLabel={liked ? t('mobile.restaurant.unlike') : t('mobile.restaurant.like')} hitSlop={10} style={styles.compactBack}>
+            <Icon icon={Heart} size="md" color={liked ? 'accent' : 'ink'} fill={liked ? 'accent' : undefined} />
+          </Pressable>
         </View>
         {titles.length > 1 && <CategoryTabs titles={titles} active={active} onSelect={jumpTo} />}
       </Animated.View>
@@ -262,7 +289,7 @@ const useStyles = makeStyles(colors => ({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: colors.background,
+    backgroundColor: colors.elevated,
     alignItems: 'center',
     justifyContent: 'center',
     ...shadowSoft,
@@ -270,4 +297,5 @@ const useStyles = makeStyles(colors => ({
   compact: { position: 'absolute', top: 0, left: 0, right: 0, backgroundColor: colors.background },
   compactRow: { flexDirection: 'row', alignItems: 'center', gap: space[2], height: 52, paddingHorizontal: layout.gutter - 4 },
   compactBack: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
+  roundRight: { left: undefined, right: layout.gutter },
 }))
