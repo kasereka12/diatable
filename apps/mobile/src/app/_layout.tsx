@@ -19,6 +19,10 @@ import { LaunchScreen } from '@/ui/LaunchScreen'
 // LaunchScreen (DiaTable logo) takes over while fonts and session load.
 void SplashScreen.preventAutoHideAsync()
 
+// Modals (cart, sign-in) always open above the client tabs, even when the
+// app is reloaded on one of them or reached by a deep link.
+export const unstable_settings = { anchor: '(client)' }
+
 export default function RootLayout() {
   useSupabaseAutoRefresh()
   useAppStateFocus()
