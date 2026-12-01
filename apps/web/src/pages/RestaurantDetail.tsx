@@ -12,7 +12,8 @@ import { getGradient } from '../lib/gradients'
 import StarRating from '../components/ui/StarRating'
 import PaginationControls from '../components/ui/PaginationControls'
 import { getCuisineIcon } from '../lib/cuisineIcons'
-import type { MenuItem as MenuItemType, ReviewWithAuthor } from '@diatable/core'
+import type { MenuItem as MenuItemType } from '@diatable/core'
+import type { ReviewWithDate } from '../hooks/useAvis'
 import {
   ArrowLeft, MapPin, Clock, CreditCard,
   MessageCircle, ShieldCheck, Star, Facebook, Instagram, Utensils,
@@ -108,7 +109,7 @@ function MenuItem({ item, onAddToCart, restaurantClosed, onImageClick }: MenuIte
   )
 }
 
-function ReviewCard({ review }: { review: ReviewWithAuthor }) {
+function ReviewCard({ review }: { review: ReviewWithDate }) {
   return (
     <div className="rounded-xl p-5 shadow-sm" style={{ backgroundColor: '#f8f8f8', border: '1px solid rgba(80,70,64,0.07)' }}>
       <div className="flex items-center gap-3 mb-3">

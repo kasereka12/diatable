@@ -585,11 +585,13 @@ export interface RestaurantWithPlan extends Restaurant {
   plan: 'free' | 'pro' | 'premium'
 }
 
-/** Review enriched with computed display fields */
+/**
+ * Review enriched with computed display fields. Dates are not formatted here:
+ * created_at is the raw ISO timestamp, formatted by each app.
+ */
 export interface ReviewWithAuthor extends Review {
   initials: string
   name: string
-  date: string
   profiles?: { full_name: string | null } | null
 }
 
