@@ -1,33 +1,30 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, View } from 'react-native'
-import { useFocusEffect } from 'expo-router'
-import { setStatusBarStyle } from 'expo-status-bar'
+import { SafeAreaView } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
 import type { RestaurantWithPlan } from '@diatable/core'
-import { EmptyState, ErrorState, FeaturedSkeleton, ListCardSkeleton, LoadMoreError, StaleBanner } from '@/features/home/FeedStates'
-import { CuisineChips, TypeSegment } from '@/features/home/Filters'
-import { HomeHeader } from '@/features/home/HomeHeader'
-import { FEATURED_CARD_WIDTH, RestaurantCard } from '@/features/home/RestaurantCard'
-import { useRestaurantFeed, type TypeFilter } from '@/features/home/useRestaurantFeed'
+import { CartBar } from '@/cart/CartBar'
+import { CuisineBubbles, type BubbleSelection } from '@/features/home/CuisineBubbles'
+import { EmptyState, ErrorState, ListCardSkeleton, LoadMoreError, StaleBanner, TopSkeleton } from '@/features/home/FeedStates'
+import { HomeTop } from '@/features/home/HomeTop'
+import { useRestaurantFeed } from '@/features/home/useRestaurantFeed'
+import { POPULAR_CARD_WIDTH, RestaurantCard } from '@/features/restaurants/RestaurantCard'
 import { useOnline } from '@/lib/useOnline'
 import { colors, layout, space } from '@/theme'
-import { Rule } from '@/ui/Screen'
 import { useDelayedFlag } from '@/ui/Skeleton'
 import { Text } from '@/ui/Text'
 
 const SEARCH_DEBOUNCE_MS = 300
 
 /**
- * Home (docs/mobile-design-direction.md §5). The only screen with data at
- * this step: public restaurant listings through core's
- * fetchRestaurantListings, no account needed.
+ * Home (Net direction). Public restaurant listings through core's
+ * fetchRestaurantListings, no account needed. Every card opens its table.
  */
 export default function HomeScreen() {
   const { t } = useTranslation()
   const online = useOnline()
 
-  const [type, setType] = useState<TypeFilter>('all')
-  const [cuisine, setCuisine] = useState<string | null>(null)
+  const [selection, setSelection] = useState<BubbleSelection>({ type: 'all', cuisine: null })
   const [searchInput, setSearchInput] = useState('')
   const [search, setSearch] = useState('')
 
@@ -37,64 +34,50 @@ export default function HomeScreen() {
     return () => clearTimeout(id)
   }, [searchInput])
 
-  const feed = useRestaurantFeed({ type, cuisine, search })
+  const feed = useRestaurantFeed({ type: selection.type, cuisine: selection.cuisine, search })
   const showSkeleton = useDelayedFlag(feed.isPending)
-
-  // Wood header under the status bar: light status text while Home is focused.
-  useFocusEffect(
-    useCallback(() => {
-      setStatusBarStyle('light')
-      return () => setStatusBarStyle('dark')
-    }, []),
-  )
+  const showTop = !search.trim()
 
   const clearFilters = () => {
-    setCuisine(null)
+    setSelection({ type: 'all', cuisine: null })
     setSearchInput('')
     setSearch('')
   }
 
   const header = (
     <View style={styles.header}>
-      <HomeHeader search={searchInput} onSearchChange={setSearchInput} />
-      <View style={styles.filters}>
-        <TypeSegment value={type} onChange={v => { setType(v); setCuisine(null) }} />
-        <CuisineChips options={feed.cuisines} value={cuisine} onChange={setCuisine} />
-      </View>
-
+      <HomeTop search={searchInput} onSearchChange={setSearchInput} />
       {feed.isStale && <StaleBanner />}
 
-      {showSkeleton && !feed.isFiltered && (
-        <View style={styles.section}>
-          <SectionTitle title={t('mobile.home.featured')} />
-          <FeaturedSkeleton />
-        </View>
-      )}
+      {showTop && showSkeleton && feed.cuisines.length === 0 ? (
+        <TopSkeleton />
+      ) : showTop ? (
+        <>
+          <CuisineBubbles options={feed.cuisines} value={selection} onChange={setSelection} />
+          {feed.featured.length > 0 && (
+            <View style={styles.section}>
+              <SectionTitle title={t('mobile.home.popular')} />
+              <FlatList
+                horizontal
+                data={feed.featured}
+                keyExtractor={r => r.id}
+                renderItem={({ item }) => <RestaurantCard restaurant={item} variant="popular" />}
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.rail}
+                snapToInterval={POPULAR_CARD_WIDTH + space[3]}
+                decelerationRate="fast"
+              />
+            </View>
+          )}
+        </>
+      ) : null}
 
-      {feed.featured.length > 0 && (
-        <View style={styles.section}>
-          <SectionTitle title={t('mobile.home.featured')} />
-          <FlatList
-            horizontal
-            data={feed.featured}
-            keyExtractor={r => r.id}
-            renderItem={({ item }) => <RestaurantCard restaurant={item} variant="featured" />}
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.rail}
-            snapToInterval={FEATURED_CARD_WIDTH + space[4]}
-            decelerationRate="fast"
-          />
-        </View>
-      )}
-
-      {!feed.isError && (feed.items.length > 0 || showSkeleton) && (
-        <SectionTitle title={t('mobile.home.all_tables')} />
-      )}
+      {!feed.isError && (feed.items.length > 0 || showSkeleton) && <SectionTitle title={t('mobile.home.all_tables')} />}
     </View>
   )
 
   return (
-    <View style={styles.screen}>
+    <SafeAreaView edges={['top']} style={styles.screen}>
       <FlatList<RestaurantWithPlan>
         data={feed.items}
         keyExtractor={r => r.id}
@@ -103,14 +86,12 @@ export default function HomeScreen() {
             <RestaurantCard restaurant={item} />
           </View>
         )}
-        ItemSeparatorComponent={Separator}
         ListHeaderComponent={header}
         ListEmptyComponent={
           feed.isPending ? (
             showSkeleton ? (
               <View>
                 <ListCardSkeleton />
-                <Separator />
                 <ListCardSkeleton />
               </View>
             ) : undefined
@@ -122,7 +103,7 @@ export default function HomeScreen() {
         }
         ListFooterComponent={
           feed.isFetchingNextPage ? (
-            <ActivityIndicator color={colors.terracotta} style={styles.footerSpinner} />
+            <ActivityIndicator color={colors.accent} style={styles.footerSpinner} />
           ) : feed.nextPageError ? (
             <LoadMoreError onRetry={feed.fetchNextPage} />
           ) : undefined
@@ -130,19 +111,14 @@ export default function HomeScreen() {
         onEndReached={feed.fetchNextPage}
         onEndReachedThreshold={0.6}
         refreshControl={
-          <RefreshControl
-            refreshing={feed.isRefetching}
-            onRefresh={() => void feed.refetch()}
-            tintColor={colors.onDark}
-            colors={[colors.terracotta]}
-            progressBackgroundColor={colors.paperRaised}
-          />
+          <RefreshControl refreshing={feed.isRefetching} onRefresh={() => void feed.refetch()} tintColor={colors.accent} colors={[colors.accent]} />
         }
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
         contentContainerStyle={styles.content}
       />
-    </View>
+      <CartBar bottom={space[3]} />
+    </SafeAreaView>
   )
 }
 
@@ -154,25 +130,14 @@ function SectionTitle({ title }: { title: string }) {
   )
 }
 
-/** Hairline between tables, like the lines of a menu (§3.3: 24 pt, rule at half opacity). */
-function Separator() {
-  return (
-    <View style={styles.separator}>
-      <View style={styles.separatorLine}><Rule /></View>
-    </View>
-  )
-}
-
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.paper },
-  content: { paddingBottom: space[10] },
-  header: { gap: space[6], paddingBottom: space[4] },
-  filters: { gap: space[4] },
-  section: { gap: space[4] },
+  screen: { flex: 1, backgroundColor: colors.background },
+  // Room at the bottom so the floating cart never hides the last card.
+  content: { paddingTop: space[3], paddingBottom: 96 },
+  header: { gap: space[5], paddingBottom: space[3] },
+  section: { gap: space[3] },
   sectionTitle: { paddingHorizontal: layout.gutter },
-  rail: { paddingHorizontal: layout.gutter, gap: space[4] },
-  item: { paddingHorizontal: layout.gutter },
-  separator: { paddingVertical: space[3], paddingHorizontal: layout.gutter },
-  separatorLine: { opacity: 0.5 },
+  rail: { paddingHorizontal: layout.gutter, gap: space[3] },
+  item: { paddingHorizontal: layout.gutter, marginBottom: space[6] },
   footerSpinner: { paddingVertical: space[6] },
 })

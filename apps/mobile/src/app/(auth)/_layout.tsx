@@ -6,5 +6,5 @@ import { colors } from '@/theme'
 export default function AuthLayout() {
   const { session } = useSession()
   if (session) return <Redirect href="/" />
-  return <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.paper } }} />
+  return <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }} />
 }

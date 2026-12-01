@@ -16,7 +16,7 @@ export default function ClientLayout() {
   const { t } = useTranslation()
   const { role, roleLoading, profile } = useSession()
 
-  if (roleLoading) return <View style={{ flex: 1, backgroundColor: colors.paper }} />
+  if (roleLoading) return <View style={{ flex: 1, backgroundColor: colors.background }} />
   if (role === 'driver') return <Redirect href="/courses" />
   if (profile && !profile.full_name?.trim()) return <Redirect href="/bienvenue" />
 

@@ -17,7 +17,7 @@ export default function DriverLayout() {
   const { session, role, roleLoading } = useSession()
 
   if (!session) return <Redirect href="/connexion" />
-  if (roleLoading) return <View style={{ flex: 1, backgroundColor: colors.paper }} />
+  if (roleLoading) return <View style={{ flex: 1, backgroundColor: colors.background }} />
   if (role !== 'driver') return <Redirect href="/" />
 
   return (

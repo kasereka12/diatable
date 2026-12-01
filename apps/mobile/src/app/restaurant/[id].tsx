@@ -1,0 +1,271 @@
+import { useCallback, useRef, useState, type ComponentRef } from 'react'
+import { Animated, Pressable, RefreshControl, ScrollView, StyleSheet, View, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native'
+import { LinearGradient } from 'expo-linear-gradient'
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
+import { setStatusBarStyle } from 'expo-status-bar'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { useTranslation } from 'react-i18next'
+import { getEffectivelyOpen, type MenuItem } from '@diatable/core'
+import { CartBar } from '@/cart/CartBar'
+import { useCart } from '@/cart/CartProvider'
+import { deliveryWindow, formatRating, originLabel } from '@/features/home/format'
+import { CategoryTabs } from '@/features/restaurants/CategoryTabs'
+import { MenuItemRow } from '@/features/restaurants/MenuItemRow'
+import { RestaurantPhoto } from '@/features/restaurants/RestaurantPhoto'
+import { useRestaurant } from '@/features/restaurants/useRestaurant'
+import { colors, layout, radii, shadowSoft, space } from '@/theme'
+import { Button } from '@/ui/Button'
+import { Icon } from '@/ui/Icon'
+import { ArrowLeft, Info, Star } from '@/ui/icons'
+import { Segmented } from '@/ui/Segmented'
+import { SkeletonBlock, useSkeletonPulse } from '@/ui/Skeleton'
+import { Text } from '@/ui/Text'
+
+const HERO_HEIGHT = 250
+
+/**
+ * A table's page (Net): full-bleed photo, white sheet with name, rating,
+ * delivery window and the delivery/pickup switch, then the menu by category.
+ * Scrolling past the photo brings a compact bar (back, name, category tabs);
+ * tabs jump to their section and follow the scroll. "+" adds to the cart.
+ */
+export default function RestaurantScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>()
+  const { t, i18n } = useTranslation()
+  const insets = useSafeAreaInsets()
+  const cart = useCart()
+  const { restaurant: r, sections, isMenuPending, isError, refetch, isRefetching } = useRestaurant(id)
+
+  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null)
+  const [scrollY] = useState(() => new Animated.Value(0))
+  // Section offsets in the scroll content, from onLayout.
+  const [sectionYs, setSectionYs] = useState<number[]>([])
+  const [active, setActive] = useState(0)
+  const [compact, setCompact] = useState(false)
+  const barHeight = insets.top + 52 + 46 // safe area + title row + tabs
+
+  // Photo under the status bar: light status text until the compact bar shows.
+  useFocusEffect(useCallback(() => {
+    setStatusBarStyle(compact ? 'dark' : 'light')
+    return () => setStatusBarStyle('dark')
+  }, [compact]))
+
+  const threshold = HERO_HEIGHT - insets.top - 40
+  const onScroll = Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], {
+    useNativeDriver: true,
+    listener: (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+      const y = e.nativeEvent.contentOffset.y
+      const isCompact = y > threshold
+      if (isCompact !== compact) setCompact(isCompact)
+      let current = 0
+      sectionYs.forEach((sy, i) => { if (sy - barHeight - 8 <= y) current = i })
+      if (current !== active) setActive(current)
+    },
+  })
+
+  const jumpTo = (index: number) => {
+    const y = sectionYs[index]
+    if (y != null) scrollRef.current?.scrollTo({ y: Math.max(0, y - barHeight + 1), animated: true })
+    setActive(index)
+  }
+
+  const closed = r ? getEffectivelyOpen(r) === false : false
+  const restaurantId = id
+  const onAdd = useCallback(
+    (item: MenuItem) => { if (r) cart.add({ id: restaurantId, name: r.name.trim() }, { menuItemId: item.id, name: item.name, price: item.price }) },
+    [cart, r, restaurantId],
+  )
+
+  const barOpacity = scrollY.interpolate({ inputRange: [threshold - 30, threshold], outputRange: [0, 1], extrapolate: 'clamp' })
+  const heroTranslate = scrollY.interpolate({ inputRange: [-200, 0, HERO_HEIGHT], outputRange: [-100, 0, HERO_HEIGHT * 0.4], extrapolate: 'clamp' })
+  const heroScale = scrollY.interpolate({ inputRange: [-200, 0], outputRange: [1.6, 1], extrapolateRight: 'clamp' })
+
+  if (isError) {
+    return (
+      <View style={[styles.screen, styles.center, { paddingTop: insets.top }]}>
+        <Text variant="title" align="center">{t('mobile.restaurant.error_title')}</Text>
+        <Button block={false} label={t('mobile.home.retry')} onPress={() => void refetch()} />
+        <Button variant="quiet" block={false} label={t('mobile.restaurant.back')} onPress={() => router.back()} />
+      </View>
+    )
+  }
+
+  const { min, max } = deliveryWindow(r?.prep_time_min)
+  const hasRating = !!r && r.reviews > 0 && r.rating != null
+  const titles = sections.map(s => s.title)
+
+  return (
+    <View style={styles.screen}>
+      <Animated.ScrollView
+        ref={scrollRef}
+        onScroll={onScroll}
+        scrollEventThrottle={16}
+        contentContainerStyle={styles.content}
+        refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={() => void refetch()} tintColor={colors.onAccent} progressViewOffset={insets.top} />}
+      >
+        {/* Photo, slight parallax and stretch on pull */}
+        <Animated.View style={[styles.hero, { transform: [{ translateY: heroTranslate }, { scale: heroScale }] }]}>
+          {r ? (
+            <RestaurantPhoto uri={r.image_url} name={r.name} style={styles.heroPhoto} initialSize={72} />
+          ) : (
+            <View style={[styles.heroPhoto, { backgroundColor: colors.surface }]} />
+          )}
+          <LinearGradient colors={['rgba(0,0,0,0.45)', 'transparent']} style={[styles.topShade, { height: insets.top + 70 }]} />
+        </Animated.View>
+
+        {/* White sheet over the photo */}
+        <View style={styles.sheet}>
+          {r ? (
+            <>
+              <Text variant="display" accessibilityRole="header">{r.name.trim()}</Text>
+              <View style={styles.metaRow}>
+                {hasRating ? (
+                  <>
+                    <Icon icon={Star} size={14} color="star" fill="star" />
+                    <Text variant="meta" tabular>{formatRating(r.rating as number, i18n.language)}</Text>
+                    <Text variant="meta" color="inkMuted">({t('mobile.restaurant.reviews', { count: r.reviews })})</Text>
+                  </>
+                ) : (
+                  <Text variant="meta" color="accent">{t('mobile.home.new')}</Text>
+                )}
+                <Text variant="meta" color="inkMuted">·</Text>
+                <Text variant="meta" color="inkMuted" tabular>{t('mobile.restaurant.minutes', { min, max })}</Text>
+              </View>
+              <Text variant="meta" color="inkMuted">{originLabel(r)}{r.type === 'homecook' ? ` · ${t('mobile.home.badge_homecook')}` : ''}</Text>
+              {closed && (
+                <View style={styles.closed}>
+                  <Icon icon={Info} size="sm" color="inkSecondary" />
+                  <Text variant="meta" color="inkSecondary" style={styles.flex}>{t('mobile.restaurant.closed_banner')}</Text>
+                </View>
+              )}
+              <View style={styles.segment}>
+                <Segmented
+                  options={[{ value: 'delivery', label: t('mobile.restaurant.delivery') }, { value: 'pickup', label: t('mobile.restaurant.pickup') }]}
+                  value={cart.model.deliveryMode}
+                  onChange={cart.setDeliveryMode}
+                />
+              </View>
+            </>
+          ) : (
+            <HeaderSkeleton />
+          )}
+        </View>
+
+        {/* Menu */}
+        {titles.length > 1 && <CategoryTabs titles={titles} active={active} onSelect={jumpTo} />}
+        {isMenuPending ? (
+          <MenuSkeleton />
+        ) : sections.length === 0 ? (
+          <Text variant="body" color="inkMuted" style={styles.noMenu}>{t('mobile.restaurant.no_menu')}</Text>
+        ) : (
+          sections.map((s, i) => (
+            <View
+              key={s.title}
+              style={styles.section}
+              onLayout={(e: LayoutChangeEvent) => { const y = e.nativeEvent.layout.y; setSectionYs(prev => (prev[i] === y ? prev : Object.assign([...prev], { [i]: y }))) }}
+            >
+              <Text variant="title" accessibilityRole="header" style={styles.sectionTitle}>{s.title}</Text>
+              {s.items.map(item => (
+                <MenuItemRow key={item.id} item={item} quantity={cart.quantityOf(item.id)} disabled={closed} onAdd={onAdd} />
+              ))}
+            </View>
+          ))
+        )}
+      </Animated.ScrollView>
+
+      {/* Back button over the photo */}
+      <Pressable
+        onPress={() => router.back()}
+        accessibilityRole="button"
+        accessibilityLabel={t('mobile.restaurant.back')}
+        hitSlop={8}
+        style={[styles.roundBack, { top: insets.top + 8 }]}
+      >
+        <Icon icon={ArrowLeft} size="md" color="ink" />
+      </Pressable>
+
+      {/* Compact bar once the photo is scrolled away */}
+      <Animated.View pointerEvents={compact ? 'auto' : 'none'} style={[styles.compact, { paddingTop: insets.top, opacity: barOpacity }]}>
+        <View style={styles.compactRow}>
+          <Pressable onPress={() => router.back()} accessibilityRole="button" accessibilityLabel={t('mobile.restaurant.back')} hitSlop={10} style={styles.compactBack}>
+            <Icon icon={ArrowLeft} size="md" color="ink" />
+          </Pressable>
+          <Text variant="name" numberOfLines={1} style={styles.flex}>{r?.name.trim()}</Text>
+        </View>
+        {titles.length > 1 && <CategoryTabs titles={titles} active={active} onSelect={jumpTo} />}
+      </Animated.View>
+
+      <CartBar bottom={insets.bottom + space[3]} />
+    </View>
+  )
+}
+
+function HeaderSkeleton() {
+  const opacity = useSkeletonPulse()
+  return (
+    <View style={{ gap: space[3] }}>
+      <SkeletonBlock width="60%" height={28} opacity={opacity} />
+      <SkeletonBlock width="45%" height={14} opacity={opacity} />
+      <SkeletonBlock height={40} radius={radii.pill} opacity={opacity} />
+    </View>
+  )
+}
+
+function MenuSkeleton() {
+  const opacity = useSkeletonPulse()
+  return (
+    <View style={{ paddingHorizontal: layout.gutter, paddingTop: space[5], gap: space[5] }}>
+      {[0, 1, 2].map(i => (
+        <View key={i} style={{ flexDirection: 'row', gap: space[3] }}>
+          <View style={{ flex: 1, gap: space[2] }}>
+            <SkeletonBlock width="60%" height={16} opacity={opacity} />
+            <SkeletonBlock width="90%" height={12} opacity={opacity} />
+            <SkeletonBlock width="30%" height={14} opacity={opacity} />
+          </View>
+          <SkeletonBlock width={92} height={92} radius={radii.md} opacity={opacity} />
+        </View>
+      ))}
+    </View>
+  )
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: colors.background },
+  center: { alignItems: 'center', justifyContent: 'center', gap: space[3], paddingHorizontal: space[8] },
+  // Room at the bottom so the floating cart never hides the last dish.
+  content: { paddingBottom: 120 },
+  hero: { height: HERO_HEIGHT },
+  heroPhoto: { width: '100%', height: '100%', borderRadius: 0 },
+  topShade: { position: 'absolute', top: 0, left: 0, right: 0 },
+  sheet: {
+    marginTop: -radii.sheet,
+    borderTopLeftRadius: radii.sheet,
+    borderTopRightRadius: radii.sheet,
+    backgroundColor: colors.background,
+    paddingHorizontal: layout.gutter,
+    paddingTop: space[5],
+    paddingBottom: space[2],
+    gap: space[1],
+  },
+  metaRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: space[1] },
+  closed: { flexDirection: 'row', alignItems: 'center', gap: space[2], backgroundColor: colors.surface, borderRadius: radii.md, padding: space[3], marginTop: space[3] },
+  segment: { marginTop: space[4] },
+  section: { paddingHorizontal: layout.gutter },
+  sectionTitle: { marginTop: space[5], marginBottom: space[1] },
+  noMenu: { paddingHorizontal: layout.gutter, paddingTop: space[6] },
+  flex: { flex: 1 },
+  roundBack: {
+    position: 'absolute',
+    left: layout.gutter,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: colors.background,
+    alignItems: 'center',
+    justifyContent: 'center',
+    ...shadowSoft,
+  },
+  compact: { position: 'absolute', top: 0, left: 0, right: 0, backgroundColor: colors.background },
+  compactRow: { flexDirection: 'row', alignItems: 'center', gap: space[2], height: 52, paddingHorizontal: layout.gutter - 4 },
+  compactBack: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
+})

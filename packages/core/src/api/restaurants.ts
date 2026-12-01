@@ -60,6 +60,21 @@ export async function fetchRestaurantListings(
   return { data: (data || []) as unknown as RestaurantWithPlan[], count: count ?? 0 }
 }
 
+/**
+ * One restaurant as the listings show it (rating and review count computed by
+ * the view, current plan). Use it for headers: restaurants' own rating/reviews
+ * columns are legacy and stay empty.
+ */
+export async function fetchRestaurantListing(client: DiaTableClient, id: string): Promise<RestaurantWithPlan | null> {
+  const { data, error } = await client
+    .from('restaurant_listings')
+    .select('*')
+    .eq('id', id)
+    .maybeSingle()
+  if (error) throw error
+  return (data as unknown as RestaurantWithPlan | null) ?? null
+}
+
 // ─── Vendeurs (all active restaurants, plan + stats merged client-side) ──────
 
 type SubRow = { vendor_id: string | null; plan: string }

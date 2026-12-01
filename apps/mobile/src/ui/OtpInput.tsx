@@ -63,12 +63,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderRadius: radii.sm,
     borderWidth: 1,
-    borderColor: colors.rule,
-    backgroundColor: colors.paperRaised,
+    borderColor: colors.line,
+    backgroundColor: colors.surface,
   },
   boxActive: { borderColor: colors.ink, borderWidth: 1.5 },
   boxInvalid: { borderColor: colors.danger },
-  digit: { fontFamily: fonts.sansSemiBold, fontSize: 24, lineHeight: 30, color: colors.ink },
+  digit: { fontFamily: fonts.bold, fontSize: 24, lineHeight: 30, color: colors.ink },
   // Kept in the layout (not display:none) so it stays focusable and autofillable.
   hidden: { position: 'absolute', width: 1, height: 1, opacity: 0 },
 })

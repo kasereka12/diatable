@@ -1,0 +1,93 @@
+import { useState } from 'react'
+import { Pressable, StyleSheet, TextInput, View } from 'react-native'
+import { router } from 'expo-router'
+import { useTranslation } from 'react-i18next'
+import { useSession } from '@/auth/SessionProvider'
+import { colors, fonts, layout, MAX_FONT_SCALE, radii, space, typeScale } from '@/theme'
+import { Icon } from '@/ui/Icon'
+import { CircleUserRound, MapPin, Search, X } from '@/ui/icons'
+import { Text } from '@/ui/Text'
+
+/**
+ * Top of Home (Net): delivery scope on the left, account on the right, then
+ * the search field. The scope is a plain label until address selection
+ * exists (no chevron: it does not open anything yet).
+ */
+export function HomeTop({ search, onSearchChange }: { search: string; onSearchChange: (v: string) => void }) {
+  const { t } = useTranslation()
+  const { profile, session } = useSession()
+  const [focused, setFocused] = useState(false)
+  const initial = profile?.full_name?.trim().charAt(0).toUpperCase()
+
+  return (
+    <View style={styles.wrap}>
+      <View style={styles.row}>
+        <View style={styles.place}>
+          <Text variant="caption" color="inkMuted">{t('mobile.home.deliver_to')}</Text>
+          <View style={styles.placeLine}>
+            <Icon icon={MapPin} size="sm" color="accent" />
+            <Text variant="name">{t('mobile.home.any_city')}</Text>
+          </View>
+        </View>
+        <Pressable
+          onPress={() => router.push('/profil')}
+          accessibilityRole="button"
+          accessibilityLabel={t('mobile.tabs.profile')}
+          hitSlop={8}
+          style={[styles.avatar, session && initial ? styles.avatarFilled : null]}
+        >
+          {session && initial ? (
+            <Text variant="bodyStrong" color="onAccent">{initial}</Text>
+          ) : (
+            <Icon icon={CircleUserRound} size="md" color="ink" />
+          )}
+        </Pressable>
+      </View>
+
+      <View style={[styles.search, focused && styles.searchFocused]}>
+        <Icon icon={Search} size="md" color="inkMuted" />
+        <TextInput
+          value={search}
+          onChangeText={onSearchChange}
+          placeholder={t('mobile.home.search_placeholder')}
+          placeholderTextColor={colors.inkMuted}
+          selectionColor={colors.accent}
+          maxFontSizeMultiplier={MAX_FONT_SCALE}
+          returnKeyType="search"
+          autoCorrect={false}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
+          accessibilityLabel={t('mobile.home.search_placeholder')}
+          style={styles.input}
+        />
+        {search.length > 0 && (
+          <Pressable onPress={() => onSearchChange('')} hitSlop={12} accessibilityRole="button" accessibilityLabel={t('mobile.home.clear_search')}>
+            <Icon icon={X} size="md" color="inkSecondary" />
+          </Pressable>
+        )}
+      </View>
+    </View>
+  )
+}
+
+const styles = StyleSheet.create({
+  wrap: { paddingHorizontal: layout.gutter, gap: space[4] },
+  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  place: { gap: 2 },
+  placeLine: { flexDirection: 'row', alignItems: 'center', gap: space[1] },
+  avatar: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
+  avatarFilled: { backgroundColor: colors.ink },
+  search: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space[2],
+    minHeight: 48,
+    paddingHorizontal: space[4],
+    borderRadius: radii.md,
+    backgroundColor: colors.surface,
+    borderWidth: 1.5,
+    borderColor: 'transparent',
+  },
+  searchFocused: { borderColor: colors.ink, backgroundColor: colors.background },
+  input: { ...typeScale.bodyLg, fontFamily: fonts.semibold, flex: 1, color: colors.ink, paddingVertical: space[3] },
+})

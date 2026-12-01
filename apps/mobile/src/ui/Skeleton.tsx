@@ -4,7 +4,7 @@ import { colors, motion, radii } from '@/theme'
 import { useReducedMotion } from './motion'
 
 /**
- * Calm opacity pulse on recessed paper (§3.8): no shimmer sweep. Static when
+ * Calm opacity pulse on recessed background (§3.8): no shimmer sweep. Static when
  * reduced motion is on.
  */
 export function useSkeletonPulse() {
@@ -42,7 +42,7 @@ export interface SkeletonBlockProps {
 export function SkeletonBlock({ width = '100%', height, radius = radii.xs, opacity, style }: SkeletonBlockProps) {
   return (
     <Animated.View
-      style={[{ width, height, borderRadius: radius, backgroundColor: colors.paperSunken, opacity }, style]}
+      style={[{ width, height, borderRadius: radius, backgroundColor: colors.surface, opacity }, style]}
     />
   )
 }
