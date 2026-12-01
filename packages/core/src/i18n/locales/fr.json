@@ -1041,7 +1041,6 @@
       "summary": "Récapitulatif",
       "subtotal": "Sous-total",
       "delivery_fee": "Livraison",
-      "fee_pending": "à calculer",
       "total": "Total",
       "fee_note": "Le montant final est confirmé à la validation.",
       "eta": "Environ {{min}} min",
@@ -1064,7 +1063,9 @@
       "retry_payment": "Réessayer le paiement",
       "see_orders": "Voir mes commandes",
       "success_title": "Commande envoyée",
-      "success_body": "{{name}} a reçu votre commande. Suivez-la dans l’onglet Commandes."
+      "success_body": "{{name}} a reçu votre commande. Suivez-la dans l’onglet Commandes.",
+      "fee_from": "à partir de {{fee}} MAD",
+      "searching": "Recherche de l’adresse…"
     }
   }
 }

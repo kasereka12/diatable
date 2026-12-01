@@ -90,6 +90,14 @@ export default function CheckoutScreen() {
     cart.clear()
   }
 
+  /** User message; in development the server's answer is appended to help diagnose. */
+  const messageFor = (e: unknown) => {
+    const key = e instanceof CheckoutError ? e.messageKey : 'err_generic'
+    const detail = e instanceof CheckoutError ? e.detail : e instanceof Error ? e.message : undefined
+    return t(`mobile.checkout.${key}`) + (__DEV__ && detail ? `
+(${detail})` : '')
+  }
+
   async function pay(order: Order) {
     setStage({ kind: 'paying', order })
     try {
@@ -99,7 +107,7 @@ export default function CheckoutScreen() {
       if (paid) await finish()
       else setStage({ kind: 'not_paid', order })
     } catch (e) {
-      setError(t(`mobile.checkout.${e instanceof CheckoutError ? e.messageKey : 'err_generic'}`))
+      setError(messageFor(e))
       setStage({ kind: 'not_paid', order })
     }
   }
@@ -133,7 +141,7 @@ export default function CheckoutScreen() {
       else await finish()
     } catch (e) {
       if (e instanceof CheckoutError && e.messageKey === 'sign_in_needed') router.push('/connexion')
-      setError(t(`mobile.checkout.${e instanceof CheckoutError ? e.messageKey : 'err_generic'}`))
+      setError(messageFor(e))
     } finally {
       setBusy(false)
     }
@@ -204,6 +212,9 @@ export default function CheckoutScreen() {
                   <Text variant="meta" color="success">{t('mobile.checkout.located', { distance: estimate.distanceKm.toFixed(1) })}</Text>
                 </View>
               )}
+              {delivery.searching && !delivery.address.coords && (
+                <Text variant="meta" color="inkMuted">{t('mobile.checkout.searching')}</Text>
+              )}
               {outside && <Text variant="meta" color="danger">{t('mobile.checkout.outside_zone', { city: DEFAULT_CITY })}</Text>}
               <TextField
                 label={t('mobile.checkout.notes_label')}
@@ -244,7 +255,7 @@ export default function CheckoutScreen() {
             <Row label={t('mobile.checkout.subtotal')} value={`${subtotal} MAD`} />
             <Row
               label={t('mobile.checkout.delivery_fee')}
-              value={isPickup ? '0 MAD' : fee != null ? `${fee} MAD` : t('mobile.checkout.fee_pending')}
+              value={isPickup ? '0 MAD' : fee != null ? `${fee} MAD` : t('mobile.checkout.fee_from', { fee: pricing.data?.baseFee ?? 8 })}
               muted={!isPickup && fee == null}
             />
             {estimate && r && (

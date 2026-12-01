@@ -1041,7 +1041,6 @@
       "summary": "Summary",
       "subtotal": "Subtotal",
       "delivery_fee": "Delivery",
-      "fee_pending": "to be calculated",
       "total": "Total",
       "fee_note": "The final amount is confirmed when you order.",
       "eta": "About {{min}} min",
@@ -1064,7 +1063,9 @@
       "retry_payment": "Retry payment",
       "see_orders": "See my orders",
       "success_title": "Order sent",
-      "success_body": "{{name}} received your order. Follow it in the Orders tab."
+      "success_body": "{{name}} received your order. Follow it in the Orders tab.",
+      "fee_from": "from {{fee}} MAD",
+      "searching": "Finding the address…"
     }
   }
 }
