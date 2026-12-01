@@ -50,11 +50,15 @@ export default function About() {
       {/* Story */}
       <section className="py-20" style={{ backgroundColor: '#eae5d9' }}>
         <div className="max-w-2xl mx-auto px-6 text-center" data-reveal>
-          <p className="section-label">{t('about_page.mission_label')}</p>
-          <h2 className="font-serif text-3xl font-bold mb-5" style={{ color: '#1f1f1f' }}>
+          <h2 className="section-title">
             {t('about_page.mission_title_before')}{' '}
-            <em style={{ color: '#c5611a', fontStyle: 'italic' }}>{t('about_page.mission_title_em')}</em>
+            <em>{t('about_page.mission_title_em')}</em>
           </h2>
+          <div className="flex items-center justify-center gap-3 mt-5 mb-8">
+            <span className="h-px w-10" style={{ backgroundColor: '#a04d12' }} aria-hidden="true" />
+            <span className="section-label">{t('about_page.mission_label')}</span>
+            <span className="h-px w-10" style={{ backgroundColor: '#a04d12' }} aria-hidden="true" />
+          </div>
           <p className="leading-relaxed mb-4" style={{ color: 'rgba(31,31,31,0.70)' }}>
             {t('about_page.mission_p1')}
           </p>

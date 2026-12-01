@@ -17,6 +17,7 @@ export * from './api/edge'
 
 // Data loaders (client injected) + React Query keys
 export * from './api/restaurants'
+export * from './api/profiles'
 export * from './api/queryKeys'
 
 // Cart (pure reducer + totals)
@@ -24,3 +25,6 @@ export * from './cart/cart'
 
 // Translations (fr / en resources for i18next)
 export * from './i18n'
+
+// Design tokens (raw values: colours, fonts, radii)
+export * from './tokens'

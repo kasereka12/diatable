@@ -154,14 +154,15 @@ export default function Galerie() {
         <PageHero variant="tall" icon={ImageIcon} eyebrow="Galerie mondiale"
           title={<>Les Plats du <em style={{ color: '#f4a828', fontStyle: 'italic' }}>Monde</em></>}
           subtitle={`${loading ? '…' : `${dishes.length} plats emblématiques`} disponibles ici au Maroc.`}>
-          <div className="relative max-w-sm mx-auto">
-            <Search size={17} className="absolute left-4 top-1/2 -translate-y-1/2 text-white/50" />
+          <div className="relative max-w-sm">
+            <Search size={17} className="absolute left-4 top-1/2 -translate-y-1/2 text-white/70" aria-hidden="true" />
             <input
               value={search}
               onChange={e => setSearch(e.target.value)}
               placeholder="Rechercher un plat ou un pays…"
-              className="w-full bg-white/15 border border-white/20 rounded-2xl pl-11 pr-4 py-3 text-white text-sm
-                         placeholder:text-white/50 focus:outline-none focus:border-white/50 transition-all"
+              aria-label="Rechercher un plat ou un pays"
+              className="w-full bg-white/15 border border-white/25 rounded-2xl pl-11 pr-4 py-3 text-white text-sm
+                         placeholder:text-white/70 focus:outline-none focus:border-white/60 transition-all"
             />
           </div>
         </PageHero>

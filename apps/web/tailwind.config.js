@@ -1,23 +1,15 @@
+import { tailwindColors, fontStacks } from '@diatable/core/tokens'
+
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ['./index.html', './src/**/*.{js,jsx,ts,tsx}'],
   theme: {
     extend: {
-      colors: {
-        dark:         '#12111a',
-        dark2:        '#1c1b2a',
-        dark3:        '#252438',
-        gold:         '#f4a828',
-        'gold-light': '#f9c76a',
-        'gold-dark':  '#c8841a',
-        cream:        '#f9f4ee',
-        cream2:       '#f2ebe0',
-        muted:        '#9b97b3',
-        light:        '#d4cfea',
-      },
+      // Raw values live in @diatable/core (shared with the mobile app).
+      colors: { ...tailwindColors },
       fontFamily: {
-        serif: ['"Playfair Display"', 'Georgia', 'serif'],
-        sans:  ['"DM Sans"', 'system-ui', 'sans-serif'],
+        serif: [...fontStacks.serif],
+        sans:  [...fontStacks.sans],
       },
       backgroundImage: {
         'grad-senegal':    'linear-gradient(135deg,#e8521a 0%,#c8841a 40%,#f4a828 100%)',
