@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native'
-import { colors, MAX_FONT_SCALE, radii, space, typeScale } from '@/theme'
+import { TextInput, View, type TextInputProps } from 'react-native'
+import { makeStyles, MAX_FONT_SCALE, radii, space, typeScale, useColors } from '@/theme'
 import { Text } from './Text'
 
 export interface TextFieldProps extends Omit<TextInputProps, 'style'> {
@@ -9,6 +9,8 @@ export interface TextFieldProps extends Omit<TextInputProps, 'style'> {
 
 /** Label above, grey field without border; an ink outline appears on focus. */
 export function TextField({ label, onFocus, onBlur, ...rest }: TextFieldProps) {
+  const styles = useStyles()
+  const colors = useColors()
   const [focused, setFocused] = useState(false)
   return (
     <View style={styles.wrap}>
@@ -27,7 +29,7 @@ export function TextField({ label, onFocus, onBlur, ...rest }: TextFieldProps) {
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(colors => ({
   wrap: { gap: space[2] },
   input: {
     ...typeScale.bodyLg,
@@ -40,4 +42,4 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
   },
   focused: { borderColor: colors.ink, backgroundColor: colors.background },
-})
+}))

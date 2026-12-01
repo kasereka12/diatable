@@ -12,7 +12,7 @@ export default function SignUpScreen() {
 
   return (
     <AuthForm
-      overline="DiaTable"
+      logo
       title={t('mobile.auth.sign_up_title')}
       intro={t('mobile.auth.sign_up_subtitle')}
       fields={

@@ -5,7 +5,7 @@ import { router } from 'expo-router'
 import { useTranslation } from 'react-i18next'
 import { parseAuthCallback } from '@/auth/parseAuthCallback'
 import { supabase } from '@/lib/supabase'
-import { colors } from '@/theme'
+import { useColors } from '@/theme'
 import { Screen, ScreenTitle } from '@/ui/Screen'
 
 /**
@@ -19,6 +19,7 @@ import { Screen, ScreenTitle } from '@/ui/Screen'
  * redirect URLs, and pass it as redirectTo / emailRedirectTo (step 0).
  */
 export default function AuthCallbackScreen() {
+  const colors = useColors()
   const { t } = useTranslation()
   const url = Linking.useLinkingURL()
 

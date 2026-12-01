@@ -1,7 +1,7 @@
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
+import { Pressable, ScrollView, View } from 'react-native'
 import { Image } from 'expo-image'
 import { useTranslation } from 'react-i18next'
-import { colors, fonts, layout, space } from '@/theme'
+import { makeStyles, fonts, layout, space } from '@/theme'
 import { Icon } from '@/ui/Icon'
 import { ChefHat, LayoutGrid } from '@/ui/icons'
 import { Text } from '@/ui/Text'
@@ -28,6 +28,7 @@ export function CuisineBubbles({
   value: BubbleSelection
   onChange: (v: BubbleSelection) => void
 }) {
+  const styles = useStyles()
   const { t } = useTranslation()
   const items = [
     { key: 'all', label: t('mobile.home.all_filter'), icon: LayoutGrid, image: null, active: value.type === 'all' && !value.cuisine, next: { type: 'all' as const, cuisine: null } },
@@ -66,7 +67,7 @@ export function CuisineBubbles({
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(colors => ({
   row: { paddingHorizontal: layout.gutter - 4, gap: space[2] },
   item: { alignItems: 'center', width: SIZE + 18, gap: 6 },
   ring: { padding: 2, borderRadius: (SIZE + 8) / 2, borderWidth: 2, borderColor: 'transparent' },
@@ -75,4 +76,4 @@ const styles = StyleSheet.create({
   image: { width: SIZE, height: SIZE },
   initial: { fontFamily: fonts.extrabold, fontSize: 22, color: colors.accent },
   labelActive: { fontFamily: fonts.extrabold },
-})
+}))

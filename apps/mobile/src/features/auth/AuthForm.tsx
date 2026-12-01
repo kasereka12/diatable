@@ -11,7 +11,8 @@ import { Screen, ScreenTitle } from '@/ui/Screen'
 import { Text } from '@/ui/Text'
 
 interface AuthFormProps {
-  overline: string
+  /** Show the DiaTable logo above the title. */
+  logo?: boolean
   title: string
   intro: string
   fields: ReactNode
@@ -50,7 +51,7 @@ export function AuthForm(props: AuthFormProps) {
 
   return (
     <Screen edges={['top', 'bottom']}>
-      <ScreenTitle overline={props.overline} title={props.title} intro={props.intro} />
+      <ScreenTitle logo={props.logo} title={props.title} intro={props.intro} />
       <View style={styles.fields}>{props.fields}</View>
       {notice && <InfoRows rows={[{ icon: Info, title: notice }]} />}
       {error && <Text variant="meta" color="danger" accessibilityLiveRegion="polite">{error}</Text>}

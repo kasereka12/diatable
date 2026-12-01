@@ -1,6 +1,6 @@
 import { StyleSheet, View, type ViewStyle } from 'react-native'
 import { Image } from 'expo-image'
-import { colors, fonts, motion, radii } from '@/theme'
+import { makeStyles, fonts, motion, radii } from '@/theme'
 import { Text } from '@/ui/Text'
 
 export interface RestaurantPhotoProps {
@@ -19,6 +19,7 @@ export interface RestaurantPhotoProps {
  * Closed: dark scrim with a "Closed" pill.
  */
 export function RestaurantPhoto({ uri, name, style, closed, closedLabel, initialSize = 40 }: RestaurantPhotoProps) {
+  const styles = useStyles()
   return (
     <View style={[styles.frame, style]}>
       {uri ? (
@@ -49,10 +50,10 @@ export function RestaurantPhoto({ uri, name, style, closed, closedLabel, initial
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(colors => ({
   frame: { overflow: 'hidden', backgroundColor: colors.surface, borderRadius: radii.lg },
   initialWrap: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
   initial: { fontFamily: fonts.extrabold, color: colors.accent },
   scrim: { ...StyleSheet.absoluteFill, backgroundColor: colors.scrim, alignItems: 'center', justifyContent: 'center' },
   closedPill: { paddingHorizontal: 12, paddingVertical: 5, borderRadius: radii.pill, backgroundColor: 'rgba(0,0,0,0.55)' },
-})
+}))

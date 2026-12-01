@@ -5,40 +5,44 @@ import { accountContact } from '@/auth/phone'
 import { useSession } from '@/auth/SessionProvider'
 import { signOut } from '@/auth/signIn'
 import { Button } from '@/ui/Button'
-import { CircleUserRound, Languages, LogIn } from '@/ui/icons'
-import { InfoRows, type InfoRow } from '@/ui/InfoRows'
+import { CircleHelp, CircleUserRound, LogIn, Settings } from '@/ui/icons'
+import { ListDivider, ListRow, ListSection } from '@/ui/ListRow'
 import { Screen, ScreenTitle } from '@/ui/Screen'
 import { Text } from '@/ui/Text'
 
 export default function ProfileScreen() {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
   const { session, profile } = useSession()
-
-  const rows: InfoRow[] = [
-    { icon: Languages, title: t('mobile.profile.language'), body: t(`mobile.profile.language_${i18n.language === 'en' ? 'en' : 'fr'}`) },
-  ]
-  if (session) {
-    rows.unshift({
-      icon: CircleUserRound,
-      title: t('mobile.profile.account'),
-      body: [profile?.full_name, accountContact(session.user)].filter(Boolean).join(' · '),
-    })
-  }
 
   return (
     <Screen>
       <ScreenTitle
-        overline={t('mobile.tabs.profile')}
         title={t('mobile.profile.title')}
         intro={session ? undefined : t('mobile.profile.signed_out_body')}
       />
-      <InfoRows rows={rows} />
+
+      {session && (
+        <ListSection title={t('mobile.profile.account')}>
+          <ListRow
+            icon={CircleUserRound}
+            title={profile?.full_name?.trim() || t('mobile.profile.account')}
+            subtitle={accountContact(session.user) ?? undefined}
+          />
+        </ListSection>
+      )}
+
+      <ListSection>
+        <ListRow icon={Settings} title={t('mobile.profile.settings')} subtitle={t('mobile.profile.settings_hint')} onPress={() => router.push('/parametres')} />
+        <ListDivider afterIcon />
+        <ListRow icon={CircleHelp} title={t('mobile.profile.faq')} subtitle={t('mobile.profile.faq_hint')} onPress={() => router.push('/faq')} />
+      </ListSection>
+
       {session ? (
         <Button variant="secondary" label={t('mobile.profile.sign_out')} onPress={() => void signOut()} />
       ) : (
         <Button label={t('mobile.profile.sign_in_cta')} icon={LogIn} onPress={() => router.push('/connexion')} />
       )}
-      <Text variant="caption" color="inkMuted">
+      <Text variant="caption" color="inkMuted" align="center">
         {t('mobile.profile.version', { version: Constants.expoConfig?.version ?? '—' })}
       </Text>
     </Screen>

@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native'
+import { TextInput, View, type TextInputProps } from 'react-native'
 import { MA_PREFIX } from '@/auth/phone'
-import { colors, MAX_FONT_SCALE, radii, space, typeScale } from '@/theme'
+import { makeStyles, MAX_FONT_SCALE, radii, space, typeScale, useColors } from '@/theme'
 import { Text } from './Text'
 
 export interface PhoneFieldProps extends Omit<TextInputProps, 'style' | 'value' | 'onChangeText'> {
@@ -16,6 +16,8 @@ export interface PhoneFieldProps extends Omit<TextInputProps, 'style' | 'value' 
  * still type 06…, 6… or paste +212… (normalised by toMoroccanE164).
  */
 export function PhoneField({ label, value, onChangeText, invalid, ...rest }: PhoneFieldProps) {
+  const styles = useStyles()
+  const colors = useColors()
   const [focused, setFocused] = useState(false)
   return (
     <View style={styles.wrap}>
@@ -45,7 +47,7 @@ export function PhoneField({ label, value, onChangeText, invalid, ...rest }: Pho
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(colors => ({
   wrap: { gap: space[2] },
   field: {
     flexDirection: 'row',
@@ -67,4 +69,4 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surfacePressed,
   },
   input: { ...typeScale.bodyLg, flex: 1, color: colors.ink, paddingHorizontal: space[4], letterSpacing: 0.5 },
-})
+}))

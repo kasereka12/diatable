@@ -1,8 +1,6 @@
 import { Platform, type ViewStyle } from 'react-native'
-import { colors } from './colors'
-import { fonts, typeScale } from './typography'
-
-export { colors, type ColorRole } from './colors'
+export { lightColors, darkColors, type ColorRole, type Palette } from './colors'
+export { ThemeProvider, useTheme, useColors, makeStyles, type ThemePreference, type Scheme } from './ThemeProvider'
 export { fontAssets, fonts, typeScale, MAX_FONT_SCALE, type TypeVariant } from './typography'
 
 /** 4-pt spacing scale. */
@@ -61,5 +59,3 @@ export const icons = {
   lg: 24,
 } as const
 
-export const theme = { colors, fonts, typeScale, space, layout, radii, shadowSoft, shadowFloat, motion, icons } as const
-export type Theme = typeof theme

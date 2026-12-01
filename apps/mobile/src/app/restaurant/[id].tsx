@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState, type ComponentRef } from 'react'
-import { Animated, Pressable, RefreshControl, ScrollView, StyleSheet, View, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native'
+import { Animated, Pressable, RefreshControl, ScrollView, View, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native'
 import { LinearGradient } from 'expo-linear-gradient'
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
 import { setStatusBarStyle } from 'expo-status-bar'
@@ -13,7 +13,7 @@ import { CategoryTabs } from '@/features/restaurants/CategoryTabs'
 import { MenuItemRow } from '@/features/restaurants/MenuItemRow'
 import { RestaurantPhoto } from '@/features/restaurants/RestaurantPhoto'
 import { useRestaurant } from '@/features/restaurants/useRestaurant'
-import { colors, layout, radii, shadowSoft, space } from '@/theme'
+import { makeStyles, layout, radii, shadowSoft, space, useTheme } from '@/theme'
 import { Button } from '@/ui/Button'
 import { Icon } from '@/ui/Icon'
 import { ArrowLeft, Info, Star } from '@/ui/icons'
@@ -30,6 +30,8 @@ const HERO_HEIGHT = 250
  * tabs jump to their section and follow the scroll. "+" adds to the cart.
  */
 export default function RestaurantScreen() {
+  const styles = useStyles()
+  const { colors, scheme } = useTheme()
   const { id } = useLocalSearchParams<{ id: string }>()
   const { t, i18n } = useTranslation()
   const insets = useSafeAreaInsets()
@@ -46,9 +48,9 @@ export default function RestaurantScreen() {
 
   // Photo under the status bar: light status text until the compact bar shows.
   useFocusEffect(useCallback(() => {
-    setStatusBarStyle(compact ? 'dark' : 'light')
-    return () => setStatusBarStyle('dark')
-  }, [compact]))
+    setStatusBarStyle(compact && scheme === 'light' ? 'dark' : 'light')
+    return () => setStatusBarStyle(scheme === 'dark' ? 'light' : 'dark')
+  }, [compact, scheme]))
 
   const threshold = HERO_HEIGHT - insets.top - 40
   const onScroll = Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], {
@@ -101,7 +103,7 @@ export default function RestaurantScreen() {
         onScroll={onScroll}
         scrollEventThrottle={16}
         contentContainerStyle={styles.content}
-        refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={() => void refetch()} tintColor={colors.onAccent} progressViewOffset={insets.top} />}
+        refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={() => void refetch()} tintColor={colors.onPhoto} progressViewOffset={insets.top} />}
       >
         {/* Photo, slight parallax and stretch on pull */}
         <Animated.View style={[styles.hero, { transform: [{ translateY: heroTranslate }, { scale: heroScale }] }]}>
@@ -229,7 +231,7 @@ function MenuSkeleton() {
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(colors => ({
   screen: { flex: 1, backgroundColor: colors.background },
   center: { alignItems: 'center', justifyContent: 'center', gap: space[3], paddingHorizontal: space[8] },
   // Room at the bottom so the floating cart never hides the last dish.
@@ -268,4 +270,4 @@ const styles = StyleSheet.create({
   compact: { position: 'absolute', top: 0, left: 0, right: 0, backgroundColor: colors.background },
   compactRow: { flexDirection: 'row', alignItems: 'center', gap: space[2], height: 52, paddingHorizontal: layout.gutter - 4 },
   compactBack: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
-})
+}))

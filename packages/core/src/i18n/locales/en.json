@@ -852,7 +852,11 @@
       "version": "Version {{version}}",
       "language_fr": "Français",
       "language_en": "English",
-      "account": "Account"
+      "account": "Account",
+      "settings": "App settings",
+      "settings_hint": "Notifications, appearance, language",
+      "faq": "FAQ",
+      "faq_hint": "Frequently asked questions"
     },
     "driver": {
       "overline": "Driver space",
@@ -930,6 +934,22 @@
       "switch_title": "Start a new cart?",
       "switch_body": "Your cart has dishes from {{current}}. Empty it to order from {{next}}?",
       "switch_confirm": "Empty and add"
+    },
+    "settings": {
+      "title": "Settings",
+      "notifications": "Notifications",
+      "notifications_manage": "Manage notifications",
+      "notifications_hint": "Opens DiaTable’s settings on your phone.",
+      "appearance": "Appearance",
+      "light": "Light",
+      "dark": "Dark",
+      "system": "System",
+      "system_hint": "Follows your phone’s setting",
+      "language": "Language"
+    },
+    "faq": {
+      "title": "Frequently asked questions",
+      "intro": "Answers to the most common questions about DiaTable (in French for now)."
     }
   }
 }

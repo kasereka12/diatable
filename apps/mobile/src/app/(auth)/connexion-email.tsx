@@ -11,7 +11,7 @@ export default function EmailSignInScreen() {
 
   return (
     <AuthForm
-      overline="DiaTable"
+      logo
       title={t('mobile.auth.email_title')}
       intro={t('mobile.auth.email_subtitle')}
       fields={

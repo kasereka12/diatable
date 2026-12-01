@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Animated, Easing, type DimensionValue, type ViewStyle } from 'react-native'
-import { colors, motion, radii } from '@/theme'
+import { motion, radii, useColors } from '@/theme'
 import { useReducedMotion } from './motion'
 
 /**
@@ -40,6 +40,7 @@ export interface SkeletonBlockProps {
 
 /** One placeholder shape. Share one pulse (useSkeletonPulse) across a whole skeleton screen. */
 export function SkeletonBlock({ width = '100%', height, radius = radii.xs, opacity, style }: SkeletonBlockProps) {
+  const colors = useColors()
   return (
     <Animated.View
       style={[{ width, height, borderRadius: radius, backgroundColor: colors.surface, opacity }, style]}

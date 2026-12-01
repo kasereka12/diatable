@@ -1,6 +1,6 @@
 import { useEffect, useRef, type ComponentRef } from 'react'
 import { Pressable, ScrollView, StyleSheet, View, type LayoutChangeEvent } from 'react-native'
-import { colors, fonts, layout, space } from '@/theme'
+import { makeStyles, fonts, layout, space } from '@/theme'
 import { Text } from '@/ui/Text'
 
 /**
@@ -8,6 +8,7 @@ import { Text } from '@/ui/Text'
  * underline. The active tab is kept in view as the menu scrolls.
  */
 export function CategoryTabs({ titles, active, onSelect }: { titles: string[]; active: number; onSelect: (index: number) => void }) {
+  const styles = useStyles()
   const scroller = useRef<ComponentRef<typeof ScrollView>>(null)
   const xs = useRef<number[]>([])
 
@@ -36,10 +37,10 @@ export function CategoryTabs({ titles, active, onSelect }: { titles: string[]; a
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(colors => ({
   bar: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line, backgroundColor: colors.background },
   row: { paddingHorizontal: layout.gutter, gap: space[5] },
   tab: { paddingTop: space[3], paddingBottom: space[3] - 2, borderBottomWidth: 2.5, borderBottomColor: 'transparent' },
   tabActive: { borderBottomColor: colors.accent },
   labelActive: { fontFamily: fonts.extrabold },
-})
+}))

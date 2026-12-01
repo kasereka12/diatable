@@ -1,6 +1,6 @@
 import { useRef, type ComponentRef } from 'react'
-import { Pressable, StyleSheet, TextInput, View } from 'react-native'
-import { colors, fonts, radii, space } from '@/theme'
+import { Pressable, TextInput, View } from 'react-native'
+import { makeStyles, fonts, radii, space } from '@/theme'
 import { Text } from './Text'
 
 export interface OtpInputProps {
@@ -18,6 +18,7 @@ export interface OtpInputProps {
  * Digits only, tabular, the next box to fill is outlined in ink.
  */
 export function OtpInput({ value, onChange, length = 6, label, autoFocus, invalid }: OtpInputProps) {
+  const styles = useStyles()
   const input = useRef<ComponentRef<typeof TextInput>>(null)
   const digits = value.split('')
 
@@ -53,7 +54,7 @@ export function OtpInput({ value, onChange, length = 6, label, autoFocus, invali
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(colors => ({
   row: { flexDirection: 'row', gap: space[2], justifyContent: 'space-between' },
   box: {
     flex: 1,
@@ -71,4 +72,4 @@ const styles = StyleSheet.create({
   digit: { fontFamily: fonts.bold, fontSize: 24, lineHeight: 30, color: colors.ink },
   // Kept in the layout (not display:none) so it stays focusable and autofillable.
   hidden: { position: 'absolute', width: 1, height: 1, opacity: 0 },
-})
+}))

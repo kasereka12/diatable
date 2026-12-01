@@ -2,9 +2,9 @@ import { View } from 'react-native'
 import { Redirect, Tabs } from 'expo-router'
 import { useTranslation } from 'react-i18next'
 import { useSession } from '@/auth/SessionProvider'
-import { colors } from '@/theme'
+import { useColors } from '@/theme'
 import { CircleUserRound, House, ReceiptText } from '@/ui/icons'
-import { tabIcon, tabScreenOptions } from '@/ui/tabBar'
+import { tabIcon, useTabScreenOptions } from '@/ui/tabBar'
 
 /**
  * Client space. Open without an account (Home lists the tables publicly);
@@ -13,7 +13,9 @@ import { tabIcon, tabScreenOptions } from '@/ui/tabBar'
  * for one first.
  */
 export default function ClientLayout() {
+  const colors = useColors()
   const { t } = useTranslation()
+  const tabScreenOptions = useTabScreenOptions()
   const { role, roleLoading, profile } = useSession()
 
   if (roleLoading) return <View style={{ flex: 1, backgroundColor: colors.background }} />

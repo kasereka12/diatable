@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
-import { Animated, Easing, Pressable, StyleSheet, View } from 'react-native'
+import { Animated, Easing, Pressable, View } from 'react-native'
 import { router } from 'expo-router'
 import { useTranslation } from 'react-i18next'
-import { colors, layout, motion, radii, shadowFloat, space } from '@/theme'
+import { makeStyles, layout, motion, radii, shadowFloat, space } from '@/theme'
 import { useReducedMotion } from '@/ui/motion'
 import { Text } from '@/ui/Text'
 import { useCart } from './CartProvider'
@@ -12,6 +12,7 @@ import { useCart } from './CartProvider'
  * the cart. Positioned by the parent (above the tab bar or the screen edge).
  */
 export function CartBar({ bottom }: { bottom: number }) {
+  const styles = useStyles()
   const { t } = useTranslation()
   const { totals } = useCart()
   const reduced = useReducedMotion()
@@ -51,7 +52,7 @@ export function CartBar({ bottom }: { bottom: number }) {
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(colors => ({
   wrap: { position: 'absolute', left: layout.gutter, right: layout.gutter },
   bar: {
     flexDirection: 'row',
@@ -74,4 +75,4 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   label: { flex: 1 },
-})
+}))

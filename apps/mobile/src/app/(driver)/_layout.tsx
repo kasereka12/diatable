@@ -2,9 +2,9 @@ import { View } from 'react-native'
 import { Redirect, Tabs } from 'expo-router'
 import { useTranslation } from 'react-i18next'
 import { useSession } from '@/auth/SessionProvider'
-import { colors } from '@/theme'
+import { useColors } from '@/theme'
 import { Bike, CircleUserRound } from '@/ui/icons'
-import { tabIcon, tabScreenOptions } from '@/ui/tabBar'
+import { tabIcon, useTabScreenOptions } from '@/ui/tabBar'
 
 /**
  * Driver space: signed-in users with profiles.role = 'driver' only.
@@ -13,7 +13,9 @@ import { tabIcon, tabScreenOptions } from '@/ui/tabBar'
  * route conflict in Expo Router.
  */
 export default function DriverLayout() {
+  const colors = useColors()
   const { t } = useTranslation()
+  const tabScreenOptions = useTabScreenOptions()
   const { session, role, roleLoading } = useSession()
 
   if (!session) return <Redirect href="/connexion" />
