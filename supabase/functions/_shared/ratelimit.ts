@@ -1,4 +1,7 @@
-// Rate limiting utility for Supabase Edge Functions via Upstash Redis.
+// Rate limiting utility for Supabase Edge Functions, backed by Postgres
+// (table rate_limits + function hit_rate_limit, migration 20261203).
+// It replaced Upstash Redis, whose database disappeared and took every
+// rate-limited function down with it.
 //
 // Usage:
 //   import { checkRateLimit, getClientIP } from '../_shared/ratelimit.ts'
@@ -9,15 +12,16 @@
 // checkRateLimit throws a Response (not an Error), so callers must handle it:
 //   catch (err) { if (err instanceof Response) return err; throw err }
 
-import { Redis } from 'npm:@upstash/redis'
+import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2'
 
-let _redis: Redis | null = null
+let _admin: SupabaseClient | null = null
 
-function redis(): Redis {
-  return (_redis ??= new Redis({
-    url: Deno.env.get('UPSTASH_REDIS_URL') ?? '',
-    token: Deno.env.get('UPSTASH_REDIS_TOKEN') ?? '',
-  }))
+function admin(): SupabaseClient {
+  return (_admin ??= createClient(
+    Deno.env.get('SUPABASE_URL')!,
+    Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
+    { auth: { persistSession: false } },
+  ))
 }
 
 /**
@@ -30,9 +34,12 @@ export function getClientIP(req: Request): string {
 }
 
 /**
- * Increments a sliding-window counter for the given identifier + action pair.
- * On the first hit within a window the TTL is set atomically after incr.
- * Throws a 429 Response with Retry-After when the limit is exceeded.
+ * Counts one attempt for the identifier + action pair in a fixed window and
+ * throws a 429 Response with Retry-After when the limit is exceeded.
+ *
+ * If the counter itself is unavailable (e.g. migration not applied yet, or
+ * a database hiccup), the request is let through and the error logged: a
+ * broken limiter must not take sign-in or ordering down again.
  *
  * @param identifier - IP address, user ID, or email — caller decides the scope
  * @param action     - Logical name for the counter, e.g. 'login', 'signup'
@@ -46,16 +53,16 @@ export async function checkRateLimit(
   windowSec: number,
 ): Promise<void> {
   const key = `rl:${action}:${identifier}`
-  const count = await redis().incr(key)
 
-  // Set TTL only on the first request so the window doesn't keep sliding
-  if (count === 1) {
-    await redis().expire(key, windowSec)
+  const { data, error } = await admin().rpc('hit_rate_limit', { p_key: key, p_window_sec: windowSec })
+  if (error || !Array.isArray(data) || data.length === 0) {
+    console.error('checkRateLimit: limiter unavailable, request allowed', key, error)
+    return
   }
 
-  if (count > max) {
-    const ttl = await redis().ttl(key)
-    const retryAfter = ttl > 0 ? ttl : windowSec
+  const { hits, reset_at } = data[0] as { hits: number; reset_at: string }
+  if (hits > max) {
+    const retryAfter = Math.max(1, Math.ceil((new Date(reset_at).getTime() - Date.now()) / 1000))
     throw new Response(JSON.stringify({ error: 'Too Many Requests' }), {
       status: 429,
       headers: {
