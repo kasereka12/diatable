@@ -481,7 +481,8 @@
     "phone_format_hint": "Format: 06 XX XX XX XX or +212 6XX XX XX XX",
     "card_payment_title": "Card payment",
     "card_payment_sub": "Amount due: {{total}} MAD",
-    "card_payment_cancel": "Cancel and go back to the order"
+    "card_payment_cancel": "Cancel and go back to the order",
+    "err_location": "Pick your address from the suggestions so we can calculate the delivery."
   },
   "vd": {
     "vendor_space": "Vendor space",

@@ -104,7 +104,7 @@ export default function Checkout() {
         headers: { Authorization: `Bearer ${session?.access_token}` },
       })
       const data = await res.json()
-      if (!res.ok) throw new Error(data.error === 'items' ? 'items' : 'order')
+      if (!res.ok) throw new Error(data.error === 'items' || data.error === 'location' ? data.error : 'order')
       return data
     },
     onSuccess: async (order) => {
@@ -122,7 +122,11 @@ export default function Checkout() {
       await requestPaymentToken(order.id)
     },
     onError: (err) => {
-      setError(err.message === 'items' ? t('checkout.err_items') : t('checkout.err_order'))
+      setError(
+        err.message === 'items' ? t('checkout.err_items')
+        : err.message === 'location' ? t('checkout.err_location')
+        : t('checkout.err_order'),
+      )
     },
   })
 

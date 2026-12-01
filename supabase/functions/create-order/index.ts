@@ -79,6 +79,19 @@ Deno.serve(async (req: Request) => {
       })
     }
 
+    // A delivery needs a located address: the fee is computed from the
+    // distance, and without coordinates it used to fall back to 0 MAD.
+    const lat = Number(delivery_lat)
+    const lng = Number(delivery_lng)
+    const hasCoords = delivery_lat != null && delivery_lng != null &&
+      Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180
+    if (delivery_mode === 'delivery' && !hasCoords) {
+      return new Response(JSON.stringify({ error: 'location' }), {
+        status: 400,
+        headers: buildResponseHeaders(req, { 'Content-Type': 'application/json' }),
+      })
+    }
+
     const supabase = createClient(
       Deno.env.get('SUPABASE_URL')!,
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
