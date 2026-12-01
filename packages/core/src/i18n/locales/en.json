@@ -841,7 +841,25 @@
     "orders": {
       "title": "Your orders",
       "signed_out_body": "Sign in to see your orders and follow a delivery in progress.",
-      "empty_body": "Your orders and their tracking will appear here."
+      "empty_body": "Your orders and their tracking will appear here.",
+      "active": "Ongoing",
+      "history": "History",
+      "empty_active_title": "No ongoing order.",
+      "empty_active_body": "Orders being prepared or on their way will appear here.",
+      "empty_history_title": "No past order yet.",
+      "empty_history_body": "Delivered or cancelled orders will appear here.",
+      "order_tables": "See the tables",
+      "error": "Couldn’t load your orders.",
+      "retry": "Try again",
+      "more_items": "+{{count}}",
+      "delivery": "Delivery",
+      "pickup": "Pickup",
+      "step_received": "Received",
+      "step_confirmed": "Confirmed",
+      "step_preparing": "Preparing",
+      "step_ready_delivery": "On its way",
+      "step_ready_pickup": "Ready for pickup",
+      "order_a11y": "Order from {{name}}, {{status}}, {{total}} MAD"
     },
     "profile": {
       "title": "Profile",

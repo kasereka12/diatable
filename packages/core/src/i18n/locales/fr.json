@@ -841,7 +841,25 @@
     "orders": {
       "title": "Vos commandes",
       "signed_out_body": "Connectez-vous pour retrouver vos commandes et suivre une livraison en cours.",
-      "empty_body": "Vos commandes et leur suivi apparaîtront ici."
+      "empty_body": "Vos commandes et leur suivi apparaîtront ici.",
+      "active": "En cours",
+      "history": "Historique",
+      "empty_active_title": "Aucune commande en cours.",
+      "empty_active_body": "Vos commandes en préparation ou en route apparaîtront ici.",
+      "empty_history_title": "Pas encore de commande passée.",
+      "empty_history_body": "Vos commandes livrées ou annulées apparaîtront ici.",
+      "order_tables": "Voir les tables",
+      "error": "Impossible de charger vos commandes.",
+      "retry": "Réessayer",
+      "more_items": "+{{count}}",
+      "delivery": "Livraison",
+      "pickup": "À emporter",
+      "step_received": "Reçue",
+      "step_confirmed": "Confirmée",
+      "step_preparing": "En préparation",
+      "step_ready_delivery": "En route",
+      "step_ready_pickup": "Prête à retirer",
+      "order_a11y": "Commande chez {{name}}, {{status}}, {{total}} MAD"
     },
     "profile": {
       "title": "Profil",
