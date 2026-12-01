@@ -37,7 +37,7 @@ export default function AuthCallbackScreen() {
   return (
     <Screen edges={['top', 'bottom']}>
       <ScreenTitle title={t('mobile.auth.callback_title')} intro={t('mobile.auth.callback_body')} />
-      <ActivityIndicator color={colors.terracotta} />
+      <ActivityIndicator color={colors.accent} />
     </Screen>
   )
 }

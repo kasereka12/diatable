@@ -11,7 +11,7 @@ import { supabase } from '@/lib/supabase'
 import { cleanCuisineLabel } from './format'
 
 type Page = { data: RestaurantWithPlan[]; count: number }
-export type TypeFilter = 'all' | 'restaurant' | 'homecook'
+export type TypeFilter = 'all' | 'homecook'
 
 export interface FeedFilters {
   type: TypeFilter
@@ -22,6 +22,8 @@ export interface FeedFilters {
 export interface CuisineOption {
   value: string
   label: string
+  /** Photo of a table of this cuisine, for the bubble. */
+  image: string | null
 }
 
 const FEATURED_MAX = 8
@@ -42,16 +44,16 @@ const flatten = (data: InfiniteData<Page> | undefined) => data?.pages.flatMap(p 
 /**
  * Home data. Two infinite queries on the restaurant_listings view (core's
  * fetchRestaurantListings, 24 per page):
- * - base: the selected type only, always loaded. It also feeds the cuisine
- *   chips and the Featured rail, so they stay put while a filter is active;
- * - filtered: only while a cuisine or a search is active.
- * With no cuisine/search there is a single request.
+ * - base: every table, always loaded. It also feeds the cuisine bubbles and
+ *   the Popular rail, so they stay put while a filter is active;
+ * - filtered: only while Home-made, a cuisine or a search is active.
+ * With no filter there is a single request.
  */
 export function useRestaurantFeed(filters: FeedFilters) {
   const type = filters.type === 'all' ? undefined : filters.type
-  const baseFilters: RestaurantListingsFilters = { type }
+  const baseFilters: RestaurantListingsFilters = {}
   const search = filters.search.trim()
-  const isFiltered = !!filters.cuisine || search.length > 0
+  const isFiltered = !!type || !!filters.cuisine || search.length > 0
   const listFilters: RestaurantListingsFilters = {
     type,
     cuisine: filters.cuisine ?? undefined,
@@ -69,11 +71,12 @@ export function useRestaurantFeed(filters: FeedFilters) {
     const counts = new Map<string, CuisineOption & { n: number }>()
     for (const r of baseItems) {
       if (!r.cuisine) continue
-      const entry = counts.get(r.cuisine) ?? { value: r.cuisine, label: cleanCuisineLabel(r.cuisine_label), n: 0 }
+      const entry = counts.get(r.cuisine) ?? { value: r.cuisine, label: cleanCuisineLabel(r.cuisine_label), image: null, n: 0 }
       entry.n += 1
+      entry.image ??= r.image_url
       counts.set(r.cuisine, entry)
     }
-    return [...counts.values()].sort((a, b) => b.n - a.n).map(({ value, label }) => ({ value, label }))
+    return [...counts.values()].sort((a, b) => b.n - a.n).map(({ value, label, image }) => ({ value, label, image }))
   }, [baseItems])
 
   const featured = useMemo(

@@ -22,7 +22,7 @@ export function InfoRows({ rows }: { rows: InfoRow[] }) {
       {rows.map(row => (
         <View key={row.title}>
           <View style={styles.row}>
-            <View style={styles.icon}><Icon icon={row.icon} color="terracotta" /></View>
+            <View style={styles.icon}><Icon icon={row.icon} color="accent" /></View>
             <View style={styles.text}>
               <Text variant="bodyStrong">{row.title}</Text>
               {row.body && <Text variant="meta" color="inkMuted">{row.body}</Text>}

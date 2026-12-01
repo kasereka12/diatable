@@ -19,7 +19,7 @@ export function PhoneField({ label, value, onChangeText, invalid, ...rest }: Pho
   const [focused, setFocused] = useState(false)
   return (
     <View style={styles.wrap}>
-      <Text variant="meta" color="inkSoft">{label}</Text>
+      <Text variant="meta" color="inkSecondary">{label}</Text>
       <View style={[styles.field, focused && styles.focused, invalid && styles.invalid]}>
         <View style={styles.prefix}>
           <Text variant="bodyLg" tabular>{MA_PREFIX}</Text>
@@ -32,7 +32,7 @@ export function PhoneField({ label, value, onChangeText, invalid, ...rest }: Pho
           autoComplete="tel"
           maxLength={20}
           placeholderTextColor={colors.inkMuted}
-          selectionColor={colors.terracotta}
+          selectionColor={colors.accent}
           maxFontSizeMultiplier={MAX_FONT_SCALE}
           accessibilityLabel={`${label}, ${MA_PREFIX}`}
           onFocus={() => setFocused(true)}
@@ -51,20 +51,20 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'stretch',
     minHeight: 56,
-    borderRadius: radii.sm,
-    borderWidth: 1,
-    borderColor: colors.rule,
-    backgroundColor: colors.paperRaised,
+    borderRadius: radii.md,
+    borderWidth: 1.5,
+    borderColor: 'transparent',
+    backgroundColor: colors.surface,
     overflow: 'hidden',
   },
-  focused: { borderColor: colors.ink },
+  focused: { borderColor: colors.ink, backgroundColor: colors.background },
   invalid: { borderColor: colors.danger },
   prefix: {
     justifyContent: 'center',
     paddingHorizontal: space[4],
     borderEndWidth: 1,
-    borderEndColor: colors.rule,
-    backgroundColor: colors.paperSunken,
+    borderEndColor: colors.line,
+    backgroundColor: colors.surfacePressed,
   },
   input: { ...typeScale.bodyLg, flex: 1, color: colors.ink, paddingHorizontal: space[4], letterSpacing: 0.5 },
 })

@@ -1,5 +1,5 @@
 import { ActivityIndicator, Animated, Pressable, StyleSheet, View, type PressableProps } from 'react-native'
-import { colors, fonts, layout, radii, space, type ColorRole } from '@/theme'
+import { colors, layout, radii, space, type ColorRole } from '@/theme'
 import { Icon } from './Icon'
 import type { LucideIcon } from './icons'
 import { usePressFeedback } from './motion'
@@ -14,15 +14,15 @@ export interface ButtonProps extends Omit<PressableProps, 'children' | 'style'> 
   loading?: boolean
   /** Full width (default) or sized to its label. */
   block?: boolean
-  /** 56 pt tall instead of 52 (driver UI, main screen action). */
+  /** 56 pt tall instead of 50 (driver UI, main screen action). */
   large?: boolean
 }
 
-const tone: Record<Variant, { bg: string; border: string; text: ColorRole }> = {
-  // terracottaDeep, not terracotta: 5.5:1 with light text (AA), see design doc §3.1.
-  primary:   { bg: colors.terracottaDeep, border: colors.terracottaDeep, text: 'onPrimary' },
-  secondary: { bg: 'transparent',         border: colors.ink,            text: 'ink' },
-  quiet:     { bg: 'transparent',         border: 'transparent',         text: 'terracottaDeep' },
+/** Net: accent fill for the main action, grey surface for the alternative, text-only for minor links. */
+const tone: Record<Variant, { bg: string; text: ColorRole }> = {
+  primary:   { bg: colors.accent,  text: 'onAccent' },
+  secondary: { bg: colors.surface, text: 'ink' },
+  quiet:     { bg: 'transparent',  text: 'accent' },
 }
 
 export function Button({ label, variant = 'primary', icon, loading, block = true, large, disabled, ...rest }: ButtonProps) {
@@ -44,7 +44,7 @@ export function Button({ label, variant = 'primary', icon, loading, block = true
       <Animated.View
         style={[
           styles.base,
-          { height: large ? layout.touchLarge : 52, backgroundColor: t.bg, borderColor: t.border },
+          { height: large ? layout.touchLarge : 50, backgroundColor: t.bg },
           variant === 'quiet' && styles.quiet,
           inactive && styles.inactive,
           press.style,
@@ -55,7 +55,7 @@ export function Button({ label, variant = 'primary', icon, loading, block = true
         ) : (
           <View style={styles.content}>
             {icon && <Icon icon={icon} size="md" color={t.text} />}
-            <Text variant="bodyLg" color={t.text} style={styles.label}>{label}</Text>
+            <Text variant="button" color={t.text}>{label}</Text>
           </View>
         )}
       </Animated.View>
@@ -67,13 +67,11 @@ const styles = StyleSheet.create({
   block: { alignSelf: 'stretch' },
   base: {
     borderRadius: radii.pill,
-    borderWidth: 1.5,
     paddingHorizontal: space[6],
     alignItems: 'center',
     justifyContent: 'center',
   },
-  quiet: { paddingHorizontal: space[2], borderWidth: 0 },
+  quiet: { paddingHorizontal: space[2], height: 44 },
   content: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
-  label: { fontFamily: fonts.sansSemiBold },
-  inactive: { opacity: 0.5 },
+  inactive: { opacity: 0.45 },
 })

@@ -3,22 +3,22 @@ import { colors, fonts, icons } from '@/theme'
 import type { LucideIcon } from './icons'
 
 /**
- * Tab bar look (§5): raised paper, sand hairline on top, active item in
- * terracottaDeep, inactive in inkMuted. No system blue, no shadow.
+ * Tab bar (Net): white, hairline on top, active item in ink, inactive in
+ * muted grey. No system blue, no shadow.
  */
 export const tabScreenOptions = {
   headerShown: false,
-  tabBarActiveTintColor: colors.terracottaDeep,
+  tabBarActiveTintColor: colors.ink,
   tabBarInactiveTintColor: colors.inkMuted,
   tabBarStyle: {
-    backgroundColor: colors.paperRaised,
-    borderTopColor: colors.rule,
+    backgroundColor: colors.background,
+    borderTopColor: colors.line,
     borderTopWidth: StyleSheet.hairlineWidth,
     elevation: 0,
     shadowOpacity: 0,
   },
-  tabBarLabelStyle: { fontFamily: fonts.sansMedium, fontSize: 11, letterSpacing: 0.2 },
-  sceneStyle: { backgroundColor: colors.paper },
+  tabBarLabelStyle: { fontFamily: fonts.bold, fontSize: 11 },
+  sceneStyle: { backgroundColor: colors.background },
 } as const
 
 /** tabBarIcon factory: the Lucide glyph in the tint the navigator passes. */

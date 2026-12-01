@@ -1,45 +1,38 @@
-import { brandColors, tailwindColors } from '@diatable/core/tokens'
-
 /**
- * Colour roles (docs/mobile-design-direction.md §3.1). Components use roles,
- * never raw hex values, so a dark theme can be added later without renaming.
+ * "Net" direction (chosen 2026-12-01, see docs/mobile-design-direction.md):
+ * white, near-black ink, one grey surface, a single accent for everything
+ * you can act on. The mobile app does not reuse the website's palette.
+ * Components use roles, never raw hex values.
  */
 export const colors = {
-  /** Screen background (the site's warm cream). */
-  paper:          brandColors.paper,
-  /** Fields, tab bar, sheets. */
-  paperRaised:    tailwindColors.cream,
-  /** Skeletons, recessed areas, image placeholders. */
-  paperSunken:    tailwindColors.cream2,
+  /** Screen background. */
+  background:     '#ffffff',
+  /** Search field, chips, rating chip, image placeholders, segmented track. */
+  surface:        '#f2f2f3',
+  /** Pressed state of surface elements. */
+  surfacePressed: '#e7e7e9',
+  /** Hairlines and separators. */
+  line:           '#ececee',
 
-  /** Main text: 13.1:1 on paper. */
-  ink:            brandColors.ink,
-  /** Secondary text: 7.3:1 on paper. */
-  inkSoft:        brandColors.inkSoft,
-  /**
-   * Meta and captions: 5.0:1 on paper. Darker than the site's taupe
-   * (#80716a, 3.7:1), which is too light for small text.
-   */
-  inkMuted:       '#6b5d55',
-  /** Hairlines and borders only, never text. */
-  rule:           brandColors.sand,
+  /** Main text: 18.6:1 on white. */
+  ink:            '#121212',
+  /** Secondary text: 8.9:1 on white. */
+  inkSecondary:   '#4a4a4a',
+  /** Meta and captions: 5.3:1 on white, 4.8:1 on surface. */
+  inkMuted:       '#6b6b6b',
 
-  /** Non-text accents: active icon, tab indicator, refresh spinner. */
-  terracotta:     brandColors.terracotta,
-  /** Filled buttons and terracotta text: 4.7:1 on paper. */
-  terracottaDeep: brandColors.terracottaDeep,
-  /** Rating star only, never text. */
-  gold:           tailwindColors.gold,
-  /** Photo scrims, the darkened wood band. */
-  night:          tailwindColors.dark,
+  /** The one accent: buttons, active tab, links, cart bar. 4.8:1 with white (AA). */
+  accent:         '#c8481a',
+  accentPressed:  '#b5431a',
+  /** Text and icons on the accent or on photos. */
+  onAccent:       '#ffffff',
 
-  /** Text on terracottaDeep. */
-  onPrimary:      brandColors.offWhite,
-  /** Text on wood / night. */
-  onDark:         tailwindColors.cream,
-
-  success:        brandColors.success,
-  danger:         brandColors.danger,
+  /** Rating star only. */
+  star:           '#e9a21a',
+  success:        '#1a8f4c',
+  danger:         '#d12a2a',
+  /** Scrims over photos (closed restaurant, status bar area). */
+  scrim:          'rgba(0, 0, 0, 0.45)',
 } as const
 
 export type ColorRole = keyof typeof colors

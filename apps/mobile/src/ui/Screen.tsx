@@ -11,7 +11,7 @@ export interface ScreenProps {
   scroll?: boolean
 }
 
-/** Paper background + safe area + screen gutter. */
+/** White background + safe area + screen gutter. */
 export function Screen({ children, edges = ['top'], scroll = true }: ScreenProps) {
   return (
     <SafeAreaView edges={edges} style={styles.safe}>
@@ -26,27 +26,27 @@ export function Screen({ children, edges = ['top'], scroll = true }: ScreenProps
   )
 }
 
-/** Overline + Playfair title, left-aligned, the way every screen opens. */
+/** Small muted label + large bold title, left-aligned: how every screen opens. */
 export function ScreenTitle({ overline, title, intro }: { overline?: string; title: string; intro?: string }) {
   return (
     <View style={styles.title}>
-      {overline && <Text variant="overline" color="terracottaDeep">{overline}</Text>}
+      {overline && <Text variant="meta" color="inkMuted">{overline}</Text>}
       <Text variant="display" accessibilityRole="header">{title}</Text>
-      {intro && <Text variant="body" color="inkSoft" style={styles.intro}>{intro}</Text>}
+      {intro && <Text variant="body" color="inkSecondary" style={styles.intro}>{intro}</Text>}
     </View>
   )
 }
 
-/** Hairline rule in sand, the separator used instead of card containers. */
+/** Hairline separator. */
 export function Rule() {
   return <View style={styles.rule} />
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.paper },
+  safe: { flex: 1, backgroundColor: colors.background },
   fill: { flex: 1 },
-  content: { paddingHorizontal: layout.gutter, paddingTop: space[6], paddingBottom: space[10], gap: space[6] },
-  title: { gap: space[2] },
-  intro: { maxWidth: 520 },
-  rule: { height: StyleSheet.hairlineWidth, backgroundColor: colors.rule },
+  content: { paddingHorizontal: layout.gutter, paddingTop: space[5], paddingBottom: space[10], gap: space[5] },
+  title: { gap: space[1] },
+  intro: { maxWidth: 520, marginTop: space[1] },
+  rule: { height: StyleSheet.hairlineWidth, backgroundColor: colors.line },
 })

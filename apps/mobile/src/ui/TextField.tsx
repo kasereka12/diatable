@@ -7,16 +7,16 @@ export interface TextFieldProps extends Omit<TextInputProps, 'style'> {
   label: string
 }
 
-/** Label above, raised paper field, sand border that turns ink on focus. */
+/** Label above, grey field without border; an ink outline appears on focus. */
 export function TextField({ label, onFocus, onBlur, ...rest }: TextFieldProps) {
   const [focused, setFocused] = useState(false)
   return (
     <View style={styles.wrap}>
-      <Text variant="meta" color="inkSoft">{label}</Text>
+      <Text variant="meta" color="inkSecondary">{label}</Text>
       <TextInput
         accessibilityLabel={label}
         placeholderTextColor={colors.inkMuted}
-        selectionColor={colors.terracotta}
+        selectionColor={colors.accent}
         maxFontSizeMultiplier={MAX_FONT_SCALE}
         onFocus={e => { setFocused(true); onFocus?.(e) }}
         onBlur={e => { setFocused(false); onBlur?.(e) }}
@@ -34,10 +34,10 @@ const styles = StyleSheet.create({
     color: colors.ink,
     minHeight: 52,
     paddingHorizontal: space[4],
-    borderRadius: radii.sm,
-    borderWidth: 1,
-    borderColor: colors.rule,
-    backgroundColor: colors.paperRaised,
+    borderRadius: radii.md,
+    borderWidth: 1.5,
+    borderColor: 'transparent',
+    backgroundColor: colors.surface,
   },
-  focused: { borderColor: colors.ink },
+  focused: { borderColor: colors.ink, backgroundColor: colors.background },
 })

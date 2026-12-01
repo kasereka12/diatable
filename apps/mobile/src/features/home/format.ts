@@ -25,14 +25,3 @@ export function deliveryWindow(prepTimeMin: number | null | undefined): { min: n
   const min = prepTimeMin ?? 15
   return { min, max: min + 10 }
 }
-
-export type GreetingKey = 'greeting_morning' | 'greeting_noon' | 'greeting_evening' | 'greeting_night'
-
-/** The Home title changes with the time of day. */
-export function greetingKey(date = new Date()): GreetingKey {
-  const h = date.getHours()
-  if (h >= 5 && h < 11) return 'greeting_morning'
-  if (h >= 11 && h < 16) return 'greeting_noon'
-  if (h >= 16 && h < 23) return 'greeting_evening'
-  return 'greeting_night'
-}

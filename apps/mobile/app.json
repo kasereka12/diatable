@@ -7,7 +7,7 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
-    "backgroundColor": "#eae5d9",
+    "backgroundColor": "#ffffff",
     "ios": {
       "bundleIdentifier": "com.diatable.app",
       "supportsTablet": false
@@ -15,7 +15,7 @@
     "android": {
       "package": "com.diatable.app",
       "adaptiveIcon": {
-        "backgroundColor": "#eae5d9",
+        "backgroundColor": "#ffffff",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
@@ -32,7 +32,7 @@
           "image": "./assets/splash-logo.png",
           "imageWidth": 140,
           "resizeMode": "contain",
-          "backgroundColor": "#eae5d9"
+          "backgroundColor": "#ffffff"
         }
       ],
       "expo-image"

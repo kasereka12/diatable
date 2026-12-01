@@ -60,7 +60,7 @@ export function AuthForm(props: AuthFormProps) {
         <Button variant="secondary" icon={Smartphone} label={t('mobile.auth.use_phone')} onPress={() => router.replace('/connexion')} />
       </View>
       <View style={styles.switch}>
-        <Text variant="body" color="inkSoft">{props.switchPrompt}</Text>
+        <Text variant="body" color="inkSecondary">{props.switchPrompt}</Text>
         <Button variant="quiet" block={false} label={props.switchLabel} onPress={() => router.replace(props.switchHref)} />
       </View>
     </Screen>
