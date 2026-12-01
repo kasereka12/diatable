@@ -1,27 +1,28 @@
 import { useEffect, useState } from 'react'
 import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import { useTranslation } from 'react-i18next'
 import type { RestaurantWithPlan } from '@diatable/core'
 import { CartBar } from '@/cart/CartBar'
 import { CuisineBubbles, type BubbleSelection } from '@/features/home/CuisineBubbles'
-import { EmptyState, ErrorState, ListCardSkeleton, LoadMoreError, StaleBanner, TopSkeleton } from '@/features/home/FeedStates'
+import { BubblesSkeleton, EmptyState, ErrorState, ListCardSkeleton, LoadMoreError, StaleBanner } from '@/features/home/FeedStates'
 import { HomeTop } from '@/features/home/HomeTop'
 import { useRestaurantFeed } from '@/features/home/useRestaurantFeed'
-import { POPULAR_CARD_WIDTH, RestaurantCard } from '@/features/restaurants/RestaurantCard'
+import { RestaurantCard } from '@/features/restaurants/RestaurantCard'
 import { useOnline } from '@/lib/useOnline'
 import { colors, layout, space } from '@/theme'
 import { useDelayedFlag } from '@/ui/Skeleton'
-import { Text } from '@/ui/Text'
 
 const SEARCH_DEBOUNCE_MS = 300
 
+type Row = { kind: 'filters' } | { kind: 'state' } | { kind: 'table'; restaurant: RestaurantWithPlan }
+
 /**
- * Home (Net direction). Public restaurant listings through core's
- * fetchRestaurantListings, no account needed. Every card opens its table.
+ * Home (Net direction): place + search, then one list of tables under a
+ * filter bar that stays pinned to the top while scrolling. Public listings
+ * through core's fetchRestaurantListings, no account needed. Every card
+ * opens its table.
  */
 export default function HomeScreen() {
-  const { t } = useTranslation()
   const online = useOnline()
 
   const [selection, setSelection] = useState<BubbleSelection>({ type: 'all', cuisine: null })
@@ -36,7 +37,6 @@ export default function HomeScreen() {
 
   const feed = useRestaurantFeed({ type: selection.type, cuisine: selection.cuisine, search })
   const showSkeleton = useDelayedFlag(feed.isPending)
-  const showTop = !search.trim()
 
   const clearFilters = () => {
     setSelection({ type: 'all', cuisine: null })
@@ -44,62 +44,50 @@ export default function HomeScreen() {
     setSearch('')
   }
 
-  const header = (
-    <View style={styles.header}>
-      <HomeTop search={searchInput} onSearchChange={setSearchInput} />
-      {feed.isStale && <StaleBanner />}
+  // Row 0 is the list header (place + search); row 1, the filter bar, is
+  // the sticky one. States (skeleton, empty, error) take the place of the
+  // tables so the filter bar stays usable.
+  const rows: Row[] = [
+    { kind: 'filters' },
+    ...(feed.items.length > 0 ? feed.items.map(r => ({ kind: 'table' as const, restaurant: r })) : [{ kind: 'state' as const }]),
+  ]
 
-      {showTop && showSkeleton && feed.cuisines.length === 0 ? (
-        <TopSkeleton />
-      ) : showTop ? (
-        <>
-          <CuisineBubbles options={feed.cuisines} value={selection} onChange={setSelection} />
-          {feed.featured.length > 0 && (
-            <View style={styles.section}>
-              <SectionTitle title={t('mobile.home.popular')} />
-              <FlatList
-                horizontal
-                data={feed.featured}
-                keyExtractor={r => r.id}
-                renderItem={({ item }) => <RestaurantCard restaurant={item} variant="popular" />}
-                showsHorizontalScrollIndicator={false}
-                contentContainerStyle={styles.rail}
-                snapToInterval={POPULAR_CARD_WIDTH + space[3]}
-                decelerationRate="fast"
-              />
-            </View>
+  const renderRow = ({ item }: { item: Row }) => {
+    if (item.kind === 'filters') {
+      return (
+        <View style={styles.filterBar}>
+          {feed.cuisines.length === 0 && feed.isPending ? (
+            showSkeleton ? <BubblesSkeleton /> : <View style={styles.filterPlaceholder} />
+          ) : (
+            <CuisineBubbles options={feed.cuisines} value={selection} onChange={setSelection} />
           )}
-        </>
-      ) : null}
-
-      {!feed.isError && (feed.items.length > 0 || showSkeleton) && <SectionTitle title={t('mobile.home.all_tables')} />}
-    </View>
-  )
+        </View>
+      )
+    }
+    if (item.kind === 'state') {
+      if (feed.isPending) return showSkeleton ? <View style={styles.list}><ListCardSkeleton /><ListCardSkeleton /></View> : null
+      if (feed.isError) return <ErrorState online={online} onRetry={() => void feed.refetch()} retrying={feed.isRefetching} />
+      return <EmptyState filtered={feed.isFiltered} onClear={clearFilters} />
+    }
+    return (
+      <View style={styles.item}>
+        <RestaurantCard restaurant={item.restaurant} />
+      </View>
+    )
+  }
 
   return (
     <SafeAreaView edges={['top']} style={styles.screen}>
-      <FlatList<RestaurantWithPlan>
-        data={feed.items}
-        keyExtractor={r => r.id}
-        renderItem={({ item }) => (
-          <View style={styles.item}>
-            <RestaurantCard restaurant={item} />
+      <FlatList<Row>
+        data={rows}
+        keyExtractor={row => (row.kind === 'table' ? row.restaurant.id : row.kind)}
+        renderItem={renderRow}
+        stickyHeaderIndices={[1]}
+        ListHeaderComponent={
+          <View style={styles.header}>
+            <HomeTop search={searchInput} onSearchChange={setSearchInput} />
+            {feed.isStale && <StaleBanner />}
           </View>
-        )}
-        ListHeaderComponent={header}
-        ListEmptyComponent={
-          feed.isPending ? (
-            showSkeleton ? (
-              <View>
-                <ListCardSkeleton />
-                <ListCardSkeleton />
-              </View>
-            ) : undefined
-          ) : feed.isError ? (
-            <ErrorState online={online} onRetry={() => void feed.refetch()} retrying={feed.isRefetching} />
-          ) : (
-            <EmptyState filtered={feed.isFiltered} onClear={clearFilters} />
-          )
         }
         ListFooterComponent={
           feed.isFetchingNextPage ? (
@@ -122,22 +110,21 @@ export default function HomeScreen() {
   )
 }
 
-function SectionTitle({ title }: { title: string }) {
-  return (
-    <Text variant="title" accessibilityRole="header" style={styles.sectionTitle}>
-      {title}
-    </Text>
-  )
-}
-
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   // Room at the bottom so the floating cart never hides the last card.
   content: { paddingTop: space[3], paddingBottom: 96 },
-  header: { gap: space[5], paddingBottom: space[3] },
-  section: { gap: space[3] },
-  sectionTitle: { paddingHorizontal: layout.gutter },
-  rail: { paddingHorizontal: layout.gutter, gap: space[3] },
+  header: { gap: space[3], paddingBottom: space[2] },
+  // Pinned bar: white, hairline underneath so the list slides under it cleanly.
+  filterBar: {
+    backgroundColor: colors.background,
+    paddingVertical: space[3],
+    marginBottom: space[4],
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: colors.line,
+  },
+  filterPlaceholder: { height: 90 },
+  list: { paddingTop: space[1] },
   item: { paddingHorizontal: layout.gutter, marginBottom: space[6] },
   footerSpinner: { paddingVertical: space[6] },
 })

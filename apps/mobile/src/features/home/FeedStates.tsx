@@ -1,6 +1,5 @@
 import { StyleSheet, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
-import { POPULAR_CARD_WIDTH } from '@/features/restaurants/RestaurantCard'
 import { colors, layout, radii, space } from '@/theme'
 import { Button } from '@/ui/Button'
 import { Icon } from '@/ui/Icon'
@@ -23,18 +22,17 @@ export function ListCardSkeleton() {
   )
 }
 
-/** Skeleton of the Popular rail and the bubbles. */
-export function TopSkeleton() {
+/** Skeleton of the filter bubbles. */
+export function BubblesSkeleton() {
   const opacity = useSkeletonPulse()
   return (
-    <View style={styles.top} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      <View style={styles.rowPad}>
-        {[0, 1, 2, 3, 4].map(i => <SkeletonBlock key={i} width={60} height={60} radius={30} opacity={opacity} />)}
-      </View>
-      <SkeletonBlock width={130} height={22} opacity={opacity} style={styles.pad} />
-      <View style={styles.rowPad}>
-        {[0, 1].map(i => <SkeletonBlock key={i} width={POPULAR_CARD_WIDTH} height={140} radius={radii.md} opacity={opacity} />)}
-      </View>
+    <View style={styles.rowPad} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      {[0, 1, 2, 3, 4].map(i => (
+        <View key={i} style={styles.bubble}>
+          <SkeletonBlock width={60} height={60} radius={30} opacity={opacity} />
+          <SkeletonBlock width={44} height={11} opacity={opacity} />
+        </View>
+      ))}
     </View>
   )
 }
@@ -94,9 +92,8 @@ const styles = StyleSheet.create({
   photo: { height: undefined, aspectRatio: 16 / 9 },
   titleRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: space[3] },
   gap: { marginTop: space[2] },
-  top: { gap: space[5] },
-  rowPad: { flexDirection: 'row', gap: space[3], paddingHorizontal: layout.gutter, overflow: 'hidden' },
-  pad: { marginHorizontal: layout.gutter },
+  rowPad: { flexDirection: 'row', gap: space[2], paddingHorizontal: layout.gutter - 4, paddingVertical: space[3], overflow: 'hidden' },
+  bubble: { width: 78, alignItems: 'center', gap: 8 },
   state: { paddingHorizontal: space[8], paddingVertical: space[10], gap: space[3], alignItems: 'center' },
   badge: { width: 56, height: 56, borderRadius: 28, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center', marginBottom: space[1] },
   banner: { flexDirection: 'row', alignItems: 'center', gap: space[2], marginHorizontal: layout.gutter, padding: space[3], borderRadius: radii.md, backgroundColor: colors.surface },
