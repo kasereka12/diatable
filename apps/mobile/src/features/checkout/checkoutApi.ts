@@ -3,9 +3,14 @@ import { callEdgeFunction, supabase } from '@/lib/supabase'
 
 /** Error with a translation key under mobile.checkout.* */
 export class CheckoutError extends Error {
-  constructor(readonly messageKey: 'err_location' | 'err_items' | 'err_rate' | 'err_card_unavailable' | 'err_generic' | 'sign_in_needed') {
-    super(messageKey)
+  constructor(
+    readonly messageKey: 'err_location' | 'err_items' | 'err_rate' | 'err_card_unavailable' | 'err_generic' | 'sign_in_needed',
+    /** What actually happened (status + server message), for diagnosis. */
+    readonly detail?: string,
+  ) {
+    super(detail ? `${messageKey}: ${detail}` : messageKey)
     this.name = 'CheckoutError'
+    if (detail) console.warn('[checkout]', detail)
   }
 }
 
@@ -42,16 +47,17 @@ export async function placeOrder(input: PlaceOrderInput): Promise<Order> {
       delivery_lat: input.deliveryMode === 'delivery' ? input.coords?.lat ?? null : null,
       delivery_lng: input.deliveryMode === 'delivery' ? input.coords?.lng ?? null : null,
     })
-  } catch {
-    throw new CheckoutError('err_generic')
+  } catch (e) {
+    throw new CheckoutError('err_generic', `network: ${e instanceof Error ? e.message : String(e)}`)
   }
   const data = await res.json().catch(() => ({}))
   if (res.ok) return data as Order
-  if (res.status === 401) throw new CheckoutError('sign_in_needed')
-  if (res.status === 429) throw new CheckoutError('err_rate')
-  if (data?.error === 'location') throw new CheckoutError('err_location')
-  if (res.status === 409 || data?.error === 'items') throw new CheckoutError('err_items')
-  throw new CheckoutError('err_generic')
+  const detail = `create-order ${res.status}: ${JSON.stringify(data)}`
+  if (res.status === 401) throw new CheckoutError('sign_in_needed', detail)
+  if (res.status === 429) throw new CheckoutError('err_rate', detail)
+  if (data?.error === 'location') throw new CheckoutError('err_location', detail)
+  if (res.status === 409 || data?.error === 'items') throw new CheckoutError('err_items', detail)
+  throw new CheckoutError('err_generic', detail)
 }
 
 /** YouCan Pay hosted payment page for an order (create-payment-token). */
@@ -59,14 +65,15 @@ export async function requestPaymentUrl(orderId: string): Promise<string> {
   let res: Response
   try {
     res = await callEdgeFunction('create-payment-token', { order_id: orderId })
-  } catch {
-    throw new CheckoutError('err_generic')
+  } catch (e) {
+    throw new CheckoutError('err_generic', `network: ${e instanceof Error ? e.message : String(e)}`)
   }
   const data = await res.json().catch(() => ({}))
   if (res.ok && typeof data?.payment_url === 'string') return data.payment_url
-  if (res.status === 503) throw new CheckoutError('err_card_unavailable')
-  if (res.status === 429) throw new CheckoutError('err_rate')
-  throw new CheckoutError('err_generic')
+  const detail = `create-payment-token ${res.status}: ${JSON.stringify(data)}`
+  if (res.status === 503) throw new CheckoutError('err_card_unavailable', detail)
+  if (res.status === 429) throw new CheckoutError('err_rate', detail)
+  throw new CheckoutError('err_generic', detail)
 }
 
 /**
