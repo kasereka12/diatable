@@ -62,6 +62,9 @@ function estimateTravelMin(distKm: number) {
 }
 
 Deno.serve(async (req: Request) => {
+  // Last step reached, reported with unexpected failures (see catch).
+  let stage = 'auth'
+  let pgCode: string | null = null
   const preflight = handleCors(req)
   if (preflight) return preflight
 
@@ -89,7 +92,9 @@ Deno.serve(async (req: Request) => {
       })
     }
 
+    stage = 'rate_limit'
     await checkRateLimit(user.id, 'create-order', RATE_LIMIT_MAX, RATE_LIMIT_WINDOW_SEC)
+    stage = 'validate'
 
     const body = await req.json()
     const {
@@ -129,6 +134,7 @@ Deno.serve(async (req: Request) => {
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
     )
 
+    stage = 'restaurant'
     const { data: restaurant, error: restErr } = await supabase
       .from('restaurants')
       .select('id, is_active, latitude, longitude, prep_time_min')
@@ -143,6 +149,7 @@ Deno.serve(async (req: Request) => {
     }
 
     const menuItemIds = items.map((i: { menu_item_id: string }) => i.menu_item_id)
+    stage = 'menu'
     const { data: menuItems, error: menuErr } = await supabase
       .from('menu_items')
       .select('id, name, price, is_available, restaurant_id')
@@ -197,6 +204,7 @@ Deno.serve(async (req: Request) => {
       const rawFee = baseFee + pricePerKm * distanceKm
       const capped = maxFee > 0 ? Math.min(rawFee, maxFee) : rawFee
       // Time-of-day surcharge (cap included), same rule as @diatable/core estimateDelivery.
+      stage = 'pricing'
       const multiplier = await timeOfDayMultiplier(supabase)
       deliveryFee = Math.round(capped * multiplier)
     }
@@ -205,6 +213,7 @@ Deno.serve(async (req: Request) => {
     const prepTime = Number(restaurant.prep_time_min ?? 15)
     const estimatedTime = !isPickup && travelMin > 0 ? prepTime + travelMin : null
 
+    stage = 'insert_order'
     const { data: order, error: orderErr } = await (supabase.from('orders') as any)
       .insert({
         customer_id: user.id,
@@ -229,9 +238,11 @@ Deno.serve(async (req: Request) => {
 
     if (orderErr || !order) {
       console.error('create-order: order insert failed', orderErr)
+      pgCode = orderErr?.code ?? null
       throw new Error('order')
     }
 
+    stage = 'insert_items'
     const { error: itemsErr } = await (supabase.from('order_items') as any)
       .insert(orderItemsToInsert.map(item => ({ ...item, order_id: order.id })))
 
@@ -262,8 +273,9 @@ Deno.serve(async (req: Request) => {
         headers: buildResponseHeaders(req, { 'Content-Type': 'application/json' }),
       })
     }
-    console.error(err)
-    return new Response(JSON.stringify({ error: 'order' }), {
+    console.error(`create-order failed at ${stage}`, err)
+    // stage + Postgres error code help diagnose from the client without exposing internals.
+    return new Response(JSON.stringify({ error: 'order', stage, code: pgCode }), {
       status: 500,
       headers: buildResponseHeaders(req, { 'Content-Type': 'application/json' }),
     })
