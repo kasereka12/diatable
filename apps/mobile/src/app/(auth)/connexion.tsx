@@ -1,0 +1,45 @@
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { signInWithPassword } from '@/auth/signIn'
+import { AuthForm } from '@/features/auth/AuthForm'
+import { TextField } from '@/ui/TextField'
+
+export default function SignInScreen() {
+  const { t } = useTranslation()
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+
+  return (
+    <AuthForm
+      overline="DiaTable"
+      title={t('mobile.auth.sign_in_title')}
+      intro={t('mobile.auth.sign_in_subtitle')}
+      fields={
+        <>
+          <TextField
+            label={t('mobile.auth.email')}
+            value={email}
+            onChangeText={setEmail}
+            autoCapitalize="none"
+            autoComplete="email"
+            keyboardType="email-address"
+            textContentType="emailAddress"
+          />
+          <TextField
+            label={t('mobile.auth.password')}
+            value={password}
+            onChangeText={setPassword}
+            secureTextEntry
+            autoComplete="current-password"
+            textContentType="password"
+          />
+        </>
+      }
+      submitLabel={t('mobile.auth.sign_in')}
+      onSubmit={() => signInWithPassword({ email, password })}
+      switchPrompt={t('mobile.auth.no_account')}
+      switchLabel={t('mobile.auth.create_account')}
+      switchHref="/inscription"
+    />
+  )
+}

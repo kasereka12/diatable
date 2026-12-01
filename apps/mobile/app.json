@@ -1,0 +1,40 @@
+{
+  "expo": {
+    "name": "DiaTable",
+    "slug": "diatable",
+    "scheme": "diatable",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#eae5d9",
+    "ios": {
+      "bundleIdentifier": "com.diatable.app",
+      "supportsTablet": false
+    },
+    "android": {
+      "package": "com.diatable.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#eae5d9",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "expo-localization",
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-logo.png",
+          "imageWidth": 140,
+          "resizeMode": "contain",
+          "backgroundColor": "#eae5d9"
+        }
+      ]
+    ]
+  }
+}
