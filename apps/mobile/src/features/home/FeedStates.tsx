@@ -1,6 +1,6 @@
-import { StyleSheet, View } from 'react-native'
+import { View } from 'react-native'
 import { useTranslation } from 'react-i18next'
-import { colors, layout, radii, space } from '@/theme'
+import { makeStyles, layout, radii, space } from '@/theme'
 import { Button } from '@/ui/Button'
 import { Icon } from '@/ui/Icon'
 import { RefreshCw, SearchX, WifiOff } from '@/ui/icons'
@@ -9,6 +9,7 @@ import { Text } from '@/ui/Text'
 
 /** Skeleton of a list card: 16:9 photo, name + chip, meta line. */
 export function ListCardSkeleton() {
+  const styles = useStyles()
   const opacity = useSkeletonPulse()
   return (
     <View style={styles.card} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
@@ -24,6 +25,7 @@ export function ListCardSkeleton() {
 
 /** Skeleton of the filter bubbles. */
 export function BubblesSkeleton() {
+  const styles = useStyles()
   const opacity = useSkeletonPulse()
   return (
     <View style={styles.rowPad} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
@@ -39,6 +41,7 @@ export function BubblesSkeleton() {
 
 /** Nothing matches: what happened and the action that fixes it. */
 export function EmptyState({ filtered, onClear }: { filtered: boolean; onClear: () => void }) {
+  const styles = useStyles()
   const { t } = useTranslation()
   return (
     <View style={styles.state}>
@@ -54,6 +57,7 @@ export function EmptyState({ filtered, onClear }: { filtered: boolean; onClear: 
 
 /** Load failed with nothing cached: offline vs server, and a retry. */
 export function ErrorState({ online, onRetry, retrying }: { online: boolean; onRetry: () => void; retrying: boolean }) {
+  const styles = useStyles()
   const { t } = useTranslation()
   return (
     <View style={styles.state} accessibilityLiveRegion="polite">
@@ -67,6 +71,7 @@ export function ErrorState({ online, onRetry, retrying }: { online: boolean; onR
 
 /** Refresh failed but cached tables are shown. */
 export function StaleBanner() {
+  const styles = useStyles()
   const { t } = useTranslation()
   return (
     <View style={styles.banner} accessibilityLiveRegion="polite">
@@ -78,6 +83,7 @@ export function StaleBanner() {
 
 /** Next page failed: inline retry at the end of the list. */
 export function LoadMoreError({ onRetry }: { onRetry: () => void }) {
+  const styles = useStyles()
   const { t } = useTranslation()
   return (
     <View style={styles.loadMore}>
@@ -87,7 +93,7 @@ export function LoadMoreError({ onRetry }: { onRetry: () => void }) {
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(colors => ({
   card: { paddingHorizontal: layout.gutter, marginBottom: space[6] },
   photo: { height: undefined, aspectRatio: 16 / 9 },
   titleRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: space[3] },
@@ -98,4 +104,4 @@ const styles = StyleSheet.create({
   badge: { width: 56, height: 56, borderRadius: 28, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center', marginBottom: space[1] },
   banner: { flexDirection: 'row', alignItems: 'center', gap: space[2], marginHorizontal: layout.gutter, padding: space[3], borderRadius: radii.md, backgroundColor: colors.surface },
   loadMore: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: layout.gutter, paddingVertical: space[4] },
-})
+}))

@@ -3,7 +3,7 @@ import { router } from 'expo-router'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
 import { useCart } from '@/cart/CartProvider'
-import { colors, layout, radii, space } from '@/theme'
+import { makeStyles, layout, radii, space } from '@/theme'
 import { Button } from '@/ui/Button'
 import { Icon } from '@/ui/Icon'
 import { Minus, Plus, ShoppingBag, X } from '@/ui/icons'
@@ -16,6 +16,7 @@ import { Text } from '@/ui/Text'
  * button says so instead of pretending.
  */
 export default function CartScreen() {
+  const styles = useStyles()
   const { t } = useTranslation()
   const { model, totals, setQuantity, setDeliveryMode, clear } = useCart()
   const items = model.cart.items
@@ -101,6 +102,7 @@ export default function CartScreen() {
 }
 
 function Row({ label, value, muted }: { label: string; value: string; muted?: boolean }) {
+  const styles = useStyles()
   return (
     <View style={styles.row}>
       <Text variant="body" color="inkSecondary">{label}</Text>
@@ -109,7 +111,7 @@ function Row({ label, value, muted }: { label: string; value: string; muted?: bo
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(colors => ({
   screen: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1 },
   header: { flexDirection: 'row', alignItems: 'flex-start', gap: space[3], paddingHorizontal: layout.gutter, paddingTop: space[4], paddingBottom: space[2] },
@@ -126,4 +128,4 @@ const styles = StyleSheet.create({
   footer: { paddingHorizontal: layout.gutter, paddingTop: space[3], gap: space[2], borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
   empty: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space[3], paddingHorizontal: space[8] },
   emptyBadge: { width: 56, height: 56, borderRadius: 28, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
-})
+}))

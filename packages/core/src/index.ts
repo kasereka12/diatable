@@ -28,3 +28,6 @@ export * from './i18n'
 
 // Design tokens (raw values: colours, fonts, radii)
 export * from './tokens'
+
+// Shared content (FAQ)
+export * from './content/faq'

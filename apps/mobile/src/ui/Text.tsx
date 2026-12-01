@@ -1,5 +1,5 @@
 import { Text as RNText, type TextProps as RNTextProps } from 'react-native'
-import { colors, MAX_FONT_SCALE, typeScale, type ColorRole, type TypeVariant } from '@/theme'
+import { MAX_FONT_SCALE, typeScale, type ColorRole, type TypeVariant, useColors } from '@/theme'
 
 export interface TextProps extends RNTextProps {
   variant?: TypeVariant
@@ -11,6 +11,7 @@ export interface TextProps extends RNTextProps {
 
 /** The only text component: every string goes through the type scale. */
 export function Text({ variant = 'body', color = 'ink', tabular, align, style, ...rest }: TextProps) {
+  const colors = useColors()
   return (
     <RNText
       maxFontSizeMultiplier={MAX_FONT_SCALE}

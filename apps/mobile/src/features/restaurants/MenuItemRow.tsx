@@ -2,7 +2,7 @@ import { memo } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import type { MenuItem } from '@diatable/core'
-import { colors, radii, shadowSoft, space } from '@/theme'
+import { makeStyles, radii, shadowSoft, space } from '@/theme'
 import { Icon } from '@/ui/Icon'
 import { Plus } from '@/ui/icons'
 import { Text } from '@/ui/Text'
@@ -20,6 +20,7 @@ export interface MenuItemRowProps {
  * round "+" on its corner. Once in the cart, the "+" shows the quantity.
  */
 export const MenuItemRow = memo(function MenuItemRow({ item, quantity, disabled, onAdd }: MenuItemRowProps) {
+  const styles = useStyles()
   const { t } = useTranslation()
   const addLabel = t('mobile.restaurant.add_a11y', { name: item.name, price: item.price })
 
@@ -67,7 +68,7 @@ export const MenuItemRow = memo(function MenuItemRow({ item, quantity, disabled,
   )
 })
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(colors => ({
   row: { flexDirection: 'row', gap: space[3], paddingVertical: space[4], borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line },
   text: { flex: 1, gap: 2 },
   desc: { marginTop: 2 },
@@ -79,7 +80,7 @@ const styles = StyleSheet.create({
     width: 34,
     height: 34,
     borderRadius: 17,
-    backgroundColor: colors.background,
+    backgroundColor: colors.elevated,
     alignItems: 'center',
     justifyContent: 'center',
     ...shadowSoft,
@@ -87,4 +88,4 @@ const styles = StyleSheet.create({
   addActive: { backgroundColor: colors.accent },
   addPressed: { transform: [{ scale: 0.92 }] },
   addDisabled: { opacity: 0.4 },
-})
+}))

@@ -1,4 +1,4 @@
-import { colors, icons, type ColorRole } from '@/theme'
+import { icons, type ColorRole, useColors } from '@/theme'
 import type { LucideIcon } from './icons'
 
 export interface IconProps {
@@ -11,6 +11,7 @@ export interface IconProps {
 
 /** A Lucide glyph with the theme's stroke width, sizes and colours. Decorative: label the control, not the icon. */
 export function Icon({ icon: Glyph, size = 'md', color = 'ink', fill }: IconProps) {
+  const colors = useColors()
   const px = typeof size === 'number' ? size : icons[size]
   return (
     <Glyph

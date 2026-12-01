@@ -35,7 +35,7 @@ export default function PhoneSignInScreen() {
 
   return (
     <Screen edges={['top', 'bottom']}>
-      <ScreenTitle overline="DiaTable" title={t('mobile.auth.phone_title')} intro={t('mobile.auth.phone_subtitle')} />
+      <ScreenTitle logo title={t('mobile.auth.phone_title')} intro={t('mobile.auth.phone_subtitle')} />
       <PhoneField
         label={t('mobile.auth.phone_label')}
         placeholder={t('mobile.auth.phone_placeholder')}

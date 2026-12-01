@@ -1,5 +1,5 @@
 import { ActivityIndicator, Animated, Pressable, StyleSheet, View, type PressableProps } from 'react-native'
-import { colors, layout, radii, space, type ColorRole } from '@/theme'
+import { layout, radii, space, type ColorRole, useColors } from '@/theme'
 import { Icon } from './Icon'
 import type { LucideIcon } from './icons'
 import { usePressFeedback } from './motion'
@@ -19,13 +19,14 @@ export interface ButtonProps extends Omit<PressableProps, 'children' | 'style'> 
 }
 
 /** Net: accent fill for the main action, grey surface for the alternative, text-only for minor links. */
-const tone: Record<Variant, { bg: string; text: ColorRole }> = {
-  primary:   { bg: colors.accent,  text: 'onAccent' },
-  secondary: { bg: colors.surface, text: 'ink' },
-  quiet:     { bg: 'transparent',  text: 'accent' },
+const tone: Record<Variant, { bg: ColorRole | null; text: ColorRole }> = {
+  primary:   { bg: 'accent',  text: 'onAccent' },
+  secondary: { bg: 'surface', text: 'ink' },
+  quiet:     { bg: null,      text: 'accent' },
 }
 
 export function Button({ label, variant = 'primary', icon, loading, block = true, large, disabled, ...rest }: ButtonProps) {
+  const colors = useColors()
   const press = usePressFeedback()
   const t = tone[variant]
   const inactive = disabled || loading
@@ -44,7 +45,7 @@ export function Button({ label, variant = 'primary', icon, loading, block = true
       <Animated.View
         style={[
           styles.base,
-          { height: large ? layout.touchLarge : 50, backgroundColor: t.bg },
+          { height: large ? layout.touchLarge : 50, backgroundColor: t.bg ? colors[t.bg] : 'transparent' },
           variant === 'quiet' && styles.quiet,
           inactive && styles.inactive,
           press.style,

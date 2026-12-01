@@ -1,17 +1,21 @@
-import '@/lib/i18n'
-import { useEffect } from 'react'
+import { useCallback, useEffect, useState } from 'react'
+import { View } from 'react-native'
 import { Stack, SplashScreen } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { SessionProvider, useSession } from '@/auth/SessionProvider'
 import { CartProvider } from '@/cart/CartProvider'
+// Importing it initialises i18n (synchronously) before any screen renders.
+import { useSavedLanguage } from '@/lib/i18n'
 import { queryClient, useAppStateFocus } from '@/lib/queryClient'
 import { useSupabaseAutoRefresh } from '@/lib/supabase'
-import { colors } from '@/theme'
+import { ThemeProvider, useTheme } from '@/theme'
 import { useAppFonts } from '@/theme/useAppFonts'
+import { LaunchScreen } from '@/ui/LaunchScreen'
 
-// Keep the native splash (logo on background) until fonts and the stored session are ready.
+// The native splash stays until the theme is known, then the in-app
+// LaunchScreen (DiaTable logo) takes over while fonts and session load.
 void SplashScreen.preventAutoHideAsync()
 
 export default function RootLayout() {
@@ -21,40 +25,53 @@ export default function RootLayout() {
   return (
     <QueryClientProvider client={queryClient}>
       <SafeAreaProvider>
-        <SessionProvider>
-          <CartProvider>
-            <RootStack />
-          </CartProvider>
-        </SessionProvider>
+        <ThemeProvider>
+          <SessionProvider>
+            <CartProvider>
+              <RootStack />
+            </CartProvider>
+          </SessionProvider>
+        </ThemeProvider>
       </SafeAreaProvider>
     </QueryClientProvider>
   )
 }
 
 function RootStack() {
+  const { colors, scheme, ready: themeReady } = useTheme()
   const fontsReady = useAppFonts()
+  const languageReady = useSavedLanguage()
   const { ready: sessionReady } = useSession()
-  const ready = fontsReady && sessionReady
+  const ready = fontsReady && sessionReady && languageReady
+  const [launching, setLaunching] = useState(true)
+  const onLaunchDone = useCallback(() => setLaunching(false), [])
 
+  // Hand over from the native splash to the in-app launch screen as soon as
+  // the background colour (light/dark) is known.
   useEffect(() => {
-    if (ready) void SplashScreen.hideAsync()
-  }, [ready])
+    if (themeReady) void SplashScreen.hideAsync()
+  }, [themeReady])
 
-  if (!ready) return null
+  if (!themeReady) return null
 
   return (
-    <>
-      <StatusBar style="dark" />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
-        <Stack.Screen name="(client)" />
-        <Stack.Screen name="(driver)" />
-        <Stack.Screen name="(auth)" options={{ presentation: 'modal' }} />
-        <Stack.Screen name="restaurant/[id]" />
-        <Stack.Screen name="panier" options={{ presentation: 'modal' }} />
-        <Stack.Screen name="bienvenue" />
-        <Stack.Screen name="auth/callback" />
-        <Stack.Screen name="paiement/retour" />
-      </Stack>
-    </>
+    <View style={{ flex: 1, backgroundColor: colors.background }}>
+      <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
+      {ready && (
+        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
+          <Stack.Screen name="(client)" />
+          <Stack.Screen name="(driver)" />
+          <Stack.Screen name="(auth)" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="restaurant/[id]" />
+          <Stack.Screen name="panier" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="parametres" />
+          <Stack.Screen name="faq" />
+          <Stack.Screen name="bienvenue" />
+          <Stack.Screen name="auth/callback" />
+          <Stack.Screen name="paiement/retour" />
+        </Stack>
+      )}
+      {launching && <LaunchScreen ready={ready} onDone={onLaunchDone} />}
+    </View>
   )
 }

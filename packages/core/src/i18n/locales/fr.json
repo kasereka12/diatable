@@ -852,7 +852,11 @@
       "version": "Version {{version}}",
       "language_fr": "Français",
       "language_en": "English",
-      "account": "Compte"
+      "account": "Compte",
+      "settings": "Paramètres de l’appli",
+      "settings_hint": "Notifications, apparence, langue",
+      "faq": "FAQ",
+      "faq_hint": "Questions fréquentes"
     },
     "driver": {
       "overline": "Espace livreur",
@@ -930,6 +934,22 @@
       "switch_title": "Nouveau panier ?",
       "switch_body": "Votre panier contient des plats de {{current}}. Le vider pour commander chez {{next}} ?",
       "switch_confirm": "Vider et ajouter"
+    },
+    "settings": {
+      "title": "Paramètres",
+      "notifications": "Notifications",
+      "notifications_manage": "Gérer les notifications",
+      "notifications_hint": "Ouvre les réglages de DiaTable sur votre téléphone.",
+      "appearance": "Apparence",
+      "light": "Clair",
+      "dark": "Sombre",
+      "system": "Système",
+      "system_hint": "Suit le réglage du téléphone",
+      "language": "Langue"
+    },
+    "faq": {
+      "title": "Questions fréquentes",
+      "intro": "Les réponses aux questions les plus courantes sur DiaTable."
     }
   }
 }

@@ -78,7 +78,7 @@ export default function PhoneCodeScreen() {
   return (
     <Screen edges={['top', 'bottom']}>
       <ScreenTitle
-        overline="DiaTable"
+        logo
         title={t('mobile.auth.code_title')}
         intro={t('mobile.auth.code_subtitle', { phone: formatMoroccanPhone(phone) })}
       />

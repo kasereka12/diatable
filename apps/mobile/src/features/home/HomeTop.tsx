@@ -1,9 +1,9 @@
 import { useState } from 'react'
-import { Pressable, StyleSheet, TextInput, View } from 'react-native'
+import { Pressable, TextInput, View } from 'react-native'
 import { router } from 'expo-router'
 import { useTranslation } from 'react-i18next'
 import { useSession } from '@/auth/SessionProvider'
-import { colors, fonts, layout, MAX_FONT_SCALE, radii, space, typeScale } from '@/theme'
+import { makeStyles, fonts, layout, MAX_FONT_SCALE, radii, space, typeScale, useColors } from '@/theme'
 import { Icon } from '@/ui/Icon'
 import { CircleUserRound, MapPin, Search, X } from '@/ui/icons'
 import { Text } from '@/ui/Text'
@@ -14,6 +14,8 @@ import { Text } from '@/ui/Text'
  * exists (no chevron: it does not open anything yet).
  */
 export function HomeTop({ search, onSearchChange }: { search: string; onSearchChange: (v: string) => void }) {
+  const styles = useStyles()
+  const colors = useColors()
   const { t } = useTranslation()
   const { profile, session } = useSession()
   const [focused, setFocused] = useState(false)
@@ -70,7 +72,7 @@ export function HomeTop({ search, onSearchChange }: { search: string; onSearchCh
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(colors => ({
   wrap: { paddingHorizontal: layout.gutter, gap: space[4] },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   place: { gap: 2 },
@@ -90,4 +92,4 @@ const styles = StyleSheet.create({
   },
   searchFocused: { borderColor: colors.ink, backgroundColor: colors.background },
   input: { ...typeScale.bodyLg, fontFamily: fonts.semibold, flex: 1, color: colors.ink, paddingVertical: space[3] },
-})
+}))

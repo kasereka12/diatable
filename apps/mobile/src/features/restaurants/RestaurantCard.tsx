@@ -1,10 +1,10 @@
 import { memo } from 'react'
-import { Animated, Pressable, StyleSheet, View } from 'react-native'
+import { Animated, Pressable, View } from 'react-native'
 import { router } from 'expo-router'
 import { useTranslation } from 'react-i18next'
 import { getEffectivelyOpen, type RestaurantWithPlan } from '@diatable/core'
 import { deliveryWindow, formatRating, originLabel } from '@/features/home/format'
-import { colors, radii, shadowSoft, space } from '@/theme'
+import { makeStyles, radii, shadowSoft, space } from '@/theme'
 import { Icon } from '@/ui/Icon'
 import { Star } from '@/ui/icons'
 import { usePressFeedback } from '@/ui/motion'
@@ -17,6 +17,7 @@ export interface RestaurantCardProps {
 
 /** Rating chip: gold star + "4,7", or "Nouveau" without reviews. */
 export function RatingChip({ restaurant: r }: { restaurant: Pick<RestaurantWithPlan, 'rating' | 'reviews'> }) {
+  const styles = useStyles()
   const { t, i18n } = useTranslation()
   const has = r.reviews > 0 && r.rating != null
   return (
@@ -29,6 +30,7 @@ export function RatingChip({ restaurant: r }: { restaurant: Pick<RestaurantWithP
 
 /** A table: tapping it opens its page (/restaurant/[id]). */
 export const RestaurantCard = memo(function RestaurantCard({ restaurant: r }: RestaurantCardProps) {
+  const styles = useStyles()
   const { t, i18n } = useTranslation()
   const press = usePressFeedback()
   const closed = getEffectivelyOpen(r) === false
@@ -77,11 +79,11 @@ export const RestaurantCard = memo(function RestaurantCard({ restaurant: r }: Re
   )
 })
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(colors => ({
   listPhoto: { width: '100%', aspectRatio: 16 / 9, borderRadius: radii.lg },
   pill: {
     position: 'absolute',
-    backgroundColor: colors.background,
+    backgroundColor: colors.elevated,
     borderRadius: radii.pill,
     paddingHorizontal: 10,
     paddingVertical: 4,
@@ -100,4 +102,4 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 3,
   },
-})
+}))

@@ -41,7 +41,7 @@ export default function WelcomeScreen() {
 
   return (
     <Screen edges={['top', 'bottom']}>
-      <ScreenTitle overline="DiaTable" title={t('mobile.auth.welcome_title')} intro={t('mobile.auth.welcome_subtitle')} />
+      <ScreenTitle logo title={t('mobile.auth.welcome_title')} intro={t('mobile.auth.welcome_subtitle')} />
       <TextField
         label={t('mobile.auth.full_name')}
         value={name}

@@ -1,38 +1,66 @@
 /**
- * "Net" direction (chosen 2026-12-01, see docs/mobile-design-direction.md):
- * white, near-black ink, one grey surface, a single accent for everything
- * you can act on. The mobile app does not reuse the website's palette.
- * Components use roles, never raw hex values.
+ * "Net" direction (see docs/mobile-design-direction.md): white or near-black
+ * background, one grey surface, a single DiaTable accent for everything you
+ * can act on. Two palettes with the same roles; components read the active
+ * one with useColors() and never use raw hex values.
  */
-export const colors = {
+export const lightColors = {
   /** Screen background. */
   background:     '#ffffff',
   /** Search field, chips, rating chip, image placeholders, segmented track. */
   surface:        '#f2f2f3',
   /** Pressed state of surface elements. */
   surfacePressed: '#e7e7e9',
+  /** Raised elements on the background (pills over photos, round buttons, segmented thumb). */
+  elevated:       '#ffffff',
   /** Hairlines and separators. */
   line:           '#ececee',
 
-  /** Main text: 18.6:1 on white. */
+  /** Main text: 18.6:1. */
   ink:            '#121212',
-  /** Secondary text: 8.9:1 on white. */
+  /** Secondary text: 8.9:1. */
   inkSecondary:   '#4a4a4a',
-  /** Meta and captions: 5.3:1 on white, 4.8:1 on surface. */
+  /** Meta and captions: 5.3:1 on background, 4.8:1 on surface. */
   inkMuted:       '#6b6b6b',
 
-  /** The one accent: buttons, active tab, links, cart bar. 4.8:1 with white (AA). */
+  /** DiaTable accent: buttons, active tab, cart bar. 4.8:1 with onAccent (AA). */
   accent:         '#c8481a',
   accentPressed:  '#b5431a',
-  /** Text and icons on the accent or on photos. */
+  /** Text and icons on the accent. */
   onAccent:       '#ffffff',
+  /** Text on photos and scrims (always light). */
+  onPhoto:        '#ffffff',
 
   /** Rating star only. */
   star:           '#e9a21a',
   success:        '#1a8f4c',
   danger:         '#d12a2a',
-  /** Scrims over photos (closed restaurant, status bar area). */
+  /** Scrims over photos (closed restaurant). */
   scrim:          'rgba(0, 0, 0, 0.45)',
-} as const
+}
 
-export type ColorRole = keyof typeof colors
+export type Palette = typeof lightColors
+export type ColorRole = keyof Palette
+
+export const darkColors: Palette = {
+  background:     '#111113',
+  surface:        '#1e1e21',
+  surfacePressed: '#2a2a2e',
+  elevated:       '#26262a',
+  line:           '#2a2a2e',
+
+  ink:            '#f4f4f5', // 17.2:1
+  inkSecondary:   '#c9c9ce', // 11.4:1
+  inkMuted:       '#9d9da4', // 7.0:1 on background, 6.2:1 on surface
+
+  // Brighter accent for dark backgrounds; dark text on it (6.1:1), white would only reach 3.1:1.
+  accent:         '#ea6d38',
+  accentPressed:  '#d95f2c',
+  onAccent:       '#111113',
+  onPhoto:        '#ffffff',
+
+  star:           '#f0b23a',
+  success:        '#3cbf73',
+  danger:         '#ff6b6b',
+  scrim:          'rgba(0, 0, 0, 0.55)',
+}

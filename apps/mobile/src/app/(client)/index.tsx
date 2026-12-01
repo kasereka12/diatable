@@ -9,7 +9,7 @@ import { HomeTop } from '@/features/home/HomeTop'
 import { useRestaurantFeed } from '@/features/home/useRestaurantFeed'
 import { RestaurantCard } from '@/features/restaurants/RestaurantCard'
 import { useOnline } from '@/lib/useOnline'
-import { colors, layout, space } from '@/theme'
+import { makeStyles, layout, space, useColors } from '@/theme'
 import { useDelayedFlag } from '@/ui/Skeleton'
 
 const SEARCH_DEBOUNCE_MS = 300
@@ -23,6 +23,8 @@ type Row = { kind: 'filters' } | { kind: 'state' } | { kind: 'table'; restaurant
  * opens its table.
  */
 export default function HomeScreen() {
+  const styles = useStyles()
+  const colors = useColors()
   const online = useOnline()
 
   const [selection, setSelection] = useState<BubbleSelection>({ type: 'all', cuisine: null })
@@ -110,7 +112,7 @@ export default function HomeScreen() {
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(colors => ({
   screen: { flex: 1, backgroundColor: colors.background },
   // Room at the bottom so the floating cart never hides the last card.
   content: { paddingTop: space[3], paddingBottom: 96 },
@@ -127,4 +129,4 @@ const styles = StyleSheet.create({
   list: { paddingTop: space[1] },
   item: { paddingHorizontal: layout.gutter, marginBottom: space[6] },
   footerSpinner: { paddingVertical: space[6] },
-})
+}))
