@@ -22,13 +22,13 @@ interface ThemeValue {
 const ThemeContext = createContext<ThemeValue | null>(null)
 
 /**
- * Light / dark / follow the system. The choice is a per-device convenience,
+ * Light (default) / dark / follow the system. The choice is a per-device convenience,
  * kept in AsyncStorage; the system scheme comes from useColorScheme (app.json
  * userInterfaceStyle "automatic").
  */
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const system = useColorScheme()
-  const [preference, setPreferenceState] = useState<ThemePreference>('system')
+  const [preference, setPreferenceState] = useState<ThemePreference>('light')
   const [ready, setReady] = useState(false)
 
   useEffect(() => {
