@@ -26,8 +26,6 @@ export interface CuisineOption {
   image: string | null
 }
 
-const FEATURED_MAX = 8
-
 function useListings(filters: RestaurantListingsFilters, enabled: boolean) {
   return useInfiniteQuery({
     queryKey: queryKeys.restaurantListingsInfinite(filters),
@@ -44,8 +42,8 @@ const flatten = (data: InfiniteData<Page> | undefined) => data?.pages.flatMap(p 
 /**
  * Home data. Two infinite queries on the restaurant_listings view (core's
  * fetchRestaurantListings, 24 per page):
- * - base: every table, always loaded. It also feeds the cuisine bubbles and
- *   the Popular rail, so they stay put while a filter is active;
+ * - base: every table, always loaded. It also feeds the cuisine bubbles, so the bar
+ *   stays put while a filter is active;
  * - filtered: only while Home-made, a cuisine or a search is active.
  * With no filter there is a single request.
  */
@@ -79,14 +77,9 @@ export function useRestaurantFeed(filters: FeedFilters) {
     return [...counts.values()].sort((a, b) => b.n - a.n).map(({ value, label, image }) => ({ value, label, image }))
   }, [baseItems])
 
-  const featured = useMemo(
-    () => baseItems.filter(r => r.is_home_featured || r.plan === 'premium').slice(0, FEATURED_MAX),
-    [baseItems],
-  )
 
   return {
     items,
-    featured: isFiltered ? [] : featured,
     cuisines,
     isFiltered,
     /** First load of the visible list, nothing to show yet. */

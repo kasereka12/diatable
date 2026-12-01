@@ -189,9 +189,8 @@ Inchangées : voir plus bas. Connexion principale par **numéro de téléphone +
 **Accueil**
 1. « Livrer à · Tout le Maroc » et l'accès au profil (initiale ou icône).
 2. Recherche grise arrondie, envoyée au serveur après 300 ms.
-3. Bulles rondes : Tout, Fait maison, puis chaque cuisine avec la photo d'une de ses tables.
-4. « Populaires » : carrousel de cartes 228 pt.
-5. « Toutes les tables » : grandes cartes photo 16:9, pastille « Fait maison » en haut à gauche, délai en bas à droite, nom + note à droite, origine en dessous. **Chaque carte ouvre la fiche.**
+3. Bulles rondes : Tout, Fait maison, puis chaque cuisine avec la photo d'une de ses tables. **Cette barre de filtres reste collée en haut pendant le défilement.**
+4. Une seule liste de tables (pas de carrousel « Populaires » en plus, jugé de trop) : grandes cartes photo 16:9, pastille « Fait maison » en haut à gauche, délai en bas à droite, nom + note à droite, origine en dessous. **Chaque carte ouvre la fiche.**
 
 **Fiche restaurant** (`/restaurant/[id]`)
 1. Photo pleine largeur sous la barre d'état (léger dégradé pour la lisibilité), bouton retour rond.

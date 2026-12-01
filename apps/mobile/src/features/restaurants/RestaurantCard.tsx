@@ -11,12 +11,8 @@ import { usePressFeedback } from '@/ui/motion'
 import { Text } from '@/ui/Text'
 import { RestaurantPhoto } from './RestaurantPhoto'
 
-export const POPULAR_CARD_WIDTH = 228
-
 export interface RestaurantCardProps {
   restaurant: RestaurantWithPlan
-  /** list: full width, large photo. popular: 228 pt rail card. */
-  variant?: 'list' | 'popular'
 }
 
 /** Rating chip: gold star + "4,7", or "Nouveau" without reviews. */
@@ -32,7 +28,7 @@ export function RatingChip({ restaurant: r }: { restaurant: Pick<RestaurantWithP
 }
 
 /** A table: tapping it opens its page (/restaurant/[id]). */
-export const RestaurantCard = memo(function RestaurantCard({ restaurant: r, variant = 'list' }: RestaurantCardProps) {
+export const RestaurantCard = memo(function RestaurantCard({ restaurant: r }: RestaurantCardProps) {
   const { t, i18n } = useTranslation()
   const press = usePressFeedback()
   const closed = getEffectivelyOpen(r) === false
@@ -49,35 +45,32 @@ export const RestaurantCard = memo(function RestaurantCard({ restaurant: r, vari
       accessibilityRole="button"
       accessibilityLabel={[r.name, originLabel(r), rating, minutes, homecook ? t('mobile.home.badge_homecook') : null, closed ? t('mobile.home.closed') : null].filter(Boolean).join(', ')}
       accessibilityHint={t('mobile.home.open_a11y', { name: r.name })}
-      style={variant === 'popular' ? styles.popular : undefined}
     >
       <Animated.View style={press.style}>
         <View>
           <RestaurantPhoto
             uri={r.image_url}
             name={r.name}
-            style={variant === 'popular' ? styles.popularPhoto : styles.listPhoto}
+            style={styles.listPhoto}
             closed={closed}
             closedLabel={t('mobile.home.closed')}
-            initialSize={variant === 'popular' ? 40 : 56}
+            initialSize={56}
           />
           {homecook && (
             <View style={[styles.pill, styles.pillTopLeft]}>
               <Text variant="label">{t('mobile.home.badge_homecook')}</Text>
             </View>
           )}
-          {variant === 'list' && (
-            <View style={[styles.pill, styles.pillBottomRight]}>
-              <Text variant="label" tabular>{minutes}</Text>
-            </View>
-          )}
+          <View style={[styles.pill, styles.pillBottomRight]}>
+            <Text variant="label" tabular>{minutes}</Text>
+          </View>
         </View>
         <View style={styles.titleRow}>
-          <Text variant={variant === 'popular' ? 'nameSmall' : 'name'} numberOfLines={1} style={styles.flex}>{r.name}</Text>
-          {variant === 'list' && <RatingChip restaurant={r} />}
+          <Text variant="name" numberOfLines={1} style={styles.flex}>{r.name}</Text>
+          <RatingChip restaurant={r} />
         </View>
         <Text variant="meta" color="inkMuted" numberOfLines={1}>
-          {variant === 'popular' ? `${originLabel(r)} · ${minutes}` : originLabel(r)}
+          {originLabel(r)}
         </Text>
       </Animated.View>
     </Pressable>
@@ -85,8 +78,6 @@ export const RestaurantCard = memo(function RestaurantCard({ restaurant: r, vari
 })
 
 const styles = StyleSheet.create({
-  popular: { width: POPULAR_CARD_WIDTH },
-  popularPhoto: { width: POPULAR_CARD_WIDTH, height: 140, borderRadius: radii.md },
   listPhoto: { width: '100%', aspectRatio: 16 / 9, borderRadius: radii.lg },
   pill: {
     position: 'absolute',
