@@ -67,6 +67,7 @@ function RootStack() {
           <Stack.Screen name="(auth)" options={{ presentation: 'modal' }} />
           <Stack.Screen name="restaurant/[id]" />
           <Stack.Screen name="panier" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="commander" />
           <Stack.Screen name="parametres" />
           <Stack.Screen name="faq" />
           <Stack.Screen name="compte" />

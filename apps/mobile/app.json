@@ -41,7 +41,8 @@
         {
           "locationWhenInUsePermission": "DiaTable utilise votre position pour vérifier que nous livrons chez vous et vous montrer les tables proches."
         }
-      ]
+      ],
+      "expo-web-browser"
     ]
   }
 }
