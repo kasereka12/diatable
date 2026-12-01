@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { StyleSheet, View } from 'react-native'
 import { router } from 'expo-router'
 import { useTranslation } from 'react-i18next'
-import { SignInUnavailableError } from '@/auth/signIn'
+import { AuthFormError } from '@/auth/signIn'
 import { space } from '@/theme'
 import { Button } from '@/ui/Button'
 import { Info } from '@/ui/icons'
@@ -16,7 +16,11 @@ interface AuthFormProps {
   intro: string
   fields: ReactNode
   submitLabel: string
-  onSubmit: () => Promise<void>
+  /**
+   * Resolves with nothing once signed in (the auth layout then redirects),
+   * or with a notice to show (e.g. "check your email").
+   */
+  onSubmit: () => Promise<string | void>
   switchPrompt: string
   switchLabel: string
   switchHref: '/connexion' | '/inscription'
@@ -26,17 +30,19 @@ interface AuthFormProps {
 export function AuthForm(props: AuthFormProps) {
   const { t } = useTranslation()
   const [busy, setBusy] = useState(false)
-  const [unavailable, setUnavailable] = useState(false)
+  const [notice, setNotice] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   async function submit() {
     setBusy(true)
     setError(null)
+    setNotice(null)
     try {
-      await props.onSubmit()
+      const result = await props.onSubmit()
+      if (result) setNotice(result)
     } catch (e) {
-      if (e instanceof SignInUnavailableError) setUnavailable(true)
-      else setError(t('common.error'))
+      const key = e instanceof AuthFormError ? e.messageKey : 'generic'
+      setError(t(`mobile.auth.errors.${key}`))
     } finally {
       setBusy(false)
     }
@@ -46,7 +52,7 @@ export function AuthForm(props: AuthFormProps) {
     <Screen edges={['top', 'bottom']}>
       <ScreenTitle overline={props.overline} title={props.title} intro={props.intro} />
       <View style={styles.fields}>{props.fields}</View>
-      {unavailable && <InfoRows rows={[{ icon: Info, title: t('mobile.auth.pending_notice') }]} />}
+      {notice && <InfoRows rows={[{ icon: Info, title: notice }]} />}
       {error && <Text variant="meta" color="danger" accessibilityLiveRegion="polite">{error}</Text>}
       <View style={styles.actions}>
         <Button label={props.submitLabel} loading={busy} onPress={() => void submit()} />

@@ -797,10 +797,22 @@
       "no_account": "Pas encore de compte ?",
       "create_account": "Créer un compte",
       "have_account": "Déjà inscrit ?",
-      "pending_notice": "La connexion depuis l’app arrive bientôt. En attendant, explorez les tables sans compte.",
       "browse_without_account": "Explorer sans compte",
       "callback_title": "Connexion en cours",
-      "callback_body": "Nous finalisons votre connexion. Cela ne prend qu’un instant."
+      "callback_body": "Nous finalisons votre connexion. Cela ne prend qu’un instant.",
+      "check_email": "Compte créé. Ouvrez le lien reçu par e-mail pour confirmer votre adresse, puis connectez-vous.",
+      "errors": {
+        "missing_fields": "Renseignez votre e-mail et votre mot de passe.",
+        "invalid_credentials": "E-mail ou mot de passe incorrect.",
+        "email_not_confirmed": "Confirmez votre e-mail avant de vous connecter.",
+        "rate_limited": "Trop de tentatives. Réessayez dans quelques minutes.",
+        "already_registered": "Un compte existe déjà avec cet e-mail.",
+        "weak_password": "Mot de passe trop court (6 caractères minimum).",
+        "account_suspended": "Votre compte a été suspendu temporairement. Contactez le support pour plus d’informations.",
+        "account_banned": "Votre compte a été banni. Contactez le support si vous pensez qu’il s’agit d’une erreur.",
+        "network": "Connexion impossible. Vérifiez votre réseau puis réessayez.",
+        "generic": "La connexion a échoué. Réessayez dans un instant."
+      }
     },
     "orders": {
       "title": "Vos commandes",

@@ -797,10 +797,22 @@
       "no_account": "No account yet?",
       "create_account": "Create an account",
       "have_account": "Already registered?",
-      "pending_notice": "Signing in from the app is coming soon. Meanwhile, browse the tables without an account.",
       "browse_without_account": "Browse without an account",
       "callback_title": "Signing you in",
-      "callback_body": "We are finishing your sign-in. This only takes a moment."
+      "callback_body": "We are finishing your sign-in. This only takes a moment.",
+      "check_email": "Account created. Open the link we emailed you to confirm your address, then sign in.",
+      "errors": {
+        "missing_fields": "Enter your email and password.",
+        "invalid_credentials": "Incorrect email or password.",
+        "email_not_confirmed": "Confirm your email before signing in.",
+        "rate_limited": "Too many attempts. Try again in a few minutes.",
+        "already_registered": "An account already exists with this email.",
+        "weak_password": "Password too short (6 characters minimum).",
+        "account_suspended": "Your account has been temporarily suspended. Contact support for more information.",
+        "account_banned": "Your account has been banned. Contact support if you think this is a mistake.",
+        "network": "Can’t connect. Check your network and try again.",
+        "generic": "Sign-in failed. Try again in a moment."
+      }
     },
     "orders": {
       "title": "Your orders",
