@@ -7,8 +7,12 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import {
   DEFAULT_CITY,
+  DEFAULT_DELIVERY_PRICING,
+  deliverySlotAt,
   estimateDelivery,
   fetchDeliveryPricing,
+  fetchDeliveryTimeSlots,
+  minimumDeliveryFee,
   fetchRestaurantListing,
   queryKeys,
   type Order,
@@ -65,6 +69,7 @@ export default function CheckoutScreen() {
     enabled: !!restaurantId,
   })
   const pricing = useQuery({ queryKey: queryKeys.deliveryPricing(), queryFn: () => fetchDeliveryPricing(supabase), staleTime: 30 * 60 * 1000 })
+  const timeSlots = useQuery({ queryKey: queryKeys.deliveryTimeSlots(), queryFn: () => fetchDeliveryTimeSlots(supabase), staleTime: 30 * 60 * 1000 })
 
   if (!session) return <Redirect href="/connexion" />
   if (!restaurantId || cart.model.cart.items.length === 0) {
@@ -74,8 +79,11 @@ export default function CheckoutScreen() {
   const isPickup = cart.model.deliveryMode === 'pickup'
   const r = restaurant.data
   const restaurantCoords = r?.latitude != null && r?.longitude != null ? { lat: r.latitude, lng: r.longitude } : null
+  // Time-of-day surcharge in force now (Casablanca time), same rule as create-order.
+  const slot = deliverySlotAt(timeSlots.data ?? [])
+  const multiplier = slot?.multiplier ?? 1
   const estimate = !isPickup && pricing.data && restaurantCoords && delivery.address.coords
-    ? estimateDelivery(pricing.data, restaurantCoords, delivery.address.coords)
+    ? estimateDelivery(pricing.data, restaurantCoords, delivery.address.coords, multiplier)
     : null
   const fee = isPickup ? 0 : estimate?.fee ?? null
   const subtotal = cart.totals.subtotal
@@ -255,9 +263,12 @@ export default function CheckoutScreen() {
             <Row label={t('mobile.checkout.subtotal')} value={`${subtotal} MAD`} />
             <Row
               label={t('mobile.checkout.delivery_fee')}
-              value={isPickup ? '0 MAD' : fee != null ? `${fee} MAD` : t('mobile.checkout.fee_from', { fee: pricing.data?.baseFee ?? 8 })}
+              value={isPickup ? '0 MAD' : fee != null ? `${fee} MAD` : t('mobile.checkout.fee_from', { fee: minimumDeliveryFee(pricing.data ?? DEFAULT_DELIVERY_PRICING, multiplier) })}
               muted={!isPickup && fee == null}
             />
+            {!isPickup && slot && (
+              <Text variant="caption" color="accent">{t('mobile.checkout.surge', { label: slot.label, percent: Math.round((multiplier - 1) * 100) })}</Text>
+            )}
             {estimate && r && (
               <Text variant="caption" color="inkMuted">{t('mobile.checkout.eta', { min: (r.prep_time_min ?? 15) + estimate.travelMin })}</Text>
             )}
