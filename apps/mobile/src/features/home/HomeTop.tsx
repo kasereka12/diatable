@@ -2,7 +2,9 @@ import { useState } from 'react'
 import { Pressable, TextInput, View } from 'react-native'
 import { router } from 'expo-router'
 import { useTranslation } from 'react-i18next'
+import { DEFAULT_CITY } from '@diatable/core'
 import { useSession } from '@/auth/SessionProvider'
+import { useUserLocation } from '@/location/LocationProvider'
 import { makeStyles, fonts, layout, MAX_FONT_SCALE, radii, space, typeScale, useColors } from '@/theme'
 import { Icon } from '@/ui/Icon'
 import { CircleUserRound, MapPin, Search, X } from '@/ui/icons'
@@ -18,6 +20,7 @@ export function HomeTop({ search, onSearchChange }: { search: string; onSearchCh
   const colors = useColors()
   const { t } = useTranslation()
   const { profile, session } = useSession()
+  const { place, area } = useUserLocation()
   const [focused, setFocused] = useState(false)
   const initial = profile?.full_name?.trim().charAt(0).toUpperCase()
 
@@ -28,7 +31,7 @@ export function HomeTop({ search, onSearchChange }: { search: string; onSearchCh
           <Text variant="caption" color="inkMuted">{t('mobile.home.deliver_to')}</Text>
           <View style={styles.placeLine}>
             <Icon icon={MapPin} size="sm" color="accent" />
-            <Text variant="name">{t('mobile.home.any_city')}</Text>
+            <Text variant="name" numberOfLines={1} style={styles.placeText}>{place && area ? `${place}, ${DEFAULT_CITY}` : DEFAULT_CITY}</Text>
           </View>
         </View>
         <Pressable
@@ -75,7 +78,8 @@ export function HomeTop({ search, onSearchChange }: { search: string; onSearchCh
 const useStyles = makeStyles(colors => ({
   wrap: { paddingHorizontal: layout.gutter, gap: space[4] },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  place: { gap: 2 },
+  place: { gap: 2, flex: 1, marginEnd: space[3] },
+  placeText: { flexShrink: 1 },
   placeLine: { flexDirection: 'row', alignItems: 'center', gap: space[1] },
   avatar: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
   avatarFilled: { backgroundColor: colors.ink },

@@ -2,8 +2,9 @@ import { Linking, ScrollView, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
 import { setAppLanguage, type AppLanguage } from '@/lib/i18n'
+import { useUserLocation } from '@/location/LocationProvider'
 import { layout, makeStyles, space, useTheme, type ThemePreference } from '@/theme'
-import { Bell } from '@/ui/icons'
+import { Bell, MapPin } from '@/ui/icons'
 import { ListDivider, ListRow, ListSection } from '@/ui/ListRow'
 import { ScreenHeader } from '@/ui/ScreenHeader'
 
@@ -16,6 +17,7 @@ export default function SettingsScreen() {
   const styles = useStyles()
   const { t, i18n } = useTranslation()
   const { preference, setPreference } = useTheme()
+  const location = useUserLocation()
 
   const themes: { value: ThemePreference; label: string; hint?: string }[] = [
     { value: 'light', label: t('mobile.settings.light') },
@@ -37,6 +39,15 @@ export default function SettingsScreen() {
             title={t('mobile.settings.notifications_manage')}
             subtitle={t('mobile.settings.notifications_hint')}
             onPress={() => void Linking.openSettings()}
+          />
+        </ListSection>
+
+        <ListSection title={t('mobile.location.settings_row')}>
+          <ListRow
+            icon={MapPin}
+            title={t('mobile.location.settings_row')}
+            value={t(`mobile.location.status_${location.status === 'unknown' ? 'undetermined' : location.status}`)}
+            onPress={() => (location.status === 'granted' || !location.canAskAgain ? void Linking.openSettings() : void location.request())}
           />
         </ListSection>
 

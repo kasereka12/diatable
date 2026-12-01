@@ -900,8 +900,7 @@
       "load_more_error": "Couldn’t load more.",
       "homecook_filter": "Home-made",
       "all_filter": "All",
-      "open_a11y": "Open {{name}}",
-      "any_city": "All of Morocco"
+      "open_a11y": "Open {{name}}"
     },
     "restaurant": {
       "back": "Back",
@@ -913,7 +912,10 @@
       "no_menu": "This table hasn’t published its menu yet.",
       "error_title": "Couldn’t open this table.",
       "reviews": "{{count}} reviews",
-      "minutes": "{{min}}–{{max}} min"
+      "minutes": "{{min}}–{{max}} min",
+      "like": "Add to favourites",
+      "unlike": "Remove from favourites",
+      "like_sign_in": "Sign in to save your favourite tables."
     },
     "cart": {
       "view": "View cart",
@@ -950,6 +952,51 @@
     "faq": {
       "title": "Frequently asked questions",
       "intro": "Answers to the most common questions about DiaTable (in French for now)."
+    },
+    "location": {
+      "card_title": "Turn on location",
+      "card_body": "To check that we deliver to you and show your neighbourhood.",
+      "enable": "Turn on",
+      "later": "Later",
+      "denied_title": "Location is off",
+      "denied_body": "Turn it on in your phone’s settings to check that we deliver to you.",
+      "open_settings": "Open settings",
+      "outside_title": "We don’t deliver here yet",
+      "outside_body": "DiaTable delivers only in {{city}} for now. You can still browse the tables.",
+      "settings_row": "Location",
+      "status_granted": "Allowed",
+      "status_denied": "Denied",
+      "status_undetermined": "Not asked"
+    },
+    "account": {
+      "title": "My account",
+      "manage": "Manage my account",
+      "personal": "Personal details",
+      "name": "Name",
+      "save": "Save",
+      "saved": "Changes saved.",
+      "email": "Email",
+      "phone": "Phone",
+      "none": "Not set",
+      "favorites": "My favourites",
+      "favorites_hint": "The tables you love",
+      "favorites_empty_title": "No favourites yet.",
+      "favorites_empty_body": "Tap the heart on a table’s page to find it here.",
+      "security": "Security",
+      "password": "Change password",
+      "password_hint": "For email sign-in",
+      "new_password": "New password",
+      "confirm_password": "Confirm password",
+      "password_mismatch": "The two passwords don’t match.",
+      "password_saved": "Password changed.",
+      "danger": "Danger zone",
+      "delete": "Delete my account",
+      "delete_hint": "Handled within 72 h",
+      "delete_confirm_title": "Delete your account?",
+      "delete_confirm_body": "We will open a request email to {{email}}. Your account and data will be deleted within 72 h.",
+      "delete_confirm": "Continue",
+      "delete_no_mail": "No email app found. Write to {{email}} from your account’s address.",
+      "delete_subject": "Delete my DiaTable account"
     }
   }
 }

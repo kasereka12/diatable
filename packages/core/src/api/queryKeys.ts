@@ -22,4 +22,6 @@ export const queryKeys = {
   vendeurAvis:    (id: Id, page: number) => ['vendeur', id, 'avis', page] as const,
 
   profile:        (userId: Id)           => ['profile', userId] as const,
+  favorites:      (userId: Id)           => ['favorites', userId] as const,
+  favoriteIds:    (userId: Id)           => ['favorites', userId, 'ids'] as const,
 }

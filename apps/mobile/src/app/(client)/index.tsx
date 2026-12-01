@@ -6,6 +6,7 @@ import { CartBar } from '@/cart/CartBar'
 import { CuisineBubbles, type BubbleSelection } from '@/features/home/CuisineBubbles'
 import { BubblesSkeleton, EmptyState, ErrorState, ListCardSkeleton, LoadMoreError, StaleBanner } from '@/features/home/FeedStates'
 import { HomeTop } from '@/features/home/HomeTop'
+import { LocationCard } from '@/features/home/LocationCard'
 import { useRestaurantFeed } from '@/features/home/useRestaurantFeed'
 import { RestaurantCard } from '@/features/restaurants/RestaurantCard'
 import { useOnline } from '@/lib/useOnline'
@@ -88,6 +89,7 @@ export default function HomeScreen() {
         ListHeaderComponent={
           <View style={styles.header}>
             <HomeTop search={searchInput} onSearchChange={setSearchInput} />
+            <LocationCard />
             {feed.isStale && <StaleBanner />}
           </View>
         }

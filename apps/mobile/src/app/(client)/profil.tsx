@@ -5,7 +5,7 @@ import { accountContact } from '@/auth/phone'
 import { useSession } from '@/auth/SessionProvider'
 import { signOut } from '@/auth/signIn'
 import { Button } from '@/ui/Button'
-import { CircleHelp, CircleUserRound, LogIn, Settings } from '@/ui/icons'
+import { CircleHelp, CircleUserRound, Heart, LogIn, Settings, UserRoundPen } from '@/ui/icons'
 import { ListDivider, ListRow, ListSection } from '@/ui/ListRow'
 import { Screen, ScreenTitle } from '@/ui/Screen'
 import { Text } from '@/ui/Text'
@@ -27,7 +27,12 @@ export default function ProfileScreen() {
             icon={CircleUserRound}
             title={profile?.full_name?.trim() || t('mobile.profile.account')}
             subtitle={accountContact(session.user) ?? undefined}
+            onPress={() => router.push('/compte')}
           />
+          <ListDivider afterIcon />
+          <ListRow icon={UserRoundPen} title={t('mobile.account.manage')} onPress={() => router.push('/compte')} />
+          <ListDivider afterIcon />
+          <ListRow icon={Heart} title={t('mobile.account.favorites')} subtitle={t('mobile.account.favorites_hint')} onPress={() => router.push('/favoris')} />
         </ListSection>
       )}
 
