@@ -1065,7 +1065,8 @@
       "success_title": "Order sent",
       "success_body": "{{name}} received your order. Follow it in the Orders tab.",
       "fee_from": "from {{fee}} MAD",
-      "searching": "Finding the address…"
+      "searching": "Finding the address…",
+      "surge": "{{label}} rate (+{{percent}}%)"
     }
   }
 }

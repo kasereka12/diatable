@@ -5,7 +5,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useCart } from '../context/CartContext'
 import { useAuth } from '../context/AuthContext'
 import { supabase, callEdgeFunction } from '../lib/supabase'
-import { checkoutSchema, flattenErrors } from '@diatable/core'
+import { checkoutSchema, deliverySlotAt, fetchDeliveryTimeSlots, flattenErrors } from '@diatable/core'
 import { openPaymentWindow } from '../lib/paymentWindow'
 import {
   ArrowLeft, ShoppingBag, MapPin, Phone, FileText,
@@ -212,10 +212,11 @@ export default function Checkout() {
   const { data: checkoutData, isLoading: dataLoading } = useQuery({
     queryKey: ['checkout', cart.restaurantId],
     queryFn: async () => {
-      const [{ data: restRaw }, { data: settingsRaw }] = await Promise.all([
+      const [{ data: restRaw }, { data: settingsRaw }, timeSlots] = await Promise.all([
         supabase.from('restaurants').select('latitude, longitude, prep_time_min').eq('id', cart.restaurantId ?? '').maybeSingle(),
         (supabase.from('platform_settings') as any)
           .select('delivery_base_fee, delivery_price_per_km, delivery_max_fee').eq('id', 1).maybeSingle(),
+        fetchDeliveryTimeSlots(supabase),
       ])
       type RestRow = { latitude: number | null; longitude: number | null; prep_time_min: number | null }
       type SettingsRow = { delivery_base_fee: number; delivery_price_per_km: number; delivery_max_fee: number }
@@ -230,7 +231,7 @@ export default function Checkout() {
         pricePerKm: Number(settings?.delivery_price_per_km ?? 2.5),
         maxFee:     Number(settings?.delivery_max_fee ?? 30),
       }
-      return { restaurantCoords, prepTime, pricing }
+      return { restaurantCoords, prepTime, pricing, timeSlots }
     },
     enabled: !!cart.restaurantId,
   })
@@ -238,6 +239,8 @@ export default function Checkout() {
   const restaurantCoords = checkoutData?.restaurantCoords ?? null
   const prepTime         = checkoutData?.prepTime         ?? 15
   const pricing          = checkoutData?.pricing          ?? { baseFee: 8, pricePerKm: 2.5, maxFee: 30 }
+  // Time-of-day surcharge (lunch, dinner, night), same rule as create-order.
+  const timeMultiplier   = deliverySlotAt(checkoutData?.timeSlots ?? [])?.multiplier ?? 1
 
   // Distance-based delivery fee: computed live from the real distance between
   // the restaurant and the customer's selected address (base fee + rate/km),
@@ -247,7 +250,8 @@ export default function Checkout() {
         const distanceKm = haversineKm(restaurantCoords.lat, restaurantCoords.lng, clientCoords.lat, clientCoords.lng)
         const travelMin  = estimateTravelMin(distanceKm)
         const rawFee     = pricing.baseFee + pricing.pricePerKm * distanceKm
-        const fee        = Math.round(pricing.maxFee > 0 ? Math.min(rawFee, pricing.maxFee) : rawFee)
+        const capped     = pricing.maxFee > 0 ? Math.min(rawFee, pricing.maxFee) : rawFee
+        const fee        = Math.round(capped * timeMultiplier)
         return { distanceKm, travelMin, fee }
       })()
     : null

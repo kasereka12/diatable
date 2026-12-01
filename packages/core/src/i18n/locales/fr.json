@@ -1065,7 +1065,8 @@
       "success_title": "Commande envoyée",
       "success_body": "{{name}} a reçu votre commande. Suivez-la dans l’onglet Commandes.",
       "fee_from": "à partir de {{fee}} MAD",
-      "searching": "Recherche de l’adresse…"
+      "searching": "Recherche de l’adresse…",
+      "surge": "Tarif {{label}} (+{{percent}} %)"
     }
   }
 }
