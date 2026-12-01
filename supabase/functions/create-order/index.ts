@@ -25,6 +25,38 @@ function haversineKm(lat1: number, lon1: number, lat2: number, lon2: number) {
   return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))
 }
 
+/** Minutes since midnight in Casablanca (UTC+1, or UTC+0 during Ramadan: Intl knows). */
+function casablancaMinuteOfDay(date = new Date()): number {
+  const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Casablanca', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+    .formatToParts(date)
+  const h = Number(parts.find(p => p.type === 'hour')?.value ?? 0)
+  const m = Number(parts.find(p => p.type === 'minute')?.value ?? 0)
+  return (h % 24) * 60 + m
+}
+
+/**
+ * Multiplier of the active delivery_time_slots slot right now (highest one
+ * if they overlap; a slot with start > end crosses midnight). 1 outside any
+ * slot, or if the table is not there yet.
+ */
+// deno-lint-ignore no-explicit-any
+async function timeOfDayMultiplier(supabase: any): Promise<number> {
+  const { data, error } = await supabase
+    .from('delivery_time_slots')
+    .select('start_minute, end_minute, multiplier')
+    .eq('active', true)
+  if (error || !data) return 1
+  const minute = casablancaMinuteOfDay()
+  let best = 1
+  for (const s of data as { start_minute: number; end_minute: number; multiplier: number }[]) {
+    const inSlot = s.start_minute <= s.end_minute
+      ? minute >= s.start_minute && minute < s.end_minute
+      : minute >= s.start_minute || minute < s.end_minute
+    if (inSlot) best = Math.max(best, Number(s.multiplier))
+  }
+  return best
+}
+
 function estimateTravelMin(distKm: number) {
   return Math.ceil(distKm * 3)
 }
@@ -163,7 +195,10 @@ Deno.serve(async (req: Request) => {
       )
       travelMin = estimateTravelMin(distanceKm)
       const rawFee = baseFee + pricePerKm * distanceKm
-      deliveryFee = Math.round(maxFee > 0 ? Math.min(rawFee, maxFee) : rawFee)
+      const capped = maxFee > 0 ? Math.min(rawFee, maxFee) : rawFee
+      // Time-of-day surcharge (cap included), same rule as @diatable/core estimateDelivery.
+      const multiplier = await timeOfDayMultiplier(supabase)
+      deliveryFee = Math.round(capped * multiplier)
     }
 
     const total = Math.round((subtotal + deliveryFee) * 100) / 100
