@@ -27,4 +27,9 @@ export const queryKeys = {
   myOrders:       (userId: Id)           => ['orders', userId] as const,
   deliveryPricing: ()                    => ['delivery-pricing'] as const,
   deliveryTimeSlots: ()                  => ['delivery-pricing', 'slots'] as const,
+
+  conversations:  (userId: Id)           => ['messaging', userId, 'conversations'] as const,
+  conversation:   (convId: Id)           => ['messaging', 'conversation', convId] as const,
+  messages:       (convId: Id)           => ['messaging', 'conversation', convId, 'messages'] as const,
+  unreadMessages: (userId: Id)           => ['messaging', userId, 'unread'] as const,
 }

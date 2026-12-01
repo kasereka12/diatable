@@ -76,6 +76,7 @@ function RootStack() {
           <Stack.Screen name="faq" />
           <Stack.Screen name="compte" />
           <Stack.Screen name="favoris" />
+          <Stack.Screen name="conversation/[id]" />
           <Stack.Screen name="mot-de-passe" />
           <Stack.Screen name="bienvenue" />
           <Stack.Screen name="auth/callback" />

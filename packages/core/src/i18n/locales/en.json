@@ -783,7 +783,8 @@
       "home": "Home",
       "orders": "Orders",
       "profile": "Profile",
-      "runs": "Runs"
+      "runs": "Runs",
+      "messages": "Messages"
     },
     "auth": {
       "sign_in_title": "Welcome back to the table",
@@ -1067,6 +1068,24 @@
       "fee_from": "from {{fee}} MAD",
       "searching": "Finding the address…",
       "surge": "{{label}} rate (+{{percent}}%)"
+    },
+    "messages": {
+      "title": "Messages",
+      "empty_title": "No conversations",
+      "empty_body": "Contact a table from its page to ask about a dish or an order.",
+      "error": "Could not load messages.",
+      "retry": "Retry",
+      "you": "You: ",
+      "placeholder": "Your message…",
+      "send": "Send",
+      "send_error": "The message could not be sent. Try again.",
+      "chat_empty": "Write your first message to {{name}}.",
+      "contact": "Contact",
+      "contact_sign_in": "Sign in to write to this table.",
+      "contact_error": "Could not open the conversation. Try again.",
+      "unread_a11y": "{{count}} unread message(s)",
+      "yesterday": "Yesterday",
+      "not_found": "Conversation not found."
     }
   }
 }

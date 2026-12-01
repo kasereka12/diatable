@@ -783,7 +783,8 @@
       "home": "Accueil",
       "orders": "Commandes",
       "profile": "Profil",
-      "runs": "Courses"
+      "runs": "Courses",
+      "messages": "Messages"
     },
     "auth": {
       "sign_in_title": "Bon retour à table",
@@ -1067,6 +1068,24 @@
       "fee_from": "à partir de {{fee}} MAD",
       "searching": "Recherche de l’adresse…",
       "surge": "Tarif {{label}} (+{{percent}} %)"
+    },
+    "messages": {
+      "title": "Messages",
+      "empty_title": "Aucune conversation",
+      "empty_body": "Contactez une table depuis sa page pour poser une question sur un plat ou une commande.",
+      "error": "Impossible de charger les messages.",
+      "retry": "Réessayer",
+      "you": "Vous : ",
+      "placeholder": "Votre message…",
+      "send": "Envoyer",
+      "send_error": "Le message n'a pas pu être envoyé. Réessayez.",
+      "chat_empty": "Écrivez votre premier message à {{name}}.",
+      "contact": "Contacter",
+      "contact_sign_in": "Connectez-vous pour écrire à cette table.",
+      "contact_error": "Impossible d’ouvrir la conversation. Réessayez.",
+      "unread_a11y": "{{count}} message(s) non lu(s)",
+      "yesterday": "Hier",
+      "not_found": "Conversation introuvable."
     }
   }
 }
