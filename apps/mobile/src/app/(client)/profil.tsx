@@ -1,6 +1,7 @@
 import Constants from 'expo-constants'
 import { router } from 'expo-router'
 import { useTranslation } from 'react-i18next'
+import { accountContact } from '@/auth/phone'
 import { useSession } from '@/auth/SessionProvider'
 import { signOut } from '@/auth/signIn'
 import { Button } from '@/ui/Button'
@@ -20,7 +21,7 @@ export default function ProfileScreen() {
     rows.unshift({
       icon: CircleUserRound,
       title: t('mobile.profile.account'),
-      body: [profile?.full_name, session.user.email].filter(Boolean).join(' · '),
+      body: [profile?.full_name, accountContact(session.user)].filter(Boolean).join(' · '),
     })
   }
 

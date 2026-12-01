@@ -41,7 +41,7 @@ export default function SignUpScreen() {
       onSubmit={async () => ((await signUp({ fullName, email, password })) === 'check_email' ? t('mobile.auth.check_email') : undefined)}
       switchPrompt={t('mobile.auth.have_account')}
       switchLabel={t('mobile.auth.sign_in')}
-      switchHref="/connexion"
+      switchHref="/connexion-email"
     />
   )
 }

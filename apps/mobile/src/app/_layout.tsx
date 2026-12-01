@@ -46,6 +46,7 @@ function RootStack() {
         <Stack.Screen name="(client)" />
         <Stack.Screen name="(driver)" />
         <Stack.Screen name="(auth)" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="bienvenue" />
         <Stack.Screen name="auth/callback" />
         <Stack.Screen name="paiement/retour" />
       </Stack>

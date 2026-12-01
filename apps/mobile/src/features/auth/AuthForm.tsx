@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { AuthFormError } from '@/auth/signIn'
 import { space } from '@/theme'
 import { Button } from '@/ui/Button'
-import { Info } from '@/ui/icons'
+import { Info, Smartphone } from '@/ui/icons'
 import { InfoRows } from '@/ui/InfoRows'
 import { Screen, ScreenTitle } from '@/ui/Screen'
 import { Text } from '@/ui/Text'
@@ -23,7 +23,7 @@ interface AuthFormProps {
   onSubmit: () => Promise<string | void>
   switchPrompt: string
   switchLabel: string
-  switchHref: '/connexion' | '/inscription'
+  switchHref: '/connexion-email' | '/inscription'
 }
 
 /** Shared layout of the sign-in and sign-up screens. */
@@ -56,7 +56,8 @@ export function AuthForm(props: AuthFormProps) {
       {error && <Text variant="meta" color="danger" accessibilityLiveRegion="polite">{error}</Text>}
       <View style={styles.actions}>
         <Button label={props.submitLabel} loading={busy} onPress={() => void submit()} />
-        <Button variant="secondary" label={t('mobile.auth.browse_without_account')} onPress={() => router.replace('/')} />
+        {/* Phone + SMS code is the main way in: always one tap away. */}
+        <Button variant="secondary" icon={Smartphone} label={t('mobile.auth.use_phone')} onPress={() => router.replace('/connexion')} />
       </View>
       <View style={styles.switch}>
         <Text variant="body" color="inkSoft">{props.switchPrompt}</Text>

@@ -9,14 +9,16 @@ import { tabIcon, tabScreenOptions } from '@/ui/tabBar'
 /**
  * Client space. Open without an account (Home lists the tables publicly);
  * Orders and Profile invite signed-out users to sign in. A signed-in driver
- * is sent to the driver space.
+ * is sent to the driver space; a new phone account without a name is asked
+ * for one first.
  */
 export default function ClientLayout() {
   const { t } = useTranslation()
-  const { role, roleLoading } = useSession()
+  const { role, roleLoading, profile } = useSession()
 
   if (roleLoading) return <View style={{ flex: 1, backgroundColor: colors.paper }} />
   if (role === 'driver') return <Redirect href="/courses" />
+  if (profile && !profile.full_name?.trim()) return <Redirect href="/bienvenue" />
 
   return (
     <Tabs screenOptions={tabScreenOptions}>
