@@ -1,7 +1,11 @@
 import { useState } from 'react'
+import { View } from 'react-native'
+import { router } from 'expo-router'
 import { useTranslation } from 'react-i18next'
 import { signInWithPassword } from '@/auth/signIn'
 import { AuthForm } from '@/features/auth/AuthForm'
+import { space } from '@/theme'
+import { Button } from '@/ui/Button'
 import { TextField } from '@/ui/TextField'
 
 export default function EmailSignInScreen() {
@@ -33,6 +37,9 @@ export default function EmailSignInScreen() {
             autoComplete="current-password"
             textContentType="password"
           />
+          <View style={{ alignItems: 'flex-end', marginTop: -space[2] }}>
+            <Button variant="quiet" block={false} label={t('mobile.auth.forgot_link')} onPress={() => router.push('/mot-de-passe-oublie')} />
+          </View>
         </>
       }
       submitLabel={t('mobile.auth.sign_in')}

@@ -5,7 +5,7 @@ import { accountContact } from '@/auth/phone'
 import { useSession } from '@/auth/SessionProvider'
 import { signOut } from '@/auth/signIn'
 import { Button } from '@/ui/Button'
-import { CircleHelp, CircleUserRound, Heart, LogIn, Settings, UserRoundPen } from '@/ui/icons'
+import { CircleHelp, CircleUserRound, Heart, LogIn, Mail, Settings, UserRoundPen } from '@/ui/icons'
 import { ListDivider, ListRow, ListSection } from '@/ui/ListRow'
 import { Screen, ScreenTitle } from '@/ui/Screen'
 import { Text } from '@/ui/Text'
@@ -40,6 +40,8 @@ export default function ProfileScreen() {
         <ListRow icon={Settings} title={t('mobile.profile.settings')} subtitle={t('mobile.profile.settings_hint')} onPress={() => router.push('/parametres')} />
         <ListDivider afterIcon />
         <ListRow icon={CircleHelp} title={t('mobile.profile.faq')} subtitle={t('mobile.profile.faq_hint')} onPress={() => router.push('/faq')} />
+        <ListDivider afterIcon />
+        <ListRow icon={Mail} title={t('mobile.contact.profile_row')} subtitle={t('mobile.contact.profile_hint')} onPress={() => router.push('/contact')} />
       </ListSection>
 
       {session ? (

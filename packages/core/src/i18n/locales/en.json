@@ -817,7 +817,8 @@
         "invalid_phone": "Enter a valid Moroccan mobile number (06 or 07, 10 digits).",
         "invalid_code": "Wrong or expired code. Check it or ask for a new one.",
         "sms_failed": "The text could not be sent. Try again in a moment.",
-        "missing_name": "Enter your name."
+        "missing_name": "Enter your name.",
+        "invalid_email": "Enter a valid email address."
       },
       "phone_title": "Welcome back to the table",
       "phone_subtitle": "Enter your mobile number. We text you a code, no password needed.",
@@ -838,7 +839,13 @@
       "change_number": "Change number",
       "welcome_title": "Welcome to the table",
       "welcome_subtitle": "What should we call you? The driver and the restaurant will see this name.",
-      "welcome_save": "Continue"
+      "welcome_save": "Continue",
+      "forgot_link": "Forgot password?",
+      "forgot_title": "Forgot password",
+      "forgot_subtitle": "Enter your account email: we will send you a link to choose a new one.",
+      "forgot_submit": "Send link",
+      "forgot_sent": "If an account exists for this email, a link is on its way. Open it on this phone.",
+      "remembered": "Remember it?"
     },
     "orders": {
       "title": "Your orders",
@@ -1147,6 +1154,22 @@
       "mark_all": "Mark all as read",
       "error": "Could not load notifications.",
       "open_a11y": "Notifications, {{count}} unread"
+    },
+    "contact": {
+      "title": "Contact us",
+      "intro": "A question, a problem with an order? Our team answers within 24 hours.",
+      "name": "Name",
+      "email": "Email",
+      "reason": "Subject",
+      "message": "Your message",
+      "message_placeholder": "Describe your request…",
+      "send": "Send",
+      "sent_title": "Message sent",
+      "sent_body": "Thanks! We will reply within 24 hours to the address given.",
+      "error": "The message could not be sent. Try again.",
+      "invalid": "Check the fields: name (2 characters), valid email, subject, message (at least 10 characters).",
+      "profile_row": "Contact us",
+      "profile_hint": "Question, problem, partnership"
     }
   }
 }

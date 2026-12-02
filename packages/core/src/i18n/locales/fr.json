@@ -817,7 +817,8 @@
         "invalid_phone": "Entrez un numéro de mobile marocain valide (06 ou 07, 10 chiffres).",
         "invalid_code": "Code incorrect ou expiré. Vérifiez-le ou demandez-en un nouveau.",
         "sms_failed": "Le SMS n’a pas pu être envoyé. Réessayez dans un instant.",
-        "missing_name": "Entrez votre nom."
+        "missing_name": "Entrez votre nom.",
+        "invalid_email": "Entrez une adresse e-mail valide."
       },
       "phone_title": "Bon retour à table",
       "phone_subtitle": "Entrez votre numéro de mobile. Nous vous envoyons un code par SMS, sans mot de passe.",
@@ -838,7 +839,13 @@
       "change_number": "Modifier le numéro",
       "welcome_title": "Bienvenue à table",
       "welcome_subtitle": "Comment doit-on vous appeler ? Le livreur et le restaurant verront ce nom.",
-      "welcome_save": "Continuer"
+      "welcome_save": "Continuer",
+      "forgot_link": "Mot de passe oublié ?",
+      "forgot_title": "Mot de passe oublié",
+      "forgot_subtitle": "Entrez l’e-mail de votre compte : nous vous envoyons un lien pour en choisir un nouveau.",
+      "forgot_submit": "Envoyer le lien",
+      "forgot_sent": "Si un compte existe pour cet e-mail, un lien vient de vous être envoyé. Ouvrez-le sur ce téléphone.",
+      "remembered": "Vous vous en souvenez ?"
     },
     "orders": {
       "title": "Vos commandes",
@@ -1147,6 +1154,22 @@
       "mark_all": "Tout marquer comme lu",
       "error": "Impossible de charger les notifications.",
       "open_a11y": "Notifications, {{count}} non lue(s)"
+    },
+    "contact": {
+      "title": "Nous contacter",
+      "intro": "Une question, un problème avec une commande ? Notre équipe vous répond sous 24 h.",
+      "name": "Nom",
+      "email": "E-mail",
+      "reason": "Objet",
+      "message": "Votre message",
+      "message_placeholder": "Décrivez votre demande…",
+      "send": "Envoyer",
+      "sent_title": "Message envoyé",
+      "sent_body": "Merci ! Nous vous répondrons sous 24 h à l’adresse indiquée.",
+      "error": "Le message n’a pas pu être envoyé. Réessayez.",
+      "invalid": "Vérifiez les champs : nom (2 caractères), e-mail valide, objet, message (10 caractères minimum).",
+      "profile_row": "Nous contacter",
+      "profile_hint": "Question, problème, partenariat"
     }
   }
 }

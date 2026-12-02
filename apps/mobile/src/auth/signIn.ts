@@ -45,6 +45,7 @@ export type AuthErrorKey =
   | 'invalid_code'
   | 'sms_failed'
   | 'missing_name'
+  | 'invalid_email'
   | 'generic'
 
 export interface Credentials {
@@ -189,4 +190,21 @@ export async function changePassword(password: string): Promise<void> {
 /** Clears the local (encrypted) session. */
 export async function signOut(): Promise<void> {
   await supabase.auth.signOut()
+}
+
+/**
+ * Sends the password reset email. Its link comes back to
+ * diatable://auth/callback (exp://… in Expo Go) with a recovery session, and
+ * the callback opens the new-password screen. Always resolves for a
+ * well-formed address, whether or not an account exists (no account probing).
+ */
+export async function requestPasswordReset(rawEmail: string): Promise<void> {
+  const email = rawEmail.trim().toLowerCase()
+  if (!/^\S+@\S+\.\S+$/.test(email)) throw new AuthFormError('invalid_email')
+  try {
+    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: Linking.createURL('/auth/callback') })
+    if (error) throw error
+  } catch (error) {
+    throw toFormError(error)
+  }
 }
