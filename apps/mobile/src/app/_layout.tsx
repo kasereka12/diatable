@@ -7,6 +7,9 @@ import { QueryClientProvider } from '@tanstack/react-query'
 import { SessionProvider, useSession } from '@/auth/SessionProvider'
 import { CartProvider } from '@/cart/CartProvider'
 import { usePushNotifications } from '@/features/notifications/push'
+// Defines the driver background location task at startup (the system may
+// restart it without any screen mounted).
+import '@/features/driver/backgroundLocation'
 // Importing it initialises i18n (synchronously) before any screen renders.
 import { useSavedLanguage } from '@/lib/i18n'
 import { LocationProvider } from '@/location/LocationProvider'

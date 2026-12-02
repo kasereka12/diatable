@@ -39,7 +39,11 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "DiaTable utilise votre position pour vérifier que nous livrons chez vous, vous montrer les tables proches et, si vous êtes livreur, suivre la course en cours."
+          "locationWhenInUsePermission": "DiaTable utilise votre position pour vérifier que nous livrons chez vous, vous montrer les tables proches et, si vous êtes livreur, suivre la course en cours.",
+          "locationAlwaysAndWhenInUsePermission": "Si vous êtes livreur, DiaTable partage votre position pendant une course en cours, même lorsque l’app est en arrière-plan, pour que la table et le client suivent la livraison. Le partage s’arrête dès que la course est livrée.",
+          "isIosBackgroundLocationEnabled": true,
+          "isAndroidBackgroundLocationEnabled": true,
+          "isAndroidForegroundServiceEnabled": true
         }
       ],
       "expo-web-browser",
