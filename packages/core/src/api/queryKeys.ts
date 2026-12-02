@@ -20,6 +20,7 @@ export const queryKeys = {
   vendeurPlats:   (id: Id)               => ['vendeur', id, 'plats'] as const,
   vendeurAvisAll: (id: Id)               => ['vendeur', id, 'avis'] as const,
   vendeurAvis:    (id: Id, page: number) => ['vendeur', id, 'avis', page] as const,
+  myReview:       (id: Id, userId: Id)   => ['vendeur', id, 'myReview', userId] as const,
 
   profile:        (userId: Id)           => ['profile', userId] as const,
   favorites:      (userId: Id)           => ['favorites', userId] as const,

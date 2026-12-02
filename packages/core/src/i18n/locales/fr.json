@@ -1114,6 +1114,31 @@
       "unread_a11y": "{{count}} message(s) non lu(s)",
       "yesterday": "Hier",
       "not_found": "Conversation introuvable."
+    },
+    "reviews": {
+      "title": "Avis",
+      "count": "{{count}} avis",
+      "none_title": "Aucun avis pour l’instant",
+      "none_body": "Soyez le premier à donner votre avis sur cette table.",
+      "write": "Donner mon avis",
+      "edit": "Modifier mon avis",
+      "delete": "Supprimer mon avis",
+      "delete_confirm_title": "Supprimer votre avis ?",
+      "delete_confirm_body": "Il disparaîtra de la page de la table.",
+      "mine": "Votre avis",
+      "form_title": "Votre avis",
+      "form_rating": "Votre note",
+      "form_text": "Votre commentaire (facultatif)",
+      "form_placeholder": "Qu’avez-vous pensé des plats, du service, de la livraison ?",
+      "publish": "Publier",
+      "update": "Mettre à jour",
+      "published": "Merci, votre avis est publié.",
+      "error": "Impossible de charger les avis.",
+      "save_error": "Votre avis n’a pas pu être enregistré. Réessayez.",
+      "sign_in": "Connectez-vous pour donner votre avis.",
+      "star_a11y": "{{count}} étoile(s) sur 5",
+      "load_more": "Voir plus d’avis",
+      "rating_needed": "Choisissez une note."
     }
   }
 }

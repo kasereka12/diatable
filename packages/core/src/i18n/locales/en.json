@@ -1114,6 +1114,31 @@
       "unread_a11y": "{{count}} unread message(s)",
       "yesterday": "Yesterday",
       "not_found": "Conversation not found."
+    },
+    "reviews": {
+      "title": "Reviews",
+      "count": "{{count}} reviews",
+      "none_title": "No reviews yet",
+      "none_body": "Be the first to review this table.",
+      "write": "Write a review",
+      "edit": "Edit my review",
+      "delete": "Delete my review",
+      "delete_confirm_title": "Delete your review?",
+      "delete_confirm_body": "It will be removed from the table’s page.",
+      "mine": "Your review",
+      "form_title": "Your review",
+      "form_rating": "Your rating",
+      "form_text": "Your comment (optional)",
+      "form_placeholder": "What did you think of the food, the service, the delivery?",
+      "publish": "Publish",
+      "update": "Update",
+      "published": "Thanks, your review is live.",
+      "error": "Could not load reviews.",
+      "save_error": "Your review could not be saved. Try again.",
+      "sign_in": "Sign in to review this table.",
+      "star_a11y": "{{count}} star(s) out of 5",
+      "load_more": "More reviews",
+      "rating_needed": "Pick a rating."
     }
   }
 }

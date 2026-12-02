@@ -1,11 +1,13 @@
-import { useCallback, useRef, useState, type ComponentRef } from 'react'
+import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'react'
 import { Alert, Animated, Pressable, RefreshControl, ScrollView, View, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native'
 import { LinearGradient } from 'expo-linear-gradient'
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
 import { setStatusBarStyle } from 'expo-status-bar'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
-import { getEffectivelyOpen, type MenuItem } from '@diatable/core'
+import { getEffectivelyOpen, logRestaurantView, type MenuItem } from '@diatable/core'
+import { useSession } from '@/auth/SessionProvider'
+import { supabase } from '@/lib/supabase'
 import { CartBar } from '@/cart/CartBar'
 import { useFavoriteIds } from '@/features/favorites/useFavorites'
 import { useStartConversation } from '@/features/messaging/useMessaging'
@@ -18,12 +20,15 @@ import { useRestaurant } from '@/features/restaurants/useRestaurant'
 import { makeStyles, layout, radii, shadowSoft, space, useTheme } from '@/theme'
 import { Button } from '@/ui/Button'
 import { Icon } from '@/ui/Icon'
-import { ArrowLeft, Heart, Info, MessageCircle, Star } from '@/ui/icons'
+import { ArrowLeft, ChevronRight, Heart, Info, MessageCircle, Star } from '@/ui/icons'
 import { Segmented } from '@/ui/Segmented'
 import { SkeletonBlock, useSkeletonPulse } from '@/ui/Skeleton'
 import { Text } from '@/ui/Text'
 
 const HERO_HEIGHT = 250
+
+/** Tables already counted as viewed since the app started. */
+const viewedThisSession = new Set<string>()
 
 /**
  * A table's page (Net): full-bleed photo, white sheet with name, rating,
@@ -38,6 +43,7 @@ export default function RestaurantScreen() {
   const { t, i18n } = useTranslation()
   const insets = useSafeAreaInsets()
   const cart = useCart()
+  const { session } = useSession()
   const { restaurant: r, sections, isMenuPending, isError, refetch, isRefetching } = useRestaurant(id)
 
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null)
@@ -106,6 +112,15 @@ export default function RestaurantScreen() {
     )
   }
 
+  // Page view for the vendor's stats, once per app session per table, never for the owner.
+  const ownerId = r?.owner_id
+  const viewerId = session?.user.id
+  useEffect(() => {
+    if (!ownerId || ownerId === viewerId || viewedThisSession.has(id)) return
+    viewedThisSession.add(id)
+    logRestaurantView(supabase, id).catch(() => { /* stats are best effort */ })
+  }, [id, ownerId, viewerId])
+
   const closed = r ? getEffectivelyOpen(r) === false : false
   const restaurantId = id
   const onAdd = useCallback(
@@ -156,15 +171,25 @@ export default function RestaurantScreen() {
             <>
               <Text variant="display" accessibilityRole="header">{r.name.trim()}</Text>
               <View style={styles.metaRow}>
-                {hasRating ? (
-                  <>
-                    <Icon icon={Star} size={14} color="star" fill="star" />
-                    <Text variant="meta" tabular>{formatRating(r.rating as number, i18n.language)}</Text>
-                    <Text variant="meta" color="inkMuted">({t('mobile.restaurant.reviews', { count: r.reviews })})</Text>
-                  </>
-                ) : (
-                  <Text variant="meta" color="accent">{t('mobile.home.new')}</Text>
-                )}
+                {/* Rating opens the reviews (read, write, edit). */}
+                <Pressable
+                  onPress={() => router.push({ pathname: '/avis/[id]', params: { id } })}
+                  accessibilityRole="button"
+                  accessibilityLabel={t('mobile.reviews.title')}
+                  hitSlop={8}
+                  style={styles.ratingLink}
+                >
+                  {hasRating ? (
+                    <>
+                      <Icon icon={Star} size={14} color="star" fill="star" />
+                      <Text variant="meta" tabular>{formatRating(r.rating as number, i18n.language)}</Text>
+                      <Text variant="meta" color="inkMuted" style={styles.underline}>({t('mobile.restaurant.reviews', { count: r.reviews })})</Text>
+                    </>
+                  ) : (
+                    <Text variant="meta" color="accent">{t('mobile.home.new')}</Text>
+                  )}
+                  <Icon icon={ChevronRight} size={14} color="inkMuted" />
+                </Pressable>
                 <Text variant="meta" color="inkMuted">·</Text>
                 <Text variant="meta" color="inkMuted" tabular>{t('mobile.restaurant.minutes', { min, max })}</Text>
               </View>
@@ -314,6 +339,8 @@ const useStyles = makeStyles(colors => ({
     gap: space[1],
   },
   metaRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: space[1] },
+  ratingLink: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  underline: { textDecorationLine: 'underline' },
   closed: { flexDirection: 'row', alignItems: 'center', gap: space[2], backgroundColor: colors.surface, borderRadius: radii.md, padding: space[3], marginTop: space[3] },
   segment: { marginTop: space[4] },
   originRow: { flexDirection: 'row', alignItems: 'center', gap: space[3] },

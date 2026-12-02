@@ -10,7 +10,7 @@ import { RestaurantPhoto } from '@/features/restaurants/RestaurantPhoto'
 import { layout, makeStyles, radii, space, useColors } from '@/theme'
 import { Button } from '@/ui/Button'
 import { Icon } from '@/ui/Icon'
-import { Bike, Check, MessageCircle, X } from '@/ui/icons'
+import { Bike, Check, MessageCircle, Star, X } from '@/ui/icons'
 import { ScreenHeader } from '@/ui/ScreenHeader'
 import { Text } from '@/ui/Text'
 
@@ -98,6 +98,9 @@ export default function OrderDetailScreen() {
           </Section>
 
           <View style={styles.actions}>
+            {o.status === 'delivered' && o.restaurants ? (
+              <Button icon={Star} label={t('mobile.orders.rate')} onPress={() => router.push({ pathname: '/avis/ecrire', params: { id: o.restaurants?.id as string } })} />
+            ) : null}
             {o.restaurants?.owner_id ? (
               <Button variant="secondary" icon={MessageCircle} label={t('mobile.orders.contact_table')} loading={startConversation.isPending} onPress={onContact} />
             ) : null}
