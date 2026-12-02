@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import type { User } from '@supabase/supabase-js'
 import { supabase, callEdgeFunction } from '../lib/supabase'
-import type { Profile } from '@diatable/core'
+import { PHONE_OTP_CHANNEL, type Profile } from '@diatable/core'
 
 type AuthResult = { data?: unknown; error: { message: string } | null }
 
@@ -151,7 +151,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   async function signInWithPhone(phone: string): Promise<AuthResult> {
-    const { error } = await supabase.auth.signInWithOtp({ phone })
+    // Code sent on WhatsApp (PHONE_OTP_CHANNEL), checked as type 'sms' all the same.
+    const { error } = await supabase.auth.signInWithOtp({ phone, options: { channel: PHONE_OTP_CHANNEL } })
     return { error: error ? { message: error.message } : null }
   }
 

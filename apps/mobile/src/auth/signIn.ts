@@ -1,6 +1,6 @@
 import * as Linking from 'expo-linking'
 import { isAuthApiError, isAuthRetryableFetchError, isAuthWeakPasswordError } from '@supabase/supabase-js'
-import { fetchProfile } from '@diatable/core'
+import { fetchProfile, PHONE_OTP_CHANNEL } from '@diatable/core'
 import { supabase } from '@/lib/supabase'
 import { toMoroccanE164 } from './phone'
 import { unregisterPushToken } from '@/features/notifications/push'
@@ -132,16 +132,17 @@ export async function signUp(credentials: Credentials & { fullName: string }): P
 }
 
 // ─── Phone (main sign-in method on mobile) ────────────────────────────────────
-// One flow for sign-in and sign-up: the SMS code creates the account on first
-// use (role defaults to 'client'). SMS are sent by the project's provider
-// (Twilio Verify, configured in the Supabase dashboard).
+// One flow for sign-in and sign-up: the code creates the account on first
+// use (role defaults to 'client'). Codes are sent by the project's provider
+// (Twilio Verify, configured in the Supabase dashboard) on WhatsApp, see
+// PHONE_OTP_CHANNEL in core.
 
-/** Sends a one-time code by SMS. Returns the normalised E.164 number. */
+/** Sends a one-time code (WhatsApp). Returns the normalised E.164 number. */
 export async function sendPhoneCode(rawPhone: string): Promise<string> {
   const phone = toMoroccanE164(rawPhone)
   if (!phone) throw new AuthFormError('invalid_phone')
   try {
-    const { error } = await supabase.auth.signInWithOtp({ phone })
+    const { error } = await supabase.auth.signInWithOtp({ phone, options: { channel: PHONE_OTP_CHANNEL } })
     if (error) throw error
     return phone
   } catch (error) {
@@ -149,7 +150,7 @@ export async function sendPhoneCode(rawPhone: string): Promise<string> {
   }
 }
 
-/** Checks the SMS code; on success the session is stored and the layouts redirect. */
+/** Checks the code; on success the session is stored and the layouts redirect. */
 export async function verifyPhoneCode(phone: string, code: string): Promise<void> {
   try {
     const { data, error } = await supabase.auth.verifyOtp({ phone, token: code, type: 'sms' })
