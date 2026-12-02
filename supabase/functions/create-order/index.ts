@@ -137,7 +137,7 @@ Deno.serve(async (req: Request) => {
     stage = 'restaurant'
     const { data: restaurant, error: restErr } = await supabase
       .from('restaurants')
-      .select('id, is_active, latitude, longitude, prep_time_min')
+      .select('id, is_active, latitude, longitude, prep_time_min, prep_time_max')
       .eq('id', restaurant_id)
       .maybeSingle()
 
@@ -152,7 +152,7 @@ Deno.serve(async (req: Request) => {
     stage = 'menu'
     const { data: menuItems, error: menuErr } = await supabase
       .from('menu_items')
-      .select('id, name, price, is_available, restaurant_id')
+      .select('id, name, price, is_available, restaurant_id, prep_time_min, prep_time_max')
       .in('id', menuItemIds)
 
     if (menuErr) throw menuErr
@@ -210,8 +210,19 @@ Deno.serve(async (req: Request) => {
     }
 
     const total = Math.round((subtotal + deliveryFee) * 100) / 100
-    const prepTime = Number(restaurant.prep_time_min ?? 15)
-    const estimatedTime = !isPickup && travelMin > 0 ? prepTime + travelMin : null
+    // Preparation: the dishes are cooked in parallel, so the order is ready
+    // when its slowest dish is (largest max entered by the vendor). Dishes
+    // without a time are skipped; none known: the restaurant's window, else
+    // no estimate (rather than a made-up one).
+    const dishMax = (menuItems || [])
+      .map((m: any) => (m.prep_time_min != null && m.prep_time_max != null ? Number(m.prep_time_max) : null)) // eslint-disable-line @typescript-eslint/no-explicit-any
+      .filter((v: number | null): v is number => v != null && v > 0)
+    const prepTime: number | null = dishMax.length > 0
+      ? Math.max(...dishMax)
+      : restaurant.prep_time_max != null ? Number(restaurant.prep_time_max) : null
+    const estimatedTime = prepTime == null ? null
+      : isPickup ? prepTime
+      : travelMin > 0 ? prepTime + travelMin : null
 
     stage = 'insert_order'
     const { data: order, error: orderErr } = await (supabase.from('orders') as any)
@@ -232,6 +243,7 @@ Deno.serve(async (req: Request) => {
         delivery_lat: !isPickup ? delivery_lat ?? null : null,
         delivery_lng: !isPickup ? delivery_lng ?? null : null,
         estimated_time: estimatedTime,
+        estimated_prep_min: prepTime,
       })
       .select()
       .single()

@@ -368,7 +368,9 @@
     "edit": "Modifier",
     "delete": "Supprimer",
     "delete_review": "Supprimer votre avis",
-    "close": "Fermer"
+    "close": "Fermer",
+    "prep": "Préparation",
+    "prep_value": "{{min}}–{{max}} min"
   },
   "profile": {
     "tab_orders": "Commandes",
@@ -482,7 +484,8 @@
     "card_payment_title": "Paiement par carte",
     "card_payment_sub": "Montant à régler : {{total}} MAD",
     "card_payment_cancel": "Annuler et revenir à la commande",
-    "err_location": "Choisissez votre adresse dans la liste des suggestions pour que nous puissions calculer la livraison."
+    "err_location": "Choisissez votre adresse dans la liste des suggestions pour que nous puissions calculer la livraison.",
+    "minutes_range": "{{min}}–{{max}} min"
   },
   "vd": {
     "vendor_space": "Espace vendeur",
@@ -549,8 +552,8 @@
     "home_cook_address": "En tant que cuisine à domicile, votre adresse exacte n'est pas publiée — seule votre ville est visible par les clients.",
     "address_geo_ok": "Position enregistrée — utilisée pour calculer les frais de livraison de vos clients.",
     "address_geo_missing": "Sélectionnez votre adresse dans la liste proposée pour activer le calcul automatique des frais de livraison.",
-    "avg_prep_time": "Temps de préparation moyen (min)",
-    "avg_prep_time_hint": "Utilisé pour estimer le temps de livraison affiché à vos clients au moment de la commande.",
+    "avg_prep_time": "Temps de préparation",
+    "avg_prep_time_hint": "Calculé à partir de vos plats : du plus rapide au plus long. Renseignez le temps de chaque plat dans votre menu.",
     "description": "Description",
     "saving": "Enregistrement…",
     "save": "Enregistrer",
@@ -619,7 +622,7 @@
     "dish_description": "Description",
     "dish_category": "Catégorie",
     "prep_time": "Temps de préparation (min)",
-    "prep_time_hint": "Utilisé pour estimer le temps de livraison total",
+    "prep_time_hint": "Obligatoire. Du plus rapide au plus long, une fois la commande reçue. Affiché à vos clients.",
     "popular_label": "Marquer comme populaire",
     "dish_photo": "Photo du plat (optionnel)",
     "click_add_photo": "Cliquer pour ajouter une photo",
@@ -776,7 +779,14 @@
     "premium_feat_7": "Support prioritaire 7j/7",
     "premium_feat_8": "Manager de compte dédié",
     "premium_feat_9": "Rapport mensuel de performance",
-    "premium_feat_10": "Accès anticipé aux nouvelles fonctionnalités"
+    "premium_feat_10": "Accès anticipé aux nouvelles fonctionnalités",
+    "prep_window_none": "Aucun plat n’a encore de temps de préparation.",
+    "prep_min": "Minimum",
+    "prep_max": "Maximum",
+    "prep_required": "Indiquez le temps de préparation minimum et maximum du plat.",
+    "prep_invalid": "Le maximum doit être supérieur ou égal au minimum, entre 1 et 300 minutes.",
+    "prep_missing": "Temps à renseigner",
+    "prep_missing_banner": "{{count}} plat(s) sans temps de préparation. Modifiez-les pour afficher un temps fiable à vos clients."
   },
   "mobile": {
     "tabs": {
@@ -1071,7 +1081,8 @@
       "like_sign_in": "Connectez-vous pour enregistrer vos tables préférées.",
       "photo_open": "Agrandir la photo de {{name}}",
       "photo_close": "Fermer la photo",
-      "photo_add": "Ajouter · {{price}} MAD"
+      "photo_add": "Ajouter · {{price}} MAD",
+      "prep_a11y": "Préparation {{min}} à {{max}} minutes"
     },
     "cart": {
       "view": "Voir le panier",
@@ -1180,7 +1191,7 @@
       "delivery_fee": "Livraison",
       "total": "Total",
       "fee_note": "Le montant final est confirmé à la validation.",
-      "eta": "Environ {{min}} min",
+      "eta": "Livrée dans {{min}}–{{max}} min environ",
       "place": "Commander · {{total}} MAD",
       "placing": "Envoi de la commande…",
       "sign_in_needed": "Connectez-vous pour passer commande.",
@@ -1203,7 +1214,8 @@
       "success_body": "{{name}} a reçu votre commande. Suivez-la dans l’onglet Commandes.",
       "fee_from": "à partir de {{fee}} MAD",
       "searching": "Recherche de l’adresse…",
-      "surge": "Tarif {{label}} (+{{percent}} %)"
+      "surge": "Tarif {{label}} (+{{percent}} %)",
+      "eta_pickup": "Prête dans {{min}}–{{max}} min environ"
     },
     "messages": {
       "title": "Messages",

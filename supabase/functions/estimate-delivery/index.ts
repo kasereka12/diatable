@@ -75,7 +75,7 @@ Deno.serve(async (req: Request) => {
       .select(`
         id, status, created_at, estimated_prep_min,
         delivery_lat, delivery_lng,
-        restaurant:restaurants(latitude, longitude, prep_time_min)
+        restaurant:restaurants(latitude, longitude, prep_time_min, prep_time_max)
       `)
       .eq('id', order_id)
       .single()
@@ -91,6 +91,7 @@ Deno.serve(async (req: Request) => {
       latitude: number | null
       longitude: number | null
       prep_time_min?: number | null
+      prep_time_max?: number | null
     }
 
     if (!restaurant?.latitude || !restaurant?.longitude) {
@@ -108,7 +109,7 @@ Deno.serve(async (req: Request) => {
     }
 
     // 2. Calcul du temps de préparation restant
-    const prepTotal  = order.estimated_prep_min ?? restaurant.prep_time_min ?? 20
+    const prepTotal  = order.estimated_prep_min ?? restaurant.prep_time_max ?? 20
     const elapsedMin = (Date.now() - new Date(order.created_at).getTime()) / 60_000
     const prepLeft   = Math.max(0, Math.round(prepTotal - elapsedMin))
 

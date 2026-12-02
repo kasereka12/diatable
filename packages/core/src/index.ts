@@ -10,6 +10,7 @@ export * from './validation/schemas'
 // Pure utilities
 export * from './utils/scheduleParser'
 export * from './utils/geo'
+export * from './utils/prepTime'
 
 // Supabase access (injectable: no env, no singleton)
 export * from './api/client'

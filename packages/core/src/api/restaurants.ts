@@ -9,6 +9,7 @@ import type {
   ReviewWithAuthor,
   VendeurStats,
 } from '../types/supabase'
+import { orderPrepWindow, type PrepWindow } from '../utils/prepTime'
 
 // Data loaders shared by every DiaTable app. Each one takes the Supabase client
 // as its first argument (no singleton, no env access in core).
@@ -131,7 +132,7 @@ export async function fetchVendeurDetail(client: DiaTableClient, id: string): Pr
     .from('restaurants')
     .select(`
       *,
-      menu_items(id, name, description, price, category, prep_time_min, image_url, is_available)
+      menu_items(id, name, description, price, category, prep_time_min, prep_time_max, image_url, is_available)
     `)
     .eq('id', id)
     .single()
@@ -200,4 +201,18 @@ export async function fetchAvis(
     })),
     count: count ?? 0,
   }
+}
+
+/**
+ * Preparation window of a cart (see orderPrepWindow): the dishes' own
+ * times, read fresh so checkout shows what the vendor entered.
+ */
+export async function fetchCartPrepWindow(client: DiaTableClient, menuItemIds: string[]): Promise<PrepWindow | null> {
+  if (menuItemIds.length === 0) return null
+  const { data, error } = await client
+    .from('menu_items')
+    .select('prep_time_min, prep_time_max')
+    .in('id', menuItemIds)
+  if (error) throw error
+  return orderPrepWindow((data ?? []) as { prep_time_min: number | null; prep_time_max: number | null }[])
 }

@@ -368,7 +368,9 @@
     "edit": "Edit",
     "delete": "Delete",
     "delete_review": "Delete your review",
-    "close": "Close"
+    "close": "Close",
+    "prep": "Preparation",
+    "prep_value": "{{min}}–{{max}} min"
   },
   "profile": {
     "tab_orders": "Orders",
@@ -482,7 +484,8 @@
     "card_payment_title": "Card payment",
     "card_payment_sub": "Amount due: {{total}} MAD",
     "card_payment_cancel": "Cancel and go back to the order",
-    "err_location": "Pick your address from the suggestions so we can calculate the delivery."
+    "err_location": "Pick your address from the suggestions so we can calculate the delivery.",
+    "minutes_range": "{{min}}–{{max}} min"
   },
   "vd": {
     "vendor_space": "Vendor space",
@@ -549,8 +552,8 @@
     "home_cook_address": "As a home kitchen, your exact address is not published — only your city is visible to customers.",
     "address_geo_ok": "Location saved — used to calculate your customers' delivery fees.",
     "address_geo_missing": "Select your address from the suggested list to enable automatic delivery fee calculation.",
-    "avg_prep_time": "Average preparation time (min)",
-    "avg_prep_time_hint": "Used to estimate the delivery time shown to your customers when they order.",
+    "avg_prep_time": "Preparation time",
+    "avg_prep_time_hint": "Computed from your dishes: fastest to longest. Enter each dish’s time in your menu.",
     "description": "Description",
     "saving": "Saving…",
     "save": "Save",
@@ -619,7 +622,7 @@
     "dish_description": "Description",
     "dish_category": "Category",
     "prep_time": "Preparation time (min)",
-    "prep_time_hint": "Used to estimate total delivery time",
+    "prep_time_hint": "Required. Fastest to longest, once the order is received. Shown to your customers.",
     "popular_label": "Mark as popular",
     "dish_photo": "Dish photo (optional)",
     "click_add_photo": "Click to add a photo",
@@ -776,7 +779,14 @@
     "premium_feat_7": "Priority support 7/7",
     "premium_feat_8": "Dedicated account manager",
     "premium_feat_9": "Monthly performance report",
-    "premium_feat_10": "Early access to new features"
+    "premium_feat_10": "Early access to new features",
+    "prep_window_none": "No dish has a preparation time yet.",
+    "prep_min": "Minimum",
+    "prep_max": "Maximum",
+    "prep_required": "Enter the dish’s minimum and maximum preparation time.",
+    "prep_invalid": "The maximum must be greater than or equal to the minimum, between 1 and 300 minutes.",
+    "prep_missing": "Time missing",
+    "prep_missing_banner": "{{count}} dish(es) without a preparation time. Edit them to show customers a reliable time."
   },
   "mobile": {
     "tabs": {
@@ -1071,7 +1081,8 @@
       "like_sign_in": "Sign in to save your favourite tables.",
       "photo_open": "Enlarge the photo of {{name}}",
       "photo_close": "Close the photo",
-      "photo_add": "Add · {{price}} MAD"
+      "photo_add": "Add · {{price}} MAD",
+      "prep_a11y": "Preparation {{min}} to {{max}} minutes"
     },
     "cart": {
       "view": "View cart",
@@ -1180,7 +1191,7 @@
       "delivery_fee": "Delivery",
       "total": "Total",
       "fee_note": "The final amount is confirmed when you order.",
-      "eta": "About {{min}} min",
+      "eta": "Delivered in about {{min}}–{{max}} min",
       "place": "Order · {{total}} MAD",
       "placing": "Sending your order…",
       "sign_in_needed": "Sign in to place an order.",
@@ -1203,7 +1214,8 @@
       "success_body": "{{name}} received your order. Follow it in the Orders tab.",
       "fee_from": "from {{fee}} MAD",
       "searching": "Finding the address…",
-      "surge": "{{label}} rate (+{{percent}}%)"
+      "surge": "{{label}} rate (+{{percent}}%)",
+      "eta_pickup": "Ready in about {{min}}–{{max}} min"
     },
     "messages": {
       "title": "Messages",
