@@ -1068,7 +1068,10 @@
       "minutes": "{{min}}–{{max}} min",
       "like": "Ajouter aux favoris",
       "unlike": "Retirer des favoris",
-      "like_sign_in": "Connectez-vous pour enregistrer vos tables préférées."
+      "like_sign_in": "Connectez-vous pour enregistrer vos tables préférées.",
+      "photo_open": "Agrandir la photo de {{name}}",
+      "photo_close": "Fermer la photo",
+      "photo_add": "Ajouter · {{price}} MAD"
     },
     "cart": {
       "view": "Voir le panier",
