@@ -1,5 +1,5 @@
 import { memo } from 'react'
-import { View } from 'react-native'
+import { Pressable, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { isOrderActive, type MyOrder, type OrderStatus } from '@diatable/core'
 import { RestaurantPhoto } from '@/features/restaurants/RestaurantPhoto'
@@ -22,7 +22,7 @@ const STATUS_TONE: Record<OrderStatus, { bg: 'surface' | 'accent'; fg: ColorRole
  * ongoing order also shows its progress (received → confirmed → preparing →
  * on its way / ready for pickup).
  */
-export const OrderCard = memo(function OrderCard({ order }: { order: MyOrder }) {
+export const OrderCard = memo(function OrderCard({ order, onPress }: { order: MyOrder; onPress?: () => void }) {
   const styles = useStyles()
   const { t, i18n } = useTranslation()
   const name = order.restaurants?.name?.trim() ?? '—'
@@ -44,7 +44,12 @@ export const OrderCard = memo(function OrderCard({ order }: { order: MyOrder }) 
   ]
 
   return (
-    <View style={styles.card} accessible accessibilityLabel={t('mobile.orders.order_a11y', { name, status: statusLabel, total: order.total })}>
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={t('mobile.orders.order_a11y', { name, status: statusLabel, total: order.total })}
+      style={({ pressed }) => [styles.card, pressed && styles.pressed]}
+    >
       <View style={styles.top}>
         <RestaurantPhoto uri={order.restaurants?.image_url ?? null} name={name} style={styles.thumb} initialSize={22} />
         <View style={styles.flex}>
@@ -72,12 +77,13 @@ export const OrderCard = memo(function OrderCard({ order }: { order: MyOrder }) 
       <View style={styles.bottom}>
         <Text variant="bodyStrong" tabular>{order.total} MAD</Text>
       </View>
-    </View>
+    </Pressable>
   )
 })
 
 const useStyles = makeStyles(colors => ({
   card: { borderRadius: radii.lg, borderWidth: 1, borderColor: colors.line, padding: space[4], gap: space[3], backgroundColor: colors.background },
+  pressed: { backgroundColor: colors.surfacePressed },
   top: { flexDirection: 'row', alignItems: 'center', gap: space[3] },
   thumb: { width: 48, height: 48, borderRadius: radii.sm },
   flex: { flex: 1, gap: 2 },

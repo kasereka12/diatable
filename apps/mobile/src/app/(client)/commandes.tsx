@@ -58,7 +58,7 @@ export default function OrdersScreen() {
         <FlatList
           data={list}
           keyExtractor={o => o.id}
-          renderItem={({ item }) => <OrderCard order={item} />}
+          renderItem={({ item }) => <OrderCard order={item} onPress={() => router.push({ pathname: '/commande/[id]', params: { id: item.id } })} />}
           ItemSeparatorComponent={() => <View style={styles.gap} />}
           contentContainerStyle={styles.content}
           refreshControl={<RefreshControl refreshing={orders.isRefetching} onRefresh={() => void orders.refetch()} tintColor={colors.accent} colors={[colors.accent]} />}

@@ -24,6 +24,7 @@ export const queryKeys = {
   profile:        (userId: Id)           => ['profile', userId] as const,
   favorites:      (userId: Id)           => ['favorites', userId] as const,
   favoriteIds:    (userId: Id)           => ['favorites', userId, 'ids'] as const,
+  order:          (orderId: Id)          => ['orders', 'detail', orderId] as const,
   myOrders:       (userId: Id)           => ['orders', userId] as const,
   deliveryPricing: ()                    => ['delivery-pricing'] as const,
   deliveryTimeSlots: ()                  => ['delivery-pricing', 'slots'] as const,
