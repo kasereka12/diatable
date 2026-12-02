@@ -1,0 +1,245 @@
+import { ActivityIndicator, Alert, RefreshControl, ScrollView, View } from 'react-native'
+import { Redirect, router, useLocalSearchParams } from 'expo-router'
+import { SafeAreaView } from 'react-native-safe-area-context'
+import { useTranslation } from 'react-i18next'
+import { CANCELLABLE_ORDER_STATUSES, isOrderActive, type OrderDetail, type OrderStatus } from '@diatable/core'
+import { useSession } from '@/auth/SessionProvider'
+import { useStartConversation } from '@/features/messaging/useMessaging'
+import { useOrder } from '@/features/orders/useOrder'
+import { RestaurantPhoto } from '@/features/restaurants/RestaurantPhoto'
+import { layout, makeStyles, radii, space, useColors } from '@/theme'
+import { Button } from '@/ui/Button'
+import { Icon } from '@/ui/Icon'
+import { Bike, Check, MessageCircle, Star, X } from '@/ui/icons'
+import { ScreenHeader } from '@/ui/ScreenHeader'
+import { Text } from '@/ui/Text'
+
+const STEPS: OrderStatus[] = ['pending', 'confirmed', 'preparing', 'ready', 'delivered']
+
+/**
+ * An order's detail: live progress, the dishes and totals, delivery and
+ * payment, then "Contact the table" and, while still allowed (received or
+ * confirmed), "Cancel order".
+ */
+export default function OrderDetailScreen() {
+  const styles = useStyles()
+  const colors = useColors()
+  const { t, i18n } = useTranslation()
+  const { id } = useLocalSearchParams<{ id: string }>()
+  const { session } = useSession()
+  const { order, cancel } = useOrder(id)
+  const startConversation = useStartConversation()
+
+  if (!session) return <Redirect href="/" />
+
+  const o = order.data
+
+  const onCancel = () => {
+    Alert.alert(t('mobile.orders.cancel_confirm_title'), t('mobile.orders.cancel_confirm_body'), [
+      { text: t('common.back'), style: 'cancel' },
+      {
+        text: t('mobile.orders.cancel_confirm_yes'),
+        style: 'destructive',
+        onPress: () => cancel.mutate(undefined, { onError: () => Alert.alert(t('mobile.orders.cancel'), t('mobile.orders.cancel_error')) }),
+      },
+    ])
+  }
+
+  const onContact = () => {
+    const r = o?.restaurants
+    if (!r) return
+    startConversation.mutate(
+      { id: r.id, owner_id: r.owner_id },
+      {
+        onSuccess: conversationId => router.push({ pathname: '/conversation/[id]', params: { id: conversationId } }),
+        onError: () => Alert.alert(t('mobile.messages.contact'), t('mobile.messages.contact_error')),
+      },
+    )
+  }
+
+  return (
+    <SafeAreaView edges={['top', 'bottom']} style={styles.screen}>
+      <ScreenHeader title={t('mobile.orders.detail_title')} />
+      {order.isPending ? (
+        <ActivityIndicator color={colors.accent} style={styles.loading} />
+      ) : !o ? (
+        <View style={styles.center}>
+          <Text variant="title" align="center">{order.isError ? t('mobile.orders.error') : t('mobile.orders.not_found')}</Text>
+          {order.isError && <Button block={false} label={t('mobile.orders.retry')} onPress={() => void order.refetch()} />}
+        </View>
+      ) : (
+        <ScrollView
+          contentContainerStyle={styles.content}
+          refreshControl={<RefreshControl refreshing={order.isRefetching} onRefresh={() => void order.refetch()} tintColor={colors.accent} colors={[colors.accent]} />}
+        >
+          <Header order={o} />
+          <Progress order={o} />
+
+          <Section title={t('mobile.orders.items')}>
+            {o.order_items.map(item => (
+              <View key={item.id} style={styles.line}>
+                <Text variant="bodyStrong" color="accent" tabular>{item.quantity}×</Text>
+                <Text variant="body" style={styles.flex}>{item.name}</Text>
+                <Text variant="body" tabular>{formatMad(Number(item.price) * item.quantity, i18n.language)}</Text>
+              </View>
+            ))}
+            <View style={styles.divider} />
+            <Amount label={t('mobile.orders.subtotal')} value={formatMad(o.subtotal, i18n.language)} />
+            {o.delivery_mode === 'delivery' && <Amount label={t('mobile.orders.delivery_fee')} value={formatMad(o.delivery_fee, i18n.language)} />}
+            <Amount label={t('mobile.orders.total')} value={formatMad(o.total, i18n.language)} strong />
+          </Section>
+
+          <Section title={o.delivery_mode === 'pickup' ? t('mobile.orders.pickup') : t('mobile.orders.delivery')}>
+            {o.delivery_mode === 'delivery' && <Field label={t('mobile.orders.address')} value={o.delivery_address} />}
+            <Field label={t('mobile.orders.phone')} value={o.delivery_phone} />
+            <Field label={t('mobile.orders.notes')} value={o.delivery_notes} />
+            {o.driver_name ? <Field label={t('mobile.orders.driver')} value={o.driver_name} /> : null}
+            <Field label={t('mobile.orders.payment')} value={paymentLabel(o, t)} />
+          </Section>
+
+          <View style={styles.actions}>
+            {o.status === 'delivered' && o.restaurants ? (
+              <Button icon={Star} label={t('mobile.orders.rate')} onPress={() => router.push({ pathname: '/avis/ecrire', params: { id: o.restaurants?.id as string } })} />
+            ) : null}
+            {o.restaurants?.owner_id ? (
+              <Button variant="secondary" icon={MessageCircle} label={t('mobile.orders.contact_table')} loading={startConversation.isPending} onPress={onContact} />
+            ) : null}
+            {CANCELLABLE_ORDER_STATUSES.includes(o.status) && (
+              <Button variant="quiet" label={t('mobile.orders.cancel')} loading={cancel.isPending} onPress={onCancel} />
+            )}
+          </View>
+        </ScrollView>
+      )}
+    </SafeAreaView>
+  )
+}
+
+function Header({ order: o }: { order: OrderDetail }) {
+  const styles = useStyles()
+  const { t, i18n } = useTranslation()
+  const name = o.restaurants?.name?.trim() ?? '—'
+  const date = new Date(o.created_at).toLocaleString(i18n.language === 'en' ? 'en-GB' : 'fr-FR', {
+    day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit',
+  })
+  return (
+    <View style={styles.header}>
+      <RestaurantPhoto uri={o.restaurants?.image_url ?? null} name={name} style={styles.thumb} initialSize={24} />
+      <View style={styles.flex}>
+        <Text variant="name" numberOfLines={1}>{name}</Text>
+        <Text variant="meta" color="inkMuted">{t('mobile.orders.order_number', { id: o.id.slice(0, 8).toUpperCase() })}</Text>
+        <Text variant="meta" color="inkMuted">{date}</Text>
+      </View>
+    </View>
+  )
+}
+
+function Progress({ order: o }: { order: OrderDetail }) {
+  const styles = useStyles()
+  const { t, i18n } = useTranslation()
+  if (o.status === 'cancelled') {
+    return (
+      <View style={[styles.banner, styles.bannerMuted]}>
+        <Icon icon={X} size="sm" color="danger" />
+        <Text variant="bodyStrong" color="danger">{t('mobile.orders.cancelled_banner')}</Text>
+      </View>
+    )
+  }
+  if (o.status === 'delivered') {
+    return (
+      <View style={[styles.banner, styles.bannerMuted]}>
+        <Icon icon={Check} size="sm" color="success" />
+        <Text variant="bodyStrong" color="success">{t('mobile.orders.delivered_banner')}</Text>
+      </View>
+    )
+  }
+  const step = STEPS.indexOf(o.status)
+  const labels = [
+    t('mobile.orders.step_received'),
+    t('mobile.orders.step_confirmed'),
+    t('mobile.orders.step_preparing'),
+    o.delivery_mode === 'pickup' ? t('mobile.orders.step_ready_pickup') : t('mobile.orders.step_ready_delivery'),
+  ]
+  return (
+    <View style={styles.progress} accessible accessibilityLabel={labels[step]}>
+      <View style={styles.bars}>
+        {labels.map((_, i) => <View key={i} style={[styles.bar, i <= step && styles.barDone]} />)}
+      </View>
+      <View style={styles.stepRow}>
+        {o.status === 'ready' && o.delivery_mode === 'delivery' && <Icon icon={Bike} size="sm" color="accent" />}
+        <Text variant="bodyStrong" color="accent">{labels[step]}</Text>
+      </View>
+      {isOrderActive(o.status) && o.estimated_delivery_at ? (
+        <Text variant="meta" color="inkMuted">
+          {t('mobile.orders.eta', { time: new Date(o.estimated_delivery_at).toLocaleTimeString(i18n.language === 'en' ? 'en-GB' : 'fr-FR', { hour: '2-digit', minute: '2-digit' }) })}
+        </Text>
+      ) : null}
+    </View>
+  )
+}
+
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  const styles = useStyles()
+  return (
+    <View style={styles.section}>
+      <Text variant="title" accessibilityRole="header">{title}</Text>
+      <View style={styles.sectionBody}>{children}</View>
+    </View>
+  )
+}
+
+function Amount({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
+  const styles = useStyles()
+  return (
+    <View style={styles.amount}>
+      <Text variant={strong ? 'bodyStrong' : 'body'} color={strong ? 'ink' : 'inkSecondary'}>{label}</Text>
+      <Text variant={strong ? 'bodyStrong' : 'body'} tabular>{value}</Text>
+    </View>
+  )
+}
+
+function Field({ label, value }: { label: string; value: string | null }) {
+  const styles = useStyles()
+  if (!value?.trim()) return null
+  return (
+    <View style={styles.field}>
+      <Text variant="caption" color="inkMuted">{label}</Text>
+      <Text variant="body">{value}</Text>
+    </View>
+  )
+}
+
+function formatMad(n: number, language: string): string {
+  const s = Number(n).toFixed(2)
+  return `${language === 'fr' ? s.replace('.', ',') : s} MAD`
+}
+
+function paymentLabel(o: OrderDetail, t: (k: string) => string): string {
+  const method = o.payment_method === 'card' ? t('mobile.orders.pay_card') : o.payment_method === 'mobile_payment' ? t('mobile.orders.pay_mobile') : t('mobile.orders.pay_cash')
+  if (o.payment_method === 'cash_on_delivery') return method
+  const status = o.payment_status === 'paid' ? t('mobile.orders.paid') : o.payment_status === 'refunded' ? t('mobile.orders.refunded') : t('mobile.orders.unpaid')
+  return `${method} · ${status}`
+}
+
+const useStyles = makeStyles(colors => ({
+  screen: { flex: 1, backgroundColor: colors.background },
+  loading: { marginTop: space[10] },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space[3], paddingHorizontal: space[8] },
+  content: { paddingHorizontal: layout.gutter, paddingTop: space[3], paddingBottom: space[10], gap: space[5] },
+  header: { flexDirection: 'row', alignItems: 'center', gap: space[3] },
+  thumb: { width: 60, height: 60, borderRadius: radii.md },
+  flex: { flex: 1 },
+  progress: { gap: space[2] },
+  bars: { flexDirection: 'row', gap: 4 },
+  bar: { flex: 1, height: 5, borderRadius: 3, backgroundColor: colors.surface },
+  barDone: { backgroundColor: colors.accent },
+  stepRow: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
+  banner: { flexDirection: 'row', alignItems: 'center', gap: space[2], borderRadius: radii.md, padding: space[3] },
+  bannerMuted: { backgroundColor: colors.surface },
+  section: { gap: space[3] },
+  sectionBody: { borderRadius: radii.lg, borderWidth: 1, borderColor: colors.line, padding: space[4], gap: space[3] },
+  line: { flexDirection: 'row', alignItems: 'flex-start', gap: space[2] },
+  divider: { height: 1, backgroundColor: colors.line },
+  amount: { flexDirection: 'row', justifyContent: 'space-between' },
+  field: { gap: 2 },
+  actions: { gap: space[2] },
+}))

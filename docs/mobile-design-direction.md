@@ -1,6 +1,6 @@
 # DiaTable mobile — direction design
 
-> Statut : proposition, à valider avant tout code d'interface.
+> Statut : direction **Net** retenue le 1er décembre 2026 (sections 3 et 5). Les sections 1 et 2 (recherche) restent valables.
 > Portée : app mobile Expo (client + livreur). Le web n'est pas concerné.
 > Date : 30 novembre 2026.
 
@@ -145,131 +145,65 @@ Sources :
 
 ---
 
-## 3. La direction propre à DiaTable
+## 3. La direction retenue : « Net » (1er décembre 2026)
 
-DiaTable n'est pas une app de livraison généraliste. C'est **la table de la diaspora au Maroc** : des cuisines sénégalaise, libanaise, ivoirienne, syrienne… préparées par des restaurants et des cuisiniers à domicile. L'identité du site existe déjà : papier crème chaud, terracotta, bois, Playfair Display, photos de plats. Le mobile la prolonge et la resserre.
+La première direction, qui transposait l'identité du site (papier crème, bois, Playfair, filets), a été **refusée** : l'app mobile n'a pas à ressembler au site. Trois pistes ont été présentées sous forme de maquettes cliquables (Net, Majorelle, Nuit) ; **Net** a été choisie.
 
-### Les 5 choix qui font la personnalité
+Net, c'est : fond blanc, beaucoup d'air, une typographie grasse et compacte, la photo et le prix d'abord, **une seule couleur d'accent** pour tout ce qui se touche. Ce sont les usages des apps de livraison que les gens connaissent, sans reprendre leurs couleurs ni leur identité.
 
-1. **La carte de menu.** Les noms de restaurants et les titres de section sont en Playfair Display, comme sur une carte de restaurant imprimée. Toutes les données (note, délai, prix) sont en DM Sans avec des chiffres tabulaires. Le contraste entre un titre éditorial et des données nettes est la signature typographique.
+### 3.1 Couleurs (rôles, `apps/mobile/src/theme/colors.ts`)
 
-2. **L'étiquette d'origine.** Chaque table porte une petite ligne en capitales espacées au-dessus de son nom : `SÉNÉGALAISE · CASABLANCA`. C'est l'équivalent d'une étiquette d'épicerie. Elle remplace le drapeau emoji et dit en un regard ce qui distingue DiaTable : l'origine de la cuisine.
-
-3. **Le plateau de bois, pas le fond de bois.** La texture bois du site n'apparaît qu'à un seul endroit par écran : le bandeau d'en-tête de l'accueil, comme le plateau d'une table sur lequel on pose l'adresse et la recherche. Elle sert aussi de visuel de repli pour les restaurants sans photo. Le reste de l'interface est sur papier crème.
-
-4. **Pas de cartes flottantes.** Les photos sont arrondies et posées directement sur le papier. Les informations sont dessous, sans conteneur blanc ni ombre. Dans les listes, on sépare par un filet fin couleur sable, comme les lignes d'une carte. L'ombre est réservée à ce qui flotte réellement : barre panier, feuille modale.
-
-5. **« Fait maison » est un statut, pas un filtre caché.** Les cuisiniers à domicile (`type = homecook`) ont un badge dédié (icône toque, contour terracotta) et un contrôle segmenté en haut de l'accueil : `Tout · Restaurants · Fait maison`. C'est la promesse de DiaTable et elle se voit dès le premier écran.
-
-### 3.1 Couleurs
-
-Le `tailwind.config.js` du web contient une palette or et violet nuit (`gold #f4a828`, `dark #12111a`…). Mais l'identité **réellement visible** sur le site est codée en dur dans `index.css` et les composants : terracotta `#c5611a` (275 occurrences), crème chaud `#eae5d9` (fond du `body`), encre `#1f1f1f`, brun `#504640`, taupe `#80716a`, sable `#bd9f87`.
-
-Le mobile part de cette identité visible. Les deux palettes sont stockées dans les tokens de `@diatable/core` (voir le plan technique).
-
-| Rôle mobile | Valeur | Origine | Usage |
-|---|---|---|---|
-| `paper` | `#eae5d9` | fond du site | fond des écrans |
-| `paperRaised` | `#f9f4ee` | `cream` Tailwind | champs, barre d'onglets, feuilles |
-| `paperSunken` | `#f2ebe0` | `cream2` Tailwind | skeletons, zones en creux |
-| `ink` | `#1f1f1f` | texte du site | texte principal (13,1:1 sur `paper`) |
-| `inkSoft` | `#504640` | site | texte secondaire (7,3:1) |
-| `inkMuted` | `#6b5d55` | **nouveau**, dérivé de `#80716a` | méta, légendes (5,0:1). `#80716a` n'atteint que 3,7:1 : insuffisant pour du petit texte |
-| `rule` | `#bd9f87` | sable du site | filets, bordures, jamais du texte |
-| `terracotta` | `#c5611a` | primaire du site | accents : icône active, indicateur d'onglet, filets forts, pull-to-refresh |
-| `terracottaDeep` | `#a04d12` | site | **boutons pleins et texte terracotta** (4,7:1 sur `paper`, 5,5:1 en texte clair dessus) |
-| `gold` | `#f4a828` | Tailwind | étoile de note uniquement, jamais du texte |
-| `night` | `#12111a` | `dark` Tailwind | voile sur les photos, bandeau bois assombri |
-| `success` | `#16a34a` | site | « Ouvert », confirmations |
-| `danger` | `#dc2626` | site | erreurs |
-
-Décision à valider : sur le web, les boutons pleins sont en `#c5611a` avec du texte blanc (4,1:1, sous le seuil AA pour du texte de 16 px). Le mobile utilise `#a04d12` pour les boutons pleins et garde `#c5611a` pour les accents non textuels.
-
-Pas de mode sombre à cette étape. Les tokens sont nommés par rôle pour l'ajouter plus tard sans renommer.
+| Rôle | Valeur | Usage |
+|---|---|---|
+| `background` | `#ffffff` | fond des écrans |
+| `surface` | `#f2f2f3` | recherche, puces, champs, fonds d'image, piste du contrôle segmenté |
+| `line` | `#ececee` | filets |
+| `ink` | `#121212` | texte principal, onglet actif |
+| `inkSecondary` | `#4a4a4a` | texte secondaire |
+| `inkMuted` | `#6b6b6b` | méta (5,3:1 sur blanc) |
+| `accent` | `#c8481a` | boutons, panier, « + » actif, soulignement d'onglet (4,8:1 avec le blanc, AA) |
+| `star` | `#e9a21a` | étoile de note uniquement |
 
 ### 3.2 Typographie
 
-Polices : **Playfair Display** (600, 700, 600 italique) et **DM Sans** (400, 500, 600), les mêmes que le site, chargées avec `expo-font` depuis `@expo-google-fonts`. Pour l'arabe, plus tard : une police arabe dédiée (piste : IBM Plex Sans Arabic), jamais Playfair en italique.
+Une seule famille : **Manrope** (500, 600, 700, 800). Titres d'écran 28/34 en 800, titres de section 20/26 en 800, noms de restaurant 17/22 en 800, texte 15/21, méta 13/18. Chiffres tabulaires pour les prix, les délais et les notes. La taille de texte du système est respectée, plafonnée à 1,4×.
 
-Échelle (taille / interligne, en points) :
+### 3.3 Formes
 
-| Token | Police | Taille / interligne | Usage |
-|---|---|---|---|
-| `display` | Playfair 700 | 30 / 36 | titre d'écran principal (une fois par écran au plus) |
-| `title` | Playfair 600 | 23 / 28 | titres de section (« À la une ») |
-| `name` | Playfair 600 | 19 / 24 | nom de restaurant dans une carte |
-| `nameSmall` | Playfair 600 | 16 / 21 | nom dans un carrousel étroit |
-| `bodyLg` | DM Sans 500 | 17 / 24 | libellés de bouton, champ de recherche |
-| `body` | DM Sans 400 | 15 / 22 | texte courant |
-| `bodyStrong` | DM Sans 600 | 15 / 22 | prix, valeurs |
-| `meta` | DM Sans 500 | 13 / 18 | note, délai, distance |
-| `caption` | DM Sans 500 | 12 / 16 | badges, aides |
-| `overline` | DM Sans 600 | 11 / 14, espacement +1,2, capitales | étiquette d'origine, sur-titres |
+- Rayons : 14 (photos de plat, recherche, champs), 16 (photos de restaurant), 22 (feuille de la fiche), pilule (boutons, puces, panier).
+- Ombres : légères, réservées aux pastilles et boutons ronds posés sur les photos, et au panier flottant.
+- Icônes : Lucide, trait de 2.
 
-Règles :
-- Chiffres tabulaires (`fontVariant: ['tabular-nums']`) pour les prix, les délais et les notes.
-- Prix : `45 MAD`, le montant en `bodyStrong`, `MAD` en `caption` collé à une espace insécable. Pas de décimales si elles valent zéro.
-- La taille de texte du système est respectée, plafonnée à 1,4× (`maxFontSizeMultiplier`).
-- Playfair n'est jamais utilisé en dessous de 16 pt ni pour des données.
+### 3.4 États
 
-### 3.3 Espacements
+Squelettes à la forme du contenu (après 300 ms), état vide avec l'action qui corrige, erreur qui distingue « hors ligne » et « serveur », bandeau discret si l'on affiche du cache, pull-to-refresh.
 
-Grille de 4 pt : `0, 4, 8, 12, 16, 20, 24, 32, 40, 56`.
+## 4. Spécificités du marché marocain
 
-- Marge latérale des écrans : **20**.
-- Espace entre une photo et son texte : **10**. C'est la seule exception à la grille, pour coller le texte à son image.
-- Espace entre deux cartes de liste : **24**, avec un filet `rule` à 0,5 de opacité au milieu.
-- Espace entre sections : **32**.
-- Cibles tactiles : **44 × 44** minimum ; **56** de haut pour les actions principales et partout dans l'interface livreur.
-
-### 3.4 Rayons
-
-| Token | Valeur | Usage |
-|---|---|---|
-| `xs` | 4 | étiquettes, badges |
-| `sm` | 8 | vignettes de plat, petits conteneurs |
-| `md` | 14 | photos de restaurant |
-| `lg` | 22 | feuilles modales (coins du haut), barre panier |
-| `pill` | 999 | recherche, puces de catégorie, boutons |
-
-Le web ne définit pas de rayons dans Tailwind (il utilise les valeurs par défaut). Ces rayons sont donc propres au mobile.
-
-### 3.5 Ombres
-
-Une seule ombre, `float` : couleur `night`, opacité 0,18, rayon 16, décalage vertical 6 (Android : `elevation` 6). Elle est réservée à la barre panier, aux feuilles modales et au bouton d'action flottant de l'interface livreur. **Aucune ombre sur les cartes.**
-
-### 3.6 Photos
-
-- Carte de liste : pleine largeur, ratio **16:9**, rayon `md`.
-- Carrousel « À la une » : 280 pt de large, ratio **4:3**.
-- Plat (étape suivante) : vignette carrée de 96 pt, rayon `sm`, à droite du texte.
-- Chargement via `expo-image` : cache disque, fondu de 180 ms, fond `paperSunken` pendant le chargement.
-- Voile en bas de photo (dégradé `night` de 0 à 45 %) **seulement** quand un texte est posé dessus.
-- Restaurant fermé : photo désaturée à 60 % et étiquette « Fermé · ouvre à 18:00 » quand l'horaire est connu.
-- **Sans photo** : texture bois assombrie, avec l'initiale du restaurant en Playfair 700 crème au centre. Pas de dégradé de couleur, pas d'icône générique.
-
-### 3.7 Icônes
-
-Une seule bibliothèque : **Lucide** (`lucide-react-native`), la même famille que le site (`lucide-react`). Trait de 1,75, tailles de 16, 20 et 24. Les icônes accompagnent un texte ; une icône seule n'est utilisée que si son sens est universel (retour, fermer, rechercher) et elle a toujours un `accessibilityLabel`.
-
-### 3.8 Mouvement
-
-- Durées : `fast` 120 ms (appui), `base` 200 ms (apparition), `slow` 280 ms (feuilles, barre panier).
-- Courbe : ease-out pour les entrées, ease-in pour les sorties. Pas de rebond.
-- Appui sur une carte : échelle 0,98 et opacité 0,9, avec l'`Animated` de React Native (pas de bibliothèque d'animation à cette étape).
-- Skeleton : pulsation d'opacité 0,5 ↔ 1 sur `paperSunken`, 1,1 s, sans balayage brillant (plus calme, plus « papier »).
-- Si l'utilisateur a activé la réduction des animations, la pulsation et l'échelle sont désactivées.
-
-### 3.9 États
-
-- **Chargement** : skeleton à la forme exacte de l'écran (bandeau, puces, carrousel, deux cartes), affiché seulement après 300 ms.
-- **Vide** (aucun résultat) : titre en Playfair italique (« Aucune table ne correspond. »), une phrase qui explique pourquoi (filtres actifs), et un bouton qui **corrige** la situation (« Effacer les filtres »). Pas d'illustration.
-- **Erreur** : on distingue « hors ligne » (via `onlineManager`) et « le serveur n'a pas répondu ». Une phrase claire, un bouton « Réessayer ». Si des données en cache existent, on les garde à l'écran avec un bandeau discret au lieu de tout remplacer.
-- **Pull-to-refresh** : indicateur couleur `terracotta`.
+Inchangées : voir plus bas. Connexion principale par **numéro de téléphone + code SMS** (Twilio Verify), e-mail en option.
 
 ---
 
-## 4. Spécificités du marché marocain
+## 5. Écrans (direction Net)
+
+**Accueil**
+1. « Livrer à · Tout le Maroc » et l'accès au profil (initiale ou icône).
+2. Recherche grise arrondie, envoyée au serveur après 300 ms.
+3. Bulles rondes : Tout, Fait maison, puis chaque cuisine avec la photo d'une de ses tables. **Cette barre de filtres reste collée en haut pendant le défilement.**
+4. Une seule liste de tables (pas de carrousel « Populaires » en plus, jugé de trop) : grandes cartes photo 16:9, pastille « Fait maison » en haut à gauche, délai en bas à droite, nom + note à droite, origine en dessous. **Chaque carte ouvre la fiche.**
+
+**Fiche restaurant** (`/restaurant/[id]`)
+1. Photo pleine largeur sous la barre d'état (léger dégradé pour la lisibilité), bouton retour rond.
+2. Feuille blanche par-dessus : nom, note, délai, origine, bandeau « Fermé » si besoin, choix Livraison / À emporter.
+3. Onglets de catégories ; au défilement, une barre compacte (retour, nom, onglets) apparaît. Les onglets mènent à leur section et suivent le défilement.
+4. Plats : nom, description sur deux lignes, prix ; photo à droite avec un « + » rond qui devient la quantité une fois ajouté.
+5. Panier flottant : nombre d'articles, « Voir le panier », sous-total.
+
+**Panier** (`/panier`) : quantités, livraison ou à emporter, sous-total. La validation de commande est l'étape suivante, et le bouton le dit.
+
+---
+
+## 6. Marché marocain (détail)
 
 - **Prix en MAD**, sans centimes inutiles, chiffres tabulaires. Format : `45 MAD`, jamais `MAD 45,00`.
 - **Paiement à la livraison** : la norme au Maroc. Glovo Maroc ne réalise que 57 % de ses transactions par carte, et son directeur général cite les pages de validation bancaire mal adaptées au mobile comme un frein. Au checkout (étape suivante), « Espèces à la livraison » est présenté au même niveau que la carte, sans le cacher.
@@ -284,24 +218,3 @@ Une seule bibliothèque : **Lucide** (`lucide-react-native`), la même famille q
 - **Réseau** : le réseau mobile peut être instable. Le cache React Query reste affiché hors ligne et les images sont mises en cache sur disque.
 
 ---
-
-## 5. Application à l'écran Accueil (étape 2)
-
-De haut en bas :
-
-1. **Bandeau bois** (texture assombrie par `night` à 55 %), sous la barre d'état :
-   - ligne « Livrer à » + ville + chevron (non interactif à cette étape, il le sera avec l'adresse) ;
-   - titre `display` en Playfair : « Qu'est-ce qu'on mange ce soir ? ». La formule change selon l'heure : midi, soir, nuit ;
-   - champ de recherche en pilule `paperRaised`, icône loupe. La recherche est envoyée à `fetchRestaurantListings` (`search`) après 300 ms de pause.
-2. **Contrôle segmenté** `Tout · Restaurants · Fait maison` (filtre `type`).
-3. **Puces de cuisine** défilant horizontalement. Libellés textuels, puce active en `ink` pleine, les autres avec un contour `rule`.
-4. **« À la une »** : carrousel horizontal des tables mises en avant (`is_home_featured`, sinon offre premium). Il est masqué quand une recherche ou un filtre est actif.
-5. **« Toutes les tables »** : liste verticale paginée au défilement (24 par page), cartes pleine largeur :
-   - photo 16:9 ;
-   - étiquette d'origine `SÉNÉGALAISE · CASABLANCA` ;
-   - nom en Playfair ;
-   - une ligne de méta : étoile or + `4,6 (128)` · `25–35 min` · badge `Fait maison` ou `Vérifié`. Sans avis : « Nouveau » au lieu de la note ;
-   - mise en avant payante signalée par un discret « Mis en avant » en `overline`, par honnêteté envers le client.
-6. **Pull-to-refresh**, skeleton, états vide et erreur comme décrit en section 3.9.
-
-Barre d'onglets : fond `paperRaised`, filet `rule` en haut, icône et libellé actifs en `terracottaDeep`, inactifs en `inkMuted`. Pas de bleu système.

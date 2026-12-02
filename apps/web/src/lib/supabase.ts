@@ -32,11 +32,20 @@ const edge = createEdgeClient(config)
  *
  * @example
  * const res = await callEdgeFunction('my-function', { data: 1 })
+ *
+ * Sends the signed-in user's session (functions such as estimate-delivery
+ * check who is asking); an explicit Authorization header wins, and without
+ * a session the anon key is used.
  */
-export function callEdgeFunction(
+export async function callEdgeFunction(
   functionName: string,
   body?: unknown,
   options: RequestInit = {},
 ): Promise<Response> {
-  return edge.call(functionName, body, options)
+  const headers = new Headers(options.headers)
+  if (!headers.has('Authorization')) {
+    const { data } = await supabase.auth.getSession()
+    if (data.session) headers.set('Authorization', `Bearer ${data.session.access_token}`)
+  }
+  return edge.call(functionName, body, { ...options, headers })
 }

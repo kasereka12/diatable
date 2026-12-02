@@ -1,0 +1,88 @@
+import { Linking, ScrollView, View } from 'react-native'
+import { SafeAreaView } from 'react-native-safe-area-context'
+import { useTranslation } from 'react-i18next'
+import { setAppLanguage, type AppLanguage } from '@/lib/i18n'
+import { useUserLocation } from '@/location/LocationProvider'
+import { layout, makeStyles, space, useTheme, type ThemePreference } from '@/theme'
+import { Bell, MapPin } from '@/ui/icons'
+import { ListDivider, ListRow, ListSection } from '@/ui/ListRow'
+import { ScreenHeader } from '@/ui/ScreenHeader'
+
+/**
+ * App settings: notifications (opens the phone's settings for DiaTable),
+ * appearance (light / dark / system) and language. Appearance and language
+ * are remembered on this device.
+ */
+export default function SettingsScreen() {
+  const styles = useStyles()
+  const { t, i18n } = useTranslation()
+  const { preference, setPreference } = useTheme()
+  const location = useUserLocation()
+
+  const themes: { value: ThemePreference; label: string; hint?: string }[] = [
+    { value: 'light', label: t('mobile.settings.light') },
+    { value: 'dark', label: t('mobile.settings.dark') },
+    { value: 'system', label: t('mobile.settings.system'), hint: t('mobile.settings.system_hint') },
+  ]
+  const languages: { value: AppLanguage; label: string }[] = [
+    { value: 'fr', label: t('mobile.profile.language_fr') },
+    { value: 'en', label: t('mobile.profile.language_en') },
+  ]
+
+  return (
+    <SafeAreaView edges={['top', 'bottom']} style={styles.screen}>
+      <ScreenHeader title={t('mobile.settings.title')} />
+      <ScrollView contentContainerStyle={styles.content}>
+        <ListSection title={t('mobile.settings.notifications')}>
+          <ListRow
+            icon={Bell}
+            title={t('mobile.settings.notifications_manage')}
+            subtitle={t('mobile.settings.notifications_hint')}
+            onPress={() => void Linking.openSettings()}
+          />
+        </ListSection>
+
+        <ListSection title={t('mobile.location.settings_row')}>
+          <ListRow
+            icon={MapPin}
+            title={t('mobile.location.settings_row')}
+            value={t(`mobile.location.status_${location.status === 'unknown' ? 'undetermined' : location.status}`)}
+            onPress={() => (location.status === 'granted' || !location.canAskAgain ? void Linking.openSettings() : void location.request())}
+          />
+        </ListSection>
+
+        <ListSection title={t('mobile.settings.appearance')}>
+          {themes.map((o, i) => (
+            <View key={o.value}>
+              {i > 0 && <ListDivider />}
+              <ListRow
+                title={o.label}
+                subtitle={o.hint}
+                selected={preference === o.value}
+                onPress={() => setPreference(o.value)}
+              />
+            </View>
+          ))}
+        </ListSection>
+
+        <ListSection title={t('mobile.settings.language')}>
+          {languages.map((o, i) => (
+            <View key={o.value}>
+              {i > 0 && <ListDivider />}
+              <ListRow
+                title={o.label}
+                selected={i18n.language === o.value}
+                onPress={() => setAppLanguage(o.value)}
+              />
+            </View>
+          ))}
+        </ListSection>
+      </ScrollView>
+    </SafeAreaView>
+  )
+}
+
+const useStyles = makeStyles(colors => ({
+  screen: { flex: 1, backgroundColor: colors.background },
+  content: { paddingHorizontal: layout.gutter, paddingTop: space[3], paddingBottom: space[10], gap: space[6] },
+}))

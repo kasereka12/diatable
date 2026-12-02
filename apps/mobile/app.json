@@ -1,0 +1,67 @@
+{
+  "expo": {
+    "name": "DiaTable",
+    "slug": "diatable",
+    "scheme": "diatable",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#ffffff",
+    "ios": {
+      "bundleIdentifier": "com.diatable.app",
+      "supportsTablet": false
+    },
+    "android": {
+      "package": "com.diatable.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#ffffff",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "expo-localization",
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/logo-white.png",
+          "imageWidth": 140,
+          "resizeMode": "contain",
+          "backgroundColor": "#c8481a"
+        }
+      ],
+      "expo-image",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "DiaTable utilise votre position pour vérifier que nous livrons chez vous, vous montrer les tables proches et, si vous êtes livreur, suivre la course en cours.",
+          "locationAlwaysAndWhenInUsePermission": "Si vous êtes livreur, DiaTable partage votre position pendant une course en cours, même lorsque l’app est en arrière-plan, pour que la table et le client suivent la livraison. Le partage s’arrête dès que la course est livrée.",
+          "isIosBackgroundLocationEnabled": true,
+          "isAndroidBackgroundLocationEnabled": true,
+          "isAndroidForegroundServiceEnabled": true
+        }
+      ],
+      "expo-web-browser",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "DiaTable accède à vos photos pour joindre votre permis et les photos de votre véhicule à votre dossier livreur.",
+          "cameraPermission": "DiaTable utilise l’appareil photo pour photographier votre permis et votre véhicule (dossier livreur).",
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/android-icon-monochrome.png",
+          "color": "#c8481a"
+        }
+      ]
+    ]
+  }
+}

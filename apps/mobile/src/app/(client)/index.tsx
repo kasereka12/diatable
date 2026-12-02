@@ -1,0 +1,134 @@
+import { useEffect, useState } from 'react'
+import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, View } from 'react-native'
+import { SafeAreaView } from 'react-native-safe-area-context'
+import type { RestaurantWithPlan } from '@diatable/core'
+import { CartBar } from '@/cart/CartBar'
+import { CuisineBubbles, type BubbleSelection } from '@/features/home/CuisineBubbles'
+import { BubblesSkeleton, EmptyState, ErrorState, ListCardSkeleton, LoadMoreError, StaleBanner } from '@/features/home/FeedStates'
+import { HomeTop } from '@/features/home/HomeTop'
+import { LocationCard } from '@/features/home/LocationCard'
+import { useRestaurantFeed } from '@/features/home/useRestaurantFeed'
+import { RestaurantCard } from '@/features/restaurants/RestaurantCard'
+import { useOnline } from '@/lib/useOnline'
+import { makeStyles, layout, space, useColors } from '@/theme'
+import { useDelayedFlag } from '@/ui/Skeleton'
+
+const SEARCH_DEBOUNCE_MS = 300
+
+type Row = { kind: 'filters' } | { kind: 'state' } | { kind: 'table'; restaurant: RestaurantWithPlan }
+
+/**
+ * Home (Net direction): place + search, then one list of tables under a
+ * filter bar that stays pinned to the top while scrolling. Public listings
+ * through core's fetchRestaurantListings, no account needed. Every card
+ * opens its table.
+ */
+export default function HomeScreen() {
+  const styles = useStyles()
+  const colors = useColors()
+  const online = useOnline()
+
+  const [selection, setSelection] = useState<BubbleSelection>({ type: 'all', cuisine: null })
+  const [searchInput, setSearchInput] = useState('')
+  const [search, setSearch] = useState('')
+
+  // Search is sent to the server 300 ms after the last keystroke.
+  useEffect(() => {
+    const id = setTimeout(() => setSearch(searchInput), SEARCH_DEBOUNCE_MS)
+    return () => clearTimeout(id)
+  }, [searchInput])
+
+  const feed = useRestaurantFeed({ type: selection.type, cuisine: selection.cuisine, search })
+  const showSkeleton = useDelayedFlag(feed.isPending)
+
+  const clearFilters = () => {
+    setSelection({ type: 'all', cuisine: null })
+    setSearchInput('')
+    setSearch('')
+  }
+
+  // Row 0 is the list header (place + search); row 1, the filter bar, is
+  // the sticky one. States (skeleton, empty, error) take the place of the
+  // tables so the filter bar stays usable.
+  const rows: Row[] = [
+    { kind: 'filters' },
+    ...(feed.items.length > 0 ? feed.items.map(r => ({ kind: 'table' as const, restaurant: r })) : [{ kind: 'state' as const }]),
+  ]
+
+  const renderRow = ({ item }: { item: Row }) => {
+    if (item.kind === 'filters') {
+      return (
+        <View style={styles.filterBar}>
+          {feed.cuisines.length === 0 && feed.isPending ? (
+            showSkeleton ? <BubblesSkeleton /> : <View style={styles.filterPlaceholder} />
+          ) : (
+            <CuisineBubbles options={feed.cuisines} value={selection} onChange={setSelection} />
+          )}
+        </View>
+      )
+    }
+    if (item.kind === 'state') {
+      if (feed.isPending) return showSkeleton ? <View style={styles.list}><ListCardSkeleton /><ListCardSkeleton /></View> : null
+      if (feed.isError) return <ErrorState online={online} onRetry={() => void feed.refetch()} retrying={feed.isRefetching} />
+      return <EmptyState filtered={feed.isFiltered} onClear={clearFilters} />
+    }
+    return (
+      <View style={styles.item}>
+        <RestaurantCard restaurant={item.restaurant} />
+      </View>
+    )
+  }
+
+  return (
+    <SafeAreaView edges={['top']} style={styles.screen}>
+      <FlatList<Row>
+        data={rows}
+        keyExtractor={row => (row.kind === 'table' ? row.restaurant.id : row.kind)}
+        renderItem={renderRow}
+        stickyHeaderIndices={[1]}
+        ListHeaderComponent={
+          <View style={styles.header}>
+            <HomeTop search={searchInput} onSearchChange={setSearchInput} />
+            <LocationCard />
+            {feed.isStale && <StaleBanner />}
+          </View>
+        }
+        ListFooterComponent={
+          feed.isFetchingNextPage ? (
+            <ActivityIndicator color={colors.accent} style={styles.footerSpinner} />
+          ) : feed.nextPageError ? (
+            <LoadMoreError onRetry={feed.fetchNextPage} />
+          ) : undefined
+        }
+        onEndReached={feed.fetchNextPage}
+        onEndReachedThreshold={0.6}
+        refreshControl={
+          <RefreshControl refreshing={feed.isRefetching} onRefresh={() => void feed.refetch()} tintColor={colors.accent} colors={[colors.accent]} />
+        }
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
+        contentContainerStyle={styles.content}
+      />
+      <CartBar bottom={space[3]} />
+    </SafeAreaView>
+  )
+}
+
+const useStyles = makeStyles(colors => ({
+  screen: { flex: 1, backgroundColor: colors.background },
+  // Room at the bottom so the floating cart never hides the last card.
+  content: { paddingTop: space[3], paddingBottom: 96 },
+  header: { gap: space[3], paddingBottom: space[2] },
+  // Pinned bar: white, hairline underneath so the list slides under it cleanly.
+  filterBar: {
+    backgroundColor: colors.background,
+    paddingVertical: space[3],
+    marginBottom: space[4],
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: colors.line,
+  },
+  filterPlaceholder: { height: 90 },
+  list: { paddingTop: space[1] },
+  item: { paddingHorizontal: layout.gutter, marginBottom: space[6] },
+  footerSpinner: { paddingVertical: space[6] },
+}))

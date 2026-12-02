@@ -25,11 +25,46 @@ function haversineKm(lat1: number, lon1: number, lat2: number, lon2: number) {
   return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))
 }
 
+/** Minutes since midnight in Casablanca (UTC+1, or UTC+0 during Ramadan: Intl knows). */
+function casablancaMinuteOfDay(date = new Date()): number {
+  const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Casablanca', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+    .formatToParts(date)
+  const h = Number(parts.find(p => p.type === 'hour')?.value ?? 0)
+  const m = Number(parts.find(p => p.type === 'minute')?.value ?? 0)
+  return (h % 24) * 60 + m
+}
+
+/**
+ * Multiplier of the active delivery_time_slots slot right now (highest one
+ * if they overlap; a slot with start > end crosses midnight). 1 outside any
+ * slot, or if the table is not there yet.
+ */
+// deno-lint-ignore no-explicit-any
+async function timeOfDayMultiplier(supabase: any): Promise<number> {
+  const { data, error } = await supabase
+    .from('delivery_time_slots')
+    .select('start_minute, end_minute, multiplier')
+    .eq('active', true)
+  if (error || !data) return 1
+  const minute = casablancaMinuteOfDay()
+  let best = 1
+  for (const s of data as { start_minute: number; end_minute: number; multiplier: number }[]) {
+    const inSlot = s.start_minute <= s.end_minute
+      ? minute >= s.start_minute && minute < s.end_minute
+      : minute >= s.start_minute || minute < s.end_minute
+    if (inSlot) best = Math.max(best, Number(s.multiplier))
+  }
+  return best
+}
+
 function estimateTravelMin(distKm: number) {
   return Math.ceil(distKm * 3)
 }
 
 Deno.serve(async (req: Request) => {
+  // Last step reached, reported with unexpected failures (see catch).
+  let stage = 'auth'
+  let pgCode: string | null = null
   const preflight = handleCors(req)
   if (preflight) return preflight
 
@@ -57,7 +92,9 @@ Deno.serve(async (req: Request) => {
       })
     }
 
+    stage = 'rate_limit'
     await checkRateLimit(user.id, 'create-order', RATE_LIMIT_MAX, RATE_LIMIT_WINDOW_SEC)
+    stage = 'validate'
 
     const body = await req.json()
     const {
@@ -79,14 +116,28 @@ Deno.serve(async (req: Request) => {
       })
     }
 
+    // A delivery needs a located address: the fee is computed from the
+    // distance, and without coordinates it used to fall back to 0 MAD.
+    const lat = Number(delivery_lat)
+    const lng = Number(delivery_lng)
+    const hasCoords = delivery_lat != null && delivery_lng != null &&
+      Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180
+    if (delivery_mode === 'delivery' && !hasCoords) {
+      return new Response(JSON.stringify({ error: 'location' }), {
+        status: 400,
+        headers: buildResponseHeaders(req, { 'Content-Type': 'application/json' }),
+      })
+    }
+
     const supabase = createClient(
       Deno.env.get('SUPABASE_URL')!,
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
     )
 
+    stage = 'restaurant'
     const { data: restaurant, error: restErr } = await supabase
       .from('restaurants')
-      .select('id, is_active, latitude, longitude, prep_time_min')
+      .select('id, is_active, latitude, longitude, prep_time_min, prep_time_max')
       .eq('id', restaurant_id)
       .maybeSingle()
 
@@ -98,9 +149,10 @@ Deno.serve(async (req: Request) => {
     }
 
     const menuItemIds = items.map((i: { menu_item_id: string }) => i.menu_item_id)
+    stage = 'menu'
     const { data: menuItems, error: menuErr } = await supabase
       .from('menu_items')
-      .select('id, name, price, is_available, restaurant_id')
+      .select('id, name, price, is_available, restaurant_id, prep_time_min, prep_time_max')
       .in('id', menuItemIds)
 
     if (menuErr) throw menuErr
@@ -150,13 +202,29 @@ Deno.serve(async (req: Request) => {
       )
       travelMin = estimateTravelMin(distanceKm)
       const rawFee = baseFee + pricePerKm * distanceKm
-      deliveryFee = Math.round(maxFee > 0 ? Math.min(rawFee, maxFee) : rawFee)
+      const capped = maxFee > 0 ? Math.min(rawFee, maxFee) : rawFee
+      // Time-of-day surcharge (cap included), same rule as @diatable/core estimateDelivery.
+      stage = 'pricing'
+      const multiplier = await timeOfDayMultiplier(supabase)
+      deliveryFee = Math.round(capped * multiplier)
     }
 
     const total = Math.round((subtotal + deliveryFee) * 100) / 100
-    const prepTime = Number(restaurant.prep_time_min ?? 15)
-    const estimatedTime = !isPickup && travelMin > 0 ? prepTime + travelMin : null
+    // Preparation: the dishes are cooked in parallel, so the order is ready
+    // when its slowest dish is (largest max entered by the vendor). Dishes
+    // without a time are skipped; none known: the restaurant's window, else
+    // no estimate (rather than a made-up one).
+    const dishMax = (menuItems || [])
+      .map((m: any) => (m.prep_time_min != null && m.prep_time_max != null ? Number(m.prep_time_max) : null)) // eslint-disable-line @typescript-eslint/no-explicit-any
+      .filter((v: number | null): v is number => v != null && v > 0)
+    const prepTime: number | null = dishMax.length > 0
+      ? Math.max(...dishMax)
+      : restaurant.prep_time_max != null ? Number(restaurant.prep_time_max) : null
+    const estimatedTime = prepTime == null ? null
+      : isPickup ? prepTime
+      : travelMin > 0 ? prepTime + travelMin : null
 
+    stage = 'insert_order'
     const { data: order, error: orderErr } = await (supabase.from('orders') as any)
       .insert({
         customer_id: user.id,
@@ -175,15 +243,18 @@ Deno.serve(async (req: Request) => {
         delivery_lat: !isPickup ? delivery_lat ?? null : null,
         delivery_lng: !isPickup ? delivery_lng ?? null : null,
         estimated_time: estimatedTime,
+        estimated_prep_min: prepTime,
       })
       .select()
       .single()
 
     if (orderErr || !order) {
       console.error('create-order: order insert failed', orderErr)
+      pgCode = orderErr?.code ?? null
       throw new Error('order')
     }
 
+    stage = 'insert_items'
     const { error: itemsErr } = await (supabase.from('order_items') as any)
       .insert(orderItemsToInsert.map(item => ({ ...item, order_id: order.id })))
 
@@ -214,8 +285,9 @@ Deno.serve(async (req: Request) => {
         headers: buildResponseHeaders(req, { 'Content-Type': 'application/json' }),
       })
     }
-    console.error(err)
-    return new Response(JSON.stringify({ error: 'order' }), {
+    console.error(`create-order failed at ${stage}`, err)
+    // stage + Postgres error code help diagnose from the client without exposing internals.
+    return new Response(JSON.stringify({ error: 'order', stage, code: pgCode }), {
       status: 500,
       headers: buildResponseHeaders(req, { 'Content-Type': 'application/json' }),
     })

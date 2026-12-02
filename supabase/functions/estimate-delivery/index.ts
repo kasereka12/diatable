@@ -1,6 +1,11 @@
 import { createClient } from 'npm:@supabase/supabase-js'
 import { buildResponseHeaders, handleCors } from '../_shared/secureHeaders.ts'
 import { validateOrigin } from '../_shared/csrf.ts'
+import { checkRateLimit } from '../_shared/ratelimit.ts'
+
+// Each call costs a Google Distance Matrix request: per-user cap.
+const RATE_LIMIT_MAX = 60
+const RATE_LIMIT_WINDOW_SEC = 3600
 
 const PREP_BY_STATUS: Record<string, number> = {
   pending:    0,   // pas encore confirmé, on ne compte pas encore
@@ -18,6 +23,30 @@ Deno.serve(async (req: Request) => {
   try {
     validateOrigin(req)
 
+    // Signed-in callers only, and only for an order they can see: the order
+    // is first read with the caller's own session, so RLS decides (customer,
+    // restaurant owner, assigned or offered driver, admin).
+    const authHeader = req.headers.get('Authorization')
+    if (!authHeader) {
+      return new Response(JSON.stringify({ error: 'Unauthorized' }), {
+        status: 401,
+        headers: buildResponseHeaders(req, { 'Content-Type': 'application/json' }),
+      })
+    }
+    const userClient = createClient(
+      Deno.env.get('SUPABASE_URL')!,
+      Deno.env.get('SUPABASE_ANON_KEY')!,
+      { global: { headers: { Authorization: authHeader } } },
+    )
+    const { data: { user } } = await userClient.auth.getUser()
+    if (!user) {
+      return new Response(JSON.stringify({ error: 'Unauthorized' }), {
+        status: 401,
+        headers: buildResponseHeaders(req, { 'Content-Type': 'application/json' }),
+      })
+    }
+    await checkRateLimit(user.id, 'estimate-delivery', RATE_LIMIT_MAX, RATE_LIMIT_WINDOW_SEC)
+
     const { order_id } = await req.json()
     if (!order_id) {
       return new Response(JSON.stringify({ error: 'order_id requis' }), {
@@ -31,13 +60,22 @@ Deno.serve(async (req: Request) => {
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
     )
 
+    // Access check with the caller's session (RLS): not visible = not theirs.
+    const { data: visible } = await userClient.from('orders').select('id').eq('id', order_id).maybeSingle()
+    if (!visible) {
+      return new Response(JSON.stringify({ error: 'Commande introuvable' }), {
+        status: 404,
+        headers: buildResponseHeaders(req, { 'Content-Type': 'application/json' }),
+      })
+    }
+
     // 1. Récupérer la commande + le restaurant
     const { data: order, error: orderErr } = await supabase
       .from('orders')
       .select(`
         id, status, created_at, estimated_prep_min,
         delivery_lat, delivery_lng,
-        restaurant:restaurants(latitude, longitude, prep_time_min)
+        restaurant:restaurants(latitude, longitude, prep_time_min, prep_time_max)
       `)
       .eq('id', order_id)
       .single()
@@ -53,6 +91,7 @@ Deno.serve(async (req: Request) => {
       latitude: number | null
       longitude: number | null
       prep_time_min?: number | null
+      prep_time_max?: number | null
     }
 
     if (!restaurant?.latitude || !restaurant?.longitude) {
@@ -70,7 +109,7 @@ Deno.serve(async (req: Request) => {
     }
 
     // 2. Calcul du temps de préparation restant
-    const prepTotal  = order.estimated_prep_min ?? restaurant.prep_time_min ?? 20
+    const prepTotal  = order.estimated_prep_min ?? restaurant.prep_time_max ?? 20
     const elapsedMin = (Date.now() - new Date(order.created_at).getTime()) / 60_000
     const prepLeft   = Math.max(0, Math.round(prepTotal - elapsedMin))
 

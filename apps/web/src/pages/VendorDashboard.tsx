@@ -17,7 +17,7 @@ import VendorOrders from '../components/vendor/VendorOrders'
 import VendorDrivers from '../components/vendor/VendorDrivers'
 import MessagingPanel from '../components/MessagingPanel'
 import AddressAutocomplete from '../components/AddressAutocomplete'
-import { getEffectivelyOpen, getClosedReason, parseSchedule } from '@diatable/core'
+import { getEffectivelyOpen, getClosedReason, parseSchedule, prepWindow } from '@diatable/core'
 import { openPaymentWindow } from '../lib/paymentWindow'
 import PaginationControls from '../components/ui/PaginationControls'
 
@@ -189,12 +189,13 @@ export default function VendorDashboard() {
   const [menuCategory, setMenuCategory] = useState("Plats Principaux")
   const [showAddForm, setShowAddForm] = useState(false)
   const [editingDish, setEditingDish] = useState<any | null>(null)
-  const [newDish, setNewDish] = useState({ nom: '', prix: '', description: '', categorie: 'Plats Principaux', populaire: false, prepTime: '15' })
+  const [newDish, setNewDish] = useState({ nom: '', prix: '', description: '', categorie: 'Plats Principaux', populaire: false, prepMin: '', prepMax: '' })
+  const [dishError, setDishError] = useState('')
   const [vendorNotifs, setVendorNotifs] = useState<any[]>([])
   const [notifsLoading, setNotifsLoading] = useState(true)
   const [notifsLoadingMore, setNotifsLoadingMore] = useState(false)
   const [notifsHasMore, setNotifsHasMore] = useState(true)
-  const [restaurantForm, setRestaurantForm] = useState({ nom: '', cuisine: '', ville: '', adresse: '', telephone: '', whatsapp: '', instagram: '', description: '', horaires: '', prepTime: '15' })
+  const [restaurantForm, setRestaurantForm] = useState({ nom: '', cuisine: '', ville: '', adresse: '', telephone: '', whatsapp: '', instagram: '', description: '', horaires: '' })
   const [restaurantCoords, setRestaurantCoords] = useState<{ lat: number; lng: number } | null>(null)
   const [bankForm, setBankForm] = useState({ rib: '', bank_name: '', account_name: '' })
   const [savingBank, setSavingBank] = useState(false)
@@ -278,7 +279,7 @@ export default function VendorDashboard() {
       if (rest) {
         setRestaurant(rest)
         if (rest.image_url) setRestImagePreview(rest.image_url)
-        setRestaurantForm({ nom: rest.name || '', cuisine: rest.cuisine_label || '', ville: rest.location || '', adresse: rest.address || '', telephone: rest.phone || '', whatsapp: rest.whatsapp || '', instagram: rest.instagram || '', description: rest.description || '', horaires: rest.hours || '', prepTime: String(rest.prep_time_min || 15) })
+        setRestaurantForm({ nom: rest.name || '', cuisine: rest.cuisine_label || '', ville: rest.location || '', adresse: rest.address || '', telephone: rest.phone || '', whatsapp: rest.whatsapp || '', instagram: rest.instagram || '', description: rest.description || '', horaires: rest.hours || '' })
         setRestaurantCoords(rest.latitude && rest.longitude ? { lat: Number(rest.latitude), lng: Number(rest.longitude) } : null)
         setHoursForm(parseHoursForm(rest.hours))
 
@@ -479,7 +480,7 @@ export default function VendorDashboard() {
     setCreatingRest(true)
     const { data, error } = await (supabase.from('restaurants') as any).insert({ owner_id: user!.id, name: createForm.nom, cuisine: createForm.cuisine.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ''), cuisine_label: createForm.cuisine, flag: createForm.flag, emoji: createForm.flag, gradient: 'linear-gradient(135deg,#c5611a,#a04d12)', location: createForm.ville, description: createForm.description, is_active: false }).select().single()
     setCreatingRest(false)
-    if (!error && data) { setRestaurant(data); setRestaurantForm({ nom: data.name || '', cuisine: data.cuisine_label || '', ville: data.location || '', adresse: data.address || '', telephone: data.phone || '', whatsapp: data.whatsapp || '', instagram: data.instagram || '', description: data.description || '', horaires: data.hours || '', prepTime: String(data.prep_time_min || 15) }); setActiveSection('restaurant') }
+    if (!error && data) { setRestaurant(data); setRestaurantForm({ nom: data.name || '', cuisine: data.cuisine_label || '', ville: data.location || '', adresse: data.address || '', telephone: data.phone || '', whatsapp: data.whatsapp || '', instagram: data.instagram || '', description: data.description || '', horaires: data.hours || '' }); setActiveSection('restaurant') }
   }
 
   async function uploadRestaurantImage() {
@@ -507,7 +508,6 @@ export default function VendorDashboard() {
       address: restaurantForm.adresse, phone: restaurantForm.telephone, whatsapp: restaurantForm.whatsapp,
       instagram: restaurantForm.instagram, description: restaurantForm.description, hours: hoursString,
       latitude: restaurantCoords?.lat ?? null, longitude: restaurantCoords?.lng ?? null,
-      prep_time_min: parseInt(restaurantForm.prepTime) || 15,
     }).eq('id', restaurant.id)
     setSavingRest(false)
     if (!error) setRestaurant((prev: any) => ({ ...prev, hours: hoursString }))
@@ -635,20 +635,26 @@ export default function VendorDashboard() {
     if (!newDish.nom.trim() || !restaurant) return
     const cat = newDish.categorie || menuCategory
     if (!editingDish && (subscription?.plan || 'free') === 'free' && menuItems.length >= 3) return
+    const prepMin = Number(newDish.prepMin)
+    const prepMax = Number(newDish.prepMax)
+    if (!newDish.prepMin.trim() || !newDish.prepMax.trim()) { setDishError(t('vd.prep_required')); return }
+    if (!Number.isInteger(prepMin) || !Number.isInteger(prepMax) || prepMin < 1 || prepMax > 300 || prepMax < prepMin) { setDishError(t('vd.prep_invalid')); return }
+    setDishError('')
+    const prep = { prep_time_min: prepMin, prep_time_max: prepMax }
     if (editingDish) {
       let imageUrl = null
       if (dishImageFile) imageUrl = await uploadDishImage(editingDish)
-      await (supabase.from('menu_items') as any).update({ name: newDish.nom, price: parseFloat(newDish.prix) || 0, description: newDish.description, category: cat, is_popular: newDish.populaire, prep_time_min: parseInt(newDish.prepTime) || 15, ...(imageUrl ? { image_url: imageUrl } : {}) }).eq('id', editingDish)
-      setMenuItems(prev => prev.map(d => d.id === editingDish ? { ...d, name: newDish.nom, price: newDish.prix, description: newDish.description, category: cat, is_popular: newDish.populaire, ...(dishImageFile && dishImagePreview ? { image_url: dishImagePreview } : {}) } : d))
+      await (supabase.from('menu_items') as any).update({ name: newDish.nom, price: parseFloat(newDish.prix) || 0, description: newDish.description, category: cat, is_popular: newDish.populaire, ...prep, ...(imageUrl ? { image_url: imageUrl } : {}) }).eq('id', editingDish)
+      setMenuItems(prev => prev.map(d => d.id === editingDish ? { ...d, name: newDish.nom, price: newDish.prix, description: newDish.description, category: cat, is_popular: newDish.populaire, ...prep, ...(dishImageFile && dishImagePreview ? { image_url: dishImagePreview } : {}) } : d))
       setEditingDish(null)
     } else {
-      const { data } = await (supabase.from('menu_items') as any).insert({ restaurant_id: restaurant.id, name: newDish.nom, price: parseFloat(newDish.prix) || 0, description: newDish.description, category: cat, is_popular: newDish.populaire, is_available: true, prep_time_min: parseInt(newDish.prepTime) || 15 }).select().single()
+      const { data } = await (supabase.from('menu_items') as any).insert({ restaurant_id: restaurant.id, name: newDish.nom, price: parseFloat(newDish.prix) || 0, description: newDish.description, category: cat, is_popular: newDish.populaire, is_available: true, ...prep }).select().single()
       if (data) {
         if (dishImageFile) { const imageUrl = await uploadDishImage(data.id); if (imageUrl) { await (supabase.from('menu_items') as any).update({ image_url: imageUrl }).eq('id', data.id); data.image_url = imageUrl } }
-        setMenuItems(prev => [...prev, data]); setNewDish({ nom: '', prix: '', description: '', categorie: menuCategory, populaire: false, prepTime: '' }); clearDishImage(); setShowAddForm(false); return
+        setMenuItems(prev => [...prev, data]); setNewDish({ nom: '', prix: '', description: '', categorie: menuCategory, populaire: false, prepMin: '', prepMax: '' }); clearDishImage(); setShowAddForm(false); return
       }
     }
-    setNewDish({ nom: '', prix: '', description: '', categorie: menuCategory, populaire: false, prepTime: '' }); clearDishImage(); setShowAddForm(false)
+    setNewDish({ nom: '', prix: '', description: '', categorie: menuCategory, populaire: false, prepMin: '', prepMax: '' }); clearDishImage(); setShowAddForm(false)
   }
 
   async function deleteDish(id: any) {
@@ -657,7 +663,7 @@ export default function VendorDashboard() {
   }
 
   function startEdit(dish: any) {
-    setEditingDish(dish.id); setNewDish({ nom: dish.name, prix: String(dish.price), description: dish.description, categorie: dish.category || menuCategory, populaire: dish.is_popular, prepTime: String(dish.prep_time_min || 15) }); clearDishImage(); setDishImagePreview(dish.image_url || null); setShowAddForm(true)
+    setEditingDish(dish.id); setNewDish({ nom: dish.name, prix: String(dish.price), description: dish.description, categorie: dish.category || menuCategory, populaire: dish.is_popular, prepMin: dish.prep_time_max != null ? String(dish.prep_time_min ?? '') : '', prepMax: dish.prep_time_max != null ? String(dish.prep_time_max) : '' }); setDishError(''); clearDishImage(); setDishImagePreview(dish.image_url || null); setShowAddForm(true)
   }
 
   function navigate_to(section: string) { setActiveSection(section); setSidebarOpen(false) }
@@ -1134,18 +1140,12 @@ export default function VendorDashboard() {
               {/* Temps de préparation moyen */}
               <div>
                 <label className="block text-[0.68rem] font-bold uppercase tracking-widest mb-2" style={{ color: C.muted }}>{t('vd.avg_prep_time')}</label>
-                <div className="relative max-w-[160px]">
-                  <div className="absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color: C.terra }}>
-                    <Clock size={14} />
-                  </div>
-                  <input type="number" min="1" max="180" value={restaurantForm.prepTime}
-                    onChange={e => setRestaurantForm(prev => ({ ...prev, prepTime: e.target.value }))}
-                    placeholder="15"
-                    className="w-full pl-10 pr-4 py-3 rounded-xl text-sm border"
-                    style={{ backgroundColor: '#fff', borderColor: 'rgba(80,70,64,0.15)', color: C.dark, outline: 'none' }}
-                    onFocus={e => e.target.style.borderColor = C.terra}
-                    onBlur={e => e.target.style.borderColor = 'rgba(80,70,64,0.15)'} />
-                </div>
+                <p className="flex items-center gap-2 text-sm font-semibold" style={{ color: C.dark }}>
+                  <Clock size={14} style={{ color: C.terra }} />
+                  {restaurant?.prep_time_min != null && restaurant?.prep_time_max != null
+                    ? t('rd.prep_value', { min: restaurant.prep_time_min, max: restaurant.prep_time_max })
+                    : t('vd.prep_window_none')}
+                </p>
                 <p className="text-xs mt-1.5" style={{ color: C.muted }}>{t('vd.avg_prep_time_hint')}</p>
               </div>
 
@@ -1283,7 +1283,7 @@ export default function VendorDashboard() {
               </button>
             </div>
           ) : (
-            <button onClick={() => { setShowAddForm(v => !v); setEditingDish(null); setNewDish({ nom: '', prix: '', description: '', categorie: menuCategory, populaire: false, prepTime: '' }) }}
+            <button onClick={() => { setShowAddForm(v => !v); setEditingDish(null); setNewDish({ nom: '', prix: '', description: '', categorie: menuCategory, populaire: false, prepMin: '', prepMax: '' }) }}
               className="font-semibold px-4 py-2 rounded-lg text-sm transition-colors flex items-center gap-2"
               style={{ backgroundColor: C.terra, color: C.creamLight }}
               onMouseEnter={e => e.currentTarget.style.backgroundColor = C.terraLight}
@@ -1310,6 +1310,16 @@ export default function VendorDashboard() {
                 {t('vd.see_offers')}
               </button>
             )}
+          </div>
+        )}
+
+        {menuItems.some((d: any) => !prepWindow(d.prep_time_min, d.prep_time_max)) && (
+          <div className="rounded-lg px-4 py-3 flex items-center gap-3"
+            style={{ backgroundColor: 'rgba(217,119,6,0.08)', border: '1px solid rgba(217,119,6,0.25)' }}>
+            <AlertCircle size={14} style={{ color: '#d97706' }} />
+            <p className="text-sm flex-1" style={{ color: '#b45309' }}>
+              {t('vd.prep_missing_banner', { count: menuItems.filter((d: any) => !prepWindow(d.prep_time_min, d.prep_time_max)).length })}
+            </p>
           </div>
         )}
 
@@ -1362,10 +1372,20 @@ export default function VendorDashboard() {
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-medium mb-1" style={{ color: C.muted }}>{t('vd.prep_time')}</label>
-                <input type="number" min="1" max="180" value={newDish.prepTime} onChange={e => setNewDish(p => ({ ...p, prepTime: e.target.value }))} placeholder="15"
-                  className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#c5611a]/40" style={{ color: C.dark }} />
-                <p className="text-xs mt-1" style={{ color: C.muted }}>{t('vd.prep_time_hint')}</p>
+                <label className="block text-xs font-medium mb-1" style={{ color: C.muted }}>{t('vd.prep_time')} *</label>
+                <div className="flex items-center gap-2">
+                  <input type="number" min="1" max="300" required aria-label={t('vd.prep_min')} value={newDish.prepMin}
+                    onChange={e => { setNewDish(p => ({ ...p, prepMin: e.target.value })); setDishError('') }} placeholder={t('vd.prep_min')}
+                    className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#c5611a]/40" style={{ color: C.dark }} />
+                  <span className="text-sm" style={{ color: C.muted }}>–</span>
+                  <input type="number" min="1" max="300" required aria-label={t('vd.prep_max')} value={newDish.prepMax}
+                    onChange={e => { setNewDish(p => ({ ...p, prepMax: e.target.value })); setDishError('') }} placeholder={t('vd.prep_max')}
+                    className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#c5611a]/40" style={{ color: C.dark }} />
+                  <span className="text-sm" style={{ color: C.muted }}>min</span>
+                </div>
+                {dishError
+                  ? <p className="text-xs mt-1 text-red-500">{dishError}</p>
+                  : <p className="text-xs mt-1" style={{ color: C.muted }}>{t('vd.prep_time_hint')}</p>}
               </div>
               <div className="flex items-center gap-2 mt-5">
                 <input type="checkbox" id="populaire" checked={newDish.populaire} onChange={e => setNewDish(p => ({ ...p, populaire: e.target.checked }))} className="w-4 h-4 accent-[#c5611a]" />
@@ -1400,7 +1420,7 @@ export default function VendorDashboard() {
                 onMouseLeave={e => e.currentTarget.style.backgroundColor = C.terra}>
                 {uploadingImage ? t('vd.uploading_image') : t('vd.save')}
               </button>
-              <button onClick={() => { setShowAddForm(false); setEditingDish(null); clearDishImage() }}
+              <button onClick={() => { setShowAddForm(false); setEditingDish(null); setDishError(''); clearDishImage() }}
                 className="border border-gray-200 px-4 py-2 rounded-lg text-sm hover:bg-gray-50 transition-colors" style={{ color: C.muted }}>
                 {t('vd.cancel')}
               </button>
@@ -1429,6 +1449,12 @@ export default function VendorDashboard() {
                     )}
                   </div>
                   <p className="text-xs mt-0.5" style={{ color: C.muted }}>{dish.description}</p>
+                  {(() => {
+                    const w = prepWindow(dish.prep_time_min, dish.prep_time_max)
+                    return w
+                      ? <p className="text-xs mt-1 flex items-center gap-1" style={{ color: C.muted }}><Clock size={11} /> {t('rd.prep_value', { min: w.min, max: w.max })}</p>
+                      : <p className="text-xs mt-1 flex items-center gap-1 font-medium" style={{ color: '#d97706' }}><AlertCircle size={11} /> {t('vd.prep_missing')}</p>
+                  })()}
                 </div>
                 <div className="flex items-center gap-3 flex-shrink-0">
                   <span className="text-sm font-bold" style={{ color: C.dark }}>{dish.price} MAD</span>
@@ -1528,8 +1554,10 @@ export default function VendorDashboard() {
     const menuWithDesc   = menuItems.filter(m => m.description && m.description.trim().length > 5).length
     const menuImgPct     = menuItems.length > 0 ? Math.round(menuWithImage / menuItems.length * 100) : 0
     const menuDescPct    = menuItems.length > 0 ? Math.round(menuWithDesc / menuItems.length * 100) : 0
-    const prepItems      = menuItems.filter(m => Number(m.prep_time) > 0)
-    const prepTimeAvg    = prepItems.length > 0 ? Math.round(prepItems.reduce((s, m) => s + Number(m.prep_time), 0) / prepItems.length) : null
+    const prepWindows    = menuItems.map(m => prepWindow(m.prep_time_min, m.prep_time_max)).filter((w): w is NonNullable<typeof w> => w !== null)
+    const prepTimeLabel  = prepWindows.length > 0
+      ? t('rd.prep_value', { min: Math.min(...prepWindows.map(w => w.min)), max: Math.max(...prepWindows.map(w => w.max)) })
+      : null
 
     const nowD            = new Date()
     const thisMonthStart  = new Date(nowD.getFullYear(), nowD.getMonth(), 1).getTime()
@@ -1673,7 +1701,7 @@ export default function VendorDashboard() {
           {kpiCard(t('vd.price_min'),   priceMin != null ? `${priceMin} MAD` : '—', 'plat le moins cher')}
           {kpiCard(t('vd.price_max'),   priceMax != null ? `${priceMax} MAD` : '—', 'plat le plus cher')}
           {kpiCard(t('vd.photos_pct'),   menuItems.length > 0 ? `${menuImgPct}%` : '—', `${menuWithImage}/${menuItems.length} plats avec image`)}
-          {kpiCard(t('vd.prep_time_avg'), prepTimeAvg ? `${prepTimeAvg} min` : '—', prepTimeAvg ? 'moyenne estimée' : 'non renseigné')}</div>
+          {kpiCard(t('vd.prep_time_avg'), prepTimeLabel ?? '—', prepTimeLabel ? `${prepWindows.length}/${menuItems.length} plats` : 'non renseigné')}</div>
 
         <div className="rounded-xl p-5 shadow-sm" style={{ backgroundColor: C.creamLight, border: `1px solid rgba(80,70,64,0.10)` }}>
           <h3 className="text-sm font-semibold mb-1" style={{ color: C.dark }}>{t('vd.reviews_by_day_stat')}</h3>
@@ -1905,7 +1933,7 @@ export default function VendorDashboard() {
                           <span className="font-medium truncate" style={{ color: C.dark }}>{p.name}</span>
                           <span className="font-semibold ml-2 flex-shrink-0" style={{ color: C.terraDark }}>{Number(p.price).toFixed(0)} MAD</span>
                         </div>
-                        <p className="text-xs" style={{ color: C.muted }}>{p.category}{p.prep_time ? ` · ${p.prep_time} min` : ''}</p>
+                        <p className="text-xs" style={{ color: C.muted }}>{p.category}{p.prep_time_max != null ? ` · ${t('rd.prep_value', { min: p.prep_time_min, max: p.prep_time_max })}` : ''}</p>
                       </div>
                     </div>
                   ))}

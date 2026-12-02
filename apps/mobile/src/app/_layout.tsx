@@ -1,0 +1,106 @@
+import { useCallback, useEffect, useState } from 'react'
+import { View } from 'react-native'
+import { Stack, SplashScreen } from 'expo-router'
+import { StatusBar } from 'expo-status-bar'
+import { SafeAreaProvider } from 'react-native-safe-area-context'
+import { QueryClientProvider } from '@tanstack/react-query'
+import { SessionProvider, useSession } from '@/auth/SessionProvider'
+import { CartProvider } from '@/cart/CartProvider'
+import { usePushNotifications } from '@/features/notifications/push'
+// Defines the driver background location task at startup (the system may
+// restart it without any screen mounted).
+import '@/features/driver/backgroundLocation'
+// Importing it initialises i18n (synchronously) before any screen renders.
+import { useSavedLanguage } from '@/lib/i18n'
+import { LocationProvider } from '@/location/LocationProvider'
+import { queryClient, useAppStateFocus } from '@/lib/queryClient'
+import { useSupabaseAutoRefresh } from '@/lib/supabase'
+import { ThemeProvider, useTheme } from '@/theme'
+import { useAppFonts } from '@/theme/useAppFonts'
+import { LaunchScreen } from '@/ui/LaunchScreen'
+
+// The native splash stays until the theme is known, then the in-app
+// LaunchScreen (DiaTable logo) takes over while fonts and session load.
+void SplashScreen.preventAutoHideAsync()
+
+// Modals (cart, sign-in) always open above the client tabs, even when the
+// app is reloaded on one of them or reached by a deep link.
+export const unstable_settings = { anchor: '(client)' }
+
+export default function RootLayout() {
+  useSupabaseAutoRefresh()
+  useAppStateFocus()
+
+  return (
+    <QueryClientProvider client={queryClient}>
+      <SafeAreaProvider>
+        <ThemeProvider>
+          <SessionProvider>
+            <LocationProvider>
+              <CartProvider>
+                <RootStack />
+              </CartProvider>
+            </LocationProvider>
+          </SessionProvider>
+        </ThemeProvider>
+      </SafeAreaProvider>
+    </QueryClientProvider>
+  )
+}
+
+function RootStack() {
+  const { colors, scheme, ready: themeReady } = useTheme()
+  const fontsReady = useAppFonts()
+  const languageReady = useSavedLanguage()
+  const { ready: sessionReady } = useSession()
+  const ready = fontsReady && sessionReady && languageReady
+  const [launching, setLaunching] = useState(true)
+  const onLaunchDone = useCallback(() => setLaunching(false), [])
+
+  // Hand over from the native splash to the in-app launch screen as soon as
+  // the background colour (light/dark) is known.
+  useEffect(() => {
+    if (themeReady) void SplashScreen.hideAsync()
+  }, [themeReady])
+
+  if (!themeReady) return null
+
+  return (
+    <View style={{ flex: 1, backgroundColor: colors.background }}>
+      <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
+      {ready && (
+        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
+          <Stack.Screen name="(client)" />
+          <Stack.Screen name="(driver)" />
+          <Stack.Screen name="(auth)" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="restaurant/[id]" />
+          <Stack.Screen name="panier" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="commander" />
+          <Stack.Screen name="parametres" />
+          <Stack.Screen name="faq" />
+          <Stack.Screen name="compte" />
+          <Stack.Screen name="favoris" />
+          <Stack.Screen name="conversation/[id]" />
+          <Stack.Screen name="commande/[id]" />
+          <Stack.Screen name="avis/[id]" />
+          <Stack.Screen name="avis/ecrire" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="notifications" />
+          <Stack.Screen name="contact" />
+          <Stack.Screen name="devenir-livreur" />
+          <Stack.Screen name="mot-de-passe" />
+          <Stack.Screen name="bienvenue" />
+          <Stack.Screen name="auth/callback" />
+          <Stack.Screen name="paiement/retour" />
+        </Stack>
+      )}
+      {ready && <PushNotifications />}
+      {launching && <LaunchScreen ready={ready} onDone={onLaunchDone} />}
+    </View>
+  )
+}
+
+/** Push registration and tap handling, once the navigator exists. */
+function PushNotifications() {
+  usePushNotifications()
+  return null
+}

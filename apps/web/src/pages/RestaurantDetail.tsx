@@ -12,13 +12,14 @@ import { getGradient } from '../lib/gradients'
 import StarRating from '../components/ui/StarRating'
 import PaginationControls from '../components/ui/PaginationControls'
 import { getCuisineIcon } from '../lib/cuisineIcons'
-import type { MenuItem as MenuItemType, ReviewWithAuthor } from '@diatable/core'
+import type { MenuItem as MenuItemType } from '@diatable/core'
+import type { ReviewWithDate } from '../hooks/useAvis'
 import {
   ArrowLeft, MapPin, Clock, CreditCard,
   MessageCircle, ShieldCheck, Star, Facebook, Instagram, Utensils,
   Heart, Send, Pencil, Trash2, Plus, ZoomIn, Power, X, ChefHat
 } from 'lucide-react'
-import { getEffectivelyOpen, getClosedReason, queryKeys } from '@diatable/core'
+import { getEffectivelyOpen, getClosedReason, prepWindow, queryKeys } from '@diatable/core'
 import AdBanner from '../components/AdBanner'
 import CartPanel from '../components/cart/CartPanel'
 import CartBar from '../components/cart/CartBar'
@@ -85,6 +86,14 @@ function MenuItem({ item, quantity, onAddToCart, onSetQuantity, restaurantClosed
         {item.description && (
           <p className="text-xs leading-relaxed" style={{ color: '#80716a' }}>{item.description}</p>
         )}
+        {(() => {
+          const w = prepWindow(item.prep_time_min, item.prep_time_max)
+          return w && (
+            <p className="text-xs mt-1 flex items-center gap-1" style={{ color: '#80716a' }}>
+              <Clock size={11} /> {t('rd.prep_value', { min: w.min, max: w.max })}
+            </p>
+          )
+        })()}
       </div>
       <div className="flex items-center gap-3 flex-shrink-0">
         <span className="font-bold text-sm tabular-nums" style={{ color: '#1f1f1f' }}>{item.price} MAD</span>
@@ -122,7 +131,7 @@ function MenuItem({ item, quantity, onAddToCart, onSetQuantity, restaurantClosed
   )
 }
 
-function ReviewCard({ review }: { review: ReviewWithAuthor }) {
+function ReviewCard({ review }: { review: ReviewWithDate }) {
   return (
     <div className="rounded-xl p-5 shadow-sm" style={{ backgroundColor: '#f8f8f8', border: '1px solid rgba(80,70,64,0.07)' }}>
       <div className="flex items-center gap-3 mb-3">
@@ -380,6 +389,7 @@ export default function RestaurantDetail() {
   const CuisineIcon = getCuisineIcon(restaurant.cuisine)
   const address = restaurant.address || 'Casablanca, Maroc'
   const hours = restaurant.hours || 'Lun–Sam : 11h30 – 22h00'
+  const restaurantPrep = prepWindow(restaurant.prep_time_min, restaurant.prep_time_max)
 
   return (
     <div className="min-h-screen" style={{ backgroundColor: '#eae5d9' }} ref={ref}>
@@ -511,12 +521,13 @@ export default function RestaurantDetail() {
             {/* Infos pratiques */}
             <section aria-label={t('rd.info')} className="rounded-2xl px-5 py-4 mb-8"
               style={{ backgroundColor: '#f8f8f8', border: '1px solid rgba(80,70,64,0.06)' }}>
-              <dl className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
+              <dl className={`grid grid-cols-1 gap-4 text-sm ${restaurantPrep ? 'sm:grid-cols-2 lg:grid-cols-4' : 'sm:grid-cols-3'}`}>
                 {[
                   isHomecook
                     ? { icon: MapPin, label: t('rd.zone'), value: restaurant.location }
                     : { icon: MapPin, label: t('rd.address'), value: address },
                   { icon: Clock, label: t('rd.hours'), value: hours },
+                  ...(restaurantPrep ? [{ icon: ChefHat, label: t('rd.prep'), value: t('rd.prep_value', { min: restaurantPrep.min, max: restaurantPrep.max }) }] : []),
                   { icon: CreditCard, label: t('rd.payment'), value: t('rd.payment_value') },
                 ].map(({ icon: Icon, label, value }) => (
                   <div key={label} className="flex items-start gap-2.5 min-w-0">

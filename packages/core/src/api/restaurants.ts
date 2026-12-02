@@ -9,6 +9,7 @@ import type {
   ReviewWithAuthor,
   VendeurStats,
 } from '../types/supabase'
+import { orderPrepWindow, type PrepWindow } from '../utils/prepTime'
 
 // Data loaders shared by every DiaTable app. Each one takes the Supabase client
 // as its first argument (no singleton, no env access in core).
@@ -58,6 +59,21 @@ export async function fetchRestaurantListings(
 
   if (error) throw error
   return { data: (data || []) as unknown as RestaurantWithPlan[], count: count ?? 0 }
+}
+
+/**
+ * One restaurant as the listings show it (rating and review count computed by
+ * the view, current plan). Use it for headers: restaurants' own rating/reviews
+ * columns are legacy and stay empty.
+ */
+export async function fetchRestaurantListing(client: DiaTableClient, id: string): Promise<RestaurantWithPlan | null> {
+  const { data, error } = await client
+    .from('restaurant_listings')
+    .select('*')
+    .eq('id', id)
+    .maybeSingle()
+  if (error) throw error
+  return (data as unknown as RestaurantWithPlan | null) ?? null
 }
 
 // ─── Vendeurs (all active restaurants, plan + stats merged client-side) ──────
@@ -116,7 +132,7 @@ export async function fetchVendeurDetail(client: DiaTableClient, id: string): Pr
     .from('restaurants')
     .select(`
       *,
-      menu_items(id, name, description, price, category, prep_time_min, image_url, is_available)
+      menu_items(id, name, description, price, category, prep_time_min, prep_time_max, image_url, is_available)
     `)
     .eq('id', id)
     .single()
@@ -181,10 +197,22 @@ export async function fetchAvis(
       initials: (review.profiles?.full_name || 'U')
         .split(' ').map((n: string) => n[0]).join('').toUpperCase().slice(0, 2),
       name: review.profiles?.full_name || 'Utilisateur',
-      date: new Date(review.created_at).toLocaleDateString('fr-FR', {
-        day: 'numeric', month: 'long', year: 'numeric',
-      }),
+      // created_at stays the raw ISO timestamp: each app formats dates in its own locale.
     })),
     count: count ?? 0,
   }
+}
+
+/**
+ * Preparation window of a cart (see orderPrepWindow): the dishes' own
+ * times, read fresh so checkout shows what the vendor entered.
+ */
+export async function fetchCartPrepWindow(client: DiaTableClient, menuItemIds: string[]): Promise<PrepWindow | null> {
+  if (menuItemIds.length === 0) return null
+  const { data, error } = await client
+    .from('menu_items')
+    .select('prep_time_min, prep_time_max')
+    .in('id', menuItemIds)
+  if (error) throw error
+  return orderPrepWindow((data ?? []) as { prep_time_min: number | null; prep_time_max: number | null }[])
 }

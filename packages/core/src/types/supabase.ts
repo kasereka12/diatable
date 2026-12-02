@@ -68,7 +68,10 @@ export interface Database {
           created_at: string
           latitude: number | null
           longitude: number | null
-          prep_time_min: number
+          /** Computed from the dishes (fastest min). Null: no dish has a time yet. */
+          prep_time_min: number | null
+          /** Computed from the dishes (slowest max). */
+          prep_time_max: number | null
         }
         Insert: {
           id?: string
@@ -98,7 +101,8 @@ export interface Database {
           created_at?: string
           latitude?: number | null
           longitude?: number | null
-          prep_time_min?: number
+          prep_time_min?: number | null
+          prep_time_max?: number | null
         }
         Update: Partial<Database['public']['Tables']['restaurants']['Insert']>
       }
@@ -113,7 +117,9 @@ export interface Database {
           image_url: string | null
           is_popular: boolean
           is_available: boolean
-          prep_time_min: number
+          /** Minutes, entered by the vendor with prep_time_max. */
+          prep_time_min: number | null
+          prep_time_max: number | null
           created_at: string
         }
         Insert: {
@@ -126,7 +132,8 @@ export interface Database {
           image_url?: string | null
           is_popular?: boolean
           is_available?: boolean
-          prep_time_min?: number
+          prep_time_min?: number | null
+          prep_time_max?: number | null
           created_at?: string
         }
         Update: Partial<Database['public']['Tables']['menu_items']['Insert']>
@@ -585,11 +592,13 @@ export interface RestaurantWithPlan extends Restaurant {
   plan: 'free' | 'pro' | 'premium'
 }
 
-/** Review enriched with computed display fields */
+/**
+ * Review enriched with computed display fields. Dates are not formatted here:
+ * created_at is the raw ISO timestamp, formatted by each app.
+ */
 export interface ReviewWithAuthor extends Review {
   initials: string
   name: string
-  date: string
   profiles?: { full_name: string | null } | null
 }
 
