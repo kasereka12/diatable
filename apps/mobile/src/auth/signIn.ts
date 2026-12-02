@@ -3,6 +3,7 @@ import { isAuthApiError, isAuthRetryableFetchError, isAuthWeakPasswordError } fr
 import { fetchProfile } from '@diatable/core'
 import { supabase } from '@/lib/supabase'
 import { toMoroccanE164 } from './phone'
+import { unregisterPushToken } from '@/features/notifications/push'
 
 /**
  * Sign-in for the mobile app. Main method: phone number + SMS code (below).
@@ -189,6 +190,8 @@ export async function changePassword(password: string): Promise<void> {
 
 /** Clears the local (encrypted) session. */
 export async function signOut(): Promise<void> {
+  // Stop pushes to this phone for the account being left (needs the session).
+  await unregisterPushToken().catch(() => { /* best effort */ })
   await supabase.auth.signOut()
 }
 
