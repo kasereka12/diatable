@@ -2,7 +2,7 @@ import { Modal, Pressable, StyleSheet, View, useWindowDimensions } from 'react-n
 import { Image } from 'expo-image'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
-import type { MenuItem } from '@diatable/core'
+import { prepWindow, type MenuItem } from '@diatable/core'
 import { motion, space } from '@/theme'
 import { Button } from '@/ui/Button'
 import { Icon } from '@/ui/Icon'
@@ -28,6 +28,7 @@ export function DishPhotoViewer({ item, visible, quantity, disabled, onClose, on
   const insets = useSafeAreaInsets()
   const { width, height } = useWindowDimensions()
   const side = Math.min(width, height * 0.6)
+  const prep = prepWindow(item.prep_time_min, item.prep_time_max)
 
   return (
     <Modal visible={visible} transparent animationType="fade" statusBarTranslucent onRequestClose={onClose}>
@@ -58,6 +59,11 @@ export function DishPhotoViewer({ item, visible, quantity, disabled, onClose, on
           {/* Text and button: taps here must not close the viewer. */}
           <Pressable onPress={() => {}} style={[styles.info, { paddingBottom: insets.bottom + space[4] }]} accessible={false}>
             <Text variant="title" style={styles.light}>{item.name}</Text>
+            {prep ? (
+              <Text variant="meta" tabular style={styles.muted} accessibilityLabel={t('mobile.restaurant.prep_a11y', prep)}>
+                {t('mobile.restaurant.minutes', prep)}
+              </Text>
+            ) : null}
             {item.description ? (
               <Text variant="body" style={styles.muted}>{item.description}</Text>
             ) : null}

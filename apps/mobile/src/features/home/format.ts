@@ -20,8 +20,3 @@ export function formatRating(rating: number, language: string): string {
   return language === 'fr' ? s.replace('.', ',') : s
 }
 
-/** Delivery window, same rule as the web listing: prep time to prep time + 10 min. */
-export function deliveryWindow(prepTimeMin: number | null | undefined): { min: number; max: number } {
-  const min = prepTimeMin ?? 15
-  return { min, max: min + 10 }
-}

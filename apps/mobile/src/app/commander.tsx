@@ -11,10 +11,12 @@ import {
   deliverySlotAt,
   estimateDelivery,
   fetchDeliveryPricing,
+  fetchCartPrepWindow,
   fetchDeliveryTimeSlots,
   minimumDeliveryFee,
   fetchRestaurantListing,
   queryKeys,
+  shiftWindow,
   type Order,
 } from '@diatable/core'
 import { toMoroccanE164 } from '@/auth/phone'
@@ -70,6 +72,13 @@ export default function CheckoutScreen() {
   })
   const pricing = useQuery({ queryKey: queryKeys.deliveryPricing(), queryFn: () => fetchDeliveryPricing(supabase), staleTime: 30 * 60 * 1000 })
   const timeSlots = useQuery({ queryKey: queryKeys.deliveryTimeSlots(), queryFn: () => fetchDeliveryTimeSlots(supabase), staleTime: 30 * 60 * 1000 })
+  // Preparation window of the cart: its slowest dish, as entered by the vendor.
+  const cartItemIds = cart.model.cart.items.map(i => i.menuItemId).sort()
+  const prep = useQuery({
+    queryKey: ['cartPrepWindow', cartItemIds],
+    queryFn: () => fetchCartPrepWindow(supabase, cartItemIds),
+    enabled: cartItemIds.length > 0,
+  })
 
   if (!session) return <Redirect href="/connexion" />
   if (!restaurantId || cart.model.cart.items.length === 0) {
@@ -269,8 +278,12 @@ export default function CheckoutScreen() {
             {!isPickup && slot && (
               <Text variant="caption" color="accent">{t('mobile.checkout.surge', { label: slot.label, percent: Math.round((multiplier - 1) * 100) })}</Text>
             )}
-            {estimate && r && (
-              <Text variant="caption" color="inkMuted">{t('mobile.checkout.eta', { min: (r.prep_time_min ?? 15) + estimate.travelMin })}</Text>
+            {prep.data && (isPickup || estimate) && (
+              <Text variant="caption" color="inkMuted" tabular>
+                {isPickup
+                  ? t('mobile.checkout.eta_pickup', prep.data)
+                  : t('mobile.checkout.eta', shiftWindow(prep.data, estimate?.travelMin ?? 0))}
+              </Text>
             )}
             <View style={styles.totalRow}>
               <Text variant="bodyStrong">{t('mobile.checkout.total')}</Text>

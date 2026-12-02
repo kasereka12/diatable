@@ -5,14 +5,14 @@ import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
 import { setStatusBarStyle } from 'expo-status-bar'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
-import { getEffectivelyOpen, logRestaurantView, type MenuItem } from '@diatable/core'
+import { getEffectivelyOpen, logRestaurantView, prepWindow, type MenuItem } from '@diatable/core'
 import { useSession } from '@/auth/SessionProvider'
 import { supabase } from '@/lib/supabase'
 import { CartBar } from '@/cart/CartBar'
 import { useFavoriteIds } from '@/features/favorites/useFavorites'
 import { useStartConversation } from '@/features/messaging/useMessaging'
 import { useCart } from '@/cart/CartProvider'
-import { deliveryWindow, formatRating, originLabel } from '@/features/home/format'
+import { formatRating, originLabel } from '@/features/home/format'
 import { CategoryTabs } from '@/features/restaurants/CategoryTabs'
 import { MenuItemRow } from '@/features/restaurants/MenuItemRow'
 import { RestaurantPhoto } from '@/features/restaurants/RestaurantPhoto'
@@ -142,7 +142,7 @@ export default function RestaurantScreen() {
     )
   }
 
-  const { min, max } = deliveryWindow(r?.prep_time_min)
+  const prep = prepWindow(r?.prep_time_min, r?.prep_time_max)
   const hasRating = !!r && r.reviews > 0 && r.rating != null
   const titles = sections.map(s => s.title)
 
@@ -190,8 +190,12 @@ export default function RestaurantScreen() {
                   )}
                   <Icon icon={ChevronRight} size={14} color="inkMuted" />
                 </Pressable>
-                <Text variant="meta" color="inkMuted">·</Text>
-                <Text variant="meta" color="inkMuted" tabular>{t('mobile.restaurant.minutes', { min, max })}</Text>
+                {prep && (
+                  <>
+                    <Text variant="meta" color="inkMuted">·</Text>
+                    <Text variant="meta" color="inkMuted" tabular>{t('mobile.restaurant.minutes', prep)}</Text>
+                  </>
+                )}
               </View>
               <View style={styles.originRow}>
                 <Text variant="meta" color="inkMuted" numberOfLines={1} style={styles.flex}>{originLabel(r)}{r.type === 'homecook' ? ` · ${t('mobile.home.badge_homecook')}` : ''}</Text>

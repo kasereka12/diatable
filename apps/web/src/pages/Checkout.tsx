@@ -5,7 +5,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useCart } from '../context/CartContext'
 import { useAuth } from '../context/AuthContext'
 import { supabase, callEdgeFunction } from '../lib/supabase'
-import { checkoutSchema, deliverySlotAt, fetchDeliveryTimeSlots, flattenErrors } from '@diatable/core'
+import { checkoutSchema, deliverySlotAt, fetchCartPrepWindow, fetchDeliveryTimeSlots, flattenErrors, shiftWindow } from '@diatable/core'
 import { openPaymentWindow } from '../lib/paymentWindow'
 import {
   ArrowLeft, ShoppingBag, MapPin, Phone, FileText,
@@ -208,36 +208,42 @@ export default function Checkout() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pendingCardOrder?.id])
 
-  // ── Restaurant coords + avg prep time + platform delivery pricing ─────────
+  // ── Restaurant coords + platform delivery pricing ───────────────────────
   const { data: checkoutData, isLoading: dataLoading } = useQuery({
     queryKey: ['checkout', cart.restaurantId],
     queryFn: async () => {
       const [{ data: restRaw }, { data: settingsRaw }, timeSlots] = await Promise.all([
-        supabase.from('restaurants').select('latitude, longitude, prep_time_min').eq('id', cart.restaurantId ?? '').maybeSingle(),
+        supabase.from('restaurants').select('latitude, longitude').eq('id', cart.restaurantId ?? '').maybeSingle(),
         (supabase.from('platform_settings') as any)
           .select('delivery_base_fee, delivery_price_per_km, delivery_max_fee').eq('id', 1).maybeSingle(),
         fetchDeliveryTimeSlots(supabase),
       ])
-      type RestRow = { latitude: number | null; longitude: number | null; prep_time_min: number | null }
+      type RestRow = { latitude: number | null; longitude: number | null }
       type SettingsRow = { delivery_base_fee: number; delivery_price_per_km: number; delivery_max_fee: number }
       const rest = restRaw as RestRow | null
       const settings = settingsRaw as SettingsRow | null
       const restaurantCoords = rest?.latitude && rest?.longitude
         ? { lat: Number(rest.latitude), lng: Number(rest.longitude) }
         : null
-      const prepTime = Number(rest?.prep_time_min ?? 15)
       const pricing = {
         baseFee:    Number(settings?.delivery_base_fee ?? 8),
         pricePerKm: Number(settings?.delivery_price_per_km ?? 2.5),
         maxFee:     Number(settings?.delivery_max_fee ?? 30),
       }
-      return { restaurantCoords, prepTime, pricing, timeSlots }
+      return { restaurantCoords, pricing, timeSlots }
     },
     enabled: !!cart.restaurantId,
   })
 
+  // Preparation window of the cart: its slowest dish, as entered by the vendor.
+  const cartItemIds = cart.items.map(i => i.menuItemId).sort()
+  const { data: prepWindow } = useQuery({
+    queryKey: ['cartPrepWindow', cartItemIds],
+    queryFn: () => fetchCartPrepWindow(supabase, cartItemIds),
+    enabled: cartItemIds.length > 0,
+  })
+
   const restaurantCoords = checkoutData?.restaurantCoords ?? null
-  const prepTime         = checkoutData?.prepTime         ?? 15
   const pricing          = checkoutData?.pricing          ?? { baseFee: 8, pricePerKm: 2.5, maxFee: 30 }
   // Time-of-day surcharge (lunch, dinner, night), same rule as create-order.
   const timeMultiplier   = deliverySlotAt(checkoutData?.timeSlots ?? [])?.multiplier ?? 1
@@ -256,8 +262,8 @@ export default function Checkout() {
       })()
     : null
 
-  const estimatedTime = deliveryCalc
-    ? { prep: prepTime, travel: deliveryCalc.travelMin, total: prepTime + deliveryCalc.travelMin, distance: deliveryCalc.distanceKm.toFixed(1) }
+  const estimatedTime = deliveryCalc && prepWindow
+    ? { prep: prepWindow, travel: deliveryCalc.travelMin, total: shiftWindow(prepWindow, deliveryCalc.travelMin), distance: deliveryCalc.distanceKm.toFixed(1) }
     : null
 
   useEffect(() => {
@@ -354,11 +360,7 @@ export default function Checkout() {
 
   // Success screen
   if (orderSuccess) {
-    const estLabel = orderSuccess.estimated_time
-      ? `${orderSuccess.estimated_time} min`
-      : orderSuccess.delivery_mode === 'pickup'
-        ? '15-25 min'
-        : '30-45 min'
+    const estLabel = orderSuccess.estimated_time ? `${orderSuccess.estimated_time} min` : null
 
     return (
       <div className="min-h-screen bg-cream pt-24 flex items-center justify-center px-6">
@@ -377,12 +379,14 @@ export default function Checkout() {
             }
           </p>
 
-          <div className="bg-cream rounded-xl p-4 mb-6">
-            <div className="flex items-center gap-2 text-sm text-dark">
-              <Clock size={16} className="text-gold" />
-              <span className="font-semibold">{t('checkout.est_label', { time: estLabel })}</span>
+          {estLabel && (
+            <div className="bg-cream rounded-xl p-4 mb-6">
+              <div className="flex items-center gap-2 text-sm text-dark">
+                <Clock size={16} className="text-gold" />
+                <span className="font-semibold">{t('checkout.est_label', { time: estLabel })}</span>
+              </div>
             </div>
-          </div>
+          )}
 
           <div className="flex gap-3">
             <Link to="/mes-commandes" className="btn btn-gold flex-1 justify-center text-sm">
@@ -606,7 +610,7 @@ export default function Checkout() {
                   </h3>
                   <div className="grid grid-cols-3 gap-3 text-center">
                     <div className="bg-white rounded-xl p-3">
-                      <p className="text-lg font-bold text-dark">{estimatedTime.prep} min</p>
+                      <p className="text-lg font-bold text-dark">{t('checkout.minutes_range', estimatedTime.prep)}</p>
                       <p className="text-xs text-muted">{t('checkout.prep')}</p>
                     </div>
                     <div className="bg-white rounded-xl p-3">
@@ -614,7 +618,7 @@ export default function Checkout() {
                       <p className="text-xs text-muted">{t('checkout.travel', { distance: estimatedTime.distance })}</p>
                     </div>
                     <div className="bg-gold/20 rounded-xl p-3">
-                      <p className="text-lg font-bold text-gold-dark">{estimatedTime.total} min</p>
+                      <p className="text-lg font-bold text-gold-dark">{t('checkout.minutes_range', estimatedTime.total)}</p>
                       <p className="text-xs text-gold-dark font-semibold">{t('checkout.total_estimated')}</p>
                     </div>
                   </div>
@@ -714,7 +718,7 @@ export default function Checkout() {
                   {!isPickup && estimatedTime && (
                     <div className="flex justify-between text-sm">
                       <span className="text-muted flex items-center gap-1"><Clock size={12} /> {t('checkout.estimated')}</span>
-                      <span className="text-dark font-semibold">{estimatedTime.total} min</span>
+                      <span className="text-dark font-semibold">{t('checkout.minutes_range', estimatedTime.total)}</span>
                     </div>
                   )}
 

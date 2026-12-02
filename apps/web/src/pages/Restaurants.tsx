@@ -13,7 +13,7 @@ import { getCuisineIcon } from '../lib/cuisineIcons'
 import PaginationControls from '../components/ui/PaginationControls'
 import { Search, MapPin, ShieldCheck, Utensils, Crown, Sparkles, Clock, ChevronRight } from 'lucide-react'
 import { getGradient } from '../lib/gradients'
-import { getEffectivelyOpen } from '@diatable/core'
+import { getEffectivelyOpen, prepWindow } from '@diatable/core'
 
 export default function Restaurants() {
   const { t } = useTranslation()
@@ -241,10 +241,17 @@ export default function Restaurants() {
                       ) : (
                         <span className="italic">{t('restaurants_page.no_reviews')}</span>
                       )}
-                      <span className="text-black/20">•</span>
-                      <span className="flex items-center gap-1">
-                        <Clock size={11} /> {r.prep_time_min ?? 15}-{(r.prep_time_min ?? 15) + 10} min
-                      </span>
+                      {(() => {
+                        const w = prepWindow(r.prep_time_min, r.prep_time_max)
+                        return w && (
+                          <>
+                            <span className="text-black/20">•</span>
+                            <span className="flex items-center gap-1">
+                              <Clock size={11} /> {t('rd.prep_value', { min: w.min, max: w.max })}
+                            </span>
+                          </>
+                        )
+                      })()}
                     </div>
                     <p className="text-muted text-[0.7rem] mt-1 flex items-center gap-1 truncate">
                       <MapPin size={10} /> {r.location}
