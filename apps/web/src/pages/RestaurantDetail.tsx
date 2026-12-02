@@ -19,7 +19,7 @@ import {
   MessageCircle, ShieldCheck, Star, Facebook, Instagram, Utensils,
   Heart, Send, Pencil, Trash2, Plus, Check, ZoomIn, Power, X, ChefHat
 } from 'lucide-react'
-import { getEffectivelyOpen, getClosedReason, queryKeys } from '@diatable/core'
+import { getEffectivelyOpen, getClosedReason, prepWindow, queryKeys } from '@diatable/core'
 import AdBanner from '../components/AdBanner'
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -78,6 +78,14 @@ function MenuItem({ item, onAddToCart, restaurantClosed, onImageClick }: MenuIte
         {item.description && (
           <p className="text-xs leading-relaxed" style={{ color: '#80716a' }}>{item.description}</p>
         )}
+        {(() => {
+          const w = prepWindow(item.prep_time_min, item.prep_time_max)
+          return w && (
+            <p className="text-xs mt-1 flex items-center gap-1" style={{ color: '#80716a' }}>
+              <Clock size={11} /> {t('rd.prep_value', { min: w.min, max: w.max })}
+            </p>
+          )
+        })()}
       </div>
       <div className="flex items-center gap-3 flex-shrink-0">
         <span className="font-bold text-sm" style={{ color: '#1f1f1f' }}>{item.price} MAD</span>
@@ -357,6 +365,7 @@ export default function RestaurantDetail() {
   const CuisineIcon = getCuisineIcon(restaurant.cuisine)
   const address = restaurant.address || 'Casablanca, Maroc'
   const hours = restaurant.hours || 'Lun–Sam : 11h30 – 22h00'
+  const restaurantPrep = prepWindow(restaurant.prep_time_min, restaurant.prep_time_max)
 
   return (
     <div className="min-h-screen" style={{ backgroundColor: '#eae5d9' }} ref={ref}>
@@ -683,6 +692,7 @@ export default function RestaurantDetail() {
                     ? { icon: MapPin, label: t('rd.zone'), value: restaurant.location }
                     : { icon: MapPin, label: t('rd.address'), value: address },
                   { icon: Clock, label: t('rd.hours'), value: hours },
+                  ...(restaurantPrep ? [{ icon: ChefHat, label: t('rd.prep'), value: t('rd.prep_value', { min: restaurantPrep.min, max: restaurantPrep.max }) }] : []),
                   { icon: CreditCard, label: t('rd.payment'), value: t('rd.payment_value') },
                 ].map(({ icon: Icon, label, value }) => (
                   <div key={label} className="flex items-start gap-3">
