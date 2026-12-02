@@ -23,7 +23,9 @@ export default function DriverRunsScreen() {
   const d = driver.data
   const { runs, offers } = useDriverWork(d)
   const actions = useDriverActions(d)
-  const gps = useDriverGps(d?.is_active ? d.id : undefined)
+  // A run in progress keeps the position shared with the app closed.
+  const inRun = (runs.data?.active.length ?? 0) > 0
+  const gps = useDriverGps(d?.is_active ? d.id : undefined, inRun)
 
   if (!d) return null
   const firstName = d.full_name.split(' ')[0] ?? ''
@@ -31,6 +33,7 @@ export default function DriverRunsScreen() {
   const active = runs.data?.active ?? []
   const pendingOffers = offers.data ?? []
   const gpsKey = gps === 'idle' ? 'requesting' : gps
+  const gpsOn = gps === 'active' || gps === 'background'
 
   const onAccept = (offer: DriverOffer) => actions.accept.mutate(offer, {
     onSuccess: result => { if (result === 'already_taken') Alert.alert(t('mobile.driver.offers_title'), t('mobile.driver.offer_taken')) },
@@ -77,15 +80,15 @@ export default function DriverRunsScreen() {
 
         {/* Location sharing */}
         <View style={styles.status}>
-          <View style={[styles.statusIcon, { backgroundColor: gps === 'active' ? colors.success : colors.surface }]}>
-            <Icon icon={MapPin} size="md" color={gps === 'active' ? 'onAccent' : gps === 'denied' ? 'danger' : 'inkSecondary'} />
+          <View style={[styles.statusIcon, { backgroundColor: gpsOn ? colors.success : colors.surface }]}>
+            <Icon icon={MapPin} size="md" color={gpsOn ? 'onAccent' : gps === 'denied' ? 'danger' : 'inkSecondary'} />
           </View>
           <View style={styles.flex}>
             <Text variant="bodyStrong">{t(`mobile.driver.gps_${gpsKey}`)}</Text>
             <Text variant="meta" color="inkMuted">{t(`mobile.driver.gps_${gpsKey}_body`)}</Text>
           </View>
         </View>
-        {gps === 'denied' && <Button variant="secondary" label={t('mobile.driver.open_settings')} onPress={() => void Linking.openSettings()} />}
+        {(gps === 'denied' || gps === 'background_denied') && <Button variant="secondary" label={t('mobile.driver.open_settings')} onPress={() => void Linking.openSettings()} />}
 
         {/* Offers */}
         {pendingOffers.length > 0 && (

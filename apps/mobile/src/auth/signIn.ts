@@ -4,6 +4,7 @@ import { fetchProfile } from '@diatable/core'
 import { supabase } from '@/lib/supabase'
 import { toMoroccanE164 } from './phone'
 import { unregisterPushToken } from '@/features/notifications/push'
+import { stopBackgroundTracking } from '@/features/driver/backgroundLocation'
 
 /**
  * Sign-in for the mobile app. Main method: phone number + SMS code (below).
@@ -192,6 +193,8 @@ export async function changePassword(password: string): Promise<void> {
 export async function signOut(): Promise<void> {
   // Stop pushes to this phone for the account being left (needs the session).
   await unregisterPushToken().catch(() => { /* best effort */ })
+  // A driver signing out stops sharing their position.
+  await stopBackgroundTracking()
   await supabase.auth.signOut()
 }
 

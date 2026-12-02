@@ -924,7 +924,7 @@
       "busy": "Unavailable",
       "busy_body": "No new runs will be offered to you.",
       "gps_active": "Location shared",
-      "gps_active_body": "The table and the customer follow the run.",
+      "gps_active_body": "Shared while the app is open.",
       "gps_requesting": "Locating…",
       "gps_requesting_body": "Allow location to share your position.",
       "gps_denied": "Location off",
@@ -1009,7 +1009,13 @@
       "pending_body": "Thanks {{name}}! Your documents were sent. Our team is checking them and will activate your account soon: you will then receive runs.",
       "refresh": "Refresh",
       "tab_runs": "Runs",
-      "tab_history": "History"
+      "tab_history": "History",
+      "gps_background": "Location shared",
+      "gps_background_body": "The table and the customer follow the run, even with the app closed.",
+      "gps_background_denied": "Limited sharing",
+      "gps_background_denied_body": "Choose “Allow all the time” for location so the customer can follow you when the app is closed.",
+      "gps_notice_title": "Run in progress",
+      "gps_notice_body": "DiaTable shares your location until delivery."
     },
     "payment_return": {
       "title": "Payment return",

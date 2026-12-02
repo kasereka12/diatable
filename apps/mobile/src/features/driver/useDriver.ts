@@ -17,7 +17,9 @@ import {
   type DriverOffer,
   type DriverProfileInput,
 } from '@diatable/core'
+import { useTranslation } from 'react-i18next'
 import { useSession } from '@/auth/SessionProvider'
+import { startBackgroundTracking, stopBackgroundTracking, type BackgroundResult } from './backgroundLocation'
 import { callEdgeFunction, supabase } from '@/lib/supabase'
 
 /** The signed-in driver's row (null: no driver record yet → onboarding). */
@@ -116,14 +118,27 @@ export function useDriverActions(driver: DeliveryDriver | null | undefined) {
   return { accept, decline, delivered, availability, saveProfile }
 }
 
-export type GpsStatus = 'idle' | 'requesting' | 'active' | 'denied'
+/**
+ * idle/requesting: asking for permission · active: shared while the app is
+ * open · background: shared even with the app closed (run in progress) ·
+ * background_denied: run in progress but "Always" was refused, shared only
+ * while the app is open · denied: location refused.
+ */
+export type GpsStatus = 'idle' | 'requesting' | 'active' | 'background' | 'background_denied' | 'denied'
 
 /**
- * Shares the driver's position while the app is open (foreground), like the
- * web dashboard: every ~15 s or 30 m. Stops in the background.
+ * Shares the driver's position (every ~15 s or 30 m, like the web
+ * dashboard). With a run in progress (`inRun`) it keeps going in the
+ * background so the table and the customer can follow the delivery;
+ * otherwise only while the app is open.
  */
-export function useDriverGps(driverId: string | undefined) {
+export function useDriverGps(driverId: string | undefined, inRun = false) {
+  const { t } = useTranslation()
   const [status, setStatus] = useState<GpsStatus>('idle')
+  // Result of the background start, for the driver and run it was started for.
+  const [started, setStarted] = useState<{ for: string; result: BackgroundResult } | null>(null)
+  const runKey = driverId && inRun ? driverId : null
+  const background = runKey && started?.for === runKey ? started.result : null
   const [appActive, setAppActive] = useState(AppState.currentState === 'active')
 
   useEffect(() => {
@@ -131,8 +146,24 @@ export function useDriverGps(driverId: string | undefined) {
     return () => sub.remove()
   }, [])
 
+  // Background sharing: only during a run.
+  useEffect(() => {
+    if (!runKey) {
+      void stopBackgroundTracking()
+      return
+    }
+    let cancelled = false
+    startBackgroundTracking(runKey, { title: t('mobile.driver.gps_notice_title'), body: t('mobile.driver.gps_notice_body') })
+      .then(result => { if (!cancelled) setStarted({ for: runKey, result }) })
+      .catch(() => { if (!cancelled) setStarted({ for: runKey, result: 'unavailable' }) })
+    return () => { cancelled = true }
+  }, [runKey, t])
+
+  // Foreground sharing: whenever the app is open and the background task is not running.
   useEffect(() => {
     if (!driverId || !appActive) return
+    // The background task already sends the position, or is still starting.
+    if (background === 'background' || (inRun && background === null)) return
     let subscription: Location.LocationSubscription | null = null
     let cancelled = false
     ;(async () => {
@@ -143,14 +174,14 @@ export function useDriverGps(driverId: string | undefined) {
       subscription = await Location.watchPositionAsync(
         { accuracy: Location.Accuracy.High, timeInterval: 15_000, distanceInterval: 30 },
         pos => {
-          setStatus('active')
+          setStatus(background === 'background_denied' ? 'background_denied' : 'active')
           updateDriverLocation(supabase, driverId, pos.coords.latitude, pos.coords.longitude).catch(() => { /* next fix retries */ })
         },
       )
       if (cancelled) subscription.remove()
     })().catch(() => { if (!cancelled) setStatus('denied') })
     return () => { cancelled = true; subscription?.remove() }
-  }, [driverId, appActive])
+  }, [driverId, appActive, inRun, background])
 
-  return status
+  return background === 'background' ? 'background' : status
 }

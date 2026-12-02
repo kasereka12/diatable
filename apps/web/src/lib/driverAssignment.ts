@@ -1,4 +1,4 @@
-import { haversineKm } from '@diatable/core'
+import { fetchAssignableDrivers, type AssignableDriver } from '@diatable/core'
 import { supabase, callEdgeFunction } from './supabase'
 
 /**
@@ -11,39 +11,17 @@ import { supabase, callEdgeFunction } from './supabase'
  * 3. À l'acceptation, on (re)calcule la durée de livraison selon l'état de la commande.
  */
 
-interface DriverRow {
-  id: string
-  full_name: string
-  type: 'restaurant' | 'external'
-  restaurant_id: string | null
-  is_available: boolean
-  is_active: boolean
-  is_suspended: boolean
-  current_lat: number | null
-  current_lng: number | null
-}
-
-interface RestaurantCoords {
-  latitude: number | null
-  longitude: number | null
-}
+type DriverRow = AssignableDriver
 
 export type AssignResult =
   | { method: 'restaurant'; driver: { id: string; full_name: string }; distanceKm: number | null }
   | { method: 'external_offer'; offered: { id: string; full_name: string; distanceKm: number | null }[] }
   | { method: 'none' }
 
-/** Distance livreur → restaurant (null si coordonnées manquantes). */
-function distanceToRestaurant(driver: DriverRow, resto: RestaurantCoords): number | null {
-  if (driver.current_lat == null || driver.current_lng == null) return null
-  if (resto.latitude == null || resto.longitude == null) return null
-  return haversineKm(driver.current_lat, driver.current_lng, resto.latitude, resto.longitude)
-}
-
 /** Trie une liste de livreurs par proximité du restaurant (les sans-GPS en dernier). */
-function sortByProximity(drivers: DriverRow[], resto: RestaurantCoords): { driver: DriverRow; distanceKm: number | null }[] {
+function sortByProximity(drivers: DriverRow[]): { driver: DriverRow; distanceKm: number | null }[] {
   return drivers
-    .map(driver => ({ driver, distanceKm: distanceToRestaurant(driver, resto) }))
+    .map(driver => ({ driver, distanceKm: driver.distance_km }))
     .sort((a, b) => {
       if (a.distanceKm == null) return 1
       if (b.distanceKm == null) return -1
@@ -60,28 +38,16 @@ export async function autoAssignDriver(
   restaurantId: string,
   maxOffers = 5,
 ): Promise<AssignResult> {
-  // Coordonnées du restaurant (pour classer par proximité)
-  const { data: resto } = await supabase
-    .from('restaurants')
-    .select('latitude, longitude')
-    .eq('id', restaurantId)
-    .single()
-  const restoCoords = (resto ?? { latitude: null, longitude: null }) as RestaurantCoords
-
-  // Tous les livreurs actifs & disponibles, rattachés OU externes
-  const { data: rows } = await supabase
-    .from('delivery_drivers')
-    .select('id, full_name, type, restaurant_id, is_available, is_active, is_suspended, current_lat, current_lng')
-    .eq('is_active', true)
-    .eq('is_available', true)
-    .eq('is_suspended', false)
-    .or(`restaurant_id.eq.${restaurantId},type.eq.external`)
-  const drivers = (rows ?? []) as DriverRow[]
+  // Tous les livreurs actifs & disponibles, rattachés OU externes. La distance
+  // au restaurant est calculée en base : la position exacte des livreurs
+  // n'est pas exposée au vendeur.
+  const drivers: DriverRow[] = (await fetchAssignableDrivers(supabase, restaurantId))
+    .filter(d => d.is_available && !d.is_suspended)
 
   // ── Étape 1 : livreurs rattachés au restaurant ──────────────────────────────
   const restaurantDrivers = drivers.filter(d => d.type === 'restaurant' && d.restaurant_id === restaurantId)
   if (restaurantDrivers.length > 0) {
-    const [best] = sortByProximity(restaurantDrivers, restoCoords)
+    const [best] = sortByProximity(restaurantDrivers)
     // ETA calculé AVANT l'assignation pour que la notif client affiche l'heure estimée
     await computeDeliveryDuration(orderId)
     await assignDirect(orderId, best.driver.id, best.driver.full_name)
@@ -91,7 +57,7 @@ export async function autoAssignDriver(
   // ── Étape 2 : proposer aux livreurs externes disponibles ────────────────────
   const externalDrivers = drivers.filter(d => d.type === 'external')
   if (externalDrivers.length > 0) {
-    const ranked = sortByProximity(externalDrivers, restoCoords).slice(0, maxOffers)
+    const ranked = sortByProximity(externalDrivers).slice(0, maxOffers)
 
     // Nettoie les anciennes offres en attente pour cette commande, puis crée les nouvelles
     await (supabase.from('delivery_offers') as any)
@@ -154,8 +120,23 @@ export async function acceptOffer(offerId: string, orderId: string, driverId: st
   // notification envoyée au client (trigger sur driver_id) affiche l'heure estimée.
   await computeDeliveryDuration(orderId)
 
-  // Attribution
-  await assignDirect(orderId, driverId, driverName)
+  // Attribution — seulement si la commande est encore libre : deux livreurs
+  // qui acceptent en même temps ne peuvent pas l'obtenir tous les deux.
+  const { data: claimed, error: claimErr } = await (supabase.from('orders') as any)
+    .update({ driver_id: driverId, driver_name: driverName })
+    .eq('id', orderId)
+    .is('driver_id', null)
+    .select('id')
+  if (claimErr) return { ok: false, reason: 'error' }
+  if (!claimed || claimed.length === 0) {
+    await (supabase.from('delivery_offers') as any)
+      .update({ status: 'expired', responded_at: new Date().toISOString() })
+      .eq('id', offerId)
+    return { ok: false, reason: 'already_taken' }
+  }
+  await (supabase.from('delivery_drivers') as any)
+    .update({ is_available: false })
+    .eq('id', driverId)
 
   // Marque cette offre acceptée, les autres expirées
   await (supabase.from('delivery_offers') as any)

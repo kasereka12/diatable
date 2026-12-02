@@ -924,7 +924,7 @@
       "busy": "Indisponible",
       "busy_body": "Aucune nouvelle course ne vous sera proposée.",
       "gps_active": "Position partagée",
-      "gps_active_body": "La table et le client suivent la course.",
+      "gps_active_body": "Partagée tant que l’app est ouverte.",
       "gps_requesting": "Localisation en cours…",
       "gps_requesting_body": "Autorisez la localisation pour partager votre position.",
       "gps_denied": "Localisation désactivée",
@@ -1009,7 +1009,13 @@
       "pending_body": "Merci {{name}} ! Vos documents ont bien été envoyés. Notre équipe les vérifie et activera votre compte sous peu : vous pourrez alors recevoir des courses.",
       "refresh": "Actualiser",
       "tab_runs": "Courses",
-      "tab_history": "Historique"
+      "tab_history": "Historique",
+      "gps_background": "Position partagée",
+      "gps_background_body": "La table et le client suivent la course, même app fermée.",
+      "gps_background_denied": "Partage limité",
+      "gps_background_denied_body": "Choisissez « Toujours autoriser » la localisation pour que le client vous suive quand l’app est fermée.",
+      "gps_notice_title": "Course en cours",
+      "gps_notice_body": "DiaTable partage votre position jusqu’à la livraison."
     },
     "payment_return": {
       "title": "Retour du paiement",
