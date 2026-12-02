@@ -1,9 +1,7 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Platform } from 'react-native'
-import Constants from 'expo-constants'
+import Constants, { ExecutionEnvironment } from 'expo-constants'
 import * as Device from 'expo-device'
-import * as Notifications from 'expo-notifications'
-import { AndroidImportance } from 'expo-notifications'
 import { router, useRootNavigationState } from 'expo-router'
 import { useQueryClient } from '@tanstack/react-query'
 import { markNotificationRead, queryKeys, registerPushToken as saveToken, unregisterPushToken as removeToken } from '@diatable/core'
@@ -17,15 +15,34 @@ import { notificationTarget } from './useNotifications'
 // device registers its Expo push token once signed in, and forgets it on
 // sign out.
 
-// App open: still show the banner (the in-app bell updates on its own).
-Notifications.setNotificationHandler({
-  handleNotification: async () => ({
-    shouldShowBanner: true,
-    shouldShowList: true,
-    shouldPlaySound: true,
-    shouldSetBadge: false,
-  }),
-})
+type NotificationsModule = typeof import('expo-notifications')
+type NotificationResponse = import('expo-notifications').NotificationResponse
+
+/**
+ * Expo Go on Android has no push since SDK 53 and warns as soon as
+ * expo-notifications is imported, so the module is only loaded where push
+ * can work (development or store builds, and Expo Go on iOS).
+ */
+const pushSupported = !(Platform.OS === 'android' && Constants.executionEnvironment === ExecutionEnvironment.StoreClient)
+
+let notificationsModule: NotificationsModule | null = null
+function loadNotifications(): NotificationsModule | null {
+  if (!pushSupported) return null
+  if (!notificationsModule) {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    notificationsModule = require('expo-notifications') as NotificationsModule
+    // App open: still show the banner (the in-app bell updates on its own).
+    notificationsModule.setNotificationHandler({
+      handleNotification: async () => ({
+        shouldShowBanner: true,
+        shouldShowList: true,
+        shouldPlaySound: true,
+        shouldSetBadge: false,
+      }),
+    })
+  }
+  return notificationsModule
+}
 
 /** Token registered by this device for the signed-in user, removed on sign out. */
 let registeredToken: string | null = null
@@ -38,16 +55,17 @@ function easProjectId(): string | undefined {
 /**
  * Asks for permission (the system shows its prompt once) and registers the
  * Expo push token for the signed-in user. Silently does nothing on a
- * simulator, without permission, or before the app is linked to an EAS
- * project (the token needs its projectId).
+ * simulator, in Expo Go on Android, without permission, or before the app
+ * is linked to an EAS project (the token needs its projectId).
  */
 async function registerPushToken(): Promise<void> {
-  if (!Device.isDevice) return
+  const Notifications = loadNotifications()
+  if (!Notifications || !Device.isDevice) return
 
   if (Platform.OS === 'android') {
     await Notifications.setNotificationChannelAsync('default', {
       name: 'DiaTable',
-      importance: AndroidImportance.HIGH,
+      importance: Notifications.AndroidImportance.HIGH,
       vibrationPattern: [0, 250, 250, 250],
     })
   }
@@ -58,7 +76,7 @@ async function registerPushToken(): Promise<void> {
 
   const projectId = easProjectId()
   if (!projectId) {
-    if (__DEV__) console.warn('Push: no EAS projectId in app config, token not registered (run `eas init`).')
+    if (__DEV__) console.info('Push: no EAS projectId in app config yet, token not registered (run `eas init`).')
     return
   }
 
@@ -75,23 +93,36 @@ export async function unregisterPushToken(): Promise<void> {
   await removeToken(supabase, token)
 }
 
+/** Last tapped push (also the one that launched the app), null until there is one. */
+function useTappedPush(): NotificationResponse | null {
+  const [response, setResponse] = useState<NotificationResponse | null>(null)
+  useEffect(() => {
+    const Notifications = loadNotifications()
+    if (!Notifications) return
+    let active = true
+    void Notifications.getLastNotificationResponseAsync().then(r => { if (active && r) setResponse(r) })
+    const sub = Notifications.addNotificationResponseReceivedListener(setResponse)
+    return () => { active = false; sub.remove() }
+  }, [])
+  return response
+}
+
 /**
  * Mounted once at the root: registers the device for the signed-in user and
- * opens the right screen when a push is tapped (also when the tap launched
- * the app), marking that notification read.
+ * opens the right screen when a push is tapped, marking that notification read.
  */
 export function usePushNotifications() {
   const { session } = useSession()
   const userId = session?.user.id
   const queryClient = useQueryClient()
   const navigationReady = !!useRootNavigationState()?.key
-  const response = Notifications.useLastNotificationResponse()
+  const response = useTappedPush()
   const handled = useRef<string | null>(null)
 
   useEffect(() => {
     if (!userId) return
     registerPushToken().catch(err => {
-      // Expo Go on Android has no push support; a failure must not break the app.
+      // A failed registration must not break the app; it is retried at next sign-in.
       if (__DEV__) console.warn('Push registration failed', err)
     })
   }, [userId])
@@ -109,6 +140,6 @@ export function usePushNotifications() {
         .catch(() => { /* best effort */ })
     }
     router.push(notificationTarget(data?.link ?? null) ?? '/notifications')
-    void Notifications.clearLastNotificationResponseAsync()
+    void loadNotifications()?.clearLastNotificationResponseAsync()
   }, [response, navigationReady, userId, queryClient])
 }
