@@ -15,6 +15,7 @@ import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
 import { useConfirm } from '../context/ConfirmContext'
+import { useDriverDocumentUrls } from '../hooks/useDriverDocumentUrls'
 import PaginationControls from '../components/ui/PaginationControls'
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -2745,6 +2746,28 @@ const VEHICLE_LABEL: Record<string, string> = {
 
 const DRIVERS_PAGE_SIZE = 20
 
+/** Licence and vehicle photos of a driver (private bucket → signed URLs, fetched when the row is expanded). */
+function DriverDocThumbs({ driver: d }: { driver: { license_photo_url: string | null; photo_front: string | null; photo_back: string | null; photo_left: string | null; photo_right: string | null } }) {
+  const urls = useDriverDocumentUrls([d.license_photo_url, d.photo_front, d.photo_back, d.photo_left, d.photo_right])
+  const labels = ['Permis', 'Avant', 'Arrière', 'Gauche', 'Droite']
+  return (
+    <div className="grid grid-cols-3 sm:grid-cols-5 gap-2 mt-3">
+      {labels.map((label, i) => {
+        const url = urls[i]
+        return url ? (
+          <a key={label} href={url} target="_blank" rel="noreferrer"
+            className="block rounded-lg overflow-hidden border border-black/[0.08] hover:border-[#c5611a]/50 transition-all">
+            <img src={url} alt={label} className="w-full h-16 object-cover" />
+            <p className="text-[0.6rem] text-center py-1 bg-black/[0.02] text-muted flex items-center justify-center gap-1">
+              <FileText size={9} /> {label}
+            </p>
+          </a>
+        ) : null
+      })}
+    </div>
+  )
+}
+
 function SectionDrivers() {
   const [drivers, setDrivers] = useState<any[]>([])
   const [total, setTotal] = useState(0)
@@ -2947,23 +2970,7 @@ function SectionDrivers() {
                           <div><span className="font-semibold text-dark">Plaque : </span>{d.vehicle_plate || '—'}</div>
                           <div><span className="font-semibold text-dark">Permis n° : </span>{d.license_number || '—'}</div>
                         </div>
-                        <div className="grid grid-cols-3 sm:grid-cols-5 gap-2 mt-3">
-                          {[
-                            { url: d.license_photo_url, label: 'Permis' },
-                            { url: d.photo_front, label: 'Avant' },
-                            { url: d.photo_back,  label: 'Arrière' },
-                            { url: d.photo_left,  label: 'Gauche' },
-                            { url: d.photo_right, label: 'Droite' },
-                          ].filter(p => p.url).map(p => (
-                            <a key={p.label} href={p.url} target="_blank" rel="noreferrer"
-                              className="block rounded-lg overflow-hidden border border-black/[0.08] hover:border-[#c5611a]/50 transition-all">
-                              <img src={p.url} alt={p.label} className="w-full h-16 object-cover" />
-                              <p className="text-[0.6rem] text-center py-1 bg-black/[0.02] text-muted flex items-center justify-center gap-1">
-                                <FileText size={9} /> {p.label}
-                              </p>
-                            </a>
-                          ))}
-                        </div>
+                        <DriverDocThumbs driver={d} />
                       </div>
                     )}
                   </div>
