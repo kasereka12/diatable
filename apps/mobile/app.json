@@ -29,10 +29,10 @@
       [
         "expo-splash-screen",
         {
-          "image": "./assets/logo.png",
+          "image": "./assets/logo-white.png",
           "imageWidth": 140,
           "resizeMode": "contain",
-          "backgroundColor": "#ffffff"
+          "backgroundColor": "#c8481a"
         }
       ],
       "expo-image",
