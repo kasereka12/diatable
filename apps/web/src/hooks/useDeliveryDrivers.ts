@@ -1,10 +1,10 @@
 import { useState, useEffect } from 'react'
+import { fetchAssignableDrivers } from '@diatable/core'
 import { supabase } from '../lib/supabase'
 
 export interface DeliveryDriver {
   id: string
   full_name: string
-  phone: string | null
   vehicle_type: 'moto' | 'voiture' | 'velo' | 'pieton' | null
   type: 'external' | 'restaurant'
   restaurant_id: string | null
@@ -27,17 +27,11 @@ export function useDeliveryDrivers(restaurantId: string | null) {
   useEffect(() => {
     if (!restaurantId) { setLoading(false); return }
 
-    supabase
-      .from('delivery_drivers')
-      .select('*')
-      .eq('is_active', true)
-      .or(`restaurant_id.eq.${restaurantId},type.eq.external`)
-      .order('is_available', { ascending: false })
-      .order('full_name')
-      .then(({ data }) => {
-        setDrivers((data || []) as DeliveryDriver[])
-        setLoading(false)
-      })
+    // Without contact details or positions (assignable_drivers, owner only).
+    fetchAssignableDrivers(supabase, restaurantId)
+      .then(data => setDrivers(data))
+      .catch(err => console.error('useDeliveryDrivers', err))
+      .finally(() => setLoading(false))
   }, [restaurantId])
 
   return { drivers, loading }

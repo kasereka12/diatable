@@ -259,3 +259,31 @@ export async function applyAsDriver(
   const { error: roleError } = await table(client, 'profiles').update({ role: 'driver' }).eq('id', user.id)
   if (roleError) throw roleError
 }
+
+/**
+ * Drivers a restaurant may call on for a run (its own active drivers and
+ * the active external ones), without their contact details or exact
+ * position: distance_km is the distance to the restaurant, computed in the
+ * database (null without a recent position). Owner of the restaurant or
+ * admin only.
+ */
+export interface AssignableDriver {
+  id: string
+  full_name: string
+  type: 'external' | 'restaurant'
+  restaurant_id: string | null
+  vehicle_type: VehicleType | null
+  is_available: boolean
+  is_active: boolean
+  is_suspended: boolean
+  distance_km: number | null
+}
+
+export async function fetchAssignableDrivers(client: DiaTableClient, restaurantId: string): Promise<AssignableDriver[]> {
+  const rpc = client as unknown as {
+    rpc: (fn: 'assignable_drivers', args: { p_restaurant_id: string }) => PromiseLike<{ data: unknown; error: Error | null }>
+  }
+  const { data, error } = await rpc.rpc('assignable_drivers', { p_restaurant_id: restaurantId })
+  if (error) throw error
+  return ((data ?? []) as AssignableDriver[]).map(d => ({ ...d, distance_km: d.distance_km == null ? null : Number(d.distance_km) }))
+}
