@@ -4,12 +4,12 @@ import { StatusBar } from 'expo-status-bar'
 import { BrandLogo } from './BrandLogo'
 import { useReducedMotion } from './motion'
 
-const MIN_VISIBLE_MS = 3000
+const MIN_VISIBLE_MS = 1800
 
 /**
  * In-app launch screen: the white DiaTable logo on the brand orange (same as
  * the native splash, so there is no jump between the two), shown
- * while fonts and the stored session load (and at least 3 s so the brand
+ * while fonts and the stored session load (and at least 1.8 s so the brand
  * stays long enough to be seen), then faded out over the app. It also covers Expo Go,
  * where the native splash is Expo's own.
  */
