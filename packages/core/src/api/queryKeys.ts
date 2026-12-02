@@ -36,4 +36,8 @@ export const queryKeys = {
   unreadMessages: (userId: Id)           => ['messaging', userId, 'unread'] as const,
 
   notifications:  (userId: Id)           => ['notifications', userId] as const,
+
+  driver:         (userId: Id)           => ['driver', userId] as const,
+  driverRuns:     (driverId: Id)         => ['driver', 'runs', driverId] as const,
+  driverOffers:   (driverId: Id)         => ['driver', 'offers', driverId] as const,
 }

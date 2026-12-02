@@ -25,6 +25,7 @@ export * from './api/messaging'
 export * from './api/reviews'
 export * from './api/notifications'
 export * from './api/contact'
+export * from './api/driver'
 export * from './api/queryKeys'
 
 // Cart (pure reducer + totals)
