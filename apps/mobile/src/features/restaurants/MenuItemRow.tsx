@@ -1,10 +1,10 @@
 import { memo, useState } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
-import type { MenuItem } from '@diatable/core'
+import { prepWindow, type MenuItem } from '@diatable/core'
 import { makeStyles, radii, shadowSoft, space } from '@/theme'
 import { Icon } from '@/ui/Icon'
-import { Plus } from '@/ui/icons'
+import { Clock, Plus } from '@/ui/icons'
 import { Text } from '@/ui/Text'
 import { DishPhotoViewer } from './DishPhotoViewer'
 import { RestaurantPhoto } from './RestaurantPhoto'
@@ -26,6 +26,7 @@ export const MenuItemRow = memo(function MenuItemRow({ item, quantity, disabled,
   const { t } = useTranslation()
   const [viewerOpen, setViewerOpen] = useState(false)
   const addLabel = t('mobile.restaurant.add_a11y', { name: item.name, price: item.price })
+  const prep = prepWindow(item.prep_time_min, item.prep_time_max)
 
   const addButton = (
     <Pressable
@@ -57,7 +58,15 @@ export const MenuItemRow = memo(function MenuItemRow({ item, quantity, disabled,
         {item.description ? (
           <Text variant="meta" color="inkMuted" numberOfLines={2} style={styles.desc}>{item.description}</Text>
         ) : null}
-        <Text variant="bodyStrong" tabular style={styles.price}>{item.price} MAD</Text>
+        <View style={styles.priceRow}>
+          <Text variant="bodyStrong" tabular>{item.price} MAD</Text>
+          {prep && (
+            <View style={styles.prep} accessible accessibilityLabel={t('mobile.restaurant.prep_a11y', prep)}>
+              <Icon icon={Clock} size={13} color="inkMuted" />
+              <Text variant="meta" color="inkMuted" tabular>{t('mobile.restaurant.minutes', prep)}</Text>
+            </View>
+          )}
+        </View>
       </View>
       {item.image_url ? (
         <View>
@@ -90,7 +99,8 @@ const useStyles = makeStyles(colors => ({
   row: { flexDirection: 'row', gap: space[3], paddingVertical: space[4], borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line },
   text: { flex: 1, gap: 2 },
   desc: { marginTop: 2 },
-  price: { marginTop: space[2] },
+  priceRow: { flexDirection: 'row', alignItems: 'center', gap: space[3], marginTop: space[2] },
+  prep: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   thumb: { width: 92, height: 92, borderRadius: radii.md },
   thumbPressed: { opacity: 0.85 },
   addOnThumb: { position: 'absolute', right: -6, bottom: -6 },

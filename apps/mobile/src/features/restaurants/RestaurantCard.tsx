@@ -2,8 +2,8 @@ import { memo } from 'react'
 import { Animated, Pressable, View } from 'react-native'
 import { router } from 'expo-router'
 import { useTranslation } from 'react-i18next'
-import { getEffectivelyOpen, type RestaurantWithPlan } from '@diatable/core'
-import { deliveryWindow, formatRating, originLabel } from '@/features/home/format'
+import { getEffectivelyOpen, prepWindow, type RestaurantWithPlan } from '@diatable/core'
+import { formatRating, originLabel } from '@/features/home/format'
 import { makeStyles, radii, shadowSoft, space } from '@/theme'
 import { Icon } from '@/ui/Icon'
 import { Star } from '@/ui/icons'
@@ -34,8 +34,9 @@ export const RestaurantCard = memo(function RestaurantCard({ restaurant: r }: Re
   const { t, i18n } = useTranslation()
   const press = usePressFeedback()
   const closed = getEffectivelyOpen(r) === false
-  const { min, max } = deliveryWindow(r.prep_time_min)
-  const minutes = t('mobile.restaurant.minutes', { min, max })
+  // Preparation window computed from the dishes; unknown: not shown.
+  const prep = prepWindow(r.prep_time_min, r.prep_time_max)
+  const minutes = prep ? t('mobile.restaurant.minutes', prep) : null
   const homecook = r.type === 'homecook'
   const rating = r.reviews > 0 && r.rating != null ? t('mobile.home.rating_a11y', { rating: formatRating(r.rating, i18n.language), count: r.reviews }) : t('mobile.home.new')
 
@@ -63,9 +64,11 @@ export const RestaurantCard = memo(function RestaurantCard({ restaurant: r }: Re
               <Text variant="label">{t('mobile.home.badge_homecook')}</Text>
             </View>
           )}
-          <View style={[styles.pill, styles.pillBottomRight]}>
-            <Text variant="label" tabular>{minutes}</Text>
-          </View>
+          {minutes && (
+            <View style={[styles.pill, styles.pillBottomRight]}>
+              <Text variant="label" tabular>{minutes}</Text>
+            </View>
+          )}
         </View>
         <View style={styles.titleRow}>
           <Text variant="name" numberOfLines={1} style={styles.flex}>{r.name}</Text>
