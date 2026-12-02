@@ -39,10 +39,18 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "DiaTable utilise votre position pour vérifier que nous livrons chez vous et vous montrer les tables proches."
+          "locationWhenInUsePermission": "DiaTable utilise votre position pour vérifier que nous livrons chez vous, vous montrer les tables proches et, si vous êtes livreur, suivre la course en cours."
         }
       ],
-      "expo-web-browser"
+      "expo-web-browser",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "DiaTable accède à vos photos pour joindre votre permis et les photos de votre véhicule à votre dossier livreur.",
+          "cameraPermission": "DiaTable utilise l’appareil photo pour photographier votre permis et votre véhicule (dossier livreur).",
+          "microphonePermission": false
+        }
+      ]
     ]
   }
 }

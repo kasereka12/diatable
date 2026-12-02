@@ -77,6 +77,12 @@ function RootStack() {
           <Stack.Screen name="compte" />
           <Stack.Screen name="favoris" />
           <Stack.Screen name="conversation/[id]" />
+          <Stack.Screen name="commande/[id]" />
+          <Stack.Screen name="avis/[id]" />
+          <Stack.Screen name="avis/ecrire" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="notifications" />
+          <Stack.Screen name="contact" />
+          <Stack.Screen name="devenir-livreur" />
           <Stack.Screen name="mot-de-passe" />
           <Stack.Screen name="bienvenue" />
           <Stack.Screen name="auth/callback" />

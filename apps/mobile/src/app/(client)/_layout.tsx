@@ -3,6 +3,7 @@ import { Redirect, Tabs } from 'expo-router'
 import { useTranslation } from 'react-i18next'
 import { useSession } from '@/auth/SessionProvider'
 import { useInboxRealtime, useUnreadMessages } from '@/features/messaging/useMessaging'
+import { useNotificationsRealtime } from '@/features/notifications/useNotifications'
 import { fonts, useColors } from '@/theme'
 import { CircleUserRound, House, MessageCircle, ReceiptText } from '@/ui/icons'
 import { tabIcon, useTabScreenOptions } from '@/ui/tabBar'
@@ -20,6 +21,7 @@ export default function ClientLayout() {
   const { session, role, roleLoading, profile } = useSession()
   // New messages refresh the inbox and the badge, wherever the user is in the tabs.
   useInboxRealtime()
+  useNotificationsRealtime()
   const unread = useUnreadMessages()
 
   if (roleLoading) return <View style={{ flex: 1, backgroundColor: colors.background }} />

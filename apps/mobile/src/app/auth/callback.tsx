@@ -27,10 +27,13 @@ export default function AuthCallbackScreen() {
     if (!url) return
     let cancelled = false
     ;(async () => {
-      const { code, accessToken, refreshToken } = parseAuthCallback(url)
+      const { code, accessToken, refreshToken, type } = parseAuthCallback(url)
       if (code) await supabase.auth.exchangeCodeForSession(code)
       else if (accessToken && refreshToken) await supabase.auth.setSession({ access_token: accessToken, refresh_token: refreshToken })
-      if (!cancelled) router.replace('/')
+      if (cancelled) return
+      // Password reset: the recovery session lets the user choose a new password.
+      if (type === 'recovery') router.replace('/mot-de-passe')
+      else router.replace('/')
     })()
     return () => { cancelled = true }
   }, [url])
