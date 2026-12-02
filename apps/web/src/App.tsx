@@ -38,6 +38,7 @@ const Presse            = lazy(() => import('./pages/Presse'))
 const Carrieres         = lazy(() => import('./pages/Carrieres'))
 const Aide              = lazy(() => import('./pages/Aide'))
 const ForgotPassword    = lazy(() => import('./pages/ForgotPassword'))
+const ResetPassword     = lazy(() => import('./pages/ResetPassword'))
 const Galerie           = lazy(() => import('./pages/Galerie'))
 const DriverOnboarding  = lazy(() => import('./pages/DriverOnboarding'))
 const DriverLogin       = lazy(() => import('./pages/DriverLogin'))
@@ -96,6 +97,9 @@ export default function App() {
                 <Route path="/inscription" element={<Register />} />
                 <Route path="/mot-de-passe-oublie" element={
                   <Suspense fallback={<PageLoader />}><ForgotPassword /></Suspense>
+                } />
+                <Route path="/reinitialiser-mot-de-passe" element={
+                  <Suspense fallback={<PageLoader />}><ResetPassword /></Suspense>
                 } />
 
                 {/* Protected: any logged-in user */}
