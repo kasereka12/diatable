@@ -6,3 +6,8 @@
 
 [functions.youcanpay-webhook]
 verify_jwt = false
+
+# Called by the Database Webhook on notifications INSERT, authenticated by
+# the x-push-secret header (see supabase/functions/send-push/index.ts).
+[functions.send-push]
+verify_jwt = false

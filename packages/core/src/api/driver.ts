@@ -24,6 +24,39 @@ export const DRIVER_PHOTO_COLUMN: Record<DriverPhotoKey, 'license_photo_url' | '
   right: 'photo_right',
 }
 
+/**
+ * Private bucket of the licence and vehicle photos. The driver row stores
+ * the object path (`<driverId>/<key>_<time>.jpg`); rows saved before the
+ * bucket went private hold the former public URL instead.
+ */
+export const DRIVER_DOCUMENTS_BUCKET = 'driver-documents'
+
+/** Object path inside the bucket, from a stored path or a former public/signed URL. */
+export function driverDocumentPath(value: string | null | undefined): string | null {
+  if (!value) return null
+  if (!/^https?:\/\//.test(value)) return value
+  const match = value.match(/\/storage\/v1\/object\/(?:public|sign|authenticated)\/driver-documents\/([^?#]+)/)
+  return match?.[1] ? decodeURIComponent(match[1]) : null
+}
+
+/**
+ * Short-lived URLs to display stored driver documents (same order as
+ * `values`, null where missing or not readable by this user).
+ */
+export async function signDriverDocuments(
+  client: DiaTableClient,
+  values: readonly (string | null | undefined)[],
+  expiresInSec = 3600,
+): Promise<(string | null)[]> {
+  const paths = values.map(driverDocumentPath)
+  const wanted = [...new Set(paths.filter((p): p is string => !!p))]
+  if (wanted.length === 0) return paths.map(() => null)
+  const { data, error } = await client.storage.from(DRIVER_DOCUMENTS_BUCKET).createSignedUrls(wanted, expiresInSec)
+  if (error) throw error
+  const byPath = new Map((data ?? []).map(d => [d.path, d.error ? null : d.signedUrl]))
+  return paths.map(p => (p ? byPath.get(p) ?? null : null))
+}
+
 export function isDriverProfileComplete(d: DeliveryDriver): boolean {
   return DRIVER_DOC_FIELDS.every(f => !!d[f])
 }

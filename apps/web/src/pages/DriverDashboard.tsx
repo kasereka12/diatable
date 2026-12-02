@@ -11,6 +11,7 @@ import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
 import { VEHICLE_LABEL } from '../hooks/useDeliveryDrivers'
 import { acceptOffer, declineOffer } from '../lib/driverAssignment'
+import { useDriverDocumentUrls } from '../hooks/useDriverDocumentUrls'
 
 // ─── Palette DiaTable ─────────────────────────────────────────────────────────
 const C = {
@@ -934,6 +935,10 @@ function DriverDocsForm({ driver, onSubmitted, onSignOut }: {
     license: null, front: null, back: null, left: null, right: null,
   })
   const [previews, setPreviews] = useState<Partial<Record<DocKey, string>>>({})
+  const [storedLicense, storedFront, storedBack, storedLeft, storedRight] = useDriverDocumentUrls([
+    driver.license_photo_url, driver.photo_front, driver.photo_back, driver.photo_left, driver.photo_right,
+  ])
+  const stored: Record<DocKey, string | null> = { license: storedLicense, front: storedFront, back: storedBack, left: storedLeft, right: storedRight }
   const [saving, setSaving] = useState(false)
   const [error, setError]   = useState('')
 
@@ -947,8 +952,8 @@ function DriverDocsForm({ driver, onSubmitted, onSignOut }: {
     const path = `${driver.id}/${key}_${Date.now()}.${ext}`
     const { error: upErr } = await supabase.storage.from('driver-documents').upload(path, file, { upsert: true })
     if (upErr) throw upErr
-    const { data } = supabase.storage.from('driver-documents').getPublicUrl(path)
-    return data?.publicUrl || ''
+    // Private bucket: the row stores the path, shown through signed URLs.
+    return path
   }
 
   async function handleSubmit(e: React.FormEvent) {
@@ -1040,7 +1045,7 @@ function DriverDocsForm({ driver, onSubmitted, onSignOut }: {
 
           <PhotoPicker
             label="Photo du permis de conduire"
-            preview={previews.license || driver.license_photo_url}
+            preview={previews.license || stored.license}
             onChange={f => pick('license', f)}
           />
 
@@ -1051,7 +1056,7 @@ function DriverDocsForm({ driver, onSubmitted, onSignOut }: {
             <div className="grid grid-cols-2 gap-3">
               {photoSlots.map(s => (
                 <PhotoPicker key={s.key} label={s.label} compact
-                  preview={previews[s.key] || driver[`photo_${s.key}` as const]}
+                  preview={previews[s.key] || stored[s.key]}
                   onChange={f => pick(s.key, f)} />
               ))}
             </div>

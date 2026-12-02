@@ -3,12 +3,14 @@ import { ActionSheetIOS, Alert, KeyboardAvoidingView, Linking, Platform, Pressab
 import { Image } from 'expo-image'
 import * as ImagePicker from 'expo-image-picker'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import { useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import {
   applyAsDriver,
+  DRIVER_DOCUMENTS_BUCKET,
   DRIVER_PHOTO_COLUMN,
   queryKeys,
+  signDriverDocuments,
   submitDriverDocuments,
   VEHICLE_TYPES,
   type DeliveryDriver,
@@ -118,13 +120,13 @@ async function pickPhoto(fromCamera: boolean): Promise<string | null> {
   return result.canceled ? null : result.assets[0]?.uri ?? null
 }
 
-/** Uploads one photo to the driver-documents bucket (same path scheme as the web) and returns its URL. */
+/** Uploads one photo to the private driver-documents bucket (same path scheme as the web) and returns its path. */
 async function uploadDoc(driverId: string, key: DriverPhotoKey, uri: string): Promise<string> {
   const body = await (await fetch(uri)).arrayBuffer()
   const path = `${driverId}/${key}_${Date.now()}.jpg`
-  const { error } = await supabase.storage.from('driver-documents').upload(path, body, { contentType: 'image/jpeg', upsert: true })
+  const { error } = await supabase.storage.from(DRIVER_DOCUMENTS_BUCKET).upload(path, body, { contentType: 'image/jpeg', upsert: true })
   if (error) throw error
-  return supabase.storage.from('driver-documents').getPublicUrl(path).data.publicUrl
+  return path
 }
 
 /** Driver file (same fields as the web): vehicle, plate, licence number, licence photo, 4 vehicle photos. */
@@ -139,8 +141,17 @@ export function DriverDocuments({ driver }: { driver: DeliveryDriver }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  const existing = (key: DriverPhotoKey) => driver[DRIVER_PHOTO_COLUMN[key]]
-  const preview = (key: DriverPhotoKey) => picked[key] ?? existing(key) ?? null
+  // Photos already sent: private bucket, shown through short-lived signed URLs.
+  const keys = ['license', ...PHOTO_SLOTS] as DriverPhotoKey[]
+  const stored = keys.map(k => driver[DRIVER_PHOTO_COLUMN[k]])
+  const signed = useQuery({
+    queryKey: ['driverDocuments', driver.id, ...stored],
+    queryFn: () => signDriverDocuments(supabase, stored),
+    enabled: stored.some(Boolean),
+    staleTime: 30 * 60_000,
+  })
+  const preview = (key: DriverPhotoKey) => picked[key] ?? signed.data?.[keys.indexOf(key)] ?? null
+  const hasPhoto = (key: DriverPhotoKey) => !!picked[key] || !!driver[DRIVER_PHOTO_COLUMN[key]]
 
   const choose = (key: DriverPhotoKey) => {
     const run = async (camera: boolean) => {
@@ -169,7 +180,7 @@ export function DriverDocuments({ driver }: { driver: DeliveryDriver }) {
   const submit = async () => {
     setError(null)
     if (!brand.trim() || !plate.trim() || !license.trim()) { setError(t('mobile.driver.docs_missing_fields')); return }
-    if ((['license', ...PHOTO_SLOTS] as DriverPhotoKey[]).some(k => !preview(k))) { setError(t('mobile.driver.docs_missing_photos')); return }
+    if (keys.some(k => !hasPhoto(k))) { setError(t('mobile.driver.docs_missing_photos')); return }
     setBusy(true)
     try {
       const urls: Partial<Record<(typeof DRIVER_PHOTO_COLUMN)[DriverPhotoKey], string>> = {}

@@ -6,6 +6,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { SessionProvider, useSession } from '@/auth/SessionProvider'
 import { CartProvider } from '@/cart/CartProvider'
+import { usePushNotifications } from '@/features/notifications/push'
 // Importing it initialises i18n (synchronously) before any screen renders.
 import { useSavedLanguage } from '@/lib/i18n'
 import { LocationProvider } from '@/location/LocationProvider'
@@ -89,7 +90,14 @@ function RootStack() {
           <Stack.Screen name="paiement/retour" />
         </Stack>
       )}
+      {ready && <PushNotifications />}
       {launching && <LaunchScreen ready={ready} onDone={onLaunchDone} />}
     </View>
   )
+}
+
+/** Push registration and tap handling, once the navigator exists. */
+function PushNotifications() {
+  usePushNotifications()
+  return null
 }

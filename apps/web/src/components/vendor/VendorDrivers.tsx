@@ -96,8 +96,8 @@ export default function VendorDrivers({ restaurantId }: { restaurantId: string }
     const path = `${tempId}/${key}_${Date.now()}.${ext}`
     const { error: upErr } = await supabase.storage.from('driver-documents').upload(path, file, { upsert: true })
     if (upErr) throw upErr
-    const { data } = supabase.storage.from('driver-documents').getPublicUrl(path)
-    return data?.publicUrl || ''
+    // Private bucket: the row stores the path, shown through signed URLs.
+    return path
   }
 
   async function addDriver(e: React.FormEvent) {
