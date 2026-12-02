@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { AppState } from 'react-native'
+import { AppState, LogBox } from 'react-native'
 import { processLock } from '@supabase/supabase-js'
 import { createDiaTableSupabaseClient, createEdgeClient } from '@diatable/core'
 import { supabaseConfig } from './env'
@@ -7,6 +7,12 @@ import { secureSessionStorage } from './secureSessionStorage'
 
 // No URL polyfill: React Native 0.88's URL / URLSearchParams implement
 // everything supabase-js uses (searchParams.append/get/set, toString).
+
+// A session saved on the phone that the server no longer knows (expired,
+// revoked, signed out elsewhere): supabase-js removes it by itself and the
+// app is simply signed out, but it logs the error, which in development
+// opens the red error overlay. Nothing to fix there: hide that one message.
+LogBox.ignoreLogs(['Invalid Refresh Token'])
 
 export const supabase = createDiaTableSupabaseClient({
   ...supabaseConfig,
