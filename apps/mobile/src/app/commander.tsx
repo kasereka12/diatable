@@ -23,6 +23,7 @@ import { toMoroccanE164 } from '@/auth/phone'
 import { useSession } from '@/auth/SessionProvider'
 import { useCart } from '@/cart/CartProvider'
 import { CheckoutError, placeOrder, requestPaymentUrl, waitForPayment } from '@/features/checkout/checkoutApi'
+import { CARD_PAYMENT_ENABLED } from '@/features/checkout/paymentConfig'
 import { useDeliveryAddress } from '@/features/checkout/useDeliveryAddress'
 import { supabase } from '@/lib/supabase'
 import { layout, makeStyles, radii, space, useColors } from '@/theme'
@@ -146,7 +147,7 @@ export default function CheckoutScreen() {
         restaurantId: restaurantId as string,
         items: cart.model.cart.items,
         deliveryMode: cart.model.deliveryMode,
-        paymentMethod: payment,
+        paymentMethod: CARD_PAYMENT_ENABLED ? payment : 'cash_on_delivery',
         address: located.text,
         notes,
         phone: e164,
@@ -154,7 +155,7 @@ export default function CheckoutScreen() {
         zone: located.zone,
         coords: located.coords,
       })
-      if (payment === 'card') await pay(order)
+      if (CARD_PAYMENT_ENABLED && payment === 'card') await pay(order)
       else await finish()
     } catch (e) {
       if (e instanceof CheckoutError && e.messageKey === 'sign_in_needed') router.push('/connexion')
@@ -256,15 +257,22 @@ export default function CheckoutScreen() {
                 title={isPickup ? t('mobile.checkout.cash_pickup') : t('mobile.checkout.cash')}
                 onPress={() => setPayment('cash_on_delivery')}
               />
-              <View style={styles.divider} />
-              <PaymentOption
-                selected={payment === 'card'}
-                title={t('mobile.checkout.card')}
-                subtitle={t('mobile.checkout.card_hint')}
-                icon
-                onPress={() => setPayment('card')}
-              />
+              {CARD_PAYMENT_ENABLED && (
+                <>
+                  <View style={styles.divider} />
+                  <PaymentOption
+                    selected={payment === 'card'}
+                    title={t('mobile.checkout.card')}
+                    subtitle={t('mobile.checkout.card_hint')}
+                    icon
+                    onPress={() => setPayment('card')}
+                  />
+                </>
+              )}
             </ListSection>
+            {!CARD_PAYMENT_ENABLED && (
+              <Text variant="caption" color="inkMuted">{t('mobile.checkout.card_soon')}</Text>
+            )}
           </View>
 
           <View style={styles.summary}>
