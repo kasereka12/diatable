@@ -34,4 +34,6 @@ export const queryKeys = {
   conversation:   (convId: Id)           => ['messaging', 'conversation', convId] as const,
   messages:       (convId: Id)           => ['messaging', 'conversation', convId, 'messages'] as const,
   unreadMessages: (userId: Id)           => ['messaging', userId, 'unread'] as const,
+
+  notifications:  (userId: Id)           => ['notifications', userId] as const,
 }

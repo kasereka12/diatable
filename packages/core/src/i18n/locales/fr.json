@@ -1139,6 +1139,14 @@
       "star_a11y": "{{count}} étoile(s) sur 5",
       "load_more": "Voir plus d’avis",
       "rating_needed": "Choisissez une note."
+    },
+    "notifications": {
+      "title": "Notifications",
+      "empty_title": "Aucune notification",
+      "empty_body": "Le suivi de vos commandes et vos nouveaux messages apparaîtront ici.",
+      "mark_all": "Tout marquer comme lu",
+      "error": "Impossible de charger les notifications.",
+      "open_a11y": "Notifications, {{count}} non lue(s)"
     }
   }
 }

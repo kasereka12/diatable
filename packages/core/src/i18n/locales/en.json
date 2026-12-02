@@ -1139,6 +1139,14 @@
       "star_a11y": "{{count}} star(s) out of 5",
       "load_more": "More reviews",
       "rating_needed": "Pick a rating."
+    },
+    "notifications": {
+      "title": "Notifications",
+      "empty_title": "No notifications",
+      "empty_body": "Order updates and new messages will show up here.",
+      "mark_all": "Mark all as read",
+      "error": "Could not load notifications.",
+      "open_a11y": "Notifications, {{count}} unread"
     }
   }
 }

@@ -4,10 +4,11 @@ import { router } from 'expo-router'
 import { useTranslation } from 'react-i18next'
 import { DEFAULT_CITY } from '@diatable/core'
 import { useSession } from '@/auth/SessionProvider'
+import { useNotifications } from '@/features/notifications/useNotifications'
 import { useUserLocation } from '@/location/LocationProvider'
 import { makeStyles, fonts, layout, MAX_FONT_SCALE, radii, space, typeScale, useColors } from '@/theme'
 import { Icon } from '@/ui/Icon'
-import { CircleUserRound, MapPin, Search, X } from '@/ui/icons'
+import { Bell, CircleUserRound, MapPin, Search, X } from '@/ui/icons'
 import { Text } from '@/ui/Text'
 
 /**
@@ -22,6 +23,7 @@ export function HomeTop({ search, onSearchChange }: { search: string; onSearchCh
   const { profile, session } = useSession()
   const { place, area } = useUserLocation()
   const [focused, setFocused] = useState(false)
+  const notifications = useNotifications()
   const initial = profile?.full_name?.trim().charAt(0).toUpperCase()
 
   return (
@@ -34,6 +36,18 @@ export function HomeTop({ search, onSearchChange }: { search: string; onSearchCh
             <Text variant="name" numberOfLines={1} style={styles.placeText}>{place && area ? `${place}, ${DEFAULT_CITY}` : DEFAULT_CITY}</Text>
           </View>
         </View>
+        {session ? (
+          <Pressable
+            onPress={() => router.push('/notifications')}
+            accessibilityRole="button"
+            accessibilityLabel={t('mobile.notifications.open_a11y', { count: notifications.unread })}
+            hitSlop={8}
+            style={[styles.avatar, styles.bell]}
+          >
+            <Icon icon={Bell} size="md" color="ink" />
+            {notifications.unread > 0 && <View style={styles.dot} />}
+          </Pressable>
+        ) : null}
         <Pressable
           onPress={() => router.push('/profil')}
           accessibilityRole="button"
@@ -83,6 +97,8 @@ const useStyles = makeStyles(colors => ({
   placeLine: { flexDirection: 'row', alignItems: 'center', gap: space[1] },
   avatar: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
   avatarFilled: { backgroundColor: colors.ink },
+  bell: { marginEnd: space[2] },
+  dot: { position: 'absolute', top: 8, right: 9, width: 9, height: 9, borderRadius: 5, backgroundColor: colors.accent, borderWidth: 1.5, borderColor: colors.surface },
   search: {
     flexDirection: 'row',
     alignItems: 'center',
