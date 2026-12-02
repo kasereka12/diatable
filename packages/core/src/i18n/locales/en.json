@@ -1068,7 +1068,10 @@
       "minutes": "{{min}}–{{max}} min",
       "like": "Add to favourites",
       "unlike": "Remove from favourites",
-      "like_sign_in": "Sign in to save your favourite tables."
+      "like_sign_in": "Sign in to save your favourite tables.",
+      "photo_open": "Enlarge the photo of {{name}}",
+      "photo_close": "Close the photo",
+      "photo_add": "Add · {{price}} MAD"
     },
     "cart": {
       "view": "View cart",

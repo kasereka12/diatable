@@ -1,4 +1,4 @@
-import { memo } from 'react'
+import { memo, useState } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import type { MenuItem } from '@diatable/core'
@@ -6,6 +6,7 @@ import { makeStyles, radii, shadowSoft, space } from '@/theme'
 import { Icon } from '@/ui/Icon'
 import { Plus } from '@/ui/icons'
 import { Text } from '@/ui/Text'
+import { DishPhotoViewer } from './DishPhotoViewer'
 import { RestaurantPhoto } from './RestaurantPhoto'
 
 export interface MenuItemRowProps {
@@ -18,10 +19,12 @@ export interface MenuItemRowProps {
 /**
  * One dish: name, two lines of description, price; photo on the right with a
  * round "+" on its corner. Once in the cart, the "+" shows the quantity.
+ * Tapping the photo shows it full screen (DishPhotoViewer).
  */
 export const MenuItemRow = memo(function MenuItemRow({ item, quantity, disabled, onAdd }: MenuItemRowProps) {
   const styles = useStyles()
   const { t } = useTranslation()
+  const [viewerOpen, setViewerOpen] = useState(false)
   const addLabel = t('mobile.restaurant.add_a11y', { name: item.name, price: item.price })
 
   const addButton = (
@@ -58,8 +61,23 @@ export const MenuItemRow = memo(function MenuItemRow({ item, quantity, disabled,
       </View>
       {item.image_url ? (
         <View>
-          <RestaurantPhoto uri={item.image_url} name={item.name} style={styles.thumb} initialSize={24} />
+          <Pressable
+            onPress={() => setViewerOpen(true)}
+            accessibilityRole="imagebutton"
+            accessibilityLabel={t('mobile.restaurant.photo_open', { name: item.name })}
+            style={({ pressed }) => pressed && styles.thumbPressed}
+          >
+            <RestaurantPhoto uri={item.image_url} name={item.name} style={styles.thumb} initialSize={24} />
+          </Pressable>
           <View style={styles.addOnThumb}>{addButton}</View>
+          <DishPhotoViewer
+            item={item}
+            visible={viewerOpen}
+            quantity={quantity}
+            disabled={disabled}
+            onClose={() => setViewerOpen(false)}
+            onAdd={onAdd}
+          />
         </View>
       ) : (
         <View style={styles.addAlone}>{addButton}</View>
@@ -74,6 +92,7 @@ const useStyles = makeStyles(colors => ({
   desc: { marginTop: 2 },
   price: { marginTop: space[2] },
   thumb: { width: 92, height: 92, borderRadius: radii.md },
+  thumbPressed: { opacity: 0.85 },
   addOnThumb: { position: 'absolute', right: -6, bottom: -6 },
   addAlone: { justifyContent: 'flex-end' },
   add: {
