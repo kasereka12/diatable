@@ -1215,7 +1215,8 @@
       "fee_from": "à partir de {{fee}} MAD",
       "searching": "Recherche de l’adresse…",
       "surge": "Tarif {{label}} (+{{percent}} %)",
-      "eta_pickup": "Prête dans {{min}}–{{max}} min environ"
+      "eta_pickup": "Prête dans {{min}}–{{max}} min environ",
+      "card_soon": "Paiement par carte bientôt disponible."
     },
     "messages": {
       "title": "Messages",
