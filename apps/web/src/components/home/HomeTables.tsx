@@ -9,7 +9,6 @@ import FeaturedTables, { type FeaturedTable } from './FeaturedTables'
 import { useListings } from './useListings'
 import { plainCuisineLabel } from '../../lib/cuisineLabel'
 
-const SHOWCASE_MAX = 6
 const SORTS: ListingSort[] = ['recommended', 'rating', 'fastest', 'newest']
 const PREPS = [20, 40, 0] as const
 type TypeFilter = 'all' | 'restaurant' | 'homecook'
@@ -31,8 +30,8 @@ function useFeatured() {
 }
 
 /**
- * Under the hero, laid out for a desktop: "À la une" (the tables the admin
- * put forward, one at a time, completed by the best rated), then "Toutes les
+ * Under the hero, laid out for a desktop: "À la une" (only the tables the
+ * admin put forward, one at a time; hidden when there are none), then "Toutes les
  * tables" with a filter sidebar on the left (search, cuisines, type,
  * promotions, 4.5+, preparation time) and a grid of fiches on the right.
  * Below lg the sidebar folds behind a "Filtres" button. `pick` comes from the
@@ -70,7 +69,6 @@ export default function HomeTables({ pick }: { pick: { cuisine: string | null; a
 
   const filtered = !!search || type !== 'all' || cuisines.length > 0 || promo || topRated || maxPrep > 0
   const base = useListings({})
-  const best = useListings({ sort: 'rating' })
   const list = useListings({
     search: search || undefined,
     type: type === 'all' ? undefined : type,
@@ -99,17 +97,6 @@ export default function HomeTables({ pick }: { pick: { cuisine: string | null; a
     for (const c of cuisines) if (!map.has(c)) map.set(c, { value: c, label: c, n: 0 })
     return [...map.values()].sort((a, b) => b.n - a.n || a.label.localeCompare(b.label))
   }, [baseItems, cuisines])
-
-  // "À la une": the tables the admin put forward first, then the best rated
-  // others (those with a photo first), so there is always something to turn.
-  const showcase = useMemo<FeaturedTable[]>(() => {
-    const picked = featured.data ?? []
-    const ids = new Set(picked.map(r => r.id))
-    const others = (best.data?.pages[0]?.data ?? [])
-      .filter(r => !ids.has(r.id))
-      .sort((a, b) => Number(!!b.image_url) - Number(!!a.image_url))
-    return [...picked, ...others].slice(0, Math.max(SHOWCASE_MAX, picked.length))
-  }, [featured.data, best.data])
 
   const clear = () => {
     setSearchInput(''); setSearch(''); setType('all'); setCuisines([]); setPromo(false); setTopRated(false); setMaxPrep(0)
@@ -177,7 +164,7 @@ export default function HomeTables({ pick }: { pick: { cuisine: string | null; a
   return (
     <div className="bg-white">
       <div ref={topRef} className="mx-auto max-w-7xl scroll-mt-24 px-4 pb-16 pt-6 sm:px-6 md:px-12">
-        {!filtered && featured.isFetched && best.isFetched && showcase.length > 0 && <FeaturedTables tables={showcase} />}
+        {!filtered && !!featured.data?.length && <FeaturedTables tables={featured.data} />}
 
         <section ref={allRef} aria-labelledby="all-title" className="mt-12 scroll-mt-24">
           <div className="flex flex-wrap items-baseline justify-between gap-3">

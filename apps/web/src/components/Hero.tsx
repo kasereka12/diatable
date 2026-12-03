@@ -10,6 +10,15 @@ const MAX_CUISINES = 6
 
 type HeroCuisine = { value: string; label: string; image: string }
 
+/** Part of the day for the headline: "Ce matin", "Ce midi", "Cet après-midi", "Ce soir", "Cette nuit". */
+function dayPeriod(hour: number): 'morning' | 'noon' | 'afternoon' | 'evening' | 'night' {
+  if (hour >= 5 && hour < 11) return 'morning'
+  if (hour >= 11 && hour < 15) return 'noon'
+  if (hour >= 15 && hour < 18) return 'afternoon'
+  if (hour >= 18 && hour < 23) return 'evening'
+  return 'night'
+}
+
 const reducedMotion = () =>
   typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
@@ -24,6 +33,13 @@ export default function Hero({ onPickCuisine, onFind }: { onPickCuisine: (cuisin
   const listings = useListings({})
   const [idx, setIdx] = useState(0)
   const [out, setOut] = useState(false)
+  const [period, setPeriod] = useState(() => dayPeriod(new Date().getHours()))
+
+  // The page may stay open across a change of period (lunch to afternoon…).
+  useEffect(() => {
+    const id = setInterval(() => setPeriod(dayPeriod(new Date().getHours())), 60_000)
+    return () => clearInterval(id)
+  }, [])
 
   // The most common cuisines first, each shown with the photo of its best
   // rated table (the house plate when none of its tables has a photo).
@@ -70,7 +86,7 @@ export default function Hero({ onPickCuisine, onFind }: { onPickCuisine: (cuisin
         <div className="relative z-10 text-white">
           {current ? (
             <h1 className="font-serif font-black leading-[1.04] tracking-tight" style={titleStyle}>
-              {t('hero.tonight')}{' '}
+              {t(`hero.period_${period}`)}{' '}
               <button
                 type="button"
                 onClick={() => onPickCuisine(current.value)}
