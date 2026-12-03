@@ -5,6 +5,7 @@ import {
   fetchRestaurantListings,
   queryKeys,
   RESTAURANT_LISTINGS_PAGE_SIZE,
+  type ListingSort,
   type RestaurantListingsFilters,
   type RestaurantWithPlan,
 } from '@diatable/core'
@@ -18,7 +19,14 @@ export interface FeedFilters {
   type: TypeFilter
   cuisine: string | null
   search: string
+  sort: ListingSort
+  promo: boolean
+  /** Rated 4.5 or more. */
+  topRated: boolean
 }
+
+/** "Top rated" chip: tables rated at least this. */
+export const TOP_RATED_MIN = 4.5
 
 export interface CuisineOption {
   value: string
@@ -53,12 +61,15 @@ export function useRestaurantFeed(filters: FeedFilters) {
   // Casablanca only for now (DEFAULT_CITY, core serviceArea).
   const baseFilters: RestaurantListingsFilters = { city: DEFAULT_CITY }
   const search = filters.search.trim()
-  const isFiltered = !!type || !!filters.cuisine || search.length > 0
+  const isFiltered = !!type || !!filters.cuisine || search.length > 0 || filters.promo || filters.topRated || filters.sort !== 'recommended'
   const listFilters: RestaurantListingsFilters = {
     city: DEFAULT_CITY,
     type,
     cuisine: filters.cuisine ?? undefined,
     search: search || undefined,
+    promo: filters.promo || undefined,
+    minRating: filters.topRated ? TOP_RATED_MIN : undefined,
+    sort: filters.sort === 'recommended' ? undefined : filters.sort,
   }
 
   const base = useListings(baseFilters, true)

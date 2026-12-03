@@ -601,6 +601,8 @@ export type VendeurStats        = Database['public']['Views']['vendeurs_stats'][
 /** Restaurant enriched with computed rating, review count, and subscription plan */
 export interface RestaurantWithPlan extends Restaurant {
   plan: 'free' | 'pro' | 'premium'
+  /** A dish is on promotion (restaurant_listings, migration 20261210). */
+  has_promo?: boolean
 }
 
 /**

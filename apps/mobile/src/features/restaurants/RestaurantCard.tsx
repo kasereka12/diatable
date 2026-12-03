@@ -46,7 +46,7 @@ export const RestaurantCard = memo(function RestaurantCard({ restaurant: r }: Re
       onPressIn={press.onPressIn}
       onPressOut={press.onPressOut}
       accessibilityRole="button"
-      accessibilityLabel={[r.name, originLabel(r), rating, minutes, homecook ? t('mobile.home.badge_homecook') : null, closed ? t('mobile.home.closed') : null].filter(Boolean).join(', ')}
+      accessibilityLabel={[r.name, originLabel(r), rating, minutes, r.has_promo ? t('mobile.home.badge_promo') : null, homecook ? t('mobile.home.badge_homecook') : null, closed ? t('mobile.home.closed') : null].filter(Boolean).join(', ')}
       accessibilityHint={t('mobile.home.open_a11y', { name: r.name })}
     >
       <Animated.View style={press.style}>
@@ -59,9 +59,18 @@ export const RestaurantCard = memo(function RestaurantCard({ restaurant: r }: Re
             closedLabel={t('mobile.home.closed')}
             initialSize={56}
           />
-          {homecook && (
-            <View style={[styles.pill, styles.pillTopLeft]}>
-              <Text variant="label">{t('mobile.home.badge_homecook')}</Text>
+          {(homecook || r.has_promo) && (
+            <View style={styles.pillsTopLeft}>
+              {r.has_promo && (
+                <View style={[styles.pill, styles.pillPromo]}>
+                  <Text variant="label" color="onAccent">{t('mobile.home.badge_promo')}</Text>
+                </View>
+              )}
+              {homecook && (
+                <View style={styles.pill}>
+                  <Text variant="label">{t('mobile.home.badge_homecook')}</Text>
+                </View>
+              )}
             </View>
           )}
           {minutes && (
@@ -85,15 +94,15 @@ export const RestaurantCard = memo(function RestaurantCard({ restaurant: r }: Re
 const useStyles = makeStyles(colors => ({
   listPhoto: { width: '100%', aspectRatio: 16 / 9, borderRadius: radii.lg },
   pill: {
-    position: 'absolute',
     backgroundColor: colors.elevated,
     borderRadius: radii.pill,
     paddingHorizontal: 10,
     paddingVertical: 4,
     ...shadowSoft,
   },
-  pillTopLeft: { top: 10, left: 10 },
-  pillBottomRight: { bottom: 10, right: 10 },
+  pillsTopLeft: { position: 'absolute', top: 10, left: 10, flexDirection: 'row', gap: 6 },
+  pillPromo: { backgroundColor: colors.accent },
+  pillBottomRight: { position: 'absolute', bottom: 10, right: 10 },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: space[2], marginTop: space[2] + 2 },
   flex: { flex: 1 },
   chip: {

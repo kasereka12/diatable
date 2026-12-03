@@ -24,7 +24,13 @@ export interface RestaurantListingsFilters {
   minRating?: number
   search?: string
   type?: 'restaurant' | 'homecook' | 'popup'
+  /** Only tables with a dish on promotion. */
+  promo?: boolean
+  /** recommended (default): plan, then reviews. */
+  sort?: ListingSort
 }
+
+export type ListingSort = 'recommended' | 'rating' | 'fastest' | 'newest'
 
 // Server-side filtered + paginated restaurant listing, backed by the
 // restaurant_listings view (restaurants pre-joined with current plan +
@@ -47,14 +53,29 @@ export async function fetchRestaurantListings(
   if (filters.cuisine && filters.cuisine !== 'all') query = query.eq('cuisine', filters.cuisine)
   if (filters.city) query = query.eq('location', filters.city)
   if (filters.minRating) query = query.gte('rating', filters.minRating)
+  if (filters.promo) query = query.eq('has_promo', true)
   if (filters.search) {
     const term = `%${filters.search.replace(/[%_]/g, '')}%`
     query = query.or(`name.ilike.${term},cuisine_label.ilike.${term}`)
   }
 
+  // Every sort ends on id so pages never overlap.
+  switch (filters.sort) {
+    case 'rating':
+      query = query.order('rating', { ascending: false, nullsFirst: false }).order('reviews', { ascending: false })
+      break
+    case 'fastest':
+      query = query.order('prep_time_max', { ascending: true, nullsFirst: false }).order('prep_time_min', { ascending: true, nullsFirst: false })
+      break
+    case 'newest':
+      query = query.order('created_at', { ascending: false })
+      break
+    default:
+      query = query.order('plan_rank', { ascending: false }).order('reviews', { ascending: false })
+  }
+
   const { data, error, count } = await query
-    .order('plan_rank', { ascending: false })
-    .order('reviews', { ascending: false })
+    .order('id')
     .range(from, to)
 
   if (error) throw error

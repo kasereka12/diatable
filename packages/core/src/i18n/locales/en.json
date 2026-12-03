@@ -1101,7 +1101,21 @@
       "load_more_error": "Couldn’t load more.",
       "homecook_filter": "Home-made",
       "all_filter": "All",
-      "open_a11y": "Open {{name}}"
+      "open_a11y": "Open {{name}}",
+      "sort": "Sort",
+      "sort_title": "Sort by",
+      "sort_a11y": "Sort, currently {{current}}",
+      "sort_recommended": "Recommended",
+      "sort_recommended_hint": "Our selection",
+      "sort_rating": "Top rated",
+      "sort_rating_hint": "Best ratings first",
+      "sort_fastest": "Fastest",
+      "sort_fastest_hint": "Shortest preparation time",
+      "sort_newest": "New",
+      "sort_newest_hint": "The latest tables",
+      "promo_filter": "Promotions",
+      "top_rated_filter": "4.5+",
+      "badge_promo": "Promo"
     },
     "restaurant": {
       "back": "Back",
