@@ -1414,6 +1414,19 @@
     "join_vendor_cta": "Become a vendor",
     "join_driver_title": "Deliver with DiaTable",
     "join_driver_body": "Choose your hours, accept runs near you and get paid every week.",
-    "join_driver_cta": "Become a driver"
+    "join_driver_cta": "Become a driver",
+    "search_placeholder": "A table, a dish, a cuisine",
+    "week_title": "Table of the week",
+    "week_rating": "Rated {{rating}} by {{count}} customers",
+    "see_menu": "See the menu",
+    "all_title": "All tables",
+    "count_one": "{{count}} table",
+    "count_other": "{{count}} tables",
+    "load_more": "Show more tables",
+    "empty_title": "No table matches.",
+    "empty_body": "Try another cuisine or remove a filter.",
+    "clear_filters": "Clear filters",
+    "error": "Could not load the tables.",
+    "retry": "Try again"
   }
 }

@@ -1414,6 +1414,19 @@
     "join_vendor_cta": "Devenir vendeur",
     "join_driver_title": "Livrez avec DiaTable",
     "join_driver_body": "Choisissez vos horaires, acceptez les courses près de chez vous et soyez payé chaque semaine.",
-    "join_driver_cta": "Devenir livreur"
+    "join_driver_cta": "Devenir livreur",
+    "search_placeholder": "Une table, un plat, une cuisine",
+    "week_title": "Table de la semaine",
+    "week_rating": "Noté {{rating}} par {{count}} clients",
+    "see_menu": "Voir la carte",
+    "all_title": "Toutes les tables",
+    "count_one": "{{count}} table",
+    "count_other": "{{count}} tables",
+    "load_more": "Voir plus de tables",
+    "empty_title": "Aucune table ne correspond.",
+    "empty_body": "Essayez une autre cuisine ou retirez un filtre.",
+    "clear_filters": "Effacer les filtres",
+    "error": "Impossible de charger les tables.",
+    "retry": "Réessayer"
   }
 }
