@@ -1,37 +1,41 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useInfiniteQuery } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { ArrowUpDown, Check, ChevronDown, Home as HomeIcon, LayoutGrid, Search, Star, Tag, X } from 'lucide-react'
-import {
-  fetchRestaurantListings,
-  queryKeys,
-  RESTAURANT_LISTINGS_PAGE_SIZE,
-  type ListingSort,
-  type RestaurantListingsFilters,
-  type RestaurantWithPlan,
-} from '@diatable/core'
+import type { ListingSort } from '@diatable/core'
 import { supabase } from '../../lib/supabase'
 import TableCard from './TableCard'
 import WeekTable from './WeekTable'
+import FeaturedTables, { type FeaturedTable } from './FeaturedTables'
+import { useListings } from './useListings'
 
-type Page = { data: RestaurantWithPlan[]; count: number }
 const SORTS: ListingSort[] = ['recommended', 'rating', 'fastest', 'newest']
 
-function useListings(filters: RestaurantListingsFilters) {
-  return useInfiniteQuery({
-    queryKey: queryKeys.restaurantListingsInfinite(filters),
-    queryFn: ({ pageParam }) => fetchRestaurantListings(supabase, filters, pageParam),
-    initialPageParam: 0,
-    getNextPageParam: (last: Page, all: Page[]) => (all.length * RESTAURANT_LISTINGS_PAGE_SIZE < last.count ? all.length : undefined),
+function useFeatured() {
+  return useQuery({
+    queryKey: ['home-featured-tables'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('restaurants')
+        .select('id, name, image_url, gradient, cuisine_label, location, description, rating, reviews')
+        .eq('is_home_featured', true)
+        .eq('is_active', true)
+        .order('name')
+      if (error) throw error
+      return (data ?? []) as FeaturedTable[]
+    },
   })
 }
 
 /**
- * Under the hero, as on the mobile app: the search field, the table of the
- * week, then every table with cuisine bubbles and filters (sort, promotions,
- * 4.5+). While searching or filtering, the table of the week steps aside.
+ * Under the hero, as on the mobile app: the search field, the tables the
+ * admin put forward ("À la une", one at a time; the best rated table when
+ * there are none), then every table with cuisine bubbles and filters (sort,
+ * promotions, 4.5+). While searching or filtering, the featured block steps
+ * aside. `pick` comes from the hero: a cuisine to filter on (or none), and
+ * the page scrolls to the tables.
  */
-export default function HomeTables() {
+export default function HomeTables({ pick }: { pick: { cuisine: string | null; at: number } | null }) {
   const { t } = useTranslation()
   const [searchInput, setSearchInput] = useState('')
   const [search, setSearch] = useState('')
@@ -42,6 +46,19 @@ export default function HomeTables() {
   const [topRated, setTopRated] = useState(false)
   const [sortOpen, setSortOpen] = useState(false)
   const sortRef = useRef<HTMLDivElement>(null)
+  const topRef = useRef<HTMLDivElement>(null)
+  const allRef = useRef<HTMLElement>(null)
+  const featured = useFeatured()
+
+  useEffect(() => {
+    if (!pick) return
+    if (pick.cuisine) {
+      setType('all'); setCuisine(pick.cuisine)
+      allRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    } else {
+      topRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }
+  }, [pick])
 
   useEffect(() => {
     const id = setTimeout(() => setSearch(searchInput.trim()), 300)
@@ -113,7 +130,7 @@ export default function HomeTables() {
 
   return (
     <div className="home-net bg-white">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 md:px-12 pt-8 pb-16">
+      <div ref={topRef} className="mx-auto max-w-7xl scroll-mt-24 px-4 sm:px-6 md:px-12 pt-8 pb-16">
         <label className="flex max-w-2xl items-center gap-2.5 rounded-[14px] border-[1.5px] border-transparent bg-[#f4f4f5] px-4 py-3.5 focus-within:border-[#121212] focus-within:bg-white">
           <Search size={18} className="flex-none text-[#71717a]" />
           <input value={searchInput} onChange={e => setSearchInput(e.target.value)} placeholder={t('home_page.search_placeholder')}
@@ -123,9 +140,11 @@ export default function HomeTables() {
           )}
         </label>
 
-        {!filtered && week && <WeekTable restaurant={week} />}
+        {!filtered && (featured.data?.length
+          ? <FeaturedTables tables={featured.data} />
+          : featured.isSuccess && week && <WeekTable restaurant={week} />)}
 
-        <section aria-labelledby="all-title" className="mt-12">
+        <section ref={allRef} aria-labelledby="all-title" className="mt-12 scroll-mt-24">
           <div className="flex items-baseline justify-between gap-3">
             <h2 id="all-title" className="text-2xl font-extrabold tracking-[-0.02em] text-[#121212]">{t('home_page.all_title')}</h2>
             {list.data && <span className="text-sm font-semibold text-[#5b5b60]">{t('home_page.count', { count })}</span>}

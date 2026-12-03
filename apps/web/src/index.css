@@ -205,3 +205,10 @@
 /* Home tables (HomeTables): the mobile app's look, Manrope and one orange. */
 .home-net { font-family: Manrope, 'DM Sans', system-ui, sans-serif; }
 .net-pill { font-size: 12px; font-weight: 800; line-height: 1; border-radius: 999px; padding: 6px 10px; }
+
+/* "À la une" (FeaturedTables): each table slides in; the bar fills then moves on. */
+@keyframes featIn { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
+@keyframes featProgress { from { width: 0; } to { width: 100%; } }
+.feat-in { animation: featIn 0.5s ease both; }
+.feat-progress { width: 0; animation-name: featProgress; animation-timing-function: linear; animation-fill-mode: forwards; }
+@media (prefers-reduced-motion: reduce) { .feat-in { animation: none; } }
