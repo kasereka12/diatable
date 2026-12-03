@@ -271,7 +271,10 @@
     "no_reviews": "Aucun avis",
     "view_profile": "Voir le profil",
     "verified": "Vérifié",
-    "close": "Fermer"
+    "close": "Fermer",
+    "tonight": "Ce soir, cuisine",
+    "tonight_sub": "Restaurants et cuisiniers à domicile de la diaspora, vérifiés par DiaTable et livrés chez vous.",
+    "see_cuisine": "Voir les tables de cuisine {{cuisine}}"
   },
   "common": {
     "page_of": "Page {{page}} sur {{total}}",
@@ -1427,6 +1430,11 @@
     "empty_body": "Essayez une autre cuisine ou retirez un filtre.",
     "clear_filters": "Effacer les filtres",
     "error": "Impossible de charger les tables.",
-    "retry": "Réessayer"
+    "retry": "Réessayer",
+    "featured_title": "À la une",
+    "featured_tag": "Mis en avant",
+    "featured_prev": "Table précédente",
+    "featured_next": "Table suivante",
+    "featured_count": "{{index}} / {{total}}"
   }
 }

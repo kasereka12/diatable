@@ -271,7 +271,10 @@
     "no_reviews": "No reviews",
     "view_profile": "View profile",
     "verified": "Verified",
-    "close": "Close"
+    "close": "Close",
+    "tonight": "Tonight's pick:",
+    "tonight_sub": "Diaspora restaurants and home cooks, checked by DiaTable and delivered to your door.",
+    "see_cuisine": "See {{cuisine}} tables"
   },
   "common": {
     "page_of": "Page {{page}} of {{total}}",
@@ -1427,6 +1430,11 @@
     "empty_body": "Try another cuisine or remove a filter.",
     "clear_filters": "Clear filters",
     "error": "Could not load the tables.",
-    "retry": "Try again"
+    "retry": "Try again",
+    "featured_title": "Featured",
+    "featured_tag": "Featured",
+    "featured_prev": "Previous table",
+    "featured_next": "Next table",
+    "featured_count": "{{index}} / {{total}}"
   }
 }
