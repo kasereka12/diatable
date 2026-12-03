@@ -2,6 +2,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { router } from 'expo-router'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
+import { cartLineId, optionsLabel } from '@diatable/core'
 import { useSession } from '@/auth/SessionProvider'
 import { useCart } from '@/cart/CartProvider'
 import { makeStyles, layout, radii, space } from '@/theme'
@@ -46,14 +47,15 @@ export default function CartScreen() {
         <>
           <ScrollView contentContainerStyle={styles.body}>
             {items.map(item => (
-              <View key={item.menuItemId} style={styles.line}>
+              <View key={cartLineId(item)} style={styles.line}>
                 <View style={styles.flex}>
                   <Text variant="bodyStrong">{item.name}</Text>
+                  {item.options?.length ? <Text variant="meta" color="inkSecondary">{optionsLabel(item.options)}</Text> : null}
                   <Text variant="meta" color="inkMuted" tabular>{item.price} MAD</Text>
                 </View>
                 <View style={styles.stepper}>
                   <Pressable
-                    onPress={() => setQuantity(item.menuItemId, item.quantity - 1)}
+                    onPress={() => setQuantity(cartLineId(item), item.quantity - 1)}
                     accessibilityRole="button"
                     accessibilityLabel={t('mobile.cart.decrease', { name: item.name })}
                     hitSlop={6}
@@ -63,7 +65,7 @@ export default function CartScreen() {
                   </Pressable>
                   <Text variant="bodyStrong" tabular style={styles.qty}>{item.quantity}</Text>
                   <Pressable
-                    onPress={() => setQuantity(item.menuItemId, item.quantity + 1)}
+                    onPress={() => setQuantity(cartLineId(item), item.quantity + 1)}
                     accessibilityRole="button"
                     accessibilityLabel={t('mobile.cart.increase', { name: item.name })}
                     hitSlop={6}

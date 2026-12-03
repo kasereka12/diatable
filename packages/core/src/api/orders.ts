@@ -1,5 +1,5 @@
 import type { DiaTableClient } from './client'
-import type { Order } from '../types/supabase'
+import type { Order, OrderItemOption } from '../types/supabase'
 
 export type OrderStatus = Order['status']
 
@@ -31,7 +31,7 @@ export async function fetchMyOrders(client: DiaTableClient, userId: string): Pro
 /** One order with everything its detail screen shows. */
 export interface OrderDetail extends Order {
   restaurants: { id: string; name: string; image_url: string | null; owner_id: string | null } | null
-  order_items: { id: string; name: string; quantity: number; price: number }[]
+  order_items: { id: string; menu_item_id: string | null; name: string; quantity: number; price: number; options: OrderItemOption[] | null; notes: string | null }[]
 }
 
 /** Customer can cancel only before the table starts preparing (RLS policy "Client peut annuler sa commande"). */
@@ -40,7 +40,7 @@ export const CANCELLABLE_ORDER_STATUSES: readonly OrderStatus[] = ['pending', 'c
 export async function fetchOrder(client: DiaTableClient, orderId: string): Promise<OrderDetail | null> {
   const { data, error } = await client
     .from('orders')
-    .select('*, restaurants(id, name, image_url, owner_id), order_items(id, name, quantity, price)')
+    .select('*, restaurants(id, name, image_url, owner_id), order_items(id, menu_item_id, name, quantity, price, options, notes)')
     .eq('id', orderId)
     .maybeSingle()
   if (error) throw error

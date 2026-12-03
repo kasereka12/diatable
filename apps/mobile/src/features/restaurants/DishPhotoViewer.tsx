@@ -2,7 +2,7 @@ import { Modal, Pressable, StyleSheet, View, useWindowDimensions } from 'react-n
 import { Image } from 'expo-image'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
-import { prepWindow, type MenuItem } from '@diatable/core'
+import { dishPrice, prepWindow, type MenuItem } from '@diatable/core'
 import { motion, space } from '@/theme'
 import { Button } from '@/ui/Button'
 import { Icon } from '@/ui/Icon'
@@ -72,7 +72,7 @@ export function DishPhotoViewer({ item, visible, quantity, disabled, onClose, on
             ) : null}
             <View style={styles.button}>
               <Button
-                label={t('mobile.restaurant.photo_add', { price: item.price })}
+                label={t('mobile.restaurant.photo_add', { price: dishPrice(item) })}
                 icon={Plus}
                 disabled={disabled}
                 onPress={() => onAdd(item)}

@@ -132,7 +132,7 @@ export async function fetchVendeurDetail(client: DiaTableClient, id: string): Pr
     .from('restaurants')
     .select(`
       *,
-      menu_items(id, name, description, price, category, prep_time_min, prep_time_max, image_url, is_available)
+      menu_items(id, name, description, price, promo_price, category, is_popular, prep_time_min, prep_time_max, image_url, is_available, menu_option_groups(id, menu_item_id, name, min_select, max_select, position, menu_options(id, group_id, name, price_delta, is_available, position)))
     `)
     .eq('id', id)
     .single()

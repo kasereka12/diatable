@@ -17,7 +17,8 @@ import VendorOrders from '../components/vendor/VendorOrders'
 import VendorDrivers from '../components/vendor/VendorDrivers'
 import MessagingPanel from '../components/MessagingPanel'
 import AddressAutocomplete from '../components/AddressAutocomplete'
-import { getEffectivelyOpen, getClosedReason, parseSchedule, prepWindow } from '@diatable/core'
+import { fetchOptionGroups, getEffectivelyOpen, getClosedReason, parseSchedule, prepWindow, promoPercent, saveOptionGroups, sortOptionGroups } from '@diatable/core'
+import DishOptionsEditor, { toOptionGroups, type OptionGroupDraft } from '../components/vendor/DishOptionsEditor'
 import { openPaymentWindow } from '../lib/paymentWindow'
 import PaginationControls from '../components/ui/PaginationControls'
 
@@ -189,8 +190,9 @@ export default function VendorDashboard() {
   const [menuCategory, setMenuCategory] = useState("Plats Principaux")
   const [showAddForm, setShowAddForm] = useState(false)
   const [editingDish, setEditingDish] = useState<any | null>(null)
-  const [newDish, setNewDish] = useState({ nom: '', prix: '', description: '', categorie: 'Plats Principaux', populaire: false, prepMin: '', prepMax: '' })
+  const [newDish, setNewDish] = useState({ nom: '', prix: '', description: '', categorie: 'Plats Principaux', populaire: false, prepMin: '', prepMax: '', promoPrice: '' })
   const [dishError, setDishError] = useState('')
+  const [optionDrafts, setOptionDrafts] = useState<OptionGroupDraft[]>([])
   const [vendorNotifs, setVendorNotifs] = useState<any[]>([])
   const [notifsLoading, setNotifsLoading] = useState(true)
   const [notifsLoadingMore, setNotifsLoadingMore] = useState(false)
@@ -639,22 +641,33 @@ export default function VendorDashboard() {
     const prepMax = Number(newDish.prepMax)
     if (!newDish.prepMin.trim() || !newDish.prepMax.trim()) { setDishError(t('vd.prep_required')); return }
     if (!Number.isInteger(prepMin) || !Number.isInteger(prepMax) || prepMin < 1 || prepMax > 300 || prepMax < prepMin) { setDishError(t('vd.prep_invalid')); return }
+    const price = parseFloat(newDish.prix) || 0
+    const promoPrice = newDish.promoPrice.trim() ? Number(newDish.promoPrice) : null
+    if (promoPrice != null && !(promoPrice >= 0 && promoPrice < price)) { setDishError(t('vd.promo_price_invalid')); return }
+    const parsedOptions = toOptionGroups(optionDrafts)
+    if ('error' in parsedOptions) { setDishError(t(parsedOptions.error)); return }
     setDishError('')
-    const prep = { prep_time_min: prepMin, prep_time_max: prepMax }
+    const prep = { prep_time_min: prepMin, prep_time_max: prepMax, promo_price: promoPrice }
+    const saveOptions = async (dishId: string) => {
+      try { await saveOptionGroups(supabase, dishId, parsedOptions.groups) } catch { setSaveMsg(t('vd.options_save_error')); setTimeout(() => setSaveMsg(''), 4000) }
+    }
     if (editingDish) {
       let imageUrl = null
       if (dishImageFile) imageUrl = await uploadDishImage(editingDish)
       await (supabase.from('menu_items') as any).update({ name: newDish.nom, price: parseFloat(newDish.prix) || 0, description: newDish.description, category: cat, is_popular: newDish.populaire, ...prep, ...(imageUrl ? { image_url: imageUrl } : {}) }).eq('id', editingDish)
-      setMenuItems(prev => prev.map(d => d.id === editingDish ? { ...d, name: newDish.nom, price: newDish.prix, description: newDish.description, category: cat, is_popular: newDish.populaire, ...prep, ...(dishImageFile && dishImagePreview ? { image_url: dishImagePreview } : {}) } : d))
+      await saveOptions(editingDish)
+      setMenuItems(prev => prev.map(d => d.id === editingDish ? { ...d, name: newDish.nom, price: newDish.prix, description: newDish.description, category: cat, is_popular: newDish.populaire, ...prep, option_groups_count: parsedOptions.groups.length, ...(dishImageFile && dishImagePreview ? { image_url: dishImagePreview } : {}) } : d))
       setEditingDish(null)
     } else {
       const { data } = await (supabase.from('menu_items') as any).insert({ restaurant_id: restaurant.id, name: newDish.nom, price: parseFloat(newDish.prix) || 0, description: newDish.description, category: cat, is_popular: newDish.populaire, is_available: true, ...prep }).select().single()
       if (data) {
+        await saveOptions(data.id)
+        data.option_groups_count = parsedOptions.groups.length
         if (dishImageFile) { const imageUrl = await uploadDishImage(data.id); if (imageUrl) { await (supabase.from('menu_items') as any).update({ image_url: imageUrl }).eq('id', data.id); data.image_url = imageUrl } }
-        setMenuItems(prev => [...prev, data]); setNewDish({ nom: '', prix: '', description: '', categorie: menuCategory, populaire: false, prepMin: '', prepMax: '' }); clearDishImage(); setShowAddForm(false); return
+        setMenuItems(prev => [...prev, data]); setNewDish({ nom: '', prix: '', description: '', categorie: menuCategory, populaire: false, prepMin: '', prepMax: '', promoPrice: '' }); setOptionDrafts([]); clearDishImage(); setShowAddForm(false); return
       }
     }
-    setNewDish({ nom: '', prix: '', description: '', categorie: menuCategory, populaire: false, prepMin: '', prepMax: '' }); clearDishImage(); setShowAddForm(false)
+    setNewDish({ nom: '', prix: '', description: '', categorie: menuCategory, populaire: false, prepMin: '', prepMax: '', promoPrice: '' }); setOptionDrafts([]); clearDishImage(); setShowAddForm(false)
   }
 
   async function deleteDish(id: any) {
@@ -662,8 +675,20 @@ export default function VendorDashboard() {
     setMenuItems(prev => prev.filter(d => d.id !== id))
   }
 
+  async function loadOptionDrafts(dishId: string) {
+    try {
+      const groups = await fetchOptionGroups(supabase, dishId)
+      setOptionDrafts(sortOptionGroups(groups).map(g => ({
+        name: g.name,
+        required: g.min_select > 0,
+        max: String(g.max_select),
+        options: g.menu_options.map(o => ({ name: o.name, price: String(o.price_delta), is_available: o.is_available })),
+      })))
+    } catch { /* options table not migrated yet: edit without options */ }
+  }
+
   function startEdit(dish: any) {
-    setEditingDish(dish.id); setNewDish({ nom: dish.name, prix: String(dish.price), description: dish.description, categorie: dish.category || menuCategory, populaire: dish.is_popular, prepMin: dish.prep_time_max != null ? String(dish.prep_time_min ?? '') : '', prepMax: dish.prep_time_max != null ? String(dish.prep_time_max) : '' }); setDishError(''); clearDishImage(); setDishImagePreview(dish.image_url || null); setShowAddForm(true)
+    setEditingDish(dish.id); setNewDish({ nom: dish.name, prix: String(dish.price), description: dish.description, categorie: dish.category || menuCategory, populaire: dish.is_popular, prepMin: dish.prep_time_max != null ? String(dish.prep_time_min ?? '') : '', prepMax: dish.prep_time_max != null ? String(dish.prep_time_max) : '', promoPrice: dish.promo_price != null ? String(dish.promo_price) : '' }); setDishError(''); setOptionDrafts([]); void loadOptionDrafts(dish.id); clearDishImage(); setDishImagePreview(dish.image_url || null); setShowAddForm(true)
   }
 
   function navigate_to(section: string) { setActiveSection(section); setSidebarOpen(false) }
@@ -1283,7 +1308,7 @@ export default function VendorDashboard() {
               </button>
             </div>
           ) : (
-            <button onClick={() => { setShowAddForm(v => !v); setEditingDish(null); setNewDish({ nom: '', prix: '', description: '', categorie: menuCategory, populaire: false, prepMin: '', prepMax: '' }) }}
+            <button onClick={() => { setShowAddForm(v => !v); setEditingDish(null); setOptionDrafts([]); setNewDish({ nom: '', prix: '', description: '', categorie: menuCategory, populaire: false, prepMin: '', prepMax: '', promoPrice: '' }) }}
               className="font-semibold px-4 py-2 rounded-lg text-sm transition-colors flex items-center gap-2"
               style={{ backgroundColor: C.terra, color: C.creamLight }}
               onMouseEnter={e => e.currentTarget.style.backgroundColor = C.terraLight}
@@ -1387,10 +1412,20 @@ export default function VendorDashboard() {
                   ? <p className="text-xs mt-1 text-red-500">{dishError}</p>
                   : <p className="text-xs mt-1" style={{ color: C.muted }}>{t('vd.prep_time_hint')}</p>}
               </div>
+              <div>
+                <label className="block text-xs font-medium mb-1" style={{ color: C.muted }}>{t('vd.promo_price')}</label>
+                <input type="number" min="0" step="0.5" value={newDish.promoPrice}
+                  onChange={e => { setNewDish(p => ({ ...p, promoPrice: e.target.value })); setDishError('') }} placeholder="—"
+                  className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#c5611a]/40" style={{ color: C.dark }} />
+                <p className="text-xs mt-1" style={{ color: C.muted }}>{t('vd.promo_price_hint')}</p>
+              </div>
               <div className="flex items-center gap-2 mt-5">
                 <input type="checkbox" id="populaire" checked={newDish.populaire} onChange={e => setNewDish(p => ({ ...p, populaire: e.target.checked }))} className="w-4 h-4 accent-[#c5611a]" />
                 <label htmlFor="populaire" className="text-sm" style={{ color: C.dark }}>{t('vd.popular_label')}</label>
               </div>
+            </div>
+            <div className="mt-4">
+              <DishOptionsEditor value={optionDrafts} onChange={setOptionDrafts} />
             </div>
             <div className="mt-4">
               <label className="block text-xs font-medium mb-2" style={{ color: C.muted }}>{t('vd.dish_photo')}</label>
@@ -1425,6 +1460,7 @@ export default function VendorDashboard() {
                 {t('vd.cancel')}
               </button>
             </div>
+            {dishError && <p className="text-sm mt-2 text-red-500">{dishError}</p>}
             {saveMsg && <p className={`text-sm mt-2 ${saveMsg.includes('Erreur') ? 'text-red-500' : 'text-green-600'}`}>{saveMsg}</p>}
           </div>
         )}
@@ -1457,7 +1493,11 @@ export default function VendorDashboard() {
                   })()}
                 </div>
                 <div className="flex items-center gap-3 flex-shrink-0">
-                  <span className="text-sm font-bold" style={{ color: C.dark }}>{dish.price} MAD</span>
+                  <span className="text-sm font-bold text-right" style={{ color: C.dark }}>
+                    {promoPercent(dish) ? (
+                      <><span style={{ color: C.terraDark }}>{dish.promo_price} MAD</span><span className="block text-xs font-normal line-through" style={{ color: C.muted }}>{dish.price} MAD</span></>
+                    ) : <>{dish.price} MAD</>}
+                  </span>
                   <button onClick={() => startEdit(dish)} className="transition-colors" style={{ color: C.muted }}
                     onMouseEnter={e => e.currentTarget.style.color = C.dark} onMouseLeave={e => e.currentTarget.style.color = C.muted}><Edit2 size={15} /></button>
                   <button onClick={() => deleteDish(dish.id)} className="transition-colors text-red-300 hover:text-red-500"><Trash2 size={15} /></button>

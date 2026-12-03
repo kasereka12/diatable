@@ -80,6 +80,7 @@ function RootStack() {
           <Stack.Screen name="faq" />
           <Stack.Screen name="compte" />
           <Stack.Screen name="favoris" />
+          <Stack.Screen name="adresses" />
           <Stack.Screen name="conversation/[id]" />
           <Stack.Screen name="commande/[id]" />
           <Stack.Screen name="avis/[id]" />

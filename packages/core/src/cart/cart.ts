@@ -35,11 +35,21 @@ export const initialCartModel: CartModel = {
   deliveryFeeOverride: null,
 }
 
+/** A line's identity: the dish, plus its options (sorted ids) when it has some. */
+export function cartLineId(item: Pick<CartItem, 'menuItemId' | 'options' | 'lineId'>): string {
+  if (item.lineId) return item.lineId
+  const ids = (item.options ?? []).map(o => o.id).sort()
+  return ids.length ? `${item.menuItemId}|${ids.join(',')}` : item.menuItemId
+}
+
 export type CartAction =
-  | { type: 'addItem'; restaurantId: string; restaurantName: string; item: Omit<CartItem, 'quantity'> }
+  | { type: 'addItem'; restaurantId: string; restaurantName: string; item: Omit<CartItem, 'quantity'>; quantity?: number }
+  /** menuItemId: the line id (cartLineId), which is the dish id for a dish without options. */
   | { type: 'removeItem'; menuItemId: string }
-  /** quantity <= 0 removes the item */
+  /** quantity <= 0 removes the item. menuItemId: the line id (cartLineId). */
   | { type: 'updateQuantity'; menuItemId: string; quantity: number }
+  /** Replaces the whole cart (order again). */
+  | { type: 'replace'; restaurantId: string; restaurantName: string; items: CartItem[] }
   | { type: 'confirmSwitch' }
   | { type: 'cancelSwitch' }
   /** Empties the cart and resets delivery mode + fee override (pendingSwitch is kept). */
@@ -47,21 +57,23 @@ export type CartAction =
   | { type: 'setDeliveryMode'; mode: DeliveryMode }
   | { type: 'setDeliveryFeeOverride'; fee: number | null }
 
-function removeFromCart(prev: CartState, menuItemId: string): CartState {
-  const newItems = prev.items.filter(i => i.menuItemId !== menuItemId)
+function removeFromCart(prev: CartState, lineId: string): CartState {
+  const newItems = prev.items.filter(i => cartLineId(i) !== lineId)
   return newItems.length === 0 ? EMPTY_CART : { ...prev, items: newItems }
 }
 
 export function cartReducer(state: CartModel, action: CartAction): CartModel {
   switch (action.type) {
     case 'addItem': {
-      const { restaurantId, restaurantName, item } = action
+      const { restaurantId, restaurantName } = action
+      const add = Math.max(1, Math.floor(action.quantity ?? 1))
+      const item = { ...action.item, lineId: cartLineId(action.item) }
       const prev = state.cart
       // Cart already holds another restaurant: keep it, ask for confirmation.
       if (prev.restaurantId && prev.restaurantId !== restaurantId) {
-        return { ...state, pendingSwitch: { restaurantId, restaurantName, item: { ...item, quantity: 1 } } }
+        return { ...state, pendingSwitch: { restaurantId, restaurantName, item: { ...item, quantity: add } } }
       }
-      const existing = prev.items.find(i => i.menuItemId === item.menuItemId)
+      const existing = prev.items.find(i => cartLineId(i) === item.lineId)
       if (existing) {
         return {
           ...state,
@@ -70,7 +82,7 @@ export function cartReducer(state: CartModel, action: CartAction): CartModel {
             restaurantId,
             restaurantName,
             items: prev.items.map(i =>
-              i.menuItemId === item.menuItemId ? { ...i, quantity: i.quantity + 1 } : i
+              cartLineId(i) === item.lineId ? { ...i, quantity: i.quantity + add } : i
             ),
           },
         }
@@ -81,7 +93,7 @@ export function cartReducer(state: CartModel, action: CartAction): CartModel {
           ...prev,
           restaurantId,
           restaurantName,
-          items: [...prev.items, { ...item, quantity: 1 }],
+          items: [...prev.items, { ...item, quantity: add }],
         },
       }
     }
@@ -91,7 +103,7 @@ export function cartReducer(state: CartModel, action: CartAction): CartModel {
       const { restaurantId, restaurantName, item } = state.pendingSwitch
       return {
         ...state,
-        cart: { restaurantId, restaurantName, items: [{ ...item, quantity: 1 }] },
+        cart: { restaurantId, restaurantName, items: [item] },
         pendingSwitch: null,
       }
     }
@@ -109,8 +121,19 @@ export function cartReducer(state: CartModel, action: CartAction): CartModel {
         ...state,
         cart: {
           ...state.cart,
-          items: state.cart.items.map(i => i.menuItemId === menuItemId ? { ...i, quantity } : i),
+          items: state.cart.items.map(i => cartLineId(i) === menuItemId ? { ...i, quantity } : i),
         },
+      }
+    }
+
+    case 'replace': {
+      const items = action.items
+        .filter(i => i.quantity > 0)
+        .map(i => ({ ...i, lineId: cartLineId(i) }))
+      return {
+        ...state,
+        pendingSwitch: null,
+        cart: items.length ? { restaurantId: action.restaurantId, restaurantName: action.restaurantName, items } : EMPTY_CART,
       }
     }
 

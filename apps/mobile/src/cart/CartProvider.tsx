@@ -6,7 +6,9 @@ import {
   computeCartTotals,
   initialCartModel,
   type CartAction,
+  type CartItem,
   type CartModel,
+  type CartOption,
   type CartTotals,
   type DeliveryMode,
 } from '@diatable/core'
@@ -14,11 +16,15 @@ import {
 interface CartContextValue {
   model: CartModel
   totals: CartTotals
-  add: (restaurant: { id: string; name: string }, item: { menuItemId: string; name: string; price: number }) => void
-  setQuantity: (menuItemId: string, quantity: number) => void
+  /** price: the unit price, options included. */
+  add: (restaurant: { id: string; name: string }, item: { menuItemId: string; name: string; price: number; options?: CartOption[] }, quantity?: number) => void
+  /** Replaces the cart (order again). */
+  replace: (restaurant: { id: string; name: string }, items: CartItem[]) => void
+  /** lineId: cartLineId(item), the dish id for a dish without options. */
+  setQuantity: (lineId: string, quantity: number) => void
   setDeliveryMode: (mode: DeliveryMode) => void
   clear: () => void
-  /** Quantity of one dish currently in the cart (0 if absent). */
+  /** Quantity of one dish in the cart, all its option choices together (0 if absent). */
   quantityOf: (menuItemId: string) => number
 }
 
@@ -53,12 +59,13 @@ export function CartProvider({ children }: { children: ReactNode }) {
     return {
       model,
       totals: computeCartTotals(model),
-      add: (restaurant, item) =>
-        send({ type: 'addItem', restaurantId: restaurant.id, restaurantName: restaurant.name, item }),
-      setQuantity: (menuItemId, quantity) => send({ type: 'updateQuantity', menuItemId, quantity }),
+      add: (restaurant, item, quantity) =>
+        send({ type: 'addItem', restaurantId: restaurant.id, restaurantName: restaurant.name, item, quantity }),
+      replace: (restaurant, items) => send({ type: 'replace', restaurantId: restaurant.id, restaurantName: restaurant.name, items }),
+      setQuantity: (lineId, quantity) => send({ type: 'updateQuantity', menuItemId: lineId, quantity }),
       setDeliveryMode: mode => send({ type: 'setDeliveryMode', mode }),
       clear: () => send({ type: 'clear' }),
-      quantityOf: id => model.cart.items.find(i => i.menuItemId === id)?.quantity ?? 0,
+      quantityOf: id => model.cart.items.filter(i => i.menuItemId === id).reduce((n, i) => n + i.quantity, 0),
     }
   }, [model])
 
