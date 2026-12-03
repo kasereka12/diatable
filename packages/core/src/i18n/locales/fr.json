@@ -274,7 +274,12 @@
     "close": "Fermer",
     "tonight": "Ce soir, cuisine",
     "tonight_sub": "Restaurants et cuisiniers à domicile de la diaspora, vérifiés par DiaTable et livrés chez vous.",
-    "see_cuisine": "Voir les tables de cuisine {{cuisine}}"
+    "see_cuisine": "Voir les tables de cuisine {{cuisine}}",
+    "period_morning": "Ce matin, cuisine",
+    "period_noon": "Ce midi, cuisine",
+    "period_afternoon": "Cet après-midi, cuisine",
+    "period_evening": "Ce soir, cuisine",
+    "period_night": "Cette nuit, cuisine"
   },
   "common": {
     "page_of": "Page {{page}} sur {{total}}",

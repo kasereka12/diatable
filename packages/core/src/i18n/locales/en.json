@@ -274,7 +274,12 @@
     "close": "Close",
     "tonight": "Tonight's pick:",
     "tonight_sub": "Diaspora restaurants and home cooks, checked by DiaTable and delivered to your door.",
-    "see_cuisine": "See {{cuisine}} tables"
+    "see_cuisine": "See {{cuisine}} tables",
+    "period_morning": "This morning's pick:",
+    "period_noon": "Today's lunch:",
+    "period_afternoon": "This afternoon's pick:",
+    "period_evening": "Tonight's pick:",
+    "period_night": "Late-night pick:"
   },
   "common": {
     "page_of": "Page {{page}} of {{total}}",
