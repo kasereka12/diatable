@@ -60,19 +60,11 @@ export default function Hero({ onPickCuisine, onFind }: { onPickCuisine: (cuisin
   const titleStyle = { fontSize: 'clamp(2.2rem, 5vw, 4rem)', textShadow: '0 4px 24px rgba(0,0,0,0.25)' }
 
   return (
-    <section id="home" className="relative w-full overflow-hidden" style={{ backgroundColor: '#c5611a' }}>
-      {/* A fine grain, as in the mockup, and a soft light behind the plate. */}
-      <div
-        className="absolute inset-0 pointer-events-none opacity-20"
-        style={{
-          backgroundImage:
-            'repeating-linear-gradient(100deg, rgba(0,0,0,0.35) 0 2px, transparent 2px 9px), repeating-linear-gradient(97deg, rgba(0,0,0,0.18) 0 1px, transparent 1px 23px)',
-        }}
-      />
-      <div
-        className="absolute inset-0 pointer-events-none"
-        style={{ background: 'radial-gradient(ellipse 55% 70% at 72% 55%, rgba(255,214,150,0.22), transparent 70%)' }}
-      />
+    <section
+      id="home"
+      className="relative w-full overflow-hidden"
+      style={{ background: 'linear-gradient(135deg, #6b2a12 0%, #8a3a17 55%, #a8481c 100%)' }}
+    >
 
       <div className="relative mx-auto grid max-w-7xl grid-cols-1 items-center gap-8 px-4 pb-14 pt-28 sm:px-6 md:grid-cols-2 md:gap-12 md:px-12 md:pb-20 md:pt-36">
         <div className="relative z-10 text-white">
@@ -83,14 +75,14 @@ export default function Hero({ onPickCuisine, onFind }: { onPickCuisine: (cuisin
                 type="button"
                 onClick={() => onPickCuisine(current.value)}
                 aria-label={t('hero.see_cuisine', { cuisine: current.label })}
-                className={`inline-block italic text-[#f4a828] underline decoration-[#f4a828]/40 decoration-2 underline-offset-[0.18em] transition-[opacity,transform] duration-500 hover:decoration-[#f4a828] ${out ? 'translate-y-3 opacity-0' : 'translate-y-0 opacity-100'}`}
+                className={`inline-block italic text-[#ffd28a] underline decoration-[#ffd28a]/40 decoration-2 underline-offset-[0.18em] transition-[opacity,transform] duration-500 hover:decoration-[#ffd28a] ${out ? 'translate-y-3 opacity-0' : 'translate-y-0 opacity-100'}`}
               >
                 {word}
               </button>
             </h1>
           ) : (
             <h1 className="font-serif font-black leading-[1.04] tracking-tight" style={titleStyle}>
-              {t('hero.headline1')} <em className="italic text-[#f4a828]">{t('hero.headline_shimmer')}</em> {t('hero.headline2')}
+              {t('hero.headline1')} <em className="italic text-[#ffd28a]">{t('hero.headline_shimmer')}</em> {t('hero.headline2')}
             </h1>
           )}
           <p className="mt-5 max-w-xl text-base leading-relaxed text-white/90 md:text-lg">
