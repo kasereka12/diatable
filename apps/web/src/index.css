@@ -201,3 +201,17 @@
 }
 .animate-marquee { animation: marqueeLeft 38s linear infinite; }
 .animate-marquee:hover { animation-play-state: paused; }
+
+/* Home: tables scrolling by (RestaurantMarquee). The list is rendered twice,
+   so moving by half the track loops seamlessly. Paused on hover / focus. */
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+.marquee-track { animation: marquee 40s linear infinite; padding-right: 1.25rem; }
+.marquee:hover .marquee-track,
+.marquee:focus-within .marquee-track { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .marquee { overflow-x: auto; }
+  .marquee-track { animation: none; }
+}

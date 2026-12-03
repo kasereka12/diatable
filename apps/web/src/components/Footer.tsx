@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
-import { Facebook, Instagram, MessageCircle, Apple, PlayCircle } from 'lucide-react'
+import { Facebook, Instagram, MessageCircle } from 'lucide-react'
 import Logo from '../assets/LogoBlanc.png'
 
 const SOCIAL = [
@@ -29,18 +29,6 @@ function FooterCol({ title, links }: FooterColProps) {
           return <li key={l.label}><Link to={l.to ?? '#'} className={cls}>{l.label}</Link></li>
         })}
       </ul>
-    </div>
-  )
-}
-
-// Same "coming soon" badge as AppPromo, scaled down for the footer — no fake
-// store links since there's no app to send people to yet.
-function MiniStoreBadge({ Icon, label }: { Icon: typeof Apple; label: string }) {
-  return (
-    <div title={`Bientôt disponible sur ${label}`}
-      className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/[0.06] border border-white/[0.08] text-muted cursor-default select-none">
-      <Icon size={16} />
-      <span className="text-xs font-medium">{label}</span>
     </div>
   )
 }
@@ -86,7 +74,7 @@ export default function Footer() {
             <p className="text-muted text-sm leading-[1.7] max-w-[260px] mb-6">
               {t('footer.tagline')}
             </p>
-            <div className="flex gap-3 mb-7">
+            <div className="flex gap-3">
               {SOCIAL.map((s) => (
                 <a
                   key={s.title}
@@ -99,10 +87,6 @@ export default function Footer() {
                   <s.Icon size={16} />
                 </a>
               ))}
-            </div>
-            <div className="flex flex-wrap gap-2">
-              <MiniStoreBadge Icon={Apple} label="App Store" />
-              <MiniStoreBadge Icon={PlayCircle} label="Google Play" />
             </div>
           </div>
 
