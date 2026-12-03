@@ -906,7 +906,15 @@
       "not_found": "Commande introuvable.",
       "detail_title": "Détail de la commande",
       "eta": "Prête vers {{time}}",
-      "rate": "Laisser un avis"
+      "rate": "Laisser un avis",
+      "reorder": "Commander à nouveau",
+      "reorder_partial": "Certains plats ne sont plus disponibles : {{names}}.",
+      "reorder_none": "Aucun plat de cette commande n’est encore disponible.",
+      "reorder_error": "Impossible de préparer la commande. Réessayez.",
+      "reorder_replace_title": "Remplacer le panier ?",
+      "reorder_replace_body": "Votre panier chez {{current}} sera vidé.",
+      "reorder_replace": "Remplacer",
+      "discount_code": "Réduction ({{code}})"
     },
     "profile": {
       "title": "Profil",
@@ -1082,7 +1090,8 @@
       "photo_open": "Agrandir la photo de {{name}}",
       "photo_close": "Fermer la photo",
       "photo_add": "Ajouter · {{price}} MAD",
-      "prep_a11y": "Préparation {{min}} à {{max}} minutes"
+      "prep_a11y": "Préparation {{min}} à {{max}} minutes",
+      "was_price": "Au lieu de {{price}} MAD"
     },
     "cart": {
       "view": "Voir le panier",
@@ -1216,7 +1225,23 @@
       "searching": "Recherche de l’adresse…",
       "surge": "Tarif {{label}} (+{{percent}} %)",
       "eta_pickup": "Prête dans {{min}}–{{max}} min environ",
-      "card_soon": "Paiement par carte bientôt disponible."
+      "card_soon": "Paiement par carte bientôt disponible.",
+      "promo_title": "Code promo",
+      "promo_label": "Code",
+      "promo_placeholder": "BIENVENUE",
+      "promo_apply": "Appliquer",
+      "promo_applied": "{{code}} : -{{amount}} MAD",
+      "promo_remove": "Retirer le code promo",
+      "promo_invalid": "Ce code n’existe pas ou n’est plus actif.",
+      "promo_expired": "Ce code a expiré.",
+      "promo_restaurant": "Ce code n’est pas valable pour cette table.",
+      "promo_min_subtotal": "Le montant minimum de commande n’est pas atteint pour ce code.",
+      "promo_exhausted": "Ce code a déjà été utilisé le nombre maximum de fois.",
+      "promo_already_used": "Vous avez déjà utilisé ce code.",
+      "promo_first_order": "Ce code est réservé à la première commande.",
+      "discount": "Réduction",
+      "err_promo": "Le code promo n’est plus valable. Retirez-le et réessayez.",
+      "err_options": "Les options d’un plat ont changé. Retirez-le du panier et ajoutez-le à nouveau."
     },
     "messages": {
       "title": "Messages",
@@ -1284,6 +1309,41 @@
       "invalid": "Vérifiez les champs : nom (2 caractères), e-mail valide, objet, message (10 caractères minimum).",
       "profile_row": "Nous contacter",
       "profile_hint": "Question, problème, partenariat"
+    },
+    "tracking": {
+      "map_a11y": "Carte de suivi de la livraison",
+      "restaurant": "La table",
+      "you": "Votre adresse",
+      "driver": "Votre livreur",
+      "driver_live": "Votre livreur est en route.",
+      "driver_updated_one": "Position du livreur mise à jour il y a {{count}} min.",
+      "driver_updated_other": "Position du livreur mise à jour il y a {{count}} min.",
+      "waiting_driver": "Le livreur apparaîtra sur la carte dès qu’il prendra votre commande.",
+      "ended": "Livraison terminée."
+    },
+    "options": {
+      "optional_one": "Facultatif",
+      "optional_many": "Facultatif, jusqu’à {{count}}",
+      "required_exact_one": "Obligatoire",
+      "required_exact_other": "Obligatoire, {{count}} choix",
+      "required_range": "Obligatoire, {{min}} à {{max}} choix",
+      "unavailable": "Épuisé",
+      "missing": "Choisissez : {{group}}"
+    },
+    "addresses": {
+      "title": "Mes adresses",
+      "profile_hint": "Maison, bureau… pour commander plus vite",
+      "empty_title": "Aucune adresse enregistrée",
+      "empty_body": "Au moment de commander, enregistrez votre adresse pour la retrouver la prochaine fois.",
+      "save_this": "Enregistrer cette adresse",
+      "label": "Nom de l’adresse",
+      "home": "Maison",
+      "work": "Bureau",
+      "save": "Enregistrer",
+      "save_error": "Impossible d’enregistrer l’adresse. Réessayez.",
+      "delete": "Supprimer",
+      "delete_title": "Supprimer « {{label}} » ?",
+      "delete_a11y": "Supprimer l’adresse {{label}}"
     }
   }
 }
