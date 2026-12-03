@@ -5,7 +5,7 @@ import { accountContact } from '@/auth/phone'
 import { useSession } from '@/auth/SessionProvider'
 import { signOut } from '@/auth/signIn'
 import { Button } from '@/ui/Button'
-import { Bike, CircleHelp, CircleUserRound, Heart, LogIn, Mail, Settings, UserRoundPen } from '@/ui/icons'
+import { Bike, CircleHelp, CircleUserRound, Heart, LogIn, Mail, MapPin, Settings, UserRoundPen } from '@/ui/icons'
 import { ListDivider, ListRow, ListSection } from '@/ui/ListRow'
 import { Screen, ScreenTitle } from '@/ui/Screen'
 import { Text } from '@/ui/Text'
@@ -33,6 +33,8 @@ export default function ProfileScreen() {
           <ListRow icon={UserRoundPen} title={t('mobile.account.manage')} onPress={() => router.push('/compte')} />
           <ListDivider afterIcon />
           <ListRow icon={Heart} title={t('mobile.account.favorites')} subtitle={t('mobile.account.favorites_hint')} onPress={() => router.push('/favoris')} />
+          <ListDivider afterIcon />
+          <ListRow icon={MapPin} title={t('mobile.addresses.title')} subtitle={t('mobile.addresses.profile_hint')} onPress={() => router.push('/adresses')} />
           <ListDivider afterIcon />
           <ListRow icon={Bike} title={t('mobile.driver.profile_row')} subtitle={t('mobile.driver.profile_row_hint')} onPress={() => router.push('/devenir-livreur')} />
         </ListSection>

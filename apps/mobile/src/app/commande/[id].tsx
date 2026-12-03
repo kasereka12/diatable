@@ -2,15 +2,17 @@ import { ActivityIndicator, Alert, RefreshControl, ScrollView, View } from 'reac
 import { Redirect, router, useLocalSearchParams } from 'expo-router'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
-import { CANCELLABLE_ORDER_STATUSES, isOrderActive, type OrderDetail, type OrderStatus } from '@diatable/core'
+import { CANCELLABLE_ORDER_STATUSES, isOrderActive, optionsLabel, type OrderDetail, type OrderStatus } from '@diatable/core'
 import { useSession } from '@/auth/SessionProvider'
 import { useStartConversation } from '@/features/messaging/useMessaging'
+import { TrackingMap } from '@/features/orders/TrackingMap'
 import { useOrder } from '@/features/orders/useOrder'
+import { useReorder } from '@/features/orders/useReorder'
 import { RestaurantPhoto } from '@/features/restaurants/RestaurantPhoto'
 import { layout, makeStyles, radii, space, useColors } from '@/theme'
 import { Button } from '@/ui/Button'
 import { Icon } from '@/ui/Icon'
-import { Bike, Check, MessageCircle, Star, X } from '@/ui/icons'
+import { Bike, Check, MessageCircle, RefreshCw, Star, X } from '@/ui/icons'
 import { ScreenHeader } from '@/ui/ScreenHeader'
 import { Text } from '@/ui/Text'
 
@@ -29,6 +31,7 @@ export default function OrderDetailScreen() {
   const { session } = useSession()
   const { order, cancel } = useOrder(id)
   const startConversation = useStartConversation()
+  const reorder = useReorder()
 
   if (!session) return <Redirect href="/" />
 
@@ -74,18 +77,24 @@ export default function OrderDetailScreen() {
         >
           <Header order={o} />
           <Progress order={o} />
+          {o.delivery_mode === 'delivery' && isOrderActive(o.status) && <TrackingMap orderId={o.id} live />}
 
           <Section title={t('mobile.orders.items')}>
             {o.order_items.map(item => (
               <View key={item.id} style={styles.line}>
                 <Text variant="bodyStrong" color="accent" tabular>{item.quantity}×</Text>
-                <Text variant="body" style={styles.flex}>{item.name}</Text>
+                <View style={styles.flex}>
+                  <Text variant="body">{item.name}</Text>
+                  {item.options?.length ? <Text variant="meta" color="inkMuted">{optionsLabel(item.options)}</Text> : null}
+                  {item.notes ? <Text variant="meta" color="inkMuted">« {item.notes} »</Text> : null}
+                </View>
                 <Text variant="body" tabular>{formatMad(Number(item.price) * item.quantity, i18n.language)}</Text>
               </View>
             ))}
             <View style={styles.divider} />
             <Amount label={t('mobile.orders.subtotal')} value={formatMad(o.subtotal, i18n.language)} />
             {o.delivery_mode === 'delivery' && <Amount label={t('mobile.orders.delivery_fee')} value={formatMad(o.delivery_fee, i18n.language)} />}
+            {Number(o.discount) > 0 && <Amount label={o.promo_code ? t('mobile.orders.discount_code', { code: o.promo_code }) : t('mobile.checkout.discount')} value={`-${formatMad(Number(o.discount), i18n.language)}`} />}
             <Amount label={t('mobile.orders.total')} value={formatMad(o.total, i18n.language)} strong />
           </Section>
 
@@ -98,8 +107,11 @@ export default function OrderDetailScreen() {
           </Section>
 
           <View style={styles.actions}>
+            {(o.status === 'delivered' || o.status === 'cancelled') && o.restaurants ? (
+              <Button icon={RefreshCw} label={t('mobile.orders.reorder')} loading={reorder.isPending} onPress={() => reorder.mutate(o)} />
+            ) : null}
             {o.status === 'delivered' && o.restaurants ? (
-              <Button icon={Star} label={t('mobile.orders.rate')} onPress={() => router.push({ pathname: '/avis/ecrire', params: { id: o.restaurants?.id as string } })} />
+              <Button variant="secondary" icon={Star} label={t('mobile.orders.rate')} onPress={() => router.push({ pathname: '/avis/ecrire', params: { id: o.restaurants?.id as string } })} />
             ) : null}
             {o.restaurants?.owner_id ? (
               <Button variant="secondary" icon={MessageCircle} label={t('mobile.orders.contact_table')} loading={startConversation.isPending} onPress={onContact} />

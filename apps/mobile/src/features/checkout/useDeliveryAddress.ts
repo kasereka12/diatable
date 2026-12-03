@@ -112,6 +112,8 @@ export function useDeliveryAddress() {
     /** A typed address is being located. */
     searching,
     setText: (text: string) => setAddress({ text, coords: null, zone: null }),
+    /** Uses a saved address as is (already located). */
+    choose: (saved: LocatedAddress) => setAddress(saved),
     locateMe,
     resolve,
     /** null while unknown (no coordinates yet). */
