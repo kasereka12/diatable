@@ -4,6 +4,7 @@ import { Star } from 'lucide-react'
 import { getEffectivelyOpen, prepWindow, type RestaurantWithPlan } from '@diatable/core'
 import { getGradient } from '../../lib/gradients'
 import { getCuisineIcon } from '../../lib/cuisineIcons'
+import { plainCuisineLabel } from '../../lib/cuisineLabel'
 
 /**
  * A table, as the mobile app shows it: 16:9 photo with its badges and
@@ -45,7 +46,7 @@ export default function TableCard({ restaurant: r }: { restaurant: RestaurantWit
           <span className="text-[13px] font-extrabold text-[#c8481a]">{t('mobile.home.new')}</span>
         )}
       </div>
-      <p className="mt-0.5 truncate text-sm text-[#5b5b60]">{[r.cuisine_label, r.location].filter(Boolean).join(' · ')}</p>
+      <p className="mt-0.5 truncate text-sm text-[#5b5b60]">{[plainCuisineLabel(r.cuisine_label), r.location].filter(Boolean).join(' · ')}</p>
     </Link>
   )
 }

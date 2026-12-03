@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { ChevronDown } from 'lucide-react'
 import { useListings } from './home/useListings'
 import heroBg from '../assets/top-view-shakh-plov-delicious.jpg'
-import woodTexture from '../assets/WoodGrain08-byGhostlyPixels.png'
+import { plainCuisineLabel } from '../lib/cuisineLabel'
 
 const WORD_MS = 3000
 const MAX_CUISINES = 6
@@ -25,18 +25,21 @@ export default function Hero({ onPickCuisine, onFind }: { onPickCuisine: (cuisin
   const [idx, setIdx] = useState(0)
   const [out, setOut] = useState(false)
 
-  // The most common cuisines first, each shown with the photo of its best rated table.
+  // The most common cuisines first, each shown with the photo of its best
+  // rated table (the house plate when none of its tables has a photo).
   const cuisines = useMemo<HeroCuisine[]>(() => {
     const rows = listings.data?.pages.flatMap(p => p.data) ?? []
     const map = new Map<string, HeroCuisine & { n: number; score: number }>()
     for (const r of rows) {
-      if (!r.cuisine || !r.image_url) continue
-      const score = r.reviews > 0 ? Number(r.rating ?? 0) : -1
+      if (!r.cuisine) continue
+      const score = !r.image_url ? -2 : r.reviews > 0 ? Number(r.rating ?? 0) : -1
       const e = map.get(r.cuisine)
-      if (!e) map.set(r.cuisine, { value: r.cuisine, label: r.cuisine_label || r.cuisine, image: r.image_url, n: 1, score })
-      else {
+      if (!e) {
+        const label = plainCuisineLabel(r.cuisine_label) || r.cuisine
+        map.set(r.cuisine, { value: r.cuisine, label, image: r.image_url ?? heroBg, n: 1, score })
+      } else {
         e.n += 1
-        if (score > e.score) { e.image = r.image_url; e.score = score }
+        if (score > e.score) { e.image = r.image_url ?? heroBg; e.score = score }
       }
     }
     return [...map.values()].sort((a, b) => b.n - a.n).slice(0, MAX_CUISINES)
@@ -58,9 +61,17 @@ export default function Hero({ onPickCuisine, onFind }: { onPickCuisine: (cuisin
 
   return (
     <section id="home" className="relative w-full overflow-hidden" style={{ backgroundColor: '#c5611a' }}>
+      {/* A fine grain, as in the mockup, and a soft light behind the plate. */}
+      <div
+        className="absolute inset-0 pointer-events-none opacity-20"
+        style={{
+          backgroundImage:
+            'repeating-linear-gradient(100deg, rgba(0,0,0,0.35) 0 2px, transparent 2px 9px), repeating-linear-gradient(97deg, rgba(0,0,0,0.18) 0 1px, transparent 1px 23px)',
+        }}
+      />
       <div
         className="absolute inset-0 pointer-events-none"
-        style={{ backgroundImage: `url(${woodTexture})`, backgroundSize: '600px auto', mixBlendMode: 'multiply', opacity: 0.45 }}
+        style={{ background: 'radial-gradient(ellipse 55% 70% at 72% 55%, rgba(255,214,150,0.22), transparent 70%)' }}
       />
 
       <div className="relative mx-auto grid max-w-7xl grid-cols-1 items-center gap-8 px-4 pb-14 pt-28 sm:px-6 md:grid-cols-2 md:gap-12 md:px-12 md:pb-20 md:pt-36">

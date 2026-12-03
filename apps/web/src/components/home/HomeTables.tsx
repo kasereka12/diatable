@@ -5,9 +5,11 @@ import { ArrowUpDown, Check, ChevronDown, Home as HomeIcon, LayoutGrid, Search, 
 import type { ListingSort } from '@diatable/core'
 import { supabase } from '../../lib/supabase'
 import TableCard from './TableCard'
-import WeekTable from './WeekTable'
 import FeaturedTables, { type FeaturedTable } from './FeaturedTables'
 import { useListings } from './useListings'
+import { plainCuisineLabel } from '../../lib/cuisineLabel'
+
+const SHOWCASE_MAX = 6
 
 const SORTS: ListingSort[] = ['recommended', 'rating', 'fastest', 'newest']
 
@@ -17,12 +19,12 @@ function useFeatured() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('restaurants')
-        .select('id, name, image_url, gradient, cuisine_label, location, description, rating, reviews')
+        .select('id, name, image_url, gradient, cuisine, cuisine_label, location, description, rating, reviews')
         .eq('is_home_featured', true)
         .eq('is_active', true)
         .order('name')
       if (error) throw error
-      return (data ?? []) as FeaturedTable[]
+      return ((data ?? []) as FeaturedTable[]).map(r => ({ ...r, featured: true }))
     },
   })
 }
@@ -95,7 +97,7 @@ export default function HomeTables({ pick }: { pick: { cuisine: string | null; a
     const map = new Map<string, { value: string; label: string; image: string | null; n: number }>()
     for (const r of baseItems) {
       if (!r.cuisine) continue
-      const e = map.get(r.cuisine) ?? { value: r.cuisine, label: r.cuisine_label || r.cuisine, image: null, n: 0 }
+      const e = map.get(r.cuisine) ?? { value: r.cuisine, label: plainCuisineLabel(r.cuisine_label) || r.cuisine, image: null, n: 0 }
       e.n += 1
       e.image ??= r.image_url
       map.set(r.cuisine, e)
@@ -103,11 +105,16 @@ export default function HomeTables({ pick }: { pick: { cuisine: string | null; a
     return [...map.values()].sort((a, b) => b.n - a.n)
   }, [baseItems])
 
-  // Table of the week: the best rated table that has a photo.
-  const week = useMemo(
-    () => best.data?.pages[0]?.data.find(r => r.image_url && r.reviews > 0 && r.rating != null) ?? null,
-    [best.data],
-  )
+  // "À la une": the tables the admin put forward first, then the best rated
+  // others (those with a photo first), so there is always something to turn.
+  const showcase = useMemo<FeaturedTable[]>(() => {
+    const picked = featured.data ?? []
+    const ids = new Set(picked.map(r => r.id))
+    const others = (best.data?.pages[0]?.data ?? [])
+      .filter(r => !ids.has(r.id))
+      .sort((a, b) => Number(!!b.image_url) - Number(!!a.image_url))
+    return [...picked, ...others].slice(0, Math.max(SHOWCASE_MAX, picked.length))
+  }, [featured.data, best.data])
 
   const clear = () => { setSearchInput(''); setSearch(''); setType('all'); setCuisine(null); setSort('recommended'); setPromo(false); setTopRated(false) }
 
@@ -140,9 +147,7 @@ export default function HomeTables({ pick }: { pick: { cuisine: string | null; a
           )}
         </label>
 
-        {!filtered && (featured.data?.length
-          ? <FeaturedTables tables={featured.data} />
-          : featured.isSuccess && week && <WeekTable restaurant={week} />)}
+        {!filtered && featured.isFetched && best.isFetched && showcase.length > 0 && <FeaturedTables tables={showcase} />}
 
         <section ref={allRef} aria-labelledby="all-title" className="mt-12 scroll-mt-24">
           <div className="flex items-baseline justify-between gap-3">

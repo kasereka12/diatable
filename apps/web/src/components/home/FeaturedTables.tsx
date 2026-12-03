@@ -4,9 +4,14 @@ import { useTranslation } from 'react-i18next'
 import { ArrowRight, ChevronLeft, ChevronRight, Star } from 'lucide-react'
 import type { Restaurant } from '@diatable/core'
 import { getGradient } from '../../lib/gradients'
+import { getCuisineIcon } from '../../lib/cuisineIcons'
+import { plainCuisineLabel } from '../../lib/cuisineLabel'
 
 export type FeaturedTable = Pick<Restaurant,
-  'id' | 'name' | 'image_url' | 'gradient' | 'cuisine_label' | 'location' | 'description' | 'rating' | 'reviews'>
+  'id' | 'name' | 'image_url' | 'gradient' | 'cuisine' | 'cuisine_label' | 'location' | 'description' | 'rating' | 'reviews'> & {
+  /** Put forward by the admin (is_home_featured); the others fill in. */
+  featured?: boolean
+}
 
 const SLIDE_MS = 6000
 
@@ -33,6 +38,7 @@ export default function FeaturedTables({ tables }: { tables: FeaturedTable[] }) 
   const n = tables.length
   const index = i % n
   const r = tables[index]
+  const CuisineIcon = getCuisineIcon(r.cuisine)
   const go = (k: number) => setI(((k % n) + n) % n)
   const auto = n > 1 && !reduced
 
@@ -69,11 +75,13 @@ export default function FeaturedTables({ tables }: { tables: FeaturedTable[] }) 
         <Link to={`/restaurants/${r.id}`} tabIndex={-1} aria-hidden="true"
           className="relative block aspect-[4/3] overflow-hidden rounded-[20px] bg-[#f4f4f5]"
           style={!r.image_url ? { background: getGradient(r.gradient) } : undefined}>
-          {r.image_url && <img src={r.image_url} alt="" className="h-full w-full object-cover" />}
-          <span className="net-pill absolute left-3 top-3 bg-white text-[#121212]">{t('home_page.featured_tag')}</span>
+          {r.image_url
+            ? <img src={r.image_url} alt="" className="h-full w-full object-cover" />
+            : <span className="absolute inset-0 flex items-center justify-center"><CuisineIcon size={64} className="text-white/90" /></span>}
+          {r.featured && <span className="net-pill absolute left-3 top-3 bg-white text-[#121212]">{t('home_page.featured_tag')}</span>}
         </Link>
         <div>
-          <p className="text-sm font-extrabold text-[#c8481a]">{[r.cuisine_label, r.location].filter(Boolean).join(' · ')}</p>
+          <p className="text-sm font-extrabold text-[#c8481a]">{[plainCuisineLabel(r.cuisine_label), r.location].filter(Boolean).join(' · ')}</p>
           <h3 className="mt-1.5 text-[clamp(1.75rem,3vw,2.25rem)] font-extrabold leading-[1.05] tracking-[-0.02em] text-[#121212]">{r.name}</h3>
           {r.description && <p className="mt-3 line-clamp-3 text-base leading-relaxed text-[#5b5b60]">{r.description}</p>}
           {r.reviews > 0 && r.rating != null && (
