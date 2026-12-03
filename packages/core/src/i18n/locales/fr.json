@@ -1389,5 +1389,31 @@
       "delete_title": "Supprimer « {{label}} » ?",
       "delete_a11y": "Supprimer l’adresse {{label}}"
     }
+  },
+  "home_page": {
+    "badge_promo": "Promo",
+    "badge_homecook": "Fait maison",
+    "new": "Nouveau",
+    "see_all": "Voir tout",
+    "previous": "Précédent",
+    "next": "Suivant",
+    "marquee_label": "À découvrir",
+    "marquee_title": "Les tables du moment",
+    "promo_label": "Bons plans",
+    "promo_title": "En promotion",
+    "promo_sub": "Des plats à prix réduit en ce moment.",
+    "top_label": "Les préférées",
+    "top_title": "Les mieux notées",
+    "top_sub": "Les tables que nos clients adorent.",
+    "homecook_label": "Fait maison",
+    "homecook_title": "La cuisine des chefs à domicile",
+    "homecook_sub": "Des plats préparés avec soin, comme à la maison.",
+    "join_label": "Rejoindre DiaTable",
+    "join_vendor_title": "Ouvrez votre table",
+    "join_vendor_body": "Restaurant ou cuisine maison : publiez votre carte et recevez des commandes en quelques minutes.",
+    "join_vendor_cta": "Devenir vendeur",
+    "join_driver_title": "Livrez avec DiaTable",
+    "join_driver_body": "Choisissez vos horaires, acceptez les courses près de chez vous et soyez payé chaque semaine.",
+    "join_driver_cta": "Devenir livreur"
   }
 }

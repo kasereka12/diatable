@@ -1389,5 +1389,31 @@
       "delete_title": "Delete “{{label}}”?",
       "delete_a11y": "Delete the address {{label}}"
     }
+  },
+  "home_page": {
+    "badge_promo": "Promo",
+    "badge_homecook": "Home-made",
+    "new": "New",
+    "see_all": "See all",
+    "previous": "Previous",
+    "next": "Next",
+    "marquee_label": "Discover",
+    "marquee_title": "Tables of the moment",
+    "promo_label": "Good deals",
+    "promo_title": "On promotion",
+    "promo_sub": "Dishes at a reduced price right now.",
+    "top_label": "Favourites",
+    "top_title": "Top rated",
+    "top_sub": "The tables our customers love.",
+    "homecook_label": "Home-made",
+    "homecook_title": "Home chefs’ cooking",
+    "homecook_sub": "Dishes made with care, like at home.",
+    "join_label": "Join DiaTable",
+    "join_vendor_title": "Open your table",
+    "join_vendor_body": "Restaurant or home cooking: publish your menu and receive orders within minutes.",
+    "join_vendor_cta": "Become a vendor",
+    "join_driver_title": "Deliver with DiaTable",
+    "join_driver_body": "Choose your hours, accept runs near you and get paid every week.",
+    "join_driver_cta": "Become a driver"
   }
 }
