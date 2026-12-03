@@ -17,6 +17,8 @@ import { useToast } from '../context/ToastContext'
 import { useConfirm } from '../context/ConfirmContext'
 import { useDriverDocumentUrls } from '../hooks/useDriverDocumentUrls'
 import PaginationControls from '../components/ui/PaginationControls'
+import PromoCodesSection from '../components/admin/PromoCodesSection'
+import { Tag as PromoIcon } from 'lucide-react'
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -3122,6 +3124,7 @@ const NAV_ITEMS = [
   { key: 'team',           label: 'Équipe',        icon: Users2 },
   { key: 'drivers',        label: 'Livreurs',      icon: Bike },
   { key: 'delivery',       label: 'Livraison',     icon: Truck },
+  { key: 'promos',         label: 'Codes promo',   icon: PromoIcon },
 ]
 
 function Sidebar({ active, setActive, onSignOut, user, mobileOpen, setMobileOpen, collapsed, setCollapsed }: {
@@ -3262,6 +3265,7 @@ export default function AdminDashboard() {
       case 'team': return <SectionTeam />
       case 'drivers': return <SectionDrivers />
       case 'delivery': return <SectionDeliverySettings />
+      case 'promos': return <PromoCodesSection />
       default: return <SectionOverview />
     }
   }

@@ -9,7 +9,7 @@ import { Link } from 'react-router-dom'
 import AssignDriverModal from '../AssignDriverModal'
 import PaginationControls from '../ui/PaginationControls'
 
-interface OrderItem { id: string; quantity: number; name: string; price: number }
+interface OrderItem { id: string; quantity: number; name: string; price: number; options?: { name: string }[] | null; notes?: string | null }
 interface OrderCustomer { full_name: string | null; email: string | null }
 interface Order {
   id: string
@@ -343,6 +343,10 @@ export default function VendorOrders({ restaurantId }: { restaurantId: string })
                           <span className="text-dark">
                             <span className="font-bold text-gold mr-1">{item.quantity}x</span>
                             {item.name}
+                            {item.options && item.options.length > 0 && (
+                              <span className="block text-xs text-muted ml-5">{item.options.map(o => o.name).join(', ')}</span>
+                            )}
+                            {item.notes && <span className="block text-xs italic text-muted ml-5">« {item.notes} »</span>}
                           </span>
                           <span className="text-dark font-semibold">{(Number(item.price) * item.quantity).toFixed(2)} MAD</span>
                         </div>

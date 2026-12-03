@@ -19,7 +19,8 @@ import {
   MessageCircle, ShieldCheck, Star, Facebook, Instagram, Utensils,
   Heart, Send, Pencil, Trash2, Plus, Check, ZoomIn, Power, X, ChefHat
 } from 'lucide-react'
-import { getEffectivelyOpen, getClosedReason, prepWindow, queryKeys } from '@diatable/core'
+import { dishPrice, getEffectivelyOpen, getClosedReason, prepWindow, promoPercent, queryKeys, sortOptionGroups, type CartOption } from '@diatable/core'
+import DishOptionsModal from '../components/DishOptionsModal'
 import AdBanner from '../components/AdBanner'
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -47,6 +48,8 @@ function MenuItem({ item, onAddToCart, restaurantClosed, onImageClick }: MenuIte
   function handleAdd() {
     if (restaurantClosed) return
     onAddToCart(item)
+    // A dish with options opens the choice first: no "added" flash yet.
+    if (sortOptionGroups(item.menu_option_groups).length > 0) return
     setAdded(true)
     setTimeout(() => setAdded(false), 1500)
   }
@@ -88,7 +91,14 @@ function MenuItem({ item, onAddToCart, restaurantClosed, onImageClick }: MenuIte
         })()}
       </div>
       <div className="flex items-center gap-3 flex-shrink-0">
-        <span className="font-bold text-sm" style={{ color: '#1f1f1f' }}>{item.price} MAD</span>
+        <span className="flex flex-col items-end leading-tight">
+          <span className="font-bold text-sm" style={{ color: promoPercent(item) ? '#a04d12' : '#1f1f1f' }}>{dishPrice(item)} MAD</span>
+          {promoPercent(item) ? (
+            <span className="text-[0.7rem]" style={{ color: '#80716a' }}>
+              <s>{item.price} MAD</s> <span className="font-bold" style={{ color: '#c5611a' }}>-{promoPercent(item)} %</span>
+            </span>
+          ) : null}
+        </span>
         <button
           onClick={handleAdd}
           disabled={restaurantClosed}
@@ -176,6 +186,7 @@ export default function RestaurantDetail() {
   const ref = useScrollReveal()
   const [activeCategory, setActiveCategory] = useState(0)
   const [lightbox, setLightbox] = useState<LightboxData | null>(null)
+  const [optionsFor, setOptionsFor] = useState<MenuItemType | null>(null)
   const [reviewsPage, setReviewsPage] = useState(0)
   const { data: avisResult } = useAvis(id, reviewsPage)
   const reviews = avisResult?.data ?? []
@@ -223,11 +234,21 @@ export default function RestaurantDetail() {
 
 
   function handleAddToCart(item: MenuItemType) {
+    if (sortOptionGroups(item.menu_option_groups).length > 0) { setOptionsFor(item); return }
     addItem(restaurant!.id, restaurant!.name, {
       menuItemId: item.id,
       name: item.name,
-      price: Number(item.price),
+      price: dishPrice(item),
     })
+  }
+
+  function handleAddWithOptions(item: MenuItemType, options: CartOption[], quantity: number) {
+    addItem(restaurant!.id, restaurant!.name, {
+      menuItemId: item.id,
+      name: item.name,
+      price: dishPrice(item) + options.reduce((s, o) => s + o.price, 0),
+      options,
+    }, quantity)
   }
 
   async function startConversation() {
@@ -752,6 +773,7 @@ export default function RestaurantDetail() {
       <AdBanner />
 
       {lightbox && <Lightbox src={lightbox.src} alt={lightbox.alt} onClose={() => setLightbox(null)} />}
+      {optionsFor && <DishOptionsModal key={optionsFor.id} item={optionsFor} disabled={!effectivelyOpen} onClose={() => setOptionsFor(null)} onAdd={handleAddWithOptions} />}
     </div>
   )
 }

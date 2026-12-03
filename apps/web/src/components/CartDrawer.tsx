@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { useCart } from '../context/CartContext'
 import { X, Plus, Minus, Trash2, ShoppingBag, ArrowRight } from 'lucide-react'
+import { cartLineId, optionsLabel } from '@diatable/core'
 
 export default function CartDrawer() {
   const { cart, itemCount, subtotal, deliveryFee, total, isCartOpen, setIsCartOpen, updateQuantity, removeItem, clearCart } = useCart()
@@ -62,14 +63,15 @@ export default function CartDrawer() {
             {/* Items */}
             <div className="flex-1 overflow-y-auto px-6 py-4 space-y-4">
               {cart.items.map(item => (
-                <div key={item.menuItemId} className="flex items-start gap-3 pb-4 border-b border-black/[0.04] last:border-0">
+                <div key={cartLineId(item)} className="flex items-start gap-3 pb-4 border-b border-black/[0.04] last:border-0">
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-semibold text-dark">{item.name}</p>
+                    {item.options?.length ? <p className="text-xs text-muted">{optionsLabel(item.options)}</p> : null}
                     <p className="text-gold-dark text-sm font-bold mt-1">{item.price} MAD</p>
                   </div>
                   <div className="flex items-center gap-2 flex-shrink-0">
                     <button
-                      onClick={() => updateQuantity(item.menuItemId, item.quantity - 1)}
+                      onClick={() => updateQuantity(cartLineId(item), item.quantity - 1)}
                       className="w-7 h-7 rounded-lg bg-cream flex items-center justify-center hover:bg-gold/20 transition-colors"
                       aria-label="Réduire la quantité"
                     >
@@ -77,14 +79,14 @@ export default function CartDrawer() {
                     </button>
                     <span className="text-sm font-bold text-dark w-6 text-center">{item.quantity}</span>
                     <button
-                      onClick={() => updateQuantity(item.menuItemId, item.quantity + 1)}
+                      onClick={() => updateQuantity(cartLineId(item), item.quantity + 1)}
                       className="w-7 h-7 rounded-lg bg-cream flex items-center justify-center hover:bg-gold/20 transition-colors"
                       aria-label="Augmenter la quantité"
                     >
                       <Plus size={14} className="text-dark" />
                     </button>
                     <button
-                      onClick={() => removeItem(item.menuItemId)}
+                      onClick={() => removeItem(cartLineId(item))}
                       className="w-7 h-7 rounded-lg flex items-center justify-center hover:bg-red-50 text-muted hover:text-red-500 transition-colors ml-1"
                       aria-label="Supprimer l'article"
                     >

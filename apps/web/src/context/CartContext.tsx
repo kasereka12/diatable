@@ -19,7 +19,8 @@ interface CartContextValue {
   setDeliveryMode:       (mode: DeliveryMode) => void
   deliveryFeeOverride:   number | null
   setDeliveryFeeOverride:(fee: number | null) => void
-  addItem:               (restaurantId: string, restaurantName: string, item: Omit<CartItem, 'quantity'>) => void
+  /** item.price: unit price, options included. */
+  addItem:               (restaurantId: string, restaurantName: string, item: Omit<CartItem, 'quantity'>, quantity?: number) => void
   removeItem:            (menuItemId: string) => void
   updateQuantity:        (menuItemId: string, quantity: number) => void
   clearCart:             () => void
@@ -41,8 +42,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const { cart, deliveryMode, deliveryFeeOverride, pendingSwitch } = state
   const { itemCount, subtotal, deliveryFee, total } = computeCartTotals(state)
 
-  const addItem = useCallback((restaurantId: string, restaurantName: string, item: Omit<CartItem, 'quantity'>) => {
-    dispatch({ type: 'addItem', restaurantId, restaurantName, item })
+  const addItem = useCallback((restaurantId: string, restaurantName: string, item: Omit<CartItem, 'quantity'>, quantity?: number) => {
+    dispatch({ type: 'addItem', restaurantId, restaurantName, item, quantity })
     setIsCartOpen(true)
   }, [])
 
