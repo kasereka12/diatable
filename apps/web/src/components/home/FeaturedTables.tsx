@@ -78,7 +78,6 @@ export default function FeaturedTables({ tables }: { tables: FeaturedTable[] }) 
           {r.image_url
             ? <img src={r.image_url} alt="" className="h-full w-full object-cover" />
             : <span className="absolute inset-0 flex items-center justify-center"><CuisineIcon size={64} className="text-white/90" /></span>}
-          {r.featured && <span className="net-pill absolute left-3 top-3 bg-white text-[#121212]">{t('home_page.featured_tag')}</span>}
         </Link>
         <div>
           <p className="text-sm font-extrabold text-[#c8481a]">{[plainCuisineLabel(r.cuisine_label), r.location].filter(Boolean).join(' · ')}</p>
