@@ -1435,6 +1435,21 @@
     "featured_tag": "Mis en avant",
     "featured_prev": "Table précédente",
     "featured_next": "Table suivante",
-    "featured_count": "{{index}} / {{total}}"
+    "featured_count": "{{index}} / {{total}}",
+    "filters": "Filtres",
+    "search_label": "Rechercher",
+    "cuisine_label": "Cuisine",
+    "type_label": "Type",
+    "type_all": "Tous",
+    "type_restaurants": "Restaurants",
+    "type_homecooks": "Chefs",
+    "prep_label": "Temps de préparation",
+    "prep_20": "≤ 20 min",
+    "prep_40": "≤ 40 min",
+    "prep_any": "Tous",
+    "sort_by": "Trier par",
+    "open": "Ouvert",
+    "reviews_count_one": "({{count}} avis)",
+    "reviews_count_other": "({{count}} avis)"
   }
 }
