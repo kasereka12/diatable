@@ -20,6 +20,10 @@ export const RESTAURANT_LISTINGS_PAGE_SIZE = 24
 
 export interface RestaurantListingsFilters {
   cuisine?: string
+  /** Any of these cuisines (web sidebar). */
+  cuisines?: string[]
+  /** Slowest dish ready within this many minutes. */
+  maxPrep?: number
   city?: string
   minRating?: number
   search?: string
@@ -51,6 +55,8 @@ export async function fetchRestaurantListings(
 
   if (filters.type) query = query.eq('type', filters.type)
   if (filters.cuisine && filters.cuisine !== 'all') query = query.eq('cuisine', filters.cuisine)
+  if (filters.cuisines?.length) query = query.in('cuisine', filters.cuisines)
+  if (filters.maxPrep) query = query.lte('prep_time_max', filters.maxPrep)
   if (filters.city) query = query.eq('location', filters.city)
   if (filters.minRating) query = query.gte('rating', filters.minRating)
   if (filters.promo) query = query.eq('has_promo', true)

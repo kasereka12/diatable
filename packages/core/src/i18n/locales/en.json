@@ -1435,6 +1435,21 @@
     "featured_tag": "Featured",
     "featured_prev": "Previous table",
     "featured_next": "Next table",
-    "featured_count": "{{index}} / {{total}}"
+    "featured_count": "{{index}} / {{total}}",
+    "filters": "Filters",
+    "search_label": "Search",
+    "cuisine_label": "Cuisine",
+    "type_label": "Type",
+    "type_all": "All",
+    "type_restaurants": "Restaurants",
+    "type_homecooks": "Home cooks",
+    "prep_label": "Preparation time",
+    "prep_20": "≤ 20 min",
+    "prep_40": "≤ 40 min",
+    "prep_any": "Any",
+    "sort_by": "Sort by",
+    "open": "Open",
+    "reviews_count_one": "({{count}} review)",
+    "reviews_count_other": "({{count}} reviews)"
   }
 }
