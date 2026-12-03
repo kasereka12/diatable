@@ -951,7 +951,15 @@
       "settings": "Paramètres de l’appli",
       "settings_hint": "Notifications, apparence, langue",
       "faq": "FAQ",
-      "faq_hint": "Questions fréquentes"
+      "faq_hint": "Questions fréquentes",
+      "edit": "Modifier",
+      "edit_a11y": "Modifier mon compte",
+      "welcome_title": "Bienvenue sur DiaTable",
+      "section_account": "Mon compte",
+      "section_app": "L’app",
+      "orders": "Mes commandes",
+      "settings_short": "Réglages",
+      "help": "Aide & FAQ"
     },
     "driver": {
       "overline": "Espace livreur",
