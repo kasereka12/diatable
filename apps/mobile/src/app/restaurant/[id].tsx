@@ -5,7 +5,7 @@ import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
 import { setStatusBarStyle } from 'expo-status-bar'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
-import { getEffectivelyOpen, logRestaurantView, prepWindow, type MenuItem } from '@diatable/core'
+import { dishPrice, getEffectivelyOpen, logRestaurantView, prepWindow, sortOptionGroups, type CartOption, type MenuItem } from '@diatable/core'
 import { useSession } from '@/auth/SessionProvider'
 import { supabase } from '@/lib/supabase'
 import { CartBar } from '@/cart/CartBar'
@@ -14,6 +14,7 @@ import { useStartConversation } from '@/features/messaging/useMessaging'
 import { useCart } from '@/cart/CartProvider'
 import { formatRating, originLabel } from '@/features/home/format'
 import { CategoryTabs } from '@/features/restaurants/CategoryTabs'
+import { DishOptionsSheet } from '@/features/restaurants/DishOptionsSheet'
 import { MenuItemRow } from '@/features/restaurants/MenuItemRow'
 import { RestaurantPhoto } from '@/features/restaurants/RestaurantPhoto'
 import { useRestaurant } from '@/features/restaurants/useRestaurant'
@@ -123,8 +124,22 @@ export default function RestaurantScreen() {
 
   const closed = r ? getEffectivelyOpen(r) === false : false
   const restaurantId = id
+  // A dish with options (size, side…) opens the choice sheet; others go straight to the cart.
+  const [optionsFor, setOptionsFor] = useState<MenuItem | null>(null)
   const onAdd = useCallback(
-    (item: MenuItem) => { if (r) cart.add({ id: restaurantId, name: r.name.trim() }, { menuItemId: item.id, name: item.name, price: item.price }) },
+    (item: MenuItem) => {
+      if (!r) return
+      if (sortOptionGroups(item.menu_option_groups).length > 0) { setOptionsFor(item); return }
+      cart.add({ id: restaurantId, name: r.name.trim() }, { menuItemId: item.id, name: item.name, price: dishPrice(item) })
+    },
+    [cart, r, restaurantId],
+  )
+  const onAddWithOptions = useCallback(
+    (item: MenuItem, options: CartOption[], quantity: number) => {
+      if (!r) return
+      const price = dishPrice(item) + options.reduce((s, o) => s + o.price, 0)
+      cart.add({ id: restaurantId, name: r.name.trim() }, { menuItemId: item.id, name: item.name, price, options }, quantity)
+    },
     [cart, r, restaurantId],
   )
 
@@ -254,6 +269,8 @@ export default function RestaurantScreen() {
           ))
         )}
       </Animated.ScrollView>
+
+      <DishOptionsSheet item={optionsFor} disabled={closed} onClose={() => setOptionsFor(null)} onAdd={onAddWithOptions} />
 
       {/* Back button over the photo */}
       <Pressable

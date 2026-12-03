@@ -20,11 +20,21 @@ export const RESTAURANT_LISTINGS_PAGE_SIZE = 24
 
 export interface RestaurantListingsFilters {
   cuisine?: string
+  /** Any of these cuisines (web sidebar). */
+  cuisines?: string[]
+  /** Slowest dish ready within this many minutes. */
+  maxPrep?: number
   city?: string
   minRating?: number
   search?: string
   type?: 'restaurant' | 'homecook' | 'popup'
+  /** Only tables with a dish on promotion. */
+  promo?: boolean
+  /** recommended (default): plan, then reviews. */
+  sort?: ListingSort
 }
+
+export type ListingSort = 'recommended' | 'rating' | 'fastest' | 'newest'
 
 // Server-side filtered + paginated restaurant listing, backed by the
 // restaurant_listings view (restaurants pre-joined with current plan +
@@ -45,16 +55,33 @@ export async function fetchRestaurantListings(
 
   if (filters.type) query = query.eq('type', filters.type)
   if (filters.cuisine && filters.cuisine !== 'all') query = query.eq('cuisine', filters.cuisine)
+  if (filters.cuisines?.length) query = query.in('cuisine', filters.cuisines)
+  if (filters.maxPrep) query = query.lte('prep_time_max', filters.maxPrep)
   if (filters.city) query = query.eq('location', filters.city)
   if (filters.minRating) query = query.gte('rating', filters.minRating)
+  if (filters.promo) query = query.eq('has_promo', true)
   if (filters.search) {
     const term = `%${filters.search.replace(/[%_]/g, '')}%`
     query = query.or(`name.ilike.${term},cuisine_label.ilike.${term}`)
   }
 
+  // Every sort ends on id so pages never overlap.
+  switch (filters.sort) {
+    case 'rating':
+      query = query.order('rating', { ascending: false, nullsFirst: false }).order('reviews', { ascending: false })
+      break
+    case 'fastest':
+      query = query.order('prep_time_max', { ascending: true, nullsFirst: false }).order('prep_time_min', { ascending: true, nullsFirst: false })
+      break
+    case 'newest':
+      query = query.order('created_at', { ascending: false })
+      break
+    default:
+      query = query.order('plan_rank', { ascending: false }).order('reviews', { ascending: false })
+  }
+
   const { data, error, count } = await query
-    .order('plan_rank', { ascending: false })
-    .order('reviews', { ascending: false })
+    .order('id')
     .range(from, to)
 
   if (error) throw error
@@ -132,7 +159,7 @@ export async function fetchVendeurDetail(client: DiaTableClient, id: string): Pr
     .from('restaurants')
     .select(`
       *,
-      menu_items(id, name, description, price, category, prep_time_min, prep_time_max, image_url, is_available)
+      menu_items(id, name, description, price, promo_price, category, is_popular, prep_time_min, prep_time_max, image_url, is_available, menu_option_groups(id, menu_item_id, name, min_select, max_select, position, menu_options(id, group_id, name, price_delta, is_available, position)))
     `)
     .eq('id', id)
     .single()

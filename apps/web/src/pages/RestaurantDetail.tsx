@@ -19,7 +19,8 @@ import {
   MessageCircle, ShieldCheck, Star, Facebook, Instagram, Utensils,
   Heart, Send, Pencil, Trash2, Plus, ZoomIn, Power, X, ChefHat
 } from 'lucide-react'
-import { getEffectivelyOpen, getClosedReason, prepWindow, queryKeys } from '@diatable/core'
+import { dishPrice, getEffectivelyOpen, getClosedReason, prepWindow, promoPercent, queryKeys, sortOptionGroups, type CartOption } from '@diatable/core'
+import DishOptionsModal from '../components/DishOptionsModal'
 import AdBanner from '../components/AdBanner'
 import CartPanel from '../components/cart/CartPanel'
 import CartBar from '../components/cart/CartBar'
@@ -53,6 +54,7 @@ interface MenuItemProps {
 
 function MenuItem({ item, quantity, onAddToCart, onSetQuantity, restaurantClosed, onImageClick }: MenuItemProps) {
   const { t } = useTranslation()
+  const hasOptions = sortOptionGroups(item.menu_option_groups).length > 0
 
   function handleAdd() {
     if (restaurantClosed) return
@@ -96,8 +98,15 @@ function MenuItem({ item, quantity, onAddToCart, onSetQuantity, restaurantClosed
         })()}
       </div>
       <div className="flex items-center gap-3 flex-shrink-0">
-        <span className="font-bold text-sm tabular-nums" style={{ color: '#1f1f1f' }}>{item.price} MAD</span>
-        {quantity > 0 && !restaurantClosed ? (
+        <span className="flex flex-col items-end leading-tight">
+          <span className="font-bold text-sm tabular-nums" style={{ color: promoPercent(item) ? '#a04d12' : '#1f1f1f' }}>{dishPrice(item)} MAD</span>
+          {promoPercent(item) ? (
+            <span className="text-[0.7rem] tabular-nums" style={{ color: '#80716a' }}>
+              <s>{item.price} MAD</s> <span className="font-bold" style={{ color: '#a04d12' }}>-{promoPercent(item)} %</span>
+            </span>
+          ) : null}
+        </span>
+        {quantity > 0 && !restaurantClosed && !hasOptions ? (
           <QuantityStepper
             tone="solid"
             quantity={quantity}
@@ -190,6 +199,7 @@ export default function RestaurantDetail() {
   const ref = useScrollReveal()
   const [activeCategory, setActiveCategory] = useState(0)
   const [lightbox, setLightbox] = useState<LightboxData | null>(null)
+  const [optionsFor, setOptionsFor] = useState<MenuItemType | null>(null)
   const [reviewsPage, setReviewsPage] = useState(0)
   const { data: avisResult } = useAvis(id, reviewsPage)
   const reviews = avisResult?.data ?? []
@@ -237,10 +247,11 @@ export default function RestaurantDetail() {
 
 
   function handleAddToCart(item: MenuItemType) {
+    if (sortOptionGroups(item.menu_option_groups).length > 0) { setOptionsFor(item); return }
     addItem(restaurant!.id, restaurant!.name, {
       menuItemId: item.id,
       name: item.name,
-      price: Number(item.price),
+      price: dishPrice(item),
     })
   }
 
@@ -248,10 +259,20 @@ export default function RestaurantDetail() {
   const cartIsHere = !!restaurant && cart.restaurantId === restaurant.id
   function quantityInCart(menuItemId: string) {
     if (!cartIsHere) return 0
-    return cart.items.find(i => i.menuItemId === menuItemId)?.quantity ?? 0
+    // A dish with options can be on several lines (one per choice).
+    return cart.items.filter(i => i.menuItemId === menuItemId).reduce((n, i) => n + i.quantity, 0)
   }
   function handleSetQuantity(item: MenuItemType, quantity: number) {
     updateQuantity(item.id, quantity)
+  }
+
+  function handleAddWithOptions(item: MenuItemType, options: CartOption[], quantity: number) {
+    addItem(restaurant!.id, restaurant!.name, {
+      menuItemId: item.id,
+      name: item.name,
+      price: dishPrice(item) + options.reduce((s, o) => s + o.price, 0),
+      options,
+    }, quantity)
   }
 
   async function startConversation() {
@@ -779,6 +800,7 @@ export default function RestaurantDetail() {
       <CartBar />
 
       {lightbox && <Lightbox src={lightbox.src} alt={lightbox.alt} onClose={() => setLightbox(null)} />}
+      {optionsFor && <DishOptionsModal key={optionsFor.id} item={optionsFor} disabled={!effectivelyOpen} onClose={() => setOptionsFor(null)} onAdd={handleAddWithOptions} />}
     </div>
   )
 }

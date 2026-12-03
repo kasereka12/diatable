@@ -100,7 +100,7 @@ Deno.serve(async (req: Request) => {
     const {
       restaurant_id, items, delivery_mode, payment_method,
       delivery_address, delivery_phone, delivery_notes, customer_name,
-      delivery_zone, delivery_lat, delivery_lng,
+      delivery_zone, delivery_lat, delivery_lng, promo_code,
     } = body
 
     if (!restaurant_id || !Array.isArray(items) || items.length === 0) {
@@ -152,12 +152,30 @@ Deno.serve(async (req: Request) => {
     stage = 'menu'
     const { data: menuItems, error: menuErr } = await supabase
       .from('menu_items')
-      .select('id, name, price, is_available, restaurant_id, prep_time_min, prep_time_max')
+      .select('id, name, price, promo_price, is_available, restaurant_id, prep_time_min, prep_time_max')
       .in('id', menuItemIds)
 
     if (menuErr) throw menuErr
 
     const menuById = new Map((menuItems || []).map((m: any) => [m.id, m])) // eslint-disable-line @typescript-eslint/no-explicit-any
+
+    // Option groups of the ordered dishes (size, side, drink…): chosen
+    // options are checked and priced here, never trusted from the client.
+    stage = 'options'
+    const { data: groupRows, error: groupErr } = await (supabase.from('menu_option_groups') as any)
+      .select('id, menu_item_id, name, min_select, max_select, menu_options(id, name, price_delta, is_available)')
+      .in('menu_item_id', menuItemIds)
+    if (groupErr) throw groupErr
+    type OptionRow = { id: string; name: string; price_delta: number; is_available: boolean }
+    type GroupRow = { id: string; menu_item_id: string; name: string; min_select: number; max_select: number; menu_options: OptionRow[] }
+    const groupsByItem = new Map<string, GroupRow[]>()
+    for (const g of (groupRows ?? []) as GroupRow[]) {
+      groupsByItem.set(g.menu_item_id, [...(groupsByItem.get(g.menu_item_id) ?? []), g])
+    }
+    const badOptions = (name: string) => new Response(JSON.stringify({ error: 'options', item: name }), {
+      status: 409,
+      headers: buildResponseHeaders(req, { 'Content-Type': 'application/json' }),
+    })
 
     let subtotal = 0
     const orderItemsToInsert: Record<string, unknown>[] = []
@@ -176,9 +194,28 @@ Deno.serve(async (req: Request) => {
           headers: buildResponseHeaders(req, { 'Content-Type': 'application/json' }),
         })
       }
-      const price = Number(menuItem.price)
+      // Unit price: the dish (its promo price when set) plus the chosen options.
+      const optionIds: string[] = Array.isArray(item.option_ids) ? [...new Set(item.option_ids.map(String))] : []
+      const groups = groupsByItem.get(menuItem.id) ?? []
+      const chosen: { id: string; group: string; name: string; price: number }[] = []
+      let optionsPrice = 0
+      for (const g of groups) {
+        const picked = g.menu_options.filter(o => optionIds.includes(o.id))
+        if (picked.some(o => !o.is_available)) return badOptions(menuItem.name)
+        if (picked.length < g.min_select || picked.length > g.max_select) return badOptions(menuItem.name)
+        for (const o of picked) {
+          chosen.push({ id: o.id, group: g.name, name: o.name, price: Number(o.price_delta) })
+          optionsPrice += Number(o.price_delta)
+        }
+      }
+      // An option id that belongs to none of this dish's groups.
+      if (chosen.length !== optionIds.length) return badOptions(menuItem.name)
+
+      const base = menuItem.promo_price != null ? Number(menuItem.promo_price) : Number(menuItem.price)
+      const price = Math.round((base + optionsPrice) * 100) / 100
       subtotal += price * quantity
-      orderItemsToInsert.push({ menu_item_id: menuItem.id, name: menuItem.name, price, quantity })
+      const notes = typeof item.notes === 'string' && item.notes.trim() ? item.notes.trim().slice(0, 300) : null
+      orderItemsToInsert.push({ menu_item_id: menuItem.id, name: menuItem.name, price, quantity, options: chosen, notes })
     }
     subtotal = Math.round(subtotal * 100) / 100
 
@@ -209,7 +246,28 @@ Deno.serve(async (req: Request) => {
       deliveryFee = Math.round(capped * multiplier)
     }
 
-    const total = Math.round((subtotal + deliveryFee) * 100) / 100
+    // Promo code: same rule as the checkout preview (evaluate_promo).
+    let discount = 0
+    let appliedCode: string | null = null
+    if (typeof promo_code === 'string' && promo_code.trim()) {
+      stage = 'promo'
+      const { data: promo, error: promoErr } = await (supabase as any).rpc('evaluate_promo', {
+        p_code: promo_code, p_user_id: user.id, p_restaurant_id: restaurant_id,
+        p_subtotal: subtotal, p_delivery_fee: deliveryFee,
+      })
+      if (promoErr) throw promoErr
+      const result = Array.isArray(promo) ? promo[0] : promo
+      if (!result?.ok) {
+        return new Response(JSON.stringify({ error: 'promo', reason: result?.reason ?? 'invalid' }), {
+          status: 409,
+          headers: buildResponseHeaders(req, { 'Content-Type': 'application/json' }),
+        })
+      }
+      discount = Math.round(Number(result.discount) * 100) / 100
+      appliedCode = result.code
+    }
+
+    const total = Math.max(0, Math.round((subtotal + deliveryFee - discount) * 100) / 100)
     // Preparation: the dishes are cooked in parallel, so the order is ready
     // when its slowest dish is (largest max entered by the vendor). Dishes
     // without a time are skipped; none known: the restaurant's window, else
@@ -234,6 +292,8 @@ Deno.serve(async (req: Request) => {
         delivery_mode,
         subtotal,
         delivery_fee: deliveryFee,
+        discount,
+        promo_code: appliedCode,
         total,
         delivery_address: String(delivery_address || '').slice(0, 500),
         delivery_phone: String(delivery_phone || '').slice(0, 50),
@@ -264,6 +324,13 @@ Deno.serve(async (req: Request) => {
       // zero-item order behind.
       await supabase.from('orders').delete().eq('id', order.id)
       throw new Error('items')
+    }
+
+    if (appliedCode && discount > 0) {
+      stage = 'promo_redemption'
+      const { error: redemptionErr } = await (supabase.from('promo_redemptions') as any)
+        .insert({ order_id: order.id, code: appliedCode, user_id: user.id, discount })
+      if (redemptionErr) console.error('create-order: promo redemption insert failed', redemptionErr)
     }
 
     return new Response(JSON.stringify(order), {

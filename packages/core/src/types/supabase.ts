@@ -120,6 +120,8 @@ export interface Database {
           /** Minutes, entered by the vendor with prep_time_max. */
           prep_time_min: number | null
           prep_time_max: number | null
+          /** Price during a promotion (below price), set by the vendor. */
+          promo_price: number | null
           created_at: string
         }
         Insert: {
@@ -134,6 +136,7 @@ export interface Database {
           is_available?: boolean
           prep_time_min?: number | null
           prep_time_max?: number | null
+          promo_price?: number | null
           created_at?: string
         }
         Update: Partial<Database['public']['Tables']['menu_items']['Insert']>
@@ -160,6 +163,9 @@ export interface Database {
       orders: {
         Row: {
           id: string
+          /** Promo code discount (MAD), already taken off total. */
+          discount: number
+          promo_code: string | null
           customer_id: string | null
           restaurant_id: string | null
           status: 'pending' | 'confirmed' | 'preparing' | 'ready' | 'delivered' | 'cancelled'
@@ -276,6 +282,8 @@ export interface Database {
           price: number
           quantity: number
           notes: string | null
+          /** Options chosen, frozen at order time. */
+          options: OrderItemOption[]
           created_at: string
         }
         Insert: {
@@ -568,7 +576,10 @@ export interface Database {
 // ── Convenience row types ─────────────────────────────────────────────────────
 export type Profile             = Database['public']['Tables']['profiles']['Row']
 export type Restaurant          = Database['public']['Tables']['restaurants']['Row']
-export type MenuItem            = Database['public']['Tables']['menu_items']['Row']
+export type MenuItem            = Database['public']['Tables']['menu_items']['Row'] & {
+  /** Embedded by fetchVendeurDetail: size, side, drink… */
+  menu_option_groups?: MenuOptionGroup[]
+}
 export type Review              = Database['public']['Tables']['reviews']['Row']
 export type Order               = Database['public']['Tables']['orders']['Row']
 export type OrderItem           = Database['public']['Tables']['order_items']['Row']
@@ -590,6 +601,8 @@ export type VendeurStats        = Database['public']['Views']['vendeurs_stats'][
 /** Restaurant enriched with computed rating, review count, and subscription plan */
 export interface RestaurantWithPlan extends Restaurant {
   plan: 'free' | 'pro' | 'premium'
+  /** A dish is on promotion (restaurant_listings, migration 20261210). */
+  has_promo?: boolean
 }
 
 /**
@@ -612,9 +625,82 @@ export interface RestaurantDetail extends Restaurant {
 /** Menu items grouped by category */
 export type MenuByCategory = Record<string, MenuItem[]>
 
-/** Cart item */
+/** An option of a dish (menu_options). price_delta is added to the dish price. */
+export interface MenuOption {
+  id: string
+  group_id: string
+  name: string
+  price_delta: number
+  is_available: boolean
+  position: number
+}
+
+/** A choice on a dish: min_select 0 = optional, max_select 1 = single choice. */
+export interface MenuOptionGroup {
+  id: string
+  menu_item_id: string
+  name: string
+  min_select: number
+  max_select: number
+  position: number
+  menu_options: MenuOption[]
+}
+
+/** Option frozen on an order line (order_items.options). */
+export interface OrderItemOption {
+  id: string
+  group: string
+  name: string
+  price: number
+}
+
+/** Option chosen for a cart line. */
+export interface CartOption {
+  id: string
+  group: string
+  name: string
+  price: number
+}
+
+/** A saved delivery address (customer_addresses). */
+export interface CustomerAddress {
+  id: string
+  user_id: string
+  label: string
+  address: string
+  latitude: number | null
+  longitude: number | null
+  zone: string | null
+  created_at: string
+}
+
+/** A platform promo code (promo_codes, admin only). */
+export interface PromoCode {
+  code: string
+  description: string | null
+  kind: 'percent' | 'fixed' | 'free_delivery'
+  value: number
+  max_discount: number | null
+  min_subtotal: number
+  first_order_only: boolean
+  restaurant_id: string | null
+  starts_at: string | null
+  ends_at: string | null
+  max_uses: number | null
+  per_user_limit: number
+  is_active: boolean
+  created_at: string
+}
+
+/** Cart item. price is the unit price, options included. */
 export interface CartItem {
   menuItemId: string
+  /**
+   * Identifies the line: the dish id, plus its option ids when it has some
+   * (the same dish with other options is another line). Set by the cart.
+   */
+  lineId?: string
+  options?: CartOption[]
   name: string
   price: number
   quantity: number

@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { ArrowRight, ShoppingBag } from 'lucide-react'
+import { cartLineId, optionsLabel } from '@diatable/core'
 import { useCart } from '../../context/CartContext'
 import QuantityStepper from './QuantityStepper'
 
@@ -45,9 +46,10 @@ export default function CartContents({ onNavigate, emptyHint = 'browse' }: Props
 
       <ul className="flex-1 min-h-0 overflow-y-auto px-5 divide-y" style={{ borderColor: 'rgba(80,70,64,0.08)' }}>
         {cart.items.map(item => (
-          <li key={item.menuItemId} className="cart-line flex items-center gap-3 py-3.5" style={{ borderColor: 'rgba(80,70,64,0.08)' }}>
+          <li key={cartLineId(item)} className="cart-line flex items-center gap-3 py-3.5" style={{ borderColor: 'rgba(80,70,64,0.08)' }}>
             <div className="flex-1 min-w-0">
               <p className="text-sm font-semibold leading-snug" style={{ color: '#1f1f1f' }}>{item.name}</p>
+              {item.options?.length ? <p className="text-xs mt-0.5" style={{ color: '#80716a' }}>{optionsLabel(item.options)}</p> : null}
               <p className="text-sm font-bold tabular-nums mt-0.5" style={{ color: '#a04d12' }}>
                 {fmt(item.price * item.quantity)}
               </p>
@@ -55,8 +57,8 @@ export default function CartContents({ onNavigate, emptyHint = 'browse' }: Props
             <QuantityStepper
               quantity={item.quantity}
               name={item.name}
-              onDecrease={() => updateQuantity(item.menuItemId, item.quantity - 1)}
-              onIncrease={() => updateQuantity(item.menuItemId, item.quantity + 1)}
+              onDecrease={() => updateQuantity(cartLineId(item), item.quantity - 1)}
+              onIncrease={() => updateQuantity(cartLineId(item), item.quantity + 1)}
             />
           </li>
         ))}

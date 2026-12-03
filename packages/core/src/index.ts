@@ -45,3 +45,4 @@ export * from './content/faq'
 // Where DiaTable delivers (Casablanca for now)
 export * from './config/serviceArea'
 export * from './config/phoneAuth'
+export * from './api/growth'

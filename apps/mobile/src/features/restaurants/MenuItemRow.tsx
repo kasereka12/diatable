@@ -1,7 +1,7 @@
 import { memo, useState } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
-import { prepWindow, type MenuItem } from '@diatable/core'
+import { dishPrice, prepWindow, promoPercent, type MenuItem } from '@diatable/core'
 import { makeStyles, radii, shadowSoft, space } from '@/theme'
 import { Icon } from '@/ui/Icon'
 import { Clock, Plus } from '@/ui/icons'
@@ -25,7 +25,9 @@ export const MenuItemRow = memo(function MenuItemRow({ item, quantity, disabled,
   const styles = useStyles()
   const { t } = useTranslation()
   const [viewerOpen, setViewerOpen] = useState(false)
-  const addLabel = t('mobile.restaurant.add_a11y', { name: item.name, price: item.price })
+  const price = dishPrice(item)
+  const percent = promoPercent(item)
+  const addLabel = t('mobile.restaurant.add_a11y', { name: item.name, price })
   const prep = prepWindow(item.prep_time_min, item.prep_time_max)
 
   const addButton = (
@@ -59,7 +61,13 @@ export const MenuItemRow = memo(function MenuItemRow({ item, quantity, disabled,
           <Text variant="meta" color="inkMuted" numberOfLines={2} style={styles.desc}>{item.description}</Text>
         ) : null}
         <View style={styles.priceRow}>
-          <Text variant="bodyStrong" tabular>{item.price} MAD</Text>
+          <Text variant="bodyStrong" tabular color={percent ? 'accent' : 'ink'}>{price} MAD</Text>
+          {percent ? (
+            <>
+              <Text variant="meta" color="inkMuted" tabular style={styles.struck} accessibilityLabel={t('mobile.restaurant.was_price', { price: item.price })}>{item.price} MAD</Text>
+              <View style={styles.promo}><Text variant="label" color="onAccent">-{percent} %</Text></View>
+            </>
+          ) : null}
           {prep && (
             <View style={styles.prep} accessible accessibilityLabel={t('mobile.restaurant.prep_a11y', prep)}>
               <Icon icon={Clock} size={13} color="inkMuted" />
@@ -99,8 +107,10 @@ const useStyles = makeStyles(colors => ({
   row: { flexDirection: 'row', gap: space[3], paddingVertical: space[4], borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line },
   text: { flex: 1, gap: 2 },
   desc: { marginTop: 2 },
-  priceRow: { flexDirection: 'row', alignItems: 'center', gap: space[3], marginTop: space[2] },
+  priceRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: space[2], marginTop: space[2] },
   prep: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  struck: { textDecorationLine: 'line-through' },
+  promo: { backgroundColor: colors.accent, borderRadius: radii.pill, paddingHorizontal: 7, paddingVertical: 2 },
   thumb: { width: 92, height: 92, borderRadius: radii.md },
   thumbPressed: { opacity: 0.85 },
   addOnThumb: { position: 'absolute', right: -6, bottom: -6 },

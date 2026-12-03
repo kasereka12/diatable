@@ -5,13 +5,12 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useCart } from '../context/CartContext'
 import { useAuth } from '../context/AuthContext'
 import { supabase, callEdgeFunction } from '../lib/supabase'
-import { checkoutSchema, deliverySlotAt, fetchCartPrepWindow, fetchDeliveryTimeSlots, flattenErrors, shiftWindow } from '@diatable/core'
+import { cartLineId, checkoutSchema, deliverySlotAt, fetchCartPrepWindow, fetchDeliveryTimeSlots, flattenErrors, optionsLabel, previewPromo, shiftWindow } from '@diatable/core'
 import { openPaymentWindow } from '../lib/paymentWindow'
 import {
   ArrowLeft, ShoppingBag, MapPin, Phone, FileText,
   CreditCard, Smartphone, Banknote, CheckCircle, Clock, Lock,
-  Truck, Store, Navigation
-} from 'lucide-react'
+  Truck, Store, Navigation, X } from 'lucide-react'
 import AddressAutocomplete from '../components/AddressAutocomplete'
 
 // Haversine distance in km
@@ -104,7 +103,7 @@ export default function Checkout() {
         headers: { Authorization: `Bearer ${session?.access_token}` },
       })
       const data = await res.json()
-      if (!res.ok) throw new Error(data.error === 'items' || data.error === 'location' ? data.error : 'order')
+      if (!res.ok) throw new Error(['items', 'location', 'promo', 'options'].includes(data.error) ? data.error : 'order')
       return data
     },
     onSuccess: async (order) => {
@@ -123,7 +122,9 @@ export default function Checkout() {
     },
     onError: (err) => {
       setError(
-        err.message === 'items' ? t('checkout.err_items')
+        err.message === 'promo' ? t('mobile.checkout.err_promo')
+        : err.message === 'options' ? t('mobile.checkout.err_options')
+        : err.message === 'items' ? t('checkout.err_items')
         : err.message === 'location' ? t('checkout.err_location')
         : t('checkout.err_order'),
       )
@@ -271,6 +272,17 @@ export default function Checkout() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [deliveryCalc?.fee, isPickup, setDeliveryFeeOverride])
 
+  // ── Promo code: checked for this cart and fee; create-order applies the same rule ──
+  const [promoInput, setPromoInput] = useState('')
+  const [promoCode, setPromoCode] = useState<string | null>(null)
+  const { data: promo, isFetching: promoChecking, isError: promoError } = useQuery({
+    queryKey: ['promoPreview', promoCode, cart.restaurantId, subtotal, deliveryFee],
+    queryFn: () => previewPromo(supabase, { code: promoCode as string, restaurantId: cart.restaurantId as string, subtotal, deliveryFee }),
+    enabled: !!promoCode && !!cart.restaurantId && !!user,
+  })
+  const discount = promo?.ok ? promo.discount : 0
+  const grandTotal = Math.max(0, Math.round((total - discount) * 100) / 100)
+
   const handlePlaceSelect = useCallback((place: { lat: number; lng: number; quartier?: string; address?: string }) => {
     setClientCoords({ lat: place.lat, lng: place.lng })
     setRawQuartier(place.quartier || '')
@@ -307,7 +319,9 @@ export default function Checkout() {
       items: cart.items.map(item => ({
         menu_item_id: item.menuItemId,
         quantity:     item.quantity,
+        option_ids:   (item.options ?? []).map(o => o.id),
       })),
+      promo_code:       promo?.ok ? promo.code : null,
       payment_method:   paymentMethod,
       delivery_mode:    deliveryMode,
       delivery_address: isPickup ? 'Retrait sur place' : `${form.address} — ${form.addressComplement}`,
@@ -684,9 +698,10 @@ export default function Checkout() {
 
                 <div className="space-y-3 mb-5">
                   {cart.items.map(item => (
-                    <div key={item.menuItemId} className="flex justify-between text-sm">
+                    <div key={cartLineId(item)} className="flex justify-between text-sm">
                       <span className="text-dark">
                         <span className="font-semibold">{item.quantity}x</span> {item.name}
+                        {item.options?.length ? <span className="block text-xs text-muted">{optionsLabel(item.options)}</span> : null}
                       </span>
                       <span className="text-dark font-semibold flex-shrink-0 ml-3">
                         {(item.price * item.quantity).toFixed(2)} MAD
@@ -714,6 +729,13 @@ export default function Checkout() {
                     </span>
                   </div>
 
+                  {discount > 0 && (
+                    <div className="flex justify-between text-sm">
+                      <span className="text-muted">{t('mobile.checkout.discount')} ({promo?.ok ? promo.code : ''})</span>
+                      <span className="font-semibold text-green-600">-{discount.toFixed(2)} MAD</span>
+                    </div>
+                  )}
+
                   {/* Estimated time in summary */}
                   {!isPickup && estimatedTime && (
                     <div className="flex justify-between text-sm">
@@ -724,8 +746,40 @@ export default function Checkout() {
 
                   <div className="flex justify-between text-lg pt-2 border-t border-black/[0.06]">
                     <span className="font-bold text-dark">{t('checkout.total')}</span>
-                    <span className="font-bold text-gold-dark">{total.toFixed(2)} MAD</span>
+                    <span className="font-bold text-gold-dark">{grandTotal.toFixed(2)} MAD</span>
                   </div>
+                </div>
+
+                {/* Promo code */}
+                <div className="mt-4">
+                  {promoCode && promo?.ok ? (
+                    <div className="flex items-center justify-between gap-2 rounded-lg px-3 py-2 bg-green-50 text-green-700 text-sm">
+                      <span className="font-semibold">{t('mobile.checkout.promo_applied', { code: promo.code, amount: promo.discount })}</span>
+                      <button type="button" onClick={() => { setPromoCode(null); setPromoInput('') }} aria-label={t('mobile.checkout.promo_remove')}><X size={14} /></button>
+                    </div>
+                  ) : (
+                    <>
+                      <div className="flex gap-2">
+                        <input
+                          value={promoInput}
+                          onChange={e => { setPromoInput(e.target.value.toUpperCase()); if (promoCode) setPromoCode(null) }}
+                          placeholder={t('mobile.checkout.promo_title')}
+                          aria-label={t('mobile.checkout.promo_title')}
+                          className="flex-1 min-w-0 border border-gray-200 rounded-xl px-3 py-2 text-sm uppercase focus:outline-none focus:ring-2 focus:ring-gold/50"
+                        />
+                        <button
+                          type="button"
+                          disabled={!promoInput.trim() || promoChecking}
+                          onClick={() => { if (!user) { navigate('/connexion'); return } setPromoCode(promoInput.trim().toUpperCase()) }}
+                          className="px-3 py-2 rounded-xl text-sm font-semibold border border-gray-200 disabled:opacity-50"
+                        >
+                          {promoChecking ? '…' : t('mobile.checkout.promo_apply')}
+                        </button>
+                      </div>
+                      {promoCode && promo && !promo.ok && <p className="text-red-500 text-xs mt-1.5">{t(`mobile.checkout.promo_${promo.reason}`)}</p>}
+                      {promoCode && promoError && <p className="text-red-500 text-xs mt-1.5">{t('mobile.checkout.promo_invalid')}</p>}
+                    </>
+                  )}
                 </div>
 
                 {error && (
