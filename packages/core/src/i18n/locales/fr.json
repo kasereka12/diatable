@@ -1101,7 +1101,21 @@
       "load_more_error": "Impossible de charger la suite.",
       "homecook_filter": "Fait maison",
       "all_filter": "Tout",
-      "open_a11y": "Ouvrir {{name}}"
+      "open_a11y": "Ouvrir {{name}}",
+      "sort": "Trier",
+      "sort_title": "Trier par",
+      "sort_a11y": "Trier, actuellement {{current}}",
+      "sort_recommended": "Recommandé",
+      "sort_recommended_hint": "Notre sélection",
+      "sort_rating": "Mieux notés",
+      "sort_rating_hint": "Les meilleures notes d’abord",
+      "sort_fastest": "Plus rapides",
+      "sort_fastest_hint": "Temps de préparation le plus court",
+      "sort_newest": "Nouveautés",
+      "sort_newest_hint": "Les dernières tables arrivées",
+      "promo_filter": "Promotions",
+      "top_rated_filter": "4,5 et +",
+      "badge_promo": "Promo"
     },
     "restaurant": {
       "back": "Retour",

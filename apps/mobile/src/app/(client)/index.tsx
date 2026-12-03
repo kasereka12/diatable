@@ -5,6 +5,7 @@ import type { RestaurantWithPlan } from '@diatable/core'
 import { CartBar } from '@/cart/CartBar'
 import { CuisineBubbles, type BubbleSelection } from '@/features/home/CuisineBubbles'
 import { BubblesSkeleton, EmptyState, ErrorState, ListCardSkeleton, LoadMoreError, StaleBanner } from '@/features/home/FeedStates'
+import { DEFAULT_LIST_FILTERS, FilterChips, type ListFilters } from '@/features/home/FilterChips'
 import { HomeTop } from '@/features/home/HomeTop'
 import { LocationCard } from '@/features/home/LocationCard'
 import { useRestaurantFeed } from '@/features/home/useRestaurantFeed'
@@ -29,6 +30,7 @@ export default function HomeScreen() {
   const online = useOnline()
 
   const [selection, setSelection] = useState<BubbleSelection>({ type: 'all', cuisine: null })
+  const [listFilters, setListFilters] = useState<ListFilters>(DEFAULT_LIST_FILTERS)
   const [searchInput, setSearchInput] = useState('')
   const [search, setSearch] = useState('')
 
@@ -38,11 +40,12 @@ export default function HomeScreen() {
     return () => clearTimeout(id)
   }, [searchInput])
 
-  const feed = useRestaurantFeed({ type: selection.type, cuisine: selection.cuisine, search })
+  const feed = useRestaurantFeed({ type: selection.type, cuisine: selection.cuisine, search, ...listFilters })
   const showSkeleton = useDelayedFlag(feed.isPending)
 
   const clearFilters = () => {
     setSelection({ type: 'all', cuisine: null })
+    setListFilters(DEFAULT_LIST_FILTERS)
     setSearchInput('')
     setSearch('')
   }
@@ -64,6 +67,7 @@ export default function HomeScreen() {
           ) : (
             <CuisineBubbles options={feed.cuisines} value={selection} onChange={setSelection} />
           )}
+          <FilterChips value={listFilters} onChange={setListFilters} />
         </View>
       )
     }
@@ -123,6 +127,7 @@ const useStyles = makeStyles(colors => ({
   filterBar: {
     backgroundColor: colors.background,
     paddingVertical: space[3],
+    gap: space[3],
     marginBottom: space[4],
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: colors.line,

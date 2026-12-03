@@ -2,6 +2,7 @@
 // Imported one file per icon: Metro does not tree-shake, so importing the
 // package root would bundle every Lucide icon.
 export { default as ArrowLeft } from 'lucide-react-native/icons/arrow-left'
+export { default as ArrowUpDown } from 'lucide-react-native/icons/arrow-up-down'
 export { default as BadgeCheck } from 'lucide-react-native/icons/badge-check'
 export { default as Bike } from 'lucide-react-native/icons/bike'
 export { default as Bell } from 'lucide-react-native/icons/bell'
