@@ -11,3 +11,13 @@ verify_jwt = false
 # the x-push-secret header (see supabase/functions/send-push/index.ts).
 [functions.send-push]
 verify_jwt = false
+
+# These check the caller themselves (auth.getUser with the request's
+# Authorization header) and answer 401 on their own. Gateway verification
+# would reject valid user sessions when the project signs JWTs with the new
+# asymmetric keys, so it stays off across redeploys.
+[functions.create-order]
+verify_jwt = false
+
+[functions.estimate-delivery]
+verify_jwt = false
