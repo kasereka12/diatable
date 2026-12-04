@@ -72,6 +72,7 @@ function RootStack() {
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
           <Stack.Screen name="(client)" />
           <Stack.Screen name="(driver)" />
+          <Stack.Screen name="(vendor)" />
           <Stack.Screen name="(auth)" options={{ presentation: 'modal' }} />
           <Stack.Screen name="restaurant/[id]" />
           <Stack.Screen name="panier" options={{ presentation: 'modal' }} />
@@ -83,6 +84,7 @@ function RootStack() {
           <Stack.Screen name="adresses" />
           <Stack.Screen name="conversation/[id]" />
           <Stack.Screen name="commande/[id]" />
+          <Stack.Screen name="remise/[id]" />
           <Stack.Screen name="avis/[id]" />
           <Stack.Screen name="avis/ecrire" options={{ presentation: 'modal' }} />
           <Stack.Screen name="notifications" />

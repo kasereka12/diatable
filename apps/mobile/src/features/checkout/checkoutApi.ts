@@ -4,7 +4,7 @@ import { callEdgeFunction, supabase } from '@/lib/supabase'
 /** Error with a translation key under mobile.checkout.* */
 export class CheckoutError extends Error {
   constructor(
-    readonly messageKey: 'err_location' | 'err_items' | 'err_options' | 'err_promo' | 'err_rate' | 'err_card_unavailable' | 'err_generic' | 'sign_in_needed',
+    readonly messageKey: 'err_location' | 'err_schedule' | 'err_items' | 'err_options' | 'err_promo' | 'err_rate' | 'err_card_unavailable' | 'err_generic' | 'sign_in_needed',
     /** What actually happened (status + server message), for diagnosis. */
     readonly detail?: string,
   ) {
@@ -27,6 +27,8 @@ export interface PlaceOrderInput {
   coords: { lat: number; lng: number } | null
   /** Checked beforehand with previewPromo; create-order applies it again. */
   promoCode: string | null
+  /** Order for later: start of the chosen slot (ISO), null for as soon as possible. */
+  scheduledFor: string | null
 }
 
 /**
@@ -40,6 +42,7 @@ export async function placeOrder(input: PlaceOrderInput): Promise<Order> {
       restaurant_id: input.restaurantId,
       items: input.items.map(i => ({ menu_item_id: i.menuItemId, quantity: i.quantity, option_ids: (i.options ?? []).map(o => o.id) })),
       promo_code: input.promoCode,
+      scheduled_for: input.scheduledFor,
       delivery_mode: input.deliveryMode,
       payment_method: input.paymentMethod,
       delivery_address: input.deliveryMode === 'delivery' ? input.address : '',
@@ -60,6 +63,7 @@ export async function placeOrder(input: PlaceOrderInput): Promise<Order> {
   if (res.status === 429) throw new CheckoutError('err_rate', detail)
   if (data?.error === 'location') throw new CheckoutError('err_location', detail)
   if (data?.error === 'promo') throw new CheckoutError('err_promo', detail)
+  if (data?.error === 'schedule') throw new CheckoutError('err_schedule', detail)
   if (data?.error === 'options') throw new CheckoutError('err_options', detail)
   if (res.status === 409 || data?.error === 'items') throw new CheckoutError('err_items', detail)
   throw new CheckoutError('err_generic', detail)

@@ -8,6 +8,7 @@ import { useStartConversation } from '@/features/messaging/useMessaging'
 import { TrackingMap } from '@/features/orders/TrackingMap'
 import { useOrder } from '@/features/orders/useOrder'
 import { useReorder } from '@/features/orders/useReorder'
+import { useDeliveryCode } from '@/features/driver/useDriverCash'
 import { RestaurantPhoto } from '@/features/restaurants/RestaurantPhoto'
 import { layout, makeStyles, radii, space, useColors } from '@/theme'
 import { Button } from '@/ui/Button'
@@ -76,7 +77,9 @@ export default function OrderDetailScreen() {
           refreshControl={<RefreshControl refreshing={order.isRefetching} onRefresh={() => void order.refetch()} tintColor={colors.accent} colors={[colors.accent]} />}
         >
           <Header order={o} />
+          {o.scheduled_for && isOrderActive(o.status) ? <ScheduledBanner iso={o.scheduled_for} /> : null}
           <Progress order={o} />
+          {o.delivery_mode === 'delivery' && isOrderActive(o.status) && !!o.driver_id && <HandOverCode orderId={o.id} />}
           {o.delivery_mode === 'delivery' && isOrderActive(o.status) && <TrackingMap orderId={o.id} live />}
 
           <Section title={t('mobile.orders.items')}>
@@ -220,6 +223,37 @@ function Field({ label, value }: { label: string; value: string | null }) {
   )
 }
 
+/** Order for later: when it is wanted. */
+function ScheduledBanner({ iso }: { iso: string }) {
+  const styles = useStyles()
+  const { t, i18n } = useTranslation()
+  const locale = i18n.language === 'en' ? 'en-GB' : 'fr-FR'
+  const d = new Date(iso)
+  const end = new Date(d.getTime() + 30 * 60_000)
+  const time = (x: Date) => x.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })
+  const day = new Date().toDateString() === d.toDateString() ? t('mobile.checkout.when_today') : d.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' })
+  return (
+    <View style={[styles.banner, styles.bannerMuted]}>
+      <Text variant="bodyStrong">{t('mobile.orders.scheduled', { day, from: time(d), to: time(end) })}</Text>
+    </View>
+  )
+}
+
+/** The 4-digit code the customer gives the driver at the door (only once a driver has the order). */
+function HandOverCode({ orderId }: { orderId: string }) {
+  const styles = useStyles()
+  const { t } = useTranslation()
+  const code = useDeliveryCode(orderId, true)
+  if (!code.data) return null
+  return (
+    <View style={styles.codeCard} accessibilityLabel={`${t('mobile.orders.code_title')} ${code.data.split('').join(' ')}`}>
+      <Text variant="meta" color="inkMuted">{t('mobile.orders.code_title')}</Text>
+      <Text variant="display" tabular style={styles.code}>{code.data.split('').join(' ')}</Text>
+      <Text variant="meta" color="inkSecondary">{t('mobile.orders.code_body')}</Text>
+    </View>
+  )
+}
+
 function formatMad(n: number, language: string): string {
   const s = Number(n).toFixed(2)
   return `${language === 'fr' ? s.replace('.', ',') : s} MAD`
@@ -254,4 +288,6 @@ const useStyles = makeStyles(colors => ({
   amount: { flexDirection: 'row', justifyContent: 'space-between' },
   field: { gap: 2 },
   actions: { gap: space[2] },
+  codeCard: { borderRadius: radii.lg, borderWidth: 2, borderColor: colors.ink, padding: space[4], gap: space[1] },
+  code: { letterSpacing: 8, fontSize: 34, lineHeight: 42 },
 }))

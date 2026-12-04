@@ -20,3 +20,11 @@ export const supabaseConfig = {
   url: supabaseUrl as string,
   anonKey: supabaseAnonKey as string,
 }
+
+/**
+ * Public web address of DiaTable (EXPO_PUBLIC_SITE_URL, no trailing slash),
+ * for links to the web dashboard and shared restaurant links. Null when not
+ * set: those links are then hidden.
+ */
+const siteUrl = process.env.EXPO_PUBLIC_SITE_URL
+export const SITE_URL: string | null = siteUrl ? siteUrl.replace(/\/+$/, '') : null

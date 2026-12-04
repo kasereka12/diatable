@@ -42,9 +42,6 @@ export default function DriverRunsScreen() {
   const onDecline = (offer: DriverOffer) => actions.decline.mutate(offer, {
     onError: () => Alert.alert(t('mobile.driver.offers_title'), t('mobile.driver.offer_error')),
   })
-  const onDelivered = (orderId: string) => actions.delivered.mutate(orderId, {
-    onError: () => Alert.alert(t('mobile.driver.runs_title'), t('mobile.driver.delivered_error')),
-  })
 
   const refreshing = runs.isRefetching || offers.isRefetching || driver.isRefetching
   const refresh = () => { void runs.refetch(); void offers.refetch(); void driver.refetch() }
@@ -120,12 +117,7 @@ export default function DriverRunsScreen() {
             </View>
           ) : (
             active.map(run => (
-              <RunCard
-                key={run.id}
-                run={run}
-                delivering={actions.delivered.isPending && actions.delivered.variables === run.id}
-                onDelivered={() => onDelivered(run.id)}
-              />
+              <RunCard key={run.id} run={run} />
             ))
           )}
         </View>

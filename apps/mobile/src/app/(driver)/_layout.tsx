@@ -8,7 +8,7 @@ import { useDriver } from '@/features/driver/useDriver'
 import { useNotificationsRealtime } from '@/features/notifications/useNotifications'
 import { useColors } from '@/theme'
 import { Button } from '@/ui/Button'
-import { Bike, CircleUserRound, History } from '@/ui/icons'
+import { Bike, CircleUserRound, History, Wallet } from '@/ui/icons'
 import { tabIcon, useTabScreenOptions } from '@/ui/tabBar'
 import { Text } from '@/ui/Text'
 
@@ -16,7 +16,7 @@ import { Text } from '@/ui/Text'
  * Driver space: signed-in users with profiles.role = 'driver' only. Same
  * steps as the web dashboard: no driver record → application; documents
  * missing → driver file; not yet activated by the admin → waiting screen;
- * then the tabs (runs, history, profile).
+ * then the tabs (runs, cash, history, profile).
  * The driver profile cannot also be /profil: two groups resolving to the
  * same URL is a route conflict in Expo Router.
  */
@@ -49,6 +49,7 @@ export default function DriverLayout() {
   return (
     <Tabs screenOptions={tabScreenOptions}>
       <Tabs.Screen name="courses" options={{ title: t('mobile.driver.tab_runs'), tabBarIcon: tabIcon(Bike) }} />
+      <Tabs.Screen name="caisse" options={{ title: t('mobile.driver.tab_cash'), tabBarIcon: tabIcon(Wallet) }} />
       <Tabs.Screen name="historique" options={{ title: t('mobile.driver.tab_history'), tabBarIcon: tabIcon(History) }} />
       <Tabs.Screen name="livreur" options={{ title: t('mobile.tabs.profile'), tabBarIcon: tabIcon(CircleUserRound) }} />
     </Tabs>

@@ -10,6 +10,7 @@ import {
   ArrowLeft, MessageCircle, ChefHat
 } from 'lucide-react'
 import PaginationControls from '../components/ui/PaginationControls'
+import { fetchDeliveryCode } from '@diatable/core'
 
 interface OrderItem { id: string; quantity: number; name: string; price: number | string }
 interface TrackOrder {
@@ -20,6 +21,8 @@ interface TrackOrder {
   delivery_fee?: number | string
   delivery_address?: string | null
   delivery_phone?: string | null
+  delivery_mode?: string
+  driver_id?: string | null
   created_at: string
   restaurant?: { name: string; cuisine_label?: string; flag?: string } | null
   order_items?: OrderItem[]
@@ -37,6 +40,24 @@ const STATUS_CONFIG: Record<string, StatusCfg> = {
 }
 
 const STEPS = ['pending', 'confirmed', 'preparing', 'ready', 'delivered']
+
+/** The 4-digit code the customer gives the driver at the door, once a driver has the order. */
+function HandOverCode({ orderId }: { orderId: string }) {
+  const [code, setCode] = useState<string | null>(null)
+  useEffect(() => {
+    let alive = true
+    fetchDeliveryCode(supabase, orderId).then(c => { if (alive) setCode(c) }).catch(() => {})
+    return () => { alive = false }
+  }, [orderId])
+  if (!code) return null
+  return (
+    <div className="mb-4 rounded-xl border-2 p-4" style={{ borderColor: '#1f1f1f', backgroundColor: '#fff' }}>
+      <p className="text-xs font-semibold" style={{ color: '#80716a' }}>Code de remise</p>
+      <p className="text-3xl font-bold tabular-nums tracking-[0.4em]" style={{ color: '#1f1f1f' }}>{code}</p>
+      <p className="text-sm mt-1" style={{ color: '#504640' }}>Donnez ce code au livreur quand il vous remet la commande, pas avant.</p>
+    </div>
+  )
+}
 
 function OrderCard({ order, onSelect }: { order: TrackOrder; onSelect: (o: TrackOrder) => void }) {
   const status = STATUS_CONFIG[order.status] || STATUS_CONFIG.pending
@@ -117,6 +138,8 @@ function OrderDetail({ order, onBack, onCancel }: { order: TrackOrder; onBack: (
             })}
           </div>
         )}
+
+        {order.driver_id && order.delivery_mode !== 'pickup' && !['delivered', 'cancelled'].includes(order.status) && <HandOverCode orderId={order.id} />}
 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
           {[

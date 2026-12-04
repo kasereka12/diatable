@@ -11,7 +11,7 @@ import { tabIcon, useTabScreenOptions } from '@/ui/tabBar'
 /**
  * Client space. Open without an account (Home lists the tables publicly);
  * the Orders and Messages tabs only appear once signed in. A signed-in driver
- * is sent to the driver space; a new phone account without a name is asked
+ * is sent to the driver space, a vendor to the vendor space; a new phone account without a name is asked
  * for one first.
  */
 export default function ClientLayout() {
@@ -26,6 +26,7 @@ export default function ClientLayout() {
 
   if (roleLoading) return <View style={{ flex: 1, backgroundColor: colors.background }} />
   if (role === 'driver') return <Redirect href="/courses" />
+  if (role === 'vendor') return <Redirect href="/vendeur" />
   if (profile && !profile.full_name?.trim()) return <Redirect href="/bienvenue" />
 
   return (
