@@ -8,7 +8,6 @@ import {
   fetchDriverOffers,
   fetchDriverRuns,
   fetchMyDriver,
-  markRunDelivered,
   queryKeys,
   setDriverAvailability,
   updateDriverLocation,
@@ -70,7 +69,7 @@ export function useDriverWork(driver: DeliveryDriver | null | undefined) {
   return { runs, offers }
 }
 
-/** Accept / decline an offer, mark delivered, availability, profile edits. */
+/** Accept / decline an offer, availability, profile edits (delivery: useConfirmDelivery). */
 export function useDriverActions(driver: DeliveryDriver | null | undefined) {
   const queryClient = useQueryClient()
   const { session } = useSession()
@@ -99,11 +98,6 @@ export function useDriverActions(driver: DeliveryDriver | null | undefined) {
     onSuccess: (_r, offer) => dropOffer(offer.id),
   })
 
-  const delivered = useMutation({
-    mutationFn: (orderId: string) => markRunDelivered(supabase, orderId),
-    onSuccess: refresh,
-  })
-
   const availability = useMutation({
     mutationFn: (available: boolean) => setDriverAvailability(supabase, driverId as string, available),
     onMutate: available => queryClient.setQueryData<DeliveryDriver | null>(driverKey, old => (old ? { ...old, is_available: available } : old)),
@@ -115,7 +109,7 @@ export function useDriverActions(driver: DeliveryDriver | null | undefined) {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: driverKey }),
   })
 
-  return { accept, decline, delivered, availability, saveProfile }
+  return { accept, decline, availability, saveProfile }
 }
 
 /**

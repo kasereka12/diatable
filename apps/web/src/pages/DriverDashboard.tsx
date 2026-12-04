@@ -12,6 +12,7 @@ import { useAuth } from '../context/AuthContext'
 import { VEHICLE_LABEL } from '../hooks/useDeliveryDrivers'
 import { acceptOffer, declineOffer } from '../lib/driverAssignment'
 import { useDriverDocumentUrls } from '../hooks/useDriverDocumentUrls'
+import { confirmDelivery } from '@diatable/core'
 
 // ─── Palette DiaTable ─────────────────────────────────────────────────────────
 const C = {
@@ -150,6 +151,8 @@ export default function DriverDashboard() {
   const [orders,   setOrders]   = useState<AssignedOrder[]>([])
   const [history,  setHistory]  = useState<AssignedOrder[]>([])
   const [offers,   setOffers]   = useState<DeliveryOffer[]>([])
+  // Hand-over: the customer's 4-digit code closes the run (confirm_delivery).
+  const [handover, setHandover] = useState<{ orderId: string; code: string; msg: string; busy: boolean; locked: boolean } | null>(null)
   const [respondingOffer, setRespondingOffer] = useState<string | null>(null)
   const [loading,  setLoading]  = useState(true)
   const [toggling, setToggling] = useState(false)
@@ -316,11 +319,30 @@ export default function DriverDashboard() {
     setToggling(false)
   }
 
-  async function markDelivered(orderId: string) {
-    await (supabase.from('orders') as any).update({ status: 'delivered' }).eq('id', orderId)
-    const done = orders.find(o => o.id === orderId)
-    setOrders(prev => prev.filter(o => o.id !== orderId))
-    if (done) setHistory(prev => [{ ...done, status: 'delivered' }, ...prev])
+  function markDelivered(orderId: string) {
+    setHandover({ orderId, code: '', msg: '', busy: false, locked: false })
+  }
+
+  async function submitHandover() {
+    if (!handover || handover.code.length !== 4) return
+    const { orderId, code } = handover
+    setHandover(h => h && { ...h, busy: true, msg: '' })
+    try {
+      const res = await confirmDelivery(supabase, orderId, code)
+      if (res.result === 'ok') {
+        const done = orders.find(o => o.id === orderId)
+        setOrders(prev => prev.filter(o => o.id !== orderId))
+        if (done) setHistory(prev => [{ ...done, status: 'delivered' }, ...prev])
+        setHandover(null)
+      } else if (res.result === 'locked') {
+        setHandover(h => h && { ...h, busy: false, code: '', locked: true, msg: 'Trop de codes faux : la remise est bloquée et l\'équipe DiaTable est prévenue.' })
+      } else {
+        const n = res.attempts_left
+        setHandover(h => h && { ...h, busy: false, code: '', msg: `Code incorrect. Il reste ${n} essai${n > 1 ? 's' : ''}.` })
+      }
+    } catch {
+      setHandover(h => h && { ...h, busy: false, msg: 'Impossible de valider la remise. Réessayez.' })
+    }
   }
 
   async function saveProfile(e: React.FormEvent) {
@@ -684,6 +706,33 @@ export default function DriverDashboard() {
           onMouseLeave={e => e.currentTarget.style.backgroundColor = C.terra}>
           <Pencil size={16} /> <span className="hidden sm:inline text-sm">Modifier le profil</span>
         </button>
+      )}
+
+      {handover && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" role="dialog" aria-modal="true" aria-labelledby="handover-title">
+          <div className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl">
+            <div className="flex items-start justify-between gap-3">
+              <h2 id="handover-title" className="text-lg font-bold" style={{ color: C.dark }}>Remettre la commande</h2>
+              <button type="button" onClick={() => setHandover(null)} aria-label="Fermer" className="text-gray-500 hover:text-gray-800"><XIcon size={18} /></button>
+            </div>
+            {handover.locked ? (
+              <p className="mt-4 text-sm font-semibold text-red-700">{handover.msg}</p>
+            ) : (
+              <form onSubmit={e => { e.preventDefault(); void submitHandover() }}>
+                <label htmlFor="handover-code" className="mt-3 block text-sm text-gray-600">Demandez au client le code à 4 chiffres affiché dans le suivi de sa commande.</label>
+                <input id="handover-code" autoFocus inputMode="numeric" autoComplete="one-time-code" maxLength={4}
+                  value={handover.code}
+                  onChange={e => { const v = e.target.value.replace(/\D/g, '').slice(0, 4); setHandover(h => h && { ...h, code: v, msg: '' }) }}
+                  className="mt-3 w-full rounded-xl border-2 border-gray-200 px-4 py-3 text-center text-3xl font-bold tracking-[0.5em] outline-none focus:border-gray-800" />
+                {handover.msg && <p className="mt-2 text-sm font-semibold text-red-700">{handover.msg}</p>}
+                <button type="submit" disabled={handover.code.length !== 4 || handover.busy}
+                  className="mt-4 w-full rounded-xl py-3 font-bold text-white disabled:opacity-50" style={{ backgroundColor: C.terra }}>
+                  {handover.busy ? '…' : 'Confirmer la remise'}
+                </button>
+              </form>
+            )}
+          </div>
+        </div>
       )}
     </div>
   )

@@ -187,6 +187,8 @@ export interface Database {
           estimated_prep_min: number | null
           driver_id: string | null
           driver_name: string | null
+          /** Set when the order turns delivered. */
+          delivered_at: string | null
           created_at: string
           updated_at: string
         }
