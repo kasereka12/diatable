@@ -206,9 +206,96 @@ export async function updateDriverLocation(client: DiaTableClient, driverId: str
   if (error) throw error
 }
 
-export async function markRunDelivered(client: DiaTableClient, orderId: string): Promise<void> {
-  const { error } = await table(client, 'orders').update({ status: 'delivered' }).eq('id', orderId)
+export type DeliveryCodeResult =
+  | { result: 'ok' }
+  | { result: 'wrong'; attempts_left: number }
+  | { result: 'locked' }
+
+/**
+ * The driver closes a run with the 4-digit code the customer gives at the
+ * door. After 5 wrong codes the run is locked and the admins are told.
+ */
+export async function confirmDelivery(client: DiaTableClient, orderId: string, code: string): Promise<DeliveryCodeResult> {
+  const rpc = client.rpc as unknown as (fn: string, args: Record<string, unknown>) => PromiseLike<{ data: unknown; error: Error | null }>
+  const { data, error } = await rpc('confirm_delivery', { p_order_id: orderId, p_code: code })
   if (error) throw error
+  return data as DeliveryCodeResult
+}
+
+/** The customer's hand-over code for an order (null when none, e.g. pickup). */
+export async function fetchDeliveryCode(client: DiaTableClient, orderId: string): Promise<string | null> {
+  const { data, error } = await (client.from('order_delivery_codes' as never) as unknown as {
+    select: (c: string) => { eq: (c: string, v: string) => { maybeSingle: () => PromiseLike<{ data: { code: string } | null; error: Error | null }> } }
+  }).select('code').eq('order_id', orderId).maybeSingle()
+  if (error) throw error
+  return data?.code ?? null
+}
+
+/** A delivered run, as the driver's cash screen needs it. */
+export interface CashRun {
+  id: string
+  total: number
+  delivery_fee: number
+  payment_method: 'cash_on_delivery' | 'card' | 'mobile_payment'
+  delivered_at: string | null
+  updated_at: string
+  restaurant: { id: string; name: string } | null
+}
+
+/** Runs the driver delivered since a date (delivered_at, or updated_at for older runs). */
+export async function fetchDriverCash(client: DiaTableClient, driverId: string, sinceIso: string): Promise<CashRun[]> {
+  const { data, error } = await client
+    .from('orders')
+    .select('id, total, delivery_fee, payment_method, delivered_at, updated_at, restaurant:restaurants(id, name)')
+    .eq('driver_id', driverId)
+    .eq('status', 'delivered')
+    .or(`delivered_at.gte.${sinceIso},and(delivered_at.is.null,updated_at.gte.${sinceIso})`)
+    .order('delivered_at', { ascending: false, nullsFirst: false })
+    .limit(500)
+  if (error) throw error
+  return (data ?? []) as unknown as CashRun[]
+}
+
+export interface CashSummary {
+  runs: number
+  /** Cash taken from customers. */
+  collected: number
+  /** Price of the food, owed to the restaurants (cash runs). */
+  toRestaurants: number
+  /** Delivery fees, kept by the driver. */
+  earned: number
+  byRestaurant: { id: string; name: string; amount: number }[]
+}
+
+/**
+ * Pilot rule: the driver takes the whole cash total, hands the food price
+ * (total minus delivery fee) to the restaurant and keeps the delivery fee.
+ */
+export function summarizeCash(runs: CashRun[]): CashSummary {
+  const by = new Map<string, { id: string; name: string; amount: number }>()
+  let collected = 0
+  let toRestaurants = 0
+  let earned = 0
+  for (const r of runs) {
+    const fee = Number(r.delivery_fee) || 0
+    earned += fee
+    if (r.payment_method !== 'cash_on_delivery') continue
+    const total = Number(r.total) || 0
+    const owed = Math.max(0, total - fee)
+    collected += total
+    toRestaurants += owed
+    const key = r.restaurant?.id ?? 'unknown'
+    const e = by.get(key) ?? { id: key, name: r.restaurant?.name ?? '—', amount: 0 }
+    e.amount += owed
+    by.set(key, e)
+  }
+  return {
+    runs: runs.length,
+    collected,
+    toRestaurants,
+    earned,
+    byRestaurant: [...by.values()].filter(e => e.amount > 0).sort((a, b) => b.amount - a.amount),
+  }
 }
 
 export interface DriverProfileInput {

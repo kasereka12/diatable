@@ -1,4 +1,5 @@
-import { Alert, Linking, Pressable, View } from 'react-native'
+import { Linking, Pressable, View } from 'react-native'
+import { router } from 'expo-router'
 import { useTranslation } from 'react-i18next'
 import type { DriverOffer, DriverRun } from '@diatable/core'
 import { makeStyles, radii, space } from '@/theme'
@@ -50,19 +51,12 @@ export function OfferCard({ offer, busy, onAccept, onDecline }: { offer: DriverO
   )
 }
 
-/** A run in progress: where to pick up, where to deliver, directions, calls, "Delivered". */
-export function RunCard({ run, delivering, onDelivered }: { run: DriverRun; delivering: boolean; onDelivered: () => void }) {
+/** A run in progress: where to pick up, where to deliver, directions, calls, then the hand-over with the customer's code. */
+export function RunCard({ run }: { run: DriverRun }) {
   const styles = useStyles()
   const { t } = useTranslation()
   const r = run.restaurant
   const ready = run.status === 'ready'
-
-  const confirmDelivered = () => {
-    Alert.alert(t('mobile.driver.delivered_confirm_title'), t('mobile.driver.delivered_confirm_body'), [
-      { text: t('common.cancel'), style: 'cancel' },
-      { text: t('mobile.driver.delivered_confirm_yes'), onPress: onDelivered },
-    ])
-  }
 
   return (
     <View style={styles.card}>
@@ -99,7 +93,7 @@ export function RunCard({ run, delivering, onDelivered }: { run: DriverRun; deli
       <View style={styles.head}>
         <Text variant="bodyStrong" tabular>{formatMad(run.total)}</Text>
       </View>
-      <Button large label={t('mobile.driver.mark_delivered')} loading={delivering} onPress={confirmDelivered} />
+      <Button large label={t('mobile.driver.mark_delivered')} onPress={() => router.push(`/remise/${run.id}`)} />
     </View>
   )
 }
