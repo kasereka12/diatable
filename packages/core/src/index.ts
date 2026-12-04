@@ -9,6 +9,7 @@ export * from './validation/schemas'
 
 // Pure utilities
 export * from './utils/scheduleParser'
+export * from './utils/deliverySlots'
 export * from './utils/geo'
 export * from './utils/prepTime'
 
@@ -27,6 +28,7 @@ export * from './api/reviews'
 export * from './api/notifications'
 export * from './api/contact'
 export * from './api/driver'
+export * from './api/vendorApp'
 export * from './api/push'
 export * from './api/queryKeys'
 

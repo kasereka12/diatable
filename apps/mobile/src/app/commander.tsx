@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native'
 import * as WebBrowser from 'expo-web-browser'
 import { Redirect, router } from 'expo-router'
@@ -11,7 +11,9 @@ import {
   deliverySlotAt,
   estimateDelivery,
   fetchDeliveryPricing,
+  deliverySlots,
   fetchCartPrepWindow,
+  getEffectivelyOpen,
   previewPromo,
   fetchDeliveryTimeSlots,
   minimumDeliveryFee,
@@ -27,6 +29,7 @@ import { CheckoutError, placeOrder, requestPaymentUrl, waitForPayment } from '@/
 import { useAddresses } from '@/features/addresses/useAddresses'
 import { CARD_PAYMENT_ENABLED } from '@/features/checkout/paymentConfig'
 import { useDeliveryAddress } from '@/features/checkout/useDeliveryAddress'
+import { WhenPicker, type When } from '@/features/checkout/WhenPicker'
 import { supabase } from '@/lib/supabase'
 import { layout, makeStyles, radii, space, useColors } from '@/theme'
 import { Button } from '@/ui/Button'
@@ -70,6 +73,9 @@ export default function CheckoutScreen() {
   const [savingLabel, setSavingLabel] = useState<string | null>(null)
   const [promoInput, setPromoInput] = useState('')
   const [promoCode, setPromoCode] = useState<string | null>(null)
+  const [when, setWhen] = useState<When>('now')
+  const [slotDay, setSlotDay] = useState<0 | 1>(0)
+  const [slotIso, setSlotIso] = useState<string | null>(null)
 
   const restaurantId = cart.model.cart.restaurantId
   const restaurant = useQuery({
@@ -107,6 +113,11 @@ export default function CheckoutScreen() {
   const discount = promo.data?.ok ? promo.data.discount : 0
   const total = Math.max(0, Math.round((subtotal + (fee ?? 0) - discount) * 100) / 100)
   const savedAddresses = addresses.data ?? []
+  // Order for later: slots inside the opening hours, far enough for the kitchen and the ride.
+  const closedNow = getEffectivelyOpen(r) === false
+  const leadMin = (prep.data?.max ?? r?.prep_time_max ?? 30) + (isPickup ? 0 : estimate?.travelMin ?? 15)
+  const slots = useMemo(() => deliverySlots(r?.hours, leadMin), [r?.hours, leadMin])
+  const later = when === 'later' || closedNow
   const alreadySaved = savedAddresses.some(a => a.address.trim() === delivery.address.text.trim())
 
   if (!session) return <Redirect href="/connexion" />
@@ -170,6 +181,7 @@ export default function CheckoutScreen() {
         zone: located.zone,
         coords: located.coords,
         promoCode: promo.data?.ok ? promo.data.code : null,
+        scheduledFor: later ? slotIso : null,
       })
       if (CARD_PAYMENT_ENABLED && payment === 'card') await pay(order)
       else await finish()
@@ -220,6 +232,17 @@ export default function CheckoutScreen() {
             options={[{ value: 'delivery', label: t('mobile.restaurant.delivery') }, { value: 'pickup', label: t('mobile.restaurant.pickup') }]}
             value={cart.model.deliveryMode}
             onChange={cart.setDeliveryMode}
+          />
+
+          <WhenPicker
+            when={later ? 'later' : 'now'}
+            onWhen={setWhen}
+            slots={slots}
+            day={slotDay}
+            onDay={d => { setSlotDay(d); setSlotIso(null) }}
+            slot={slotIso}
+            onSlot={setSlotIso}
+            closedNow={closedNow}
           />
 
           {!isPickup && (
@@ -420,7 +443,7 @@ export default function CheckoutScreen() {
             large
             label={busy ? t('mobile.checkout.placing') : t('mobile.checkout.place', { total })}
             loading={busy}
-            disabled={outside}
+            disabled={outside || (later && !slotIso)}
             onPress={() => void submit()}
           />
         </View>

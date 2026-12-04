@@ -21,10 +21,45 @@ interface Order {
   delivery_notes: string | null
   customer_name: string | null
   created_at: string
+  /** Order for later: start of the wanted slot. */
+  scheduled_for?: string | null
   driver_id: string | null
   driver_name: string | null
   order_items: OrderItem[]
   customer: OrderCustomer | null
+}
+
+/**
+ * Short two-tone chime for a new order (Web Audio, no file). Browsers allow
+ * sound once the vendor has interacted with the page; otherwise it stays silent.
+ */
+function playNewOrderChime() {
+  try {
+    const Ctx = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
+    if (!Ctx) return
+    const ctx = new Ctx()
+    const tones: [number, number][] = [[880, 0], [1175, 0.18], [880, 0.5], [1175, 0.68]]
+    for (const [freq, at] of tones) {
+      const osc = ctx.createOscillator()
+      const gain = ctx.createGain()
+      osc.type = 'sine'
+      osc.frequency.value = freq
+      gain.gain.setValueAtTime(0.0001, ctx.currentTime + at)
+      gain.gain.exponentialRampToValueAtTime(0.25, ctx.currentTime + at + 0.02)
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + at + 0.16)
+      osc.connect(gain).connect(ctx.destination)
+      osc.start(ctx.currentTime + at)
+      osc.stop(ctx.currentTime + at + 0.17)
+    }
+    setTimeout(() => void ctx.close(), 1200)
+  } catch { /* no sound available */ }
+}
+
+function scheduledLabel(iso: string): string {
+  const d = new Date(iso)
+  const time = d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
+  const today = new Date().toDateString() === d.toDateString()
+  return today ? `Programmée aujourd'hui à ${time}` : `Programmée ${d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'short' })} à ${time}`
 }
 
 interface StatusConfig { label: string; color: string; bg: string; border: string; icon: LucideIcon }
@@ -118,6 +153,13 @@ export default function VendorOrders({ restaurantId }: { restaurantId: string })
     if (!restaurantId) { setLoading(false); return }
     loadActive()
 
+    // Ask once, on the vendor's first click, to show a browser notification
+    // for new orders when this tab is in the background.
+    const askNotifications = () => {
+      if ('Notification' in window && Notification.permission === 'default') void Notification.requestPermission()
+    }
+    document.addEventListener('click', askNotifications, { once: true })
+
     const channel = supabase
       .channel('vendor-orders-' + restaurantId)
       .on(
@@ -128,11 +170,19 @@ export default function VendorOrders({ restaurantId }: { restaurantId: string })
           table: 'orders',
           filter: `restaurant_id=eq.${restaurantId}`,
         },
-        () => { loadActive(); loadPast() }
+        (payload: { eventType?: string; new?: { status?: string } }) => {
+          if (payload.eventType === 'INSERT' && payload.new?.status === 'pending') {
+            playNewOrderChime()
+            if ('Notification' in window && Notification.permission === 'granted' && document.hidden) {
+              try { new Notification('Nouvelle commande', { body: 'Une nouvelle commande vient d\'arriver sur DiaTable.' }) } catch { /* ignore */ }
+            }
+          }
+          loadActive(); loadPast()
+        }
       )
       .subscribe()
 
-    return () => { supabase.removeChannel(channel) }
+    return () => { supabase.removeChannel(channel); document.removeEventListener('click', askNotifications) }
   }, [restaurantId, loadActive, loadPast])
 
   useEffect(() => {
@@ -292,6 +342,9 @@ export default function VendorOrders({ restaurantId }: { restaurantId: string })
                           day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'
                         })}
                       </p>
+                      {order.scheduled_for && (
+                        <p className="mt-1 inline-flex rounded-full bg-orange-50 px-2 py-0.5 text-xs font-bold text-[#c5611a]">{scheduledLabel(order.scheduled_for)}</p>
+                      )}
                     </div>
                   </div>
                   <div className="flex items-center gap-3">
