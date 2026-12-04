@@ -77,6 +77,7 @@ export default function OrderDetailScreen() {
           refreshControl={<RefreshControl refreshing={order.isRefetching} onRefresh={() => void order.refetch()} tintColor={colors.accent} colors={[colors.accent]} />}
         >
           <Header order={o} />
+          {o.scheduled_for && isOrderActive(o.status) ? <ScheduledBanner iso={o.scheduled_for} /> : null}
           <Progress order={o} />
           {o.delivery_mode === 'delivery' && isOrderActive(o.status) && !!o.driver_id && <HandOverCode orderId={o.id} />}
           {o.delivery_mode === 'delivery' && isOrderActive(o.status) && <TrackingMap orderId={o.id} live />}
@@ -218,6 +219,22 @@ function Field({ label, value }: { label: string; value: string | null }) {
     <View style={styles.field}>
       <Text variant="caption" color="inkMuted">{label}</Text>
       <Text variant="body">{value}</Text>
+    </View>
+  )
+}
+
+/** Order for later: when it is wanted. */
+function ScheduledBanner({ iso }: { iso: string }) {
+  const styles = useStyles()
+  const { t, i18n } = useTranslation()
+  const locale = i18n.language === 'en' ? 'en-GB' : 'fr-FR'
+  const d = new Date(iso)
+  const end = new Date(d.getTime() + 30 * 60_000)
+  const time = (x: Date) => x.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })
+  const day = new Date().toDateString() === d.toDateString() ? t('mobile.checkout.when_today') : d.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' })
+  return (
+    <View style={[styles.banner, styles.bannerMuted]}>
+      <Text variant="bodyStrong">{t('mobile.orders.scheduled', { day, from: time(d), to: time(end) })}</Text>
     </View>
   )
 }

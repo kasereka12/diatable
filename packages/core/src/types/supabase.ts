@@ -189,6 +189,9 @@ export interface Database {
           driver_name: string | null
           /** Set when the order turns delivered. */
           delivered_at: string | null
+          /** Order for later: start of the wanted 30-minute slot. */
+          scheduled_for: string | null
+          schedule_reminded_at: string | null
           created_at: string
           updated_at: string
         }

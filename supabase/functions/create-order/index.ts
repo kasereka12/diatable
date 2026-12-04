@@ -100,7 +100,7 @@ Deno.serve(async (req: Request) => {
     const {
       restaurant_id, items, delivery_mode, payment_method,
       delivery_address, delivery_phone, delivery_notes, customer_name,
-      delivery_zone, delivery_lat, delivery_lng, promo_code,
+      delivery_zone, delivery_lat, delivery_lng, promo_code, scheduled_for,
     } = body
 
     if (!restaurant_id || !Array.isArray(items) || items.length === 0) {
@@ -114,6 +114,20 @@ Deno.serve(async (req: Request) => {
         status: 400,
         headers: buildResponseHeaders(req, { 'Content-Type': 'application/json' }),
       })
+    }
+
+    // Order for later: start of a slot, 20 min to 48 h from now.
+    let scheduledFor: string | null = null
+    if (scheduled_for != null && scheduled_for !== '') {
+      const when = new Date(String(scheduled_for))
+      const ahead = when.getTime() - Date.now()
+      if (Number.isNaN(when.getTime()) || ahead < 20 * 60_000 || ahead > 48 * 3600_000) {
+        return new Response(JSON.stringify({ error: 'schedule' }), {
+          status: 400,
+          headers: buildResponseHeaders(req, { 'Content-Type': 'application/json' }),
+        })
+      }
+      scheduledFor = when.toISOString()
     }
 
     // A delivery needs a located address: the fee is computed from the
@@ -304,6 +318,7 @@ Deno.serve(async (req: Request) => {
         delivery_lng: !isPickup ? delivery_lng ?? null : null,
         estimated_time: estimatedTime,
         estimated_prep_min: prepTime,
+        scheduled_for: scheduledFor,
       })
       .select()
       .single()

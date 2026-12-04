@@ -60,5 +60,6 @@ export function notificationTarget(link: string | null): Href | null {
   if (link.startsWith('/mes-commandes')) return '/commandes'
   if (link.startsWith('/messages')) return '/messages'
   if (link.startsWith('/livreur')) return '/courses'
+  if (link.startsWith('/tableau-de-bord')) return '/vendeur'
   return null
 }
