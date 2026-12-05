@@ -1563,7 +1563,39 @@
       "no_match": "Aucun plat ne correspond à ce filtre."
     },
     "password_show": "Afficher le mot de passe",
-    "password_hide": "Masquer le mot de passe"
+    "password_hide": "Masquer le mot de passe",
+    "toast": {
+      "added": "{{name}} ajouté",
+      "undo": "Annuler",
+      "address_saved": "Adresse enregistrée",
+      "review_sent": "Merci, votre avis est envoyé"
+    },
+    "order_sent": {
+      "title": "Commande envoyée",
+      "received_by": "{{name}} l'a bien reçue. Vous serez prévenu à chaque étape.",
+      "received": "Votre commande est bien reçue.",
+      "eta": "Arrivée estimée",
+      "ready_at": "Prête vers",
+      "scheduled": "Livraison prévue",
+      "around": "vers {{time}}",
+      "eta_soon": "Bientôt confirmée",
+      "waiting": "En attente de confirmation du restaurant",
+      "pay_driver": "À payer au livreur",
+      "pay_pickup": "À payer au retrait",
+      "paid": "Payée",
+      "track": "Suivre ma commande",
+      "home": "Retour à l'accueil"
+    },
+    "live_bar": {
+      "step_at": "{{step}} · {{name}}",
+      "eta": "Arrivée vers {{time}}",
+      "scheduled": "Prévue pour {{time}}",
+      "follow": "Suivre la commande",
+      "open": "Suivre ›",
+      "more_one": "+{{count}} autre",
+      "more_other": "+{{count}} autres",
+      "a11y": "Suivre ma commande en cours"
+    }
   },
   "home_page": {
     "badge_promo": "Promo",

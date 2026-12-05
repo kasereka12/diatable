@@ -13,6 +13,8 @@ import { RestaurantCard } from '@/features/restaurants/RestaurantCard'
 import { useOnline } from '@/lib/useOnline'
 import { makeStyles, layout, space, useColors } from '@/theme'
 import { useDelayedFlag } from '@/ui/Skeleton'
+import { LiveOrderBar } from '@/features/orders/LiveOrderBar'
+import { useCart } from '@/cart/CartProvider'
 
 const SEARCH_DEBOUNCE_MS = 300
 
@@ -25,6 +27,7 @@ type Row = { kind: 'filters' } | { kind: 'state' } | { kind: 'table'; restaurant
  * opens its table.
  */
 export default function HomeScreen() {
+  const cart = useCart()
   const styles = useStyles()
   const colors = useColors()
   const online = useOnline()
@@ -113,6 +116,7 @@ export default function HomeScreen() {
         keyboardDismissMode="on-drag"
         contentContainerStyle={styles.content}
       />
+      <LiveOrderBar bottom={cart.totals.itemCount > 0 ? space[3] + 68 : space[3]} />
       <CartBar bottom={space[3]} />
     </SafeAreaView>
   )

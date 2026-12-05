@@ -41,6 +41,8 @@ import { ScreenHeader } from '@/ui/ScreenHeader'
 import { Segmented } from '@/ui/Segmented'
 import { Text } from '@/ui/Text'
 import { TextField } from '@/ui/TextField'
+import { tapFeedback } from '@/lib/haptics'
+import { showToast } from '@/ui/Toast'
 
 type Payment = 'cash_on_delivery' | 'card'
 type Stage = { kind: 'form' } | { kind: 'paying'; order: Order } | { kind: 'not_paid'; order: Order } | { kind: 'done' }
@@ -126,11 +128,12 @@ export default function CheckoutScreen() {
   }
 
   // Leave first, then empty the cart: an empty cart on this screen would otherwise redirect Home.
-  const finish = async () => {
+  const finish = async (orderId?: string) => {
     setStage({ kind: 'done' })
     await queryClient.invalidateQueries({ queryKey: queryKeys.myOrders(session.user.id) })
     router.dismissAll()
-    router.navigate('/commandes')
+    if (orderId) router.replace(`/commande-envoyee/${orderId}`)
+    else router.navigate('/commandes')
     cart.clear()
   }
 
@@ -148,7 +151,7 @@ export default function CheckoutScreen() {
       const url = await requestPaymentUrl(order.id)
       await WebBrowser.openBrowserAsync(url)
       const paid = await waitForPayment(order.id)
-      if (paid) await finish()
+      if (paid) await finish(order.id)
       else setStage({ kind: 'not_paid', order })
     } catch (e) {
       setError(messageFor(e))
@@ -184,7 +187,7 @@ export default function CheckoutScreen() {
         scheduledFor: later ? slotIso : null,
       })
       if (CARD_PAYMENT_ENABLED && payment === 'card') await pay(order)
-      else await finish()
+      else await finish(order.id)
     } catch (e) {
       if (e instanceof CheckoutError && e.messageKey === 'sign_in_needed') router.push('/connexion')
       setError(messageFor(e))
@@ -313,7 +316,7 @@ export default function CheckoutScreen() {
                           const coords = delivery.address.coords
                           saveAddress.mutate(
                             { label: savingLabel.trim(), address: delivery.address.text.trim(), latitude: coords?.lat ?? null, longitude: coords?.lng ?? null, zone: delivery.address.zone },
-                            { onSuccess: () => setSavingLabel(null), onError: () => setError(t('mobile.addresses.save_error')) },
+                            { onSuccess: () => { setSavingLabel(null); tapFeedback(); showToast({ text: t('mobile.toast.address_saved') }) }, onError: () => setError(t('mobile.addresses.save_error')) },
                           )
                         }}
                       />

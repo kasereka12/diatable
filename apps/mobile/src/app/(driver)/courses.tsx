@@ -10,6 +10,7 @@ import { Button } from '@/ui/Button'
 import { Icon } from '@/ui/Icon'
 import { Bike, MapPin } from '@/ui/icons'
 import { Text } from '@/ui/Text'
+import { useKeepAwake } from 'expo-keep-awake'
 
 /**
  * Runs (driver home): one banner with availability, location sharing and
@@ -50,6 +51,7 @@ export default function DriverRunsScreen() {
 
   return (
     <SafeAreaView edges={['top']} style={styles.screen}>
+      {inRun && <StayAwake />}
       <ScrollView
         contentContainerStyle={styles.content}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.accent} colors={[colors.accent]} />}
@@ -129,6 +131,12 @@ export default function DriverRunsScreen() {
       </ScrollView>
     </SafeAreaView>
   )
+}
+
+/** Keeps the screen on while mounted (only during a run). */
+function StayAwake() {
+  useKeepAwake()
+  return null
 }
 
 const useStyles = makeStyles(colors => ({

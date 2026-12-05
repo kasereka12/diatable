@@ -21,6 +21,8 @@ import { Button } from '@/ui/Button'
 import { ScreenHeader } from '@/ui/ScreenHeader'
 import { Text } from '@/ui/Text'
 import { TextField } from '@/ui/TextField'
+import { successFeedback } from '@/lib/haptics'
+import { showToast } from '@/ui/Toast'
 
 /**
  * Rate the delivery of an order (not the restaurant): stars, quick tags and
@@ -63,7 +65,7 @@ function RateForm({ orderId, driverId, driverName, customerId, initial }: {
   const [missing, setMissing] = useState(false)
   const save = useMutation({
     mutationFn: () => saveDriverReview(supabase, { orderId, driverId, customerId, rating, tags, comment }),
-    onSuccess: () => { void queryClient.invalidateQueries({ queryKey: ['driver-review', orderId] }); router.back() },
+    onSuccess: () => { void queryClient.invalidateQueries({ queryKey: ['driver-review', orderId] }); successFeedback(); showToast({ text: t('mobile.toast.review_sent') }); router.back() },
   })
 
   const toggle = (tag: DriverReviewTag) => setTags(ts => (ts.includes(tag) ? ts.filter(x => x !== tag) : [...ts, tag]))
