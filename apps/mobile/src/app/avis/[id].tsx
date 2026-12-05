@@ -13,6 +13,7 @@ import { Button } from '@/ui/Button'
 import { Star } from '@/ui/icons'
 import { ScreenHeader } from '@/ui/ScreenHeader'
 import { Text } from '@/ui/Text'
+import { usePullRefresh } from '@/lib/usePullRefresh'
 
 /**
  * A table's reviews: average and count, the user's own review (edit /
@@ -25,6 +26,7 @@ export default function ReviewsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
   const listing = useQuery({ queryKey: queryKeys.vendeurListing(id), queryFn: () => fetchRestaurantListing(supabase, id), enabled: !!id })
   const reviews = useReviews(id)
+  const pull = usePullRefresh(reviews.refetch)
   const mine = useMyReview(id)
 
   const r = listing.data
@@ -98,7 +100,7 @@ export default function ReviewsScreen() {
           contentContainerStyle={styles.content}
           onEndReached={() => { if (reviews.hasNextPage && !reviews.isFetchingNextPage) void reviews.fetchNextPage() }}
           onEndReachedThreshold={0.5}
-          refreshControl={<RefreshControl refreshing={reviews.isRefetching} onRefresh={() => void reviews.refetch()} tintColor={colors.accent} colors={[colors.accent]} />}
+          refreshControl={<RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} tintColor={colors.accent} colors={[colors.accent]} />}
           ListFooterComponent={reviews.isFetchingNextPage ? <ActivityIndicator color={colors.accent} style={styles.more} /> : undefined}
           ListEmptyComponent={count === 0 ? (
             <View style={styles.empty}>

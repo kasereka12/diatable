@@ -12,6 +12,7 @@ import { Icon } from '@/ui/Icon'
 import { Bell, Bike, Info, MessageCircle, ReceiptText, Star, type LucideIcon } from '@/ui/icons'
 import { ScreenHeader } from '@/ui/ScreenHeader'
 import { Text } from '@/ui/Text'
+import { usePullRefresh } from '@/lib/usePullRefresh'
 
 const TYPE_ICON: Record<Notification['type'], LucideIcon> = {
   order: ReceiptText,
@@ -28,6 +29,7 @@ export default function NotificationsScreen() {
   const { t } = useTranslation()
   const { session } = useSession()
   const n = useNotifications()
+  const pull = usePullRefresh(n.refetch)
 
   if (!session) return <Redirect href="/" />
 
@@ -58,7 +60,7 @@ export default function NotificationsScreen() {
           keyExtractor={item => item.id}
           renderItem={({ item }) => <Row item={item} onPress={() => open(item)} />}
           contentContainerStyle={styles.content}
-          refreshControl={<RefreshControl refreshing={n.isRefetching} onRefresh={() => void n.refetch()} tintColor={colors.accent} colors={[colors.accent]} />}
+          refreshControl={<RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} tintColor={colors.accent} colors={[colors.accent]} />}
           ListEmptyComponent={
             <View style={styles.empty}>
               <View style={styles.badge}><Icon icon={Bell} size="lg" color="inkSecondary" /></View>

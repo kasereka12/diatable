@@ -13,6 +13,7 @@ import { Button } from '@/ui/Button'
 import { Icon } from '@/ui/Icon'
 import { MessageCircle } from '@/ui/icons'
 import { Text } from '@/ui/Text'
+import { usePullRefresh } from '@/lib/usePullRefresh'
 
 /**
  * Inbox (signed-in only; the tab is hidden otherwise): one row per table the
@@ -25,6 +26,7 @@ export default function MessagesScreen() {
   const { t } = useTranslation()
   const { session } = useSession()
   const conversations = useConversations()
+  const pull = usePullRefresh(conversations.refetch)
   const unread = useUnreadMessages()
 
   if (!session) return <Redirect href="/" />
@@ -49,7 +51,7 @@ export default function MessagesScreen() {
           renderItem={({ item }) => <ConversationRow conversation={item} unread={unread.byConversation[item.id] ?? 0} userId={session.user.id} />}
           ItemSeparatorComponent={() => <View style={styles.divider} />}
           contentContainerStyle={styles.content}
-          refreshControl={<RefreshControl refreshing={conversations.isRefetching} onRefresh={() => void conversations.refetch()} tintColor={colors.accent} colors={[colors.accent]} />}
+          refreshControl={<RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} tintColor={colors.accent} colors={[colors.accent]} />}
           ListEmptyComponent={
             <View style={styles.empty}>
               <View style={styles.badge}><Icon icon={MessageCircle} size="lg" color="inkSecondary" /></View>

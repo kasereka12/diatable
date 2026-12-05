@@ -31,6 +31,7 @@ import { showToast } from '@/ui/Toast'
 import { DishStorySheet } from '@/features/restaurants/DishStorySheet'
 import { useQuery } from '@tanstack/react-query'
 import { goBack } from '@/lib/navigation'
+import { usePullRefresh } from '@/lib/usePullRefresh'
 
 const HERO_HEIGHT = 250
 
@@ -51,7 +52,8 @@ export default function RestaurantScreen() {
   const insets = useSafeAreaInsets()
   const cart = useCart()
   const { session } = useSession()
-  const { restaurant: r, sections, isMenuPending, isError, refetch, isRefetching } = useRestaurant(id)
+  const { restaurant: r, sections, isMenuPending, isError, refetch } = useRestaurant(id)
+  const pull = usePullRefresh(refetch)
 
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null)
   const [scrollY] = useState(() => new Animated.Value(0))
@@ -203,7 +205,7 @@ export default function RestaurantScreen() {
         onScroll={onScroll}
         scrollEventThrottle={16}
         contentContainerStyle={styles.content}
-        refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={() => void refetch()} tintColor={colors.onPhoto} progressViewOffset={insets.top} />}
+        refreshControl={<RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} tintColor={colors.onPhoto} progressViewOffset={insets.top} />}
       >
         {/* Photo, slight parallax and stretch on pull */}
         <Animated.View style={[styles.hero, { transform: [{ translateY: heroTranslate }, { scale: heroScale }] }]}>

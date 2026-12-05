@@ -8,6 +8,7 @@ import { layout, makeStyles, radii, space, useColors } from '@/theme'
 import { Icon } from '@/ui/Icon'
 import { Wallet } from '@/ui/icons'
 import { Text } from '@/ui/Text'
+import { usePullRefresh } from '@/lib/usePullRefresh'
 
 /**
  * The driver's cash for today or the last 7 days. Pilot rule: the driver
@@ -22,6 +23,7 @@ export default function DriverCashScreen() {
   const driver = useDriver()
   const [period, setPeriod] = useState<CashPeriod>('today')
   const cash = useDriverCash(driver.data?.id, period)
+  const pull = usePullRefresh(cash.refetch)
   const s = cash.summary
   const mad = (n: number) => `${n.toFixed(2).replace('.', i18n.language === 'fr' ? ',' : '.')} MAD`
   const time = (iso: string) => new Date(iso).toLocaleString(i18n.language === 'en' ? 'en-GB' : 'fr-FR', period === 'today' ? { hour: '2-digit', minute: '2-digit' } : { weekday: 'short', hour: '2-digit', minute: '2-digit' })
@@ -30,7 +32,7 @@ export default function DriverCashScreen() {
     <SafeAreaView edges={['top']} style={styles.screen}>
       <ScrollView
         contentContainerStyle={styles.content}
-        refreshControl={<RefreshControl refreshing={cash.isRefetching} onRefresh={() => void cash.refetch()} tintColor={colors.accent} colors={[colors.accent]} />}
+        refreshControl={<RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} tintColor={colors.accent} colors={[colors.accent]} />}
       >
         <Text variant="display" accessibilityRole="header">{t('mobile.driver.cash_title')}</Text>
 

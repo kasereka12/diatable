@@ -7,6 +7,7 @@ import { layout, makeStyles, radii, space, useColors } from '@/theme'
 import { Icon } from '@/ui/Icon'
 import { History } from '@/ui/icons'
 import { Text } from '@/ui/Text'
+import { usePullRefresh } from '@/lib/usePullRefresh'
 
 /** Delivered runs (last 30) with today's and total counts. */
 export default function DriverHistoryScreen() {
@@ -15,6 +16,7 @@ export default function DriverHistoryScreen() {
   const { t } = useTranslation()
   const driver = useDriver()
   const { runs } = useDriverWork(driver.data)
+  const pull = usePullRefresh(runs.refetch)
   const history = runs.data?.history ?? []
   const todayKey = new Date().toDateString()
   const today = history.filter(r => new Date(r.created_at).toDateString() === todayKey).length
@@ -27,7 +29,7 @@ export default function DriverHistoryScreen() {
         renderItem={({ item }) => <HistoryRow run={item} />}
         ItemSeparatorComponent={() => <View style={styles.divider} />}
         contentContainerStyle={styles.content}
-        refreshControl={<RefreshControl refreshing={runs.isRefetching} onRefresh={() => void runs.refetch()} tintColor={colors.accent} colors={[colors.accent]} />}
+        refreshControl={<RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} tintColor={colors.accent} colors={[colors.accent]} />}
         ListHeaderComponent={
           <View style={styles.header}>
             <Text variant="display" accessibilityRole="header">{t('mobile.driver.history_title')}</Text>
