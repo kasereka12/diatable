@@ -10,6 +10,8 @@ export interface DeliveryDriver {
   restaurant_id: string | null
   is_available: boolean
   is_active: boolean
+  /** Runs in progress: at 3 the driver cannot take another one. */
+  active_runs?: number
 }
 
 const VEHICLE_LABEL: Record<string, string> = {

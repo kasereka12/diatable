@@ -3,6 +3,7 @@ import { X, Bike, CheckCircle, Clock, AlertCircle, Zap, Send } from 'lucide-reac
 import { supabase, callEdgeFunction } from '../lib/supabase'
 import { useDeliveryDrivers, VEHICLE_LABEL } from '../hooks/useDeliveryDrivers'
 import { autoAssignDriver, type AssignResult } from '../lib/driverAssignment'
+import { MAX_ACTIVE_RUNS } from '@diatable/core'
 
 interface Props {
   orderId: string
@@ -75,8 +76,9 @@ export default function AssignDriverModal({ orderId, restaurantId, currentDriver
     }
   }
 
-  const available = drivers.filter(d => d.is_available)
-  const busy      = drivers.filter(d => !d.is_available)
+  const isFree = (d: (typeof drivers)[number]) => d.is_available && (d.active_runs ?? 0) < MAX_ACTIVE_RUNS
+  const available = drivers.filter(isFree)
+  const busy      = drivers.filter(d => !isFree(d))
 
   return (
     <div className="fixed inset-0 z-[200] flex items-center justify-center p-4">
@@ -236,6 +238,7 @@ function DriverRow({ driver, isCurrent, assigning, onAssign }: {
   onAssign: (id: string, name: string) => void
 }) {
   const isLoading = assigning === driver.id
+  const full = (driver.active_runs ?? 0) >= MAX_ACTIVE_RUNS
 
   return (
     <div className={`flex items-center gap-3 p-3 rounded-xl border transition-all ${
@@ -268,6 +271,9 @@ function DriverRow({ driver, isCurrent, assigning, onAssign }: {
               : <><Clock size={9} /> Occupé</>
             }
           </span>
+          <span className={`text-[0.62rem] font-bold ${full ? 'text-red-600' : 'text-muted'}`}>
+            {driver.active_runs ?? 0}/{MAX_ACTIVE_RUNS} courses
+          </span>
           <span className="text-[0.62rem] text-muted/60">
             {driver.type === 'external' ? 'Externe' : 'Restaurant'}
           </span>
@@ -277,7 +283,8 @@ function DriverRow({ driver, isCurrent, assigning, onAssign }: {
       {/* CTA */}
       <button
         onClick={() => onAssign(driver.id, driver.full_name)}
-        disabled={!!assigning}
+        disabled={!!assigning || (full && !isCurrent)}
+        title={full && !isCurrent ? 'Ce livreur a déjà 3 courses en cours' : undefined}
         className={`shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all disabled:opacity-50 ${
           isCurrent
             ? 'bg-[#c5611a] text-white'

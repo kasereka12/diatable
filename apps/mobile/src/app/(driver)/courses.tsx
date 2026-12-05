@@ -1,7 +1,7 @@
 import { Alert, Linking, RefreshControl, ScrollView, Switch, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
-import type { DriverOffer } from '@diatable/core'
+import { MAX_ACTIVE_RUNS, type DriverOffer } from '@diatable/core'
 import { OfferCard, RunCard } from '@/features/driver/RunCards'
 import { useDriver, useDriverActions, useDriverGps, useDriverWork } from '@/features/driver/useDriver'
 import { useDriverCash } from '@/features/driver/useDriverCash'
@@ -41,7 +41,10 @@ export default function DriverRunsScreen() {
 
   const onAccept = (offer: DriverOffer) => actions.accept.mutate(offer, {
     onSuccess: result => { if (result === 'already_taken') Alert.alert(t('mobile.driver.offers_title'), t('mobile.driver.offer_taken')) },
-    onError: e => Alert.alert(t('mobile.driver.offers_title'), withReason(t('mobile.driver.offer_error'), e)),
+    onError: e => Alert.alert(
+      t('mobile.driver.offers_title'),
+      /driver_full/.test(String((e as { message?: string })?.message ?? '')) ? t('mobile.driver.full', { max: MAX_ACTIVE_RUNS }) : withReason(t('mobile.driver.offer_error'), e),
+    ),
   })
   const onDecline = (offer: DriverOffer) => actions.decline.mutate(offer, {
     onError: e => Alert.alert(t('mobile.driver.offers_title'), withReason(t('mobile.driver.offer_error'), e)),
@@ -116,7 +119,7 @@ export default function DriverRunsScreen() {
 
         {/* Runs in progress */}
         <View style={styles.section}>
-          <Text variant="title" accessibilityRole="header">{t('mobile.driver.runs_title')}</Text>
+          <Text variant="title" accessibilityRole="header">{t('mobile.driver.runs_title')} <Text variant="title" color={active.length >= MAX_ACTIVE_RUNS ? 'danger' : 'inkMuted'}>{active.length}/{MAX_ACTIVE_RUNS}</Text></Text>
           {active.length === 0 ? (
             <View style={styles.empty}>
               <View style={styles.badge}><Icon icon={Bike} size="lg" color="inkSecondary" /></View>

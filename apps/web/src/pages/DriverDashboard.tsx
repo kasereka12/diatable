@@ -216,7 +216,8 @@ export default function DriverDashboard() {
       supabase.from('orders').select(cols)
         .eq('driver_id', driverData.id)
         .not('status', 'in', '("delivered","cancelled")')
-        .order('created_at', { ascending: false }),
+        // In the order received: the oldest run first.
+        .order('created_at', { ascending: true }),
       supabase.from('orders').select(cols)
         .eq('driver_id', driverData.id)
         .eq('status', 'delivered')
@@ -237,7 +238,7 @@ export default function DriverDashboard() {
       .select('id, order_id, distance_km, order:orders(id, total, delivery_address, customer_name, status, restaurant:restaurants(name, flag))')
       .eq('driver_id', driverId)
       .eq('status', 'pending')
-      .order('created_at', { ascending: false })
+      .order('created_at', { ascending: true })
     setOffers((data || []) as DeliveryOffer[])
   }
 

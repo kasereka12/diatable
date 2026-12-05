@@ -1134,7 +1134,9 @@
       "mark_delivered_code": "Hand over (customer code)",
       "kpi_earned": "Earned today",
       "kpi_runs": "Runs today",
-      "handover_after_pickup": "Tick \"Picked up\" once the order is in your hands to hand it over to the customer."
+      "handover_after_pickup": "Tick \"Picked up\" once the order is in your hands to hand it over to the customer.",
+      "full": "You already have {{max}} runs in progress. Finish one before accepting another.",
+      "full_banner": "Limit reached: finish a run to get new ones."
     },
     "payment_return": {
       "title": "Payment return",
