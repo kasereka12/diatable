@@ -65,6 +65,17 @@
           "color": "#c8481a"
         }
       ]
-    ]
+    ],
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "a81ee3b5-2ec9-4887-9486-4636ebb04a4a"
+      }
+    },
+    "owner": "kasero"
   }
 }
