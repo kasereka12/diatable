@@ -1136,7 +1136,9 @@
       "kpi_runs": "Runs today",
       "handover_after_pickup": "Tick \"Picked up\" once the order is in your hands to hand it over to the customer.",
       "full": "You already have {{max}} runs in progress. Finish one before accepting another.",
-      "full_banner": "Limit reached: finish a run to get new ones."
+      "full_banner": "Limit reached: finish a run to get new ones.",
+      "not_first": "Hand over your oldest run first: orders are handed over in the order received.",
+      "handover_after": "To hand over after run #{{id}} (order received)."
     },
     "payment_return": {
       "title": "Payment return",

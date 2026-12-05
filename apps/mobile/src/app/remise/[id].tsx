@@ -50,6 +50,7 @@ export default function HandOverScreen() {
       onSuccess: res => {
         if (res.result === 'ok') { goBack(); return }
         setCode('')
+        if (res.result === 'not_first') { setMessage(t('mobile.driver.not_first')); return }
         if (res.result === 'locked') { setLocked(true); setMessage(t('mobile.driver.code_locked')); return }
         setMessage(t('mobile.driver.code_wrong', { count: res.attempts_left }))
       },

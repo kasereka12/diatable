@@ -1136,7 +1136,9 @@
       "kpi_runs": "Courses aujourd'hui",
       "handover_after_pickup": "Cochez « Récupérée » quand la commande est entre vos mains pour pouvoir la remettre au client.",
       "full": "Vous avez déjà {{max}} courses en cours. Terminez-en une avant d'en accepter une autre.",
-      "full_banner": "Maximum atteint : terminez une course pour en recevoir d'autres."
+      "full_banner": "Maximum atteint : terminez une course pour en recevoir d'autres.",
+      "not_first": "Remettez d'abord votre course la plus ancienne : les commandes se remettent dans l'ordre reçu.",
+      "handover_after": "À remettre après la course #{{id}} (ordre reçu)."
     },
     "payment_return": {
       "title": "Retour du paiement",

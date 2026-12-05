@@ -127,8 +127,8 @@ export default function DriverRunsScreen() {
               <Text variant="meta" color="inkMuted" align="center">{t('mobile.driver.runs_empty_body')}</Text>
             </View>
           ) : (
-            active.map(run => (
-              <RunCard key={run.id} run={run} />
+            active.map((run, i) => (
+              <RunCard key={run.id} run={run} first={i === 0} before={i > 0 ? active[0].id : null} />
             ))
           )}
         </View>
