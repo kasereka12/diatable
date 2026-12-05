@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { cancelOrder, fetchOrder, queryKeys, type OrderDetail } from '@diatable/core'
+import { cancelOrder, fetchOrder, isOrderActive, queryKeys, type OrderDetail } from '@diatable/core'
 import { useSession } from '@/auth/SessionProvider'
 import { supabase } from '@/lib/supabase'
 
@@ -19,6 +19,8 @@ export function useOrder(orderId: string) {
     queryKey: key,
     queryFn: () => fetchOrder(supabase, orderId),
     enabled: !!userId && !!orderId,
+    // Safety net if the realtime channel drops: poll while the order moves.
+    refetchInterval: q => (q.state.data && isOrderActive(q.state.data.status) ? 15_000 : false),
   })
 
   useEffect(() => {

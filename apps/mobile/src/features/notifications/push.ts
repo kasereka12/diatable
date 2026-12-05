@@ -47,6 +47,11 @@ function loadNotifications(): NotificationsModule | null {
 /** Token registered by this device for the signed-in user, removed on sign out. */
 let registeredToken: string | null = null
 
+/** True once this device receives push (then the system shows notifications itself). */
+export function hasPushToken(): boolean {
+  return registeredToken !== null
+}
+
 function easProjectId(): string | undefined {
   const extra = Constants.expoConfig?.extra as { eas?: { projectId?: string } } | undefined
   return extra?.eas?.projectId ?? Constants.easConfig?.projectId

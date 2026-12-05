@@ -120,7 +120,14 @@ export default function VendorOrdersScreen() {
           )
         })}
 
-        {(tab === 'active' ? going.length + fresh.length : done.length) === 0 && !orders.isPending && (
+        {orders.isError && !orders.data && (
+          <View style={styles.empty}>
+            <Text variant="bodyStrong" align="center">{t('mobile.vendor.orders_error')}</Text>
+            <Button block={false} label={t('mobile.home.retry')} onPress={() => void orders.refetch()} />
+          </View>
+        )}
+
+        {(tab === 'active' ? going.length + fresh.length : done.length) === 0 && !orders.isPending && !orders.isError && (
           <View style={styles.empty}>
             <View style={styles.badge}><Icon icon={ReceiptText} size="lg" color="inkSecondary" /></View>
             <Text variant="bodyStrong" align="center">{tab === 'active' ? t('mobile.vendor.empty') : t('mobile.vendor.empty_done')}</Text>

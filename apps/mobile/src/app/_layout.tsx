@@ -18,6 +18,7 @@ import { useSupabaseAutoRefresh } from '@/lib/supabase'
 import { ThemeProvider, useTheme } from '@/theme'
 import { useAppFonts } from '@/theme/useAppFonts'
 import { LaunchScreen } from '@/ui/LaunchScreen'
+import { InAppBanner } from '@/features/notifications/InAppBanner'
 
 // The native splash stays until the theme is known, then the in-app
 // LaunchScreen (DiaTable logo) takes over while fonts and session load.
@@ -98,6 +99,7 @@ function RootStack() {
         </Stack>
       )}
       {ready && <PushNotifications />}
+      {ready && <InAppBanner />}
       {launching && <LaunchScreen ready={ready} onDone={onLaunchDone} />}
     </View>
   )
