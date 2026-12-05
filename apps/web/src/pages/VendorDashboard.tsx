@@ -194,6 +194,8 @@ export default function VendorDashboard() {
   // Diet tags and allergens of the dish being edited (menu_items.dietary_tags / allergens).
   const [dishTags, setDishTags] = useState<string[]>([])
   const [dishAllergens, setDishAllergens] = useState<string[]>([])
+  // For the curious, weekly rendezvous and limited portions (migration 20261215).
+  const [dishStory, setDishStory] = useState({ explanation: '', eatenWith: '', weeklyDay: '', portions: '' })
   const [dishError, setDishError] = useState('')
   const [optionDrafts, setOptionDrafts] = useState<OptionGroupDraft[]>([])
   const [vendorNotifs, setVendorNotifs] = useState<any[]>([])
@@ -650,7 +652,15 @@ export default function VendorDashboard() {
     const parsedOptions = toOptionGroups(optionDrafts)
     if ('error' in parsedOptions) { setDishError(t(parsedOptions.error)); return }
     setDishError('')
-    const prep = { prep_time_min: prepMin, prep_time_max: prepMax, promo_price: promoPrice, dietary_tags: dishTags, allergens: dishAllergens }
+    const portions = dishStory.portions.trim() ? Number(dishStory.portions) : null
+    if (portions != null && !(Number.isInteger(portions) && portions >= 1 && portions <= 500)) { setDishError(t('vd.portions_invalid')); return }
+    const prep = {
+      prep_time_min: prepMin, prep_time_max: prepMax, promo_price: promoPrice, dietary_tags: dishTags, allergens: dishAllergens,
+      explanation: dishStory.explanation.trim().slice(0, 300) || null,
+      eaten_with: dishStory.eatenWith.trim().slice(0, 120) || null,
+      weekly_day: dishStory.weeklyDay === '' ? null : Number(dishStory.weeklyDay),
+      daily_portions: portions,
+    }
     const saveOptions = async (dishId: string) => {
       try { await saveOptionGroups(supabase, dishId, parsedOptions.groups) } catch { setSaveMsg(t('vd.options_save_error')); setTimeout(() => setSaveMsg(''), 4000) }
     }
@@ -667,10 +677,10 @@ export default function VendorDashboard() {
         await saveOptions(data.id)
         data.option_groups_count = parsedOptions.groups.length
         if (dishImageFile) { const imageUrl = await uploadDishImage(data.id); if (imageUrl) { await (supabase.from('menu_items') as any).update({ image_url: imageUrl }).eq('id', data.id); data.image_url = imageUrl } }
-        setMenuItems(prev => [...prev, data]); setNewDish({ nom: '', prix: '', description: '', categorie: menuCategory, populaire: false, prepMin: '', prepMax: '', promoPrice: '' }); setDishTags([]); setDishAllergens([]); setOptionDrafts([]); clearDishImage(); setShowAddForm(false); return
+        setMenuItems(prev => [...prev, data]); setNewDish({ nom: '', prix: '', description: '', categorie: menuCategory, populaire: false, prepMin: '', prepMax: '', promoPrice: '' }); setDishTags([]); setDishAllergens([]); setDishStory({ explanation: '', eatenWith: '', weeklyDay: '', portions: '' }); setOptionDrafts([]); clearDishImage(); setShowAddForm(false); return
       }
     }
-    setNewDish({ nom: '', prix: '', description: '', categorie: menuCategory, populaire: false, prepMin: '', prepMax: '', promoPrice: '' }); setDishTags([]); setDishAllergens([]); setOptionDrafts([]); clearDishImage(); setShowAddForm(false)
+    setNewDish({ nom: '', prix: '', description: '', categorie: menuCategory, populaire: false, prepMin: '', prepMax: '', promoPrice: '' }); setDishTags([]); setDishAllergens([]); setDishStory({ explanation: '', eatenWith: '', weeklyDay: '', portions: '' }); setOptionDrafts([]); clearDishImage(); setShowAddForm(false)
   }
 
   async function deleteDish(id: any) {
@@ -691,7 +701,7 @@ export default function VendorDashboard() {
   }
 
   function startEdit(dish: any) {
-    setEditingDish(dish.id); setNewDish({ nom: dish.name, prix: String(dish.price), description: dish.description, categorie: dish.category || menuCategory, populaire: dish.is_popular, prepMin: dish.prep_time_max != null ? String(dish.prep_time_min ?? '') : '', prepMax: dish.prep_time_max != null ? String(dish.prep_time_max) : '', promoPrice: dish.promo_price != null ? String(dish.promo_price) : '' }); setDishTags(dish.dietary_tags ?? []); setDishAllergens(dish.allergens ?? []); setDishError(''); setOptionDrafts([]); void loadOptionDrafts(dish.id); clearDishImage(); setDishImagePreview(dish.image_url || null); setShowAddForm(true)
+    setEditingDish(dish.id); setNewDish({ nom: dish.name, prix: String(dish.price), description: dish.description, categorie: dish.category || menuCategory, populaire: dish.is_popular, prepMin: dish.prep_time_max != null ? String(dish.prep_time_min ?? '') : '', prepMax: dish.prep_time_max != null ? String(dish.prep_time_max) : '', promoPrice: dish.promo_price != null ? String(dish.promo_price) : '' }); setDishTags(dish.dietary_tags ?? []); setDishAllergens(dish.allergens ?? []); setDishStory({ explanation: dish.explanation ?? '', eatenWith: dish.eaten_with ?? '', weeklyDay: dish.weekly_day != null ? String(dish.weekly_day) : '', portions: dish.daily_portions != null ? String(dish.daily_portions) : '' }); setDishError(''); setOptionDrafts([]); void loadOptionDrafts(dish.id); clearDishImage(); setDishImagePreview(dish.image_url || null); setShowAddForm(true)
   }
 
   function navigate_to(section: string) { setActiveSection(section); setSidebarOpen(false) }
@@ -1311,7 +1321,7 @@ export default function VendorDashboard() {
               </button>
             </div>
           ) : (
-            <button onClick={() => { setShowAddForm(v => !v); setEditingDish(null); setOptionDrafts([]); setNewDish({ nom: '', prix: '', description: '', categorie: menuCategory, populaire: false, prepMin: '', prepMax: '', promoPrice: '' }); setDishTags([]); setDishAllergens([]) }}
+            <button onClick={() => { setShowAddForm(v => !v); setEditingDish(null); setOptionDrafts([]); setNewDish({ nom: '', prix: '', description: '', categorie: menuCategory, populaire: false, prepMin: '', prepMax: '', promoPrice: '' }); setDishTags([]); setDishAllergens([]); setDishStory({ explanation: '', eatenWith: '', weeklyDay: '', portions: '' }) }}
               className="font-semibold px-4 py-2 rounded-lg text-sm transition-colors flex items-center gap-2"
               style={{ backgroundColor: C.terra, color: C.creamLight }}
               onMouseEnter={e => e.currentTarget.style.backgroundColor = C.terraLight}
@@ -1426,6 +1436,41 @@ export default function VendorDashboard() {
                 <input type="checkbox" id="populaire" checked={newDish.populaire} onChange={e => setNewDish(p => ({ ...p, populaire: e.target.checked }))} className="w-4 h-4 accent-[#c5611a]" />
                 <label htmlFor="populaire" className="text-sm" style={{ color: C.dark }}>{t('vd.popular_label')}</label>
               </div>
+            </div>
+            <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="sm:col-span-2">
+                <label htmlFor="dish-explanation" className="text-sm font-semibold" style={{ color: C.dark }}>{t('vd.dish_explanation')}</label>
+                <p className="text-xs mt-0.5" style={{ color: C.muted }}>{t('vd.dish_explanation_hint')}</p>
+                <textarea id="dish-explanation" rows={2} maxLength={300} value={dishStory.explanation}
+                  onChange={e => setDishStory(d => ({ ...d, explanation: e.target.value }))}
+                  placeholder={t('vd.dish_explanation_placeholder')}
+                  className="mt-1 w-full rounded-xl border border-black/10 px-3 py-2 text-sm outline-none focus:border-[#c5611a]" />
+              </div>
+              <div>
+                <label htmlFor="dish-eaten-with" className="text-sm font-semibold" style={{ color: C.dark }}>{t('vd.dish_eaten_with')}</label>
+                <input id="dish-eaten-with" maxLength={120} value={dishStory.eatenWith}
+                  onChange={e => setDishStory(d => ({ ...d, eatenWith: e.target.value }))}
+                  placeholder={t('vd.dish_eaten_with_placeholder')}
+                  className="mt-1 w-full rounded-xl border border-black/10 px-3 py-2 text-sm outline-none focus:border-[#c5611a]" />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label htmlFor="dish-weekly" className="text-sm font-semibold" style={{ color: C.dark }}>{t('vd.dish_weekly')}</label>
+                  <select id="dish-weekly" value={dishStory.weeklyDay} onChange={e => setDishStory(d => ({ ...d, weeklyDay: e.target.value }))}
+                    className="mt-1 w-full rounded-xl border border-black/10 bg-white px-3 py-2 text-sm outline-none focus:border-[#c5611a]">
+                    <option value="">{t('vd.dish_weekly_none')}</option>
+                    {[1, 2, 3, 4, 5, 6, 0].map(d => <option key={d} value={d}>{t(`mobile.rendezvous.day_${d}`)}</option>)}
+                  </select>
+                </div>
+                <div>
+                  <label htmlFor="dish-portions" className="text-sm font-semibold" style={{ color: C.dark }}>{t('vd.dish_portions')}</label>
+                  <input id="dish-portions" type="number" min={1} max={500} inputMode="numeric" value={dishStory.portions}
+                    onChange={e => setDishStory(d => ({ ...d, portions: e.target.value }))}
+                    placeholder={t('vd.dish_portions_placeholder')}
+                    className="mt-1 w-full rounded-xl border border-black/10 px-3 py-2 text-sm outline-none focus:border-[#c5611a]" />
+                </div>
+              </div>
+              <p className="text-xs sm:col-span-2" style={{ color: C.muted }}>{t('vd.dish_weekly_hint')}</p>
             </div>
             <fieldset className="mt-4">
               <legend className="text-sm font-semibold" style={{ color: C.dark }}>{t('vd.dish_tags')}</legend>

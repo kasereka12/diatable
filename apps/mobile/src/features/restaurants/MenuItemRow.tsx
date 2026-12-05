@@ -14,6 +14,12 @@ export interface MenuItemRowProps {
   quantity: number
   disabled?: boolean
   onAdd: (item: MenuItem) => void
+  /** Portions left today when the cook limits them. */
+  portionsLeft?: number | null
+  /** Today's weekday (0 = Sunday), for the weekly rendezvous dishes. */
+  today?: number
+  /** Opens the "for the curious" sheet. */
+  onStory?: (item: MenuItem) => void
 }
 
 /**
@@ -21,7 +27,7 @@ export interface MenuItemRowProps {
  * round "+" on its corner. Once in the cart, the "+" shows the quantity.
  * Tapping the photo shows it full screen (DishPhotoViewer).
  */
-export const MenuItemRow = memo(function MenuItemRow({ item, quantity, disabled, onAdd }: MenuItemRowProps) {
+export const MenuItemRow = memo(function MenuItemRow({ item, quantity, disabled: closed, onAdd, portionsLeft, today, onStory }: MenuItemRowProps) {
   const styles = useStyles()
   const { t } = useTranslation()
   const [viewerOpen, setViewerOpen] = useState(false)
@@ -29,6 +35,10 @@ export const MenuItemRow = memo(function MenuItemRow({ item, quantity, disabled,
   const percent = promoPercent(item)
   const addLabel = t('mobile.restaurant.add_a11y', { name: item.name, price })
   const prep = prepWindow(item.prep_time_min, item.prep_time_max)
+  const weekly = item.weekly_day != null
+  const notToday = weekly && today != null && item.weekly_day !== today
+  const soldOut = portionsLeft === 0
+  const disabled = closed || notToday || soldOut
 
   const addButton = (
     <Pressable
@@ -56,7 +66,26 @@ export const MenuItemRow = memo(function MenuItemRow({ item, quantity, disabled,
   return (
     <View style={styles.row}>
       <View style={styles.text}>
-        <Text variant="bodyStrong">{item.name}</Text>
+        <View style={styles.nameRow}>
+          <Text variant="bodyStrong" style={styles.name}>{item.name}</Text>
+          {item.explanation && onStory ? (
+            <Pressable onPress={() => onStory(item)} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('mobile.dish_story.open', { name: item.name })} style={styles.story}>
+              <Text variant="label" color="accent">?</Text>
+            </Pressable>
+          ) : null}
+        </View>
+        {weekly ? (
+          <View style={styles.weekly}>
+            <Text variant="caption" color={notToday ? 'inkMuted' : 'accent'}>
+              {notToday ? t('mobile.rendezvous.back_on', { day: t(`mobile.rendezvous.day_${item.weekly_day}`) }) : t('mobile.rendezvous.tag', { day: t(`mobile.rendezvous.day_${item.weekly_day}`) })}
+            </Text>
+          </View>
+        ) : null}
+        {portionsLeft != null && !notToday ? (
+          <Text variant="caption" color={soldOut || portionsLeft <= 5 ? 'danger' : 'inkSecondary'}>
+            {soldOut ? t('mobile.rendezvous.sold_out_today') : t('mobile.rendezvous.left', { count: portionsLeft })}
+          </Text>
+        ) : null}
         {item.description ? (
           <Text variant="meta" color="inkMuted" numberOfLines={2} style={styles.desc}>{item.description}</Text>
         ) : null}
@@ -119,6 +148,10 @@ const useStyles = makeStyles(colors => ({
   row: { flexDirection: 'row', gap: space[3], paddingVertical: space[4], borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line },
   text: { flex: 1, gap: 2 },
   desc: { marginTop: 2 },
+  nameRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  name: { flexShrink: 1 },
+  story: { width: 20, height: 20, borderRadius: 10, borderWidth: 1.5, borderColor: colors.accent, alignItems: 'center', justifyContent: 'center' },
+  weekly: { alignSelf: 'flex-start', borderRadius: 6, backgroundColor: colors.surface, paddingHorizontal: 6, paddingVertical: 1, marginTop: 4 },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 4, marginTop: 4 },
   tag: { borderRadius: 6, paddingHorizontal: 6, paddingVertical: 1 },
   tagDiet: { backgroundColor: colors.surface },

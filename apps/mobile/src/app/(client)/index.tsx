@@ -15,6 +15,7 @@ import { makeStyles, layout, space, useColors } from '@/theme'
 import { useDelayedFlag } from '@/ui/Skeleton'
 import { LiveOrderBar } from '@/features/orders/LiveOrderBar'
 import { useCart } from '@/cart/CartProvider'
+import { TasteOfHome } from '@/features/home/TasteOfHome'
 
 const SEARCH_DEBOUNCE_MS = 300
 
@@ -97,6 +98,7 @@ export default function HomeScreen() {
           <View style={styles.header}>
             <HomeTop search={searchInput} onSearchChange={setSearchInput} />
             <LocationCard />
+            {!searchInput.trim() && <TasteOfHome />}
             {feed.isStale && <StaleBanner />}
           </View>
         }
