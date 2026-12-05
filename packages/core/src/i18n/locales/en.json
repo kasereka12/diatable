@@ -1299,12 +1299,19 @@
       "password_saved": "Password changed.",
       "danger": "Danger zone",
       "delete": "Delete my account",
-      "delete_hint": "Handled within 72 h",
+      "delete_hint": "Deletes your account and personal data.",
       "delete_confirm_title": "Delete your account?",
-      "delete_confirm_body": "We will open a request email to {{email}}. Your account and data will be deleted within 72 h.",
+      "delete_confirm_body": "Your account, addresses, favourites and messages will be deleted. Order history stays anonymous with the restaurants. This cannot be undone.",
       "delete_confirm": "Continue",
       "delete_no_mail": "No email app found. Write to {{email}} from your account’s address.",
-      "delete_subject": "Delete my DiaTable account"
+      "delete_subject": "Delete my DiaTable account",
+      "delete_final_title": "Confirm deletion",
+      "delete_final_body": "Permanently delete your DiaTable account?",
+      "delete_final_yes": "Delete permanently",
+      "delete_done": "Your account has been deleted",
+      "delete_active_orders": "You have an order or a run in progress. Wait until it is finished to delete your account.",
+      "delete_admin": "An admin account cannot be deleted from the app.",
+      "delete_error": "The deletion did not go through. Try again, or write to us at {{email}}."
     },
     "checkout": {
       "title": "Checkout",
