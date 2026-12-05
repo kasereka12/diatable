@@ -1561,7 +1561,9 @@
       "filter_sans_gluten": "Sans gluten",
       "filter_sans_lait": "Sans lait",
       "no_match": "Aucun plat ne correspond à ce filtre."
-    }
+    },
+    "password_show": "Afficher le mot de passe",
+    "password_hide": "Masquer le mot de passe"
   },
   "home_page": {
     "badge_promo": "Promo",

@@ -1561,7 +1561,9 @@
       "filter_sans_gluten": "Gluten-free",
       "filter_sans_lait": "Dairy-free",
       "no_match": "No dish matches this filter."
-    }
+    },
+    "password_show": "Show password",
+    "password_hide": "Hide password"
   },
   "home_page": {
     "badge_promo": "Promo",
