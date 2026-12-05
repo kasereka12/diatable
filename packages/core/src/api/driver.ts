@@ -136,7 +136,7 @@ const RUN_COLUMNS =
 /** Runs in progress and the last 30 delivered. */
 export async function fetchDriverRuns(client: DiaTableClient, driverId: string): Promise<{ active: DriverRun[]; history: DriverRun[] }> {
   const [active, history] = await Promise.all([
-    client.from('orders').select(RUN_COLUMNS).eq('driver_id', driverId).not('status', 'in', '("delivered","cancelled")').order('created_at', { ascending: false }),
+    client.from('orders').select(RUN_COLUMNS).eq('driver_id', driverId).not('status', 'in', '("delivered","cancelled")').order('created_at', { ascending: true }),
     client.from('orders').select(RUN_COLUMNS).eq('driver_id', driverId).eq('status', 'delivered').order('created_at', { ascending: false }).limit(30),
   ])
   if (active.error) throw active.error
@@ -150,7 +150,7 @@ export async function fetchDriverOffers(client: DiaTableClient, driverId: string
     .select('id, order_id, distance_km, created_at, expires_at, order:orders(id, total, delivery_fee, payment_method, delivery_address, customer_name, status, restaurant:restaurants(name, location))')
     .eq('driver_id', driverId)
     .eq('status', 'pending')
-    .order('created_at', { ascending: false })
+    .order('created_at', { ascending: true })
   if (error) throw error
   return (data ?? []) as unknown as DriverOffer[]
 }
@@ -189,7 +189,6 @@ export async function acceptDriverOffer(
     return 'already_taken'
   }
 
-  await table(client, 'delivery_drivers').update({ is_available: false }).eq('id', driver.id)
   await table(client, 'delivery_offers').update({ status: 'accepted', responded_at: now }).eq('id', offer.id)
   await table(client, 'delivery_offers').update({ status: 'expired' }).eq('order_id', offer.order_id).eq('status', 'pending')
   return 'accepted'
@@ -222,6 +221,9 @@ export type DeliveryCodeResult =
  * The driver closes a run with the 4-digit code the customer gives at the
  * door. After 5 wrong codes the run is locked and the admins are told.
  */
+/** A driver carries at most this many runs at once (enforced by the database). */
+export const MAX_ACTIVE_RUNS = 3
+
 export async function confirmDelivery(client: DiaTableClient, orderId: string, code: string): Promise<DeliveryCodeResult> {
   // Called on the client itself: a detached client.rpc loses its 'this' ("cannot read property 'rest' of undefined").
   const rpcClient = client as unknown as { rpc: (fn: string, args: Record<string, unknown>) => PromiseLike<{ data: unknown; error: Error | null }> }
@@ -372,6 +374,8 @@ export interface AssignableDriver {
   is_active: boolean
   is_suspended: boolean
   distance_km: number | null
+  /** Runs in progress (a driver carries at most MAX_ACTIVE_RUNS). */
+  active_runs?: number
 }
 
 export async function fetchAssignableDrivers(client: DiaTableClient, restaurantId: string): Promise<AssignableDriver[]> {

@@ -1134,7 +1134,9 @@
       "mark_delivered_code": "Remettre la commande (code client)",
       "kpi_earned": "Gagné aujourd'hui",
       "kpi_runs": "Courses aujourd'hui",
-      "handover_after_pickup": "Cochez « Récupérée » quand la commande est entre vos mains pour pouvoir la remettre au client."
+      "handover_after_pickup": "Cochez « Récupérée » quand la commande est entre vos mains pour pouvoir la remettre au client.",
+      "full": "Vous avez déjà {{max}} courses en cours. Terminez-en une avant d'en accepter une autre.",
+      "full_banner": "Maximum atteint : terminez une course pour en recevoir d'autres."
     },
     "payment_return": {
       "title": "Retour du paiement",
