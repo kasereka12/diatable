@@ -4,6 +4,8 @@ import { fetchNotifications, markAllNotificationsRead, markNotificationRead, que
 import type { Href } from 'expo-router'
 import { useSession } from '@/auth/SessionProvider'
 import { supabase } from '@/lib/supabase'
+import { showInAppNotice } from './InAppBanner'
+import { hasPushToken } from './push'
 
 /** The user's last notifications, newest first, with the unread count. */
 export function useNotifications() {
@@ -45,7 +47,12 @@ export function useNotificationsRealtime() {
     const channel = supabase
       .channel(`notifications-${userId}`)
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'notifications', filter: `user_id=eq.${userId}` }, payload => {
-        queryClient.setQueryData<Notification[]>(queryKeys.notifications(userId), old => [payload.new as Notification, ...(old ?? [])])
+        const n = payload.new as Notification
+        queryClient.setQueryData<Notification[]>(queryKeys.notifications(userId), old => [n, ...(old ?? [])])
+        // No push on this device (Expo Go, no EAS project, permission refused): show it in the app.
+        if (!hasPushToken()) showInAppNotice({ title: n.title, body: n.body ?? null, link: n.link ?? null })
+        void queryClient.invalidateQueries({ queryKey: ['vendor-orders'] })
+        void queryClient.invalidateQueries({ queryKey: ['driver'] })
         // An order notification means its status moved: refresh the orders too.
         if ((payload.new as Notification).type === 'order') void queryClient.invalidateQueries({ queryKey: ['orders'] })
       })

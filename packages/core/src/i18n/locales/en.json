@@ -1487,7 +1487,8 @@
       "menu_off_other": "{{count}} dishes unavailable",
       "sold_out": "unavailable",
       "available_a11y": "{{name}} available",
-      "menu_empty": "No dish. Add them from the website."
+      "menu_empty": "No dish. Add them from the website.",
+      "orders_error": "Could not load the orders."
     },
     "driver_review": {
       "cta": "Rate the delivery",
