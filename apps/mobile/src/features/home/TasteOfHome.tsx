@@ -56,7 +56,7 @@ export function TasteOfHome() {
     <View style={styles.wrap}>
       {origin && tables.length > 0 && (
         <View style={styles.section}>
-          <Text variant="title">{t(`mobile.origin.greeting_${dayPeriodKey(now.getHours())}`, { city: origin.city })}</Text>
+          <Text variant="title" style={styles.title}>{t(`mobile.origin.greeting_${dayPeriodKey(now.getHours())}`, { city: origin.city })}</Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.rail}>
             {tables.map(r => (
               <Pressable key={r.id} onPress={() => router.push(`/restaurant/${r.id}`)} style={styles.tile} accessibilityRole="button">
@@ -71,7 +71,7 @@ export function TasteOfHome() {
 
       {dishes.length > 0 && (
         <View style={styles.section}>
-          <Text variant="title">{t('mobile.rendezvous.title', { day: t(`mobile.rendezvous.day_${weekday}`) })}</Text>
+          <Text variant="title" style={styles.title}>{t('mobile.rendezvous.title', { day: t(`mobile.rendezvous.day_${weekday}`) })}</Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.rail}>
             {dishes.map(d => {
               const left = portions.data?.[d.id]
@@ -96,7 +96,8 @@ export function TasteOfHome() {
 const useStyles = makeStyles(colors => ({
   wrap: { gap: space[5], marginTop: space[2] },
   section: { gap: space[3] },
-  rail: { gap: space[3], paddingRight: layout.gutter },
+  title: { paddingHorizontal: layout.gutter },
+  rail: { gap: space[3], paddingHorizontal: layout.gutter },
   tile: { width: 150, gap: 2 },
   tilePhoto: { width: 150, height: 96, borderRadius: radii.md, marginBottom: 4 },
   dish: { width: 200, gap: 2 },
