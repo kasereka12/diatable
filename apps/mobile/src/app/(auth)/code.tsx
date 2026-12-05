@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { StyleSheet, View } from 'react-native'
-import { Redirect, router, useLocalSearchParams } from 'expo-router'
+import { Redirect, useLocalSearchParams } from 'expo-router'
 import { useTranslation } from 'react-i18next'
 import { formatMoroccanPhone } from '@/auth/phone'
 import { AuthFormError, sendPhoneCode, verifyPhoneCode } from '@/auth/signIn'
@@ -9,6 +9,7 @@ import { Button } from '@/ui/Button'
 import { OtpInput } from '@/ui/OtpInput'
 import { Screen, ScreenTitle } from '@/ui/Screen'
 import { Text } from '@/ui/Text'
+import { goBack } from '@/lib/navigation'
 
 const CODE_LENGTH = 6
 const RESEND_AFTER_S = 60
@@ -93,7 +94,7 @@ export default function PhoneCodeScreen() {
           disabled={waitS > 0}
           onPress={() => void resend()}
         />
-        <Button variant="quiet" label={t('mobile.auth.change_number')} onPress={() => router.back()} />
+        <Button variant="quiet" label={t('mobile.auth.change_number')} onPress={() => goBack()} />
       </View>
     </Screen>
   )

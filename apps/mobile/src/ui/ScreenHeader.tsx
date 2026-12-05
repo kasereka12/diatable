@@ -1,10 +1,10 @@
 import { Pressable, View } from 'react-native'
-import { router } from 'expo-router'
 import { useTranslation } from 'react-i18next'
 import { layout, makeStyles, space } from '@/theme'
 import { Icon } from './Icon'
 import { ArrowLeft } from './icons'
 import { Text } from './Text'
+import { goBack } from '@/lib/navigation'
 
 /** Back button + title, for screens pushed on top of the tabs (Settings, FAQ). */
 export function ScreenHeader({ title }: { title: string }) {
@@ -12,7 +12,7 @@ export function ScreenHeader({ title }: { title: string }) {
   const { t } = useTranslation()
   return (
     <View style={styles.bar}>
-      <Pressable onPress={() => router.back()} accessibilityRole="button" accessibilityLabel={t('common.back')} hitSlop={8} style={styles.back}>
+      <Pressable onPress={() => goBack()} accessibilityRole="button" accessibilityLabel={t('common.back')} hitSlop={8} style={styles.back}>
         <Icon icon={ArrowLeft} size="md" color="ink" />
       </Pressable>
       <Text variant="title" accessibilityRole="header" numberOfLines={1} style={styles.title}>{title}</Text>

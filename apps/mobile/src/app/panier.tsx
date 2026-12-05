@@ -11,6 +11,7 @@ import { Icon } from '@/ui/Icon'
 import { Minus, Plus, ShoppingBag, X } from '@/ui/icons'
 import { Segmented } from '@/ui/Segmented'
 import { Text } from '@/ui/Text'
+import { goBack } from '@/lib/navigation'
 
 /**
  * Cart (modal). Quantities, delivery or pickup, subtotal. Checkout itself
@@ -31,7 +32,7 @@ export default function CartScreen() {
           <Text variant="display" accessibilityRole="header">{t('mobile.cart.title')}</Text>
           {items.length > 0 && <Text variant="meta" color="inkMuted">{t('mobile.cart.from', { name: model.cart.restaurantName })}</Text>}
         </View>
-        <Pressable onPress={() => router.back()} accessibilityRole="button" accessibilityLabel={t('common.close')} hitSlop={10} style={styles.close}>
+        <Pressable onPress={() => goBack()} accessibilityRole="button" accessibilityLabel={t('common.close')} hitSlop={10} style={styles.close}>
           <Icon icon={X} size="md" color="ink" />
         </Pressable>
       </View>

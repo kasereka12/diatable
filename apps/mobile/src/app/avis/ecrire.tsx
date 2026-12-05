@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native'
-import { Redirect, router, useLocalSearchParams } from 'expo-router'
+import { Redirect, useLocalSearchParams } from 'expo-router'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
 import { REVIEW_TEXT_MAX } from '@diatable/core'
@@ -13,6 +13,7 @@ import { Text } from '@/ui/Text'
 import { TextField } from '@/ui/TextField'
 import { successFeedback } from '@/lib/haptics'
 import { showToast } from '@/ui/Toast'
+import { goBack } from '@/lib/navigation'
 
 /** Write or edit the user's review of a table: 1–5 stars, optional comment. */
 export default function WriteReviewScreen() {
@@ -34,7 +35,7 @@ function ReviewForm({ restaurantId, initialRating, initialText, editing }: { res
 
   const onSubmit = () => {
     if (rating < 1) { setMissingRating(true); return }
-    save.mutate({ rating, text }, { onSuccess: () => { successFeedback(); showToast({ text: t('mobile.toast.review_sent') }); router.back() } })
+    save.mutate({ rating, text }, { onSuccess: () => { successFeedback(); showToast({ text: t('mobile.toast.review_sent') }); goBack() } })
   }
 
   return (
