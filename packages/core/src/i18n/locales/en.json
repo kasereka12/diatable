@@ -816,7 +816,10 @@
     "options_incomplete": "Each choice needs a name and at least one option.",
     "options_price": "An option’s extra must be a positive number.",
     "options_save_error": "The dish was saved but not its options. Try again.",
-    "options_count": "{{count}} option choices"
+    "options_count": "{{count}} option choices",
+    "dish_tags": "Diet and taste",
+    "dish_allergens": "Allergens",
+    "dish_allergens_hint": "Tick what the dish contains. Customers can filter the menu."
   },
   "mobile": {
     "tabs": {
@@ -1096,7 +1099,10 @@
       "cash_per_restaurant": "To hand over, per restaurant",
       "cash_runs_title": "Runs",
       "cash_empty": "No run delivered in this period.",
-      "cash_rule": "Pilot rule: you collect the total, hand the food price to the restaurant and keep the delivery fee."
+      "cash_rule": "Pilot rule: you collect the total, hand the food price to the restaurant and keep the delivery fee.",
+      "rating_value_one": "My rating: {{rating}} ★ ({{count}} review)",
+      "rating_value_other": "My rating: {{rating}} ★ ({{count}} reviews)",
+      "rating_none": "No rating yet"
     },
     "payment_return": {
       "title": "Payment return",
@@ -1168,7 +1174,9 @@
       "photo_close": "Close the photo",
       "photo_add": "Add · {{price}} MAD",
       "prep_a11y": "Preparation {{min}} to {{max}} minutes",
-      "was_price": "Instead of {{price}} MAD"
+      "was_price": "Instead of {{price}} MAD",
+      "share": "Share",
+      "share_message": "{{name}} on DiaTable: {{url}}"
     },
     "cart": {
       "view": "View cart",
@@ -1480,6 +1488,55 @@
       "sold_out": "unavailable",
       "available_a11y": "{{name}} available",
       "menu_empty": "No dish. Add them from the website."
+    },
+    "driver_review": {
+      "cta": "Rate the delivery",
+      "title": "Rate the delivery",
+      "by": "Delivered by {{name}}",
+      "delivery": "Your delivery",
+      "tag_on_time": "On time",
+      "tag_friendly": "Friendly",
+      "tag_careful": "Careful with the order",
+      "tag_late": "Late",
+      "tag_damaged": "Damaged order",
+      "tag_rude": "Rude",
+      "comment": "Comment (optional)",
+      "comment_placeholder": "A word for the driver or the DiaTable team",
+      "privacy": "This rating is seen by the driver and the DiaTable team, not on the restaurant page.",
+      "send": "Send"
+    },
+    "receipt": {
+      "cta": "Receipt (PDF)",
+      "title": "Order receipt",
+      "share": "Share the receipt",
+      "error": "The receipt could not be created.",
+      "paid_cash": "Paid in cash to the driver",
+      "paid_card": "Paid by card",
+      "delivered_at": "Delivered on {{date}}",
+      "thanks": "Thank you for ordering on DiaTable."
+    },
+    "dish_info": {
+      "tag_halal": "Halal",
+      "tag_vegetarien": "Vegetarian",
+      "tag_vegan": "Vegan",
+      "tag_epice": "Spicy",
+      "allergen_arachide": "peanut",
+      "allergen_lait": "milk",
+      "allergen_gluten": "gluten",
+      "allergen_oeuf": "egg",
+      "allergen_poisson": "fish",
+      "allergen_fruits_de_mer": "shellfish",
+      "allergen_soja": "soy",
+      "allergen_fruits_a_coque": "tree nuts",
+      "allergen_sesame": "sesame",
+      "contains": "Contains: {{list}}",
+      "filter_halal": "Halal",
+      "filter_vegetarien": "Vegetarian",
+      "filter_vegan": "Vegan",
+      "filter_sans_arachide": "Peanut-free",
+      "filter_sans_gluten": "Gluten-free",
+      "filter_sans_lait": "Dairy-free",
+      "no_match": "No dish matches this filter."
     }
   },
   "home_page": {

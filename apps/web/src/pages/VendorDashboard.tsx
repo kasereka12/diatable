@@ -17,7 +17,7 @@ import VendorOrders from '../components/vendor/VendorOrders'
 import VendorDrivers from '../components/vendor/VendorDrivers'
 import MessagingPanel from '../components/MessagingPanel'
 import AddressAutocomplete from '../components/AddressAutocomplete'
-import { fetchOptionGroups, getEffectivelyOpen, getClosedReason, parseSchedule, prepWindow, promoPercent, saveOptionGroups, sortOptionGroups } from '@diatable/core'
+import { ALLERGENS, DIETARY_TAGS, fetchOptionGroups, getEffectivelyOpen, getClosedReason, parseSchedule, prepWindow, promoPercent, saveOptionGroups, sortOptionGroups } from '@diatable/core'
 import DishOptionsEditor, { toOptionGroups, type OptionGroupDraft } from '../components/vendor/DishOptionsEditor'
 import { openPaymentWindow } from '../lib/paymentWindow'
 import PaginationControls from '../components/ui/PaginationControls'
@@ -191,6 +191,9 @@ export default function VendorDashboard() {
   const [showAddForm, setShowAddForm] = useState(false)
   const [editingDish, setEditingDish] = useState<any | null>(null)
   const [newDish, setNewDish] = useState({ nom: '', prix: '', description: '', categorie: 'Plats Principaux', populaire: false, prepMin: '', prepMax: '', promoPrice: '' })
+  // Diet tags and allergens of the dish being edited (menu_items.dietary_tags / allergens).
+  const [dishTags, setDishTags] = useState<string[]>([])
+  const [dishAllergens, setDishAllergens] = useState<string[]>([])
   const [dishError, setDishError] = useState('')
   const [optionDrafts, setOptionDrafts] = useState<OptionGroupDraft[]>([])
   const [vendorNotifs, setVendorNotifs] = useState<any[]>([])
@@ -647,7 +650,7 @@ export default function VendorDashboard() {
     const parsedOptions = toOptionGroups(optionDrafts)
     if ('error' in parsedOptions) { setDishError(t(parsedOptions.error)); return }
     setDishError('')
-    const prep = { prep_time_min: prepMin, prep_time_max: prepMax, promo_price: promoPrice }
+    const prep = { prep_time_min: prepMin, prep_time_max: prepMax, promo_price: promoPrice, dietary_tags: dishTags, allergens: dishAllergens }
     const saveOptions = async (dishId: string) => {
       try { await saveOptionGroups(supabase, dishId, parsedOptions.groups) } catch { setSaveMsg(t('vd.options_save_error')); setTimeout(() => setSaveMsg(''), 4000) }
     }
@@ -664,10 +667,10 @@ export default function VendorDashboard() {
         await saveOptions(data.id)
         data.option_groups_count = parsedOptions.groups.length
         if (dishImageFile) { const imageUrl = await uploadDishImage(data.id); if (imageUrl) { await (supabase.from('menu_items') as any).update({ image_url: imageUrl }).eq('id', data.id); data.image_url = imageUrl } }
-        setMenuItems(prev => [...prev, data]); setNewDish({ nom: '', prix: '', description: '', categorie: menuCategory, populaire: false, prepMin: '', prepMax: '', promoPrice: '' }); setOptionDrafts([]); clearDishImage(); setShowAddForm(false); return
+        setMenuItems(prev => [...prev, data]); setNewDish({ nom: '', prix: '', description: '', categorie: menuCategory, populaire: false, prepMin: '', prepMax: '', promoPrice: '' }); setDishTags([]); setDishAllergens([]); setOptionDrafts([]); clearDishImage(); setShowAddForm(false); return
       }
     }
-    setNewDish({ nom: '', prix: '', description: '', categorie: menuCategory, populaire: false, prepMin: '', prepMax: '', promoPrice: '' }); setOptionDrafts([]); clearDishImage(); setShowAddForm(false)
+    setNewDish({ nom: '', prix: '', description: '', categorie: menuCategory, populaire: false, prepMin: '', prepMax: '', promoPrice: '' }); setDishTags([]); setDishAllergens([]); setOptionDrafts([]); clearDishImage(); setShowAddForm(false)
   }
 
   async function deleteDish(id: any) {
@@ -688,7 +691,7 @@ export default function VendorDashboard() {
   }
 
   function startEdit(dish: any) {
-    setEditingDish(dish.id); setNewDish({ nom: dish.name, prix: String(dish.price), description: dish.description, categorie: dish.category || menuCategory, populaire: dish.is_popular, prepMin: dish.prep_time_max != null ? String(dish.prep_time_min ?? '') : '', prepMax: dish.prep_time_max != null ? String(dish.prep_time_max) : '', promoPrice: dish.promo_price != null ? String(dish.promo_price) : '' }); setDishError(''); setOptionDrafts([]); void loadOptionDrafts(dish.id); clearDishImage(); setDishImagePreview(dish.image_url || null); setShowAddForm(true)
+    setEditingDish(dish.id); setNewDish({ nom: dish.name, prix: String(dish.price), description: dish.description, categorie: dish.category || menuCategory, populaire: dish.is_popular, prepMin: dish.prep_time_max != null ? String(dish.prep_time_min ?? '') : '', prepMax: dish.prep_time_max != null ? String(dish.prep_time_max) : '', promoPrice: dish.promo_price != null ? String(dish.promo_price) : '' }); setDishTags(dish.dietary_tags ?? []); setDishAllergens(dish.allergens ?? []); setDishError(''); setOptionDrafts([]); void loadOptionDrafts(dish.id); clearDishImage(); setDishImagePreview(dish.image_url || null); setShowAddForm(true)
   }
 
   function navigate_to(section: string) { setActiveSection(section); setSidebarOpen(false) }
@@ -1308,7 +1311,7 @@ export default function VendorDashboard() {
               </button>
             </div>
           ) : (
-            <button onClick={() => { setShowAddForm(v => !v); setEditingDish(null); setOptionDrafts([]); setNewDish({ nom: '', prix: '', description: '', categorie: menuCategory, populaire: false, prepMin: '', prepMax: '', promoPrice: '' }) }}
+            <button onClick={() => { setShowAddForm(v => !v); setEditingDish(null); setOptionDrafts([]); setNewDish({ nom: '', prix: '', description: '', categorie: menuCategory, populaire: false, prepMin: '', prepMax: '', promoPrice: '' }); setDishTags([]); setDishAllergens([]) }}
               className="font-semibold px-4 py-2 rounded-lg text-sm transition-colors flex items-center gap-2"
               style={{ backgroundColor: C.terra, color: C.creamLight }}
               onMouseEnter={e => e.currentTarget.style.backgroundColor = C.terraLight}
@@ -1424,6 +1427,31 @@ export default function VendorDashboard() {
                 <label htmlFor="populaire" className="text-sm" style={{ color: C.dark }}>{t('vd.popular_label')}</label>
               </div>
             </div>
+            <fieldset className="mt-4">
+              <legend className="text-sm font-semibold" style={{ color: C.dark }}>{t('vd.dish_tags')}</legend>
+              <div className="mt-2 flex flex-wrap gap-x-4 gap-y-2">
+                {DIETARY_TAGS.map(tag => (
+                  <label key={tag} className="flex items-center gap-2 text-sm" style={{ color: C.dark }}>
+                    <input type="checkbox" className="w-4 h-4 accent-[#c5611a]" checked={dishTags.includes(tag)}
+                      onChange={e => setDishTags(ts => e.target.checked ? [...ts, tag] : ts.filter(x => x !== tag))} />
+                    {t(`mobile.dish_info.tag_${tag}`)}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+            <fieldset className="mt-4">
+              <legend className="text-sm font-semibold" style={{ color: C.dark }}>{t('vd.dish_allergens')}</legend>
+              <p className="text-xs mt-1" style={{ color: C.muted }}>{t('vd.dish_allergens_hint')}</p>
+              <div className="mt-2 flex flex-wrap gap-x-4 gap-y-2">
+                {ALLERGENS.map(a => (
+                  <label key={a} className="flex items-center gap-2 text-sm" style={{ color: C.dark }}>
+                    <input type="checkbox" className="w-4 h-4 accent-[#c5611a]" checked={dishAllergens.includes(a)}
+                      onChange={e => setDishAllergens(xs => e.target.checked ? [...xs, a] : xs.filter(x => x !== a))} />
+                    {t(`mobile.dish_info.allergen_${a}`)}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
             <div className="mt-4">
               <DishOptionsEditor value={optionDrafts} onChange={setOptionDrafts} />
             </div>

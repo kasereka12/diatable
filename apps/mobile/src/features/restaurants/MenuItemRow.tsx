@@ -60,6 +60,18 @@ export const MenuItemRow = memo(function MenuItemRow({ item, quantity, disabled,
         {item.description ? (
           <Text variant="meta" color="inkMuted" numberOfLines={2} style={styles.desc}>{item.description}</Text>
         ) : null}
+        {item.dietary_tags?.length ? (
+          <View style={styles.tags}>
+            {item.dietary_tags.map(tag => (
+              <View key={tag} style={[styles.tag, tag === 'epice' ? styles.tagHot : styles.tagDiet]}>
+                <Text variant="caption" color={tag === 'epice' ? 'danger' : 'success'}>{t(`mobile.dish_info.tag_${tag}`)}</Text>
+              </View>
+            ))}
+          </View>
+        ) : null}
+        {item.allergens?.length ? (
+          <Text variant="caption" color="inkMuted">{t('mobile.dish_info.contains', { list: item.allergens.map(a => t(`mobile.dish_info.allergen_${a}`)).join(', ') })}</Text>
+        ) : null}
         <View style={styles.priceRow}>
           <Text variant="bodyStrong" tabular color={percent ? 'accent' : 'ink'}>{price} MAD</Text>
           {percent ? (
@@ -107,6 +119,10 @@ const useStyles = makeStyles(colors => ({
   row: { flexDirection: 'row', gap: space[3], paddingVertical: space[4], borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line },
   text: { flex: 1, gap: 2 },
   desc: { marginTop: 2 },
+  tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 4, marginTop: 4 },
+  tag: { borderRadius: 6, paddingHorizontal: 6, paddingVertical: 1 },
+  tagDiet: { backgroundColor: colors.surface },
+  tagHot: { backgroundColor: colors.surface },
   priceRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: space[2], marginTop: space[2] },
   prep: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   struck: { textDecorationLine: 'line-through' },

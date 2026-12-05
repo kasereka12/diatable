@@ -816,7 +816,10 @@
     "options_incomplete": "Chaque choix doit avoir un nom et au moins une option.",
     "options_price": "Le supplément d’une option doit être un nombre positif.",
     "options_save_error": "Le plat est enregistré mais pas ses options. Réessayez.",
-    "options_count": "{{count}} choix d’options"
+    "options_count": "{{count}} choix d’options",
+    "dish_tags": "Régime et goût",
+    "dish_allergens": "Allergènes",
+    "dish_allergens_hint": "Cochez ce que le plat contient. Les clients peuvent filtrer la carte."
   },
   "mobile": {
     "tabs": {
@@ -1096,7 +1099,10 @@
       "cash_per_restaurant": "À remettre, par restaurant",
       "cash_runs_title": "Courses",
       "cash_empty": "Aucune course livrée sur cette période.",
-      "cash_rule": "Règle du pilote : vous encaissez le total, remettez le prix des plats au restaurant et gardez les frais de livraison."
+      "cash_rule": "Règle du pilote : vous encaissez le total, remettez le prix des plats au restaurant et gardez les frais de livraison.",
+      "rating_value_one": "Ma note : {{rating}} ★ ({{count}} avis)",
+      "rating_value_other": "Ma note : {{rating}} ★ ({{count}} avis)",
+      "rating_none": "Pas encore de note"
     },
     "payment_return": {
       "title": "Retour du paiement",
@@ -1168,7 +1174,9 @@
       "photo_close": "Fermer la photo",
       "photo_add": "Ajouter · {{price}} MAD",
       "prep_a11y": "Préparation {{min}} à {{max}} minutes",
-      "was_price": "Au lieu de {{price}} MAD"
+      "was_price": "Au lieu de {{price}} MAD",
+      "share": "Partager",
+      "share_message": "{{name}} sur DiaTable : {{url}}"
     },
     "cart": {
       "view": "Voir le panier",
@@ -1480,6 +1488,55 @@
       "sold_out": "indisponible",
       "available_a11y": "{{name}} disponible",
       "menu_empty": "Aucun plat. Ajoutez-les depuis le site."
+    },
+    "driver_review": {
+      "cta": "Noter la livraison",
+      "title": "Noter la livraison",
+      "by": "Livraison par {{name}}",
+      "delivery": "Votre livraison",
+      "tag_on_time": "À l'heure",
+      "tag_friendly": "Aimable",
+      "tag_careful": "Commande soignée",
+      "tag_late": "Retard",
+      "tag_damaged": "Commande abîmée",
+      "tag_rude": "Impoli",
+      "comment": "Commentaire (facultatif)",
+      "comment_placeholder": "Un mot pour le livreur ou pour l'équipe DiaTable",
+      "privacy": "Cette note est vue par le livreur et l'équipe DiaTable, pas sur la page du restaurant.",
+      "send": "Envoyer"
+    },
+    "receipt": {
+      "cta": "Reçu (PDF)",
+      "title": "Reçu de commande",
+      "share": "Partager le reçu",
+      "error": "Le reçu n'a pas pu être créé.",
+      "paid_cash": "Payé en espèces au livreur",
+      "paid_card": "Payé par carte",
+      "delivered_at": "Livré le {{date}}",
+      "thanks": "Merci d'avoir commandé sur DiaTable."
+    },
+    "dish_info": {
+      "tag_halal": "Halal",
+      "tag_vegetarien": "Végétarien",
+      "tag_vegan": "Vegan",
+      "tag_epice": "Épicé",
+      "allergen_arachide": "arachide",
+      "allergen_lait": "lait",
+      "allergen_gluten": "gluten",
+      "allergen_oeuf": "œuf",
+      "allergen_poisson": "poisson",
+      "allergen_fruits_de_mer": "fruits de mer",
+      "allergen_soja": "soja",
+      "allergen_fruits_a_coque": "fruits à coque",
+      "allergen_sesame": "sésame",
+      "contains": "Contient : {{list}}",
+      "filter_halal": "Halal",
+      "filter_vegetarien": "Végétarien",
+      "filter_vegan": "Vegan",
+      "filter_sans_arachide": "Sans arachide",
+      "filter_sans_gluten": "Sans gluten",
+      "filter_sans_lait": "Sans lait",
+      "no_match": "Aucun plat ne correspond à ce filtre."
     }
   },
   "home_page": {
