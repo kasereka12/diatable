@@ -12,6 +12,7 @@ import { Bike, MapPin } from '@/ui/icons'
 import { Text } from '@/ui/Text'
 import { useKeepAwake } from 'expo-keep-awake'
 import { withReason } from '@/lib/errorText'
+import { usePullRefresh } from '@/lib/usePullRefresh'
 
 /**
  * Runs (driver home): one banner with availability, location sharing and
@@ -31,6 +32,7 @@ export default function DriverRunsScreen() {
   const inRun = (runs.data?.active.length ?? 0) > 0
   const gps = useDriverGps(d?.is_active ? d.id : undefined, inRun)
   const cash = useDriverCash(d?.is_active ? d.id : undefined, 'today')
+  const pull = usePullRefresh(() => Promise.all([runs.refetch(), offers.refetch(), driver.refetch(), cash.refetch()]))
 
   if (!d) return null
   const firstName = d.full_name.split(' ')[0] ?? ''
@@ -50,15 +52,13 @@ export default function DriverRunsScreen() {
     onError: e => Alert.alert(t('mobile.driver.offers_title'), withReason(t('mobile.driver.offer_error'), e)),
   })
 
-  const refreshing = runs.isRefetching || offers.isRefetching || driver.isRefetching
-  const refresh = () => { void runs.refetch(); void offers.refetch(); void driver.refetch(); void cash.refetch() }
 
   return (
     <SafeAreaView edges={['top']} style={styles.screen}>
       {inRun && <StayAwake />}
       <ScrollView
         contentContainerStyle={styles.content}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.accent} colors={[colors.accent]} />}
+        refreshControl={<RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} tintColor={colors.accent} colors={[colors.accent]} />}
       >
         <View>
           <Text variant="display" accessibilityRole="header">{t('mobile.driver.hello', { name: firstName })}</Text>

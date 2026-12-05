@@ -13,6 +13,7 @@ import { Icon } from '@/ui/Icon'
 import { ReceiptText } from '@/ui/icons'
 import { Segmented } from '@/ui/Segmented'
 import { Text } from '@/ui/Text'
+import { usePullRefresh } from '@/lib/usePullRefresh'
 
 type Section = 'active' | 'history'
 
@@ -26,6 +27,7 @@ export default function OrdersScreen() {
   const { t } = useTranslation()
   const { session } = useSession()
   const orders = useMyOrders()
+  const pull = usePullRefresh(orders.refetch)
   const [section, setSection] = useState<Section>('active')
 
   // The tab is hidden when signed out; this covers a deep link or a sign-out on this screen.
@@ -61,7 +63,7 @@ export default function OrdersScreen() {
           renderItem={({ item }) => <OrderCard order={item} onPress={() => router.push({ pathname: '/commande/[id]', params: { id: item.id } })} />}
           ItemSeparatorComponent={() => <View style={styles.gap} />}
           contentContainerStyle={styles.content}
-          refreshControl={<RefreshControl refreshing={orders.isRefetching} onRefresh={() => void orders.refetch()} tintColor={colors.accent} colors={[colors.accent]} />}
+          refreshControl={<RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} tintColor={colors.accent} colors={[colors.accent]} />}
           ListEmptyComponent={
             <View style={styles.empty}>
               <View style={styles.badge}><Icon icon={ReceiptText} size="lg" color="inkSecondary" /></View>

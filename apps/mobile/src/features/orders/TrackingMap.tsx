@@ -36,9 +36,11 @@ export function TrackingMap({ orderId, live }: { orderId: string; live: boolean 
     () => [data?.driver, data?.restaurant, data?.destination].filter((p): p is LatLng & object => !!p),
     [data],
   )
-  const fitKey = points.map(p => `${p.lat.toFixed(4)},${p.lng.toFixed(4)}`).join('|')
+  // Frame once, and again only when a point appears (e.g. the driver is assigned),
+  // not on every move: the customer may be panning the map.
+  const fitKey = [!!data?.driver, !!data?.restaurant, !!data?.destination].join('|')
 
-  // Keep everyone in view when a position moves.
+  // Keep everyone in view when the set of points changes.
   useEffect(() => {
     if (points.length === 0) return
     const id = setTimeout(() => {

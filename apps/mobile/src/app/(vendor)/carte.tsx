@@ -6,6 +6,7 @@ import type { VendorDish } from '@diatable/core'
 import { useVendorMenu, useVendorTable } from '@/features/vendor/useVendor'
 import { layout, makeStyles, space, useColors } from '@/theme'
 import { Text } from '@/ui/Text'
+import { usePullRefresh } from '@/lib/usePullRefresh'
 
 /**
  * Vendor menu: each dish with a switch to make it unavailable for the day
@@ -17,6 +18,7 @@ export default function VendorMenuScreen() {
   const { t, i18n } = useTranslation()
   const { restaurant } = useVendorTable()
   const { menu, toggle } = useVendorMenu(restaurant.id)
+  const pull = usePullRefresh(menu.refetch)
 
   const sections = useMemo(() => {
     const map = new Map<string, VendorDish[]>()
@@ -31,7 +33,7 @@ export default function VendorMenuScreen() {
         sections={sections}
         keyExtractor={d => d.id}
         contentContainerStyle={styles.content}
-        refreshControl={<RefreshControl refreshing={menu.isRefetching} onRefresh={() => void menu.refetch()} tintColor={colors.accent} colors={[colors.accent]} />}
+        refreshControl={<RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} tintColor={colors.accent} colors={[colors.accent]} />}
         ListHeaderComponent={
           <View style={styles.header}>
             <Text variant="display" accessibilityRole="header">{t('mobile.vendor.menu_title')}</Text>

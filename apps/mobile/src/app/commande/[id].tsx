@@ -17,6 +17,7 @@ import { Icon } from '@/ui/Icon'
 import { Bike, Check, FileText, MessageCircle, RefreshCw, Star, X } from '@/ui/icons'
 import { ScreenHeader } from '@/ui/ScreenHeader'
 import { Text } from '@/ui/Text'
+import { usePullRefresh } from '@/lib/usePullRefresh'
 
 /**
  * An order's detail: live progress, the dishes and totals, delivery and
@@ -30,6 +31,7 @@ export default function OrderDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
   const { session } = useSession()
   const { order, cancel } = useOrder(id)
+  const pull = usePullRefresh(order.refetch)
   const startConversation = useStartConversation()
   const reorder = useReorder()
 
@@ -73,7 +75,7 @@ export default function OrderDetailScreen() {
       ) : (
         <ScrollView
           contentContainerStyle={styles.content}
-          refreshControl={<RefreshControl refreshing={order.isRefetching} onRefresh={() => void order.refetch()} tintColor={colors.accent} colors={[colors.accent]} />}
+          refreshControl={<RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} tintColor={colors.accent} colors={[colors.accent]} />}
         >
           <Header order={o} />
           {o.scheduled_for && isOrderActive(o.status) ? <ScheduledBanner iso={o.scheduled_for} /> : null}

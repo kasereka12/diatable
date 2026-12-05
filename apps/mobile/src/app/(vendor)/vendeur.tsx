@@ -10,6 +10,7 @@ import { Icon } from '@/ui/Icon'
 import { Bell, CalendarClock, ReceiptText } from '@/ui/icons'
 import { Text } from '@/ui/Text'
 import { useKeepAwake } from 'expo-keep-awake'
+import { usePullRefresh } from '@/lib/usePullRefresh'
 
 type Tab = 'active' | 'done'
 
@@ -25,6 +26,7 @@ export default function VendorOrdersScreen() {
   const { t, i18n } = useTranslation()
   const { restaurant } = useVendorTable()
   const orders = useVendorOrders(restaurant.id)
+  const pull = usePullRefresh(orders.refetch)
   const status = useVendorOrderStatus(restaurant.id)
   const [tab, setTab] = useState<Tab>('active')
   // A kitchen screen: never goes to sleep while the orders are shown.
@@ -86,7 +88,7 @@ export default function VendorOrdersScreen() {
     <SafeAreaView edges={['top']} style={styles.screen}>
       <ScrollView
         contentContainerStyle={styles.content}
-        refreshControl={<RefreshControl refreshing={orders.isRefetching} onRefresh={() => void orders.refetch()} tintColor={colors.accent} colors={[colors.accent]} />}
+        refreshControl={<RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} tintColor={colors.accent} colors={[colors.accent]} />}
       >
         <View style={styles.head}>
           <Text variant="display" accessibilityRole="header" numberOfLines={1} style={styles.flex}>{restaurant.name}</Text>

@@ -51,7 +51,7 @@ export function useVendorOrders(restaurantId: string | undefined) {
     queryKey: vendorKeys.orders(restaurantId),
     queryFn: () => fetchVendorOrders(supabase, restaurantId as string),
     enabled: !!restaurantId,
-    refetchInterval: 15_000,
+    refetchInterval: 30_000,
   })
   const seen = useRef<Set<string> | null>(null)
 

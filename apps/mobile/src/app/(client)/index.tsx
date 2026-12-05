@@ -16,6 +16,7 @@ import { useDelayedFlag } from '@/ui/Skeleton'
 import { LiveOrderBar } from '@/features/orders/LiveOrderBar'
 import { useCart } from '@/cart/CartProvider'
 import { TasteOfHome } from '@/features/home/TasteOfHome'
+import { usePullRefresh } from '@/lib/usePullRefresh'
 
 const SEARCH_DEBOUNCE_MS = 300
 
@@ -45,6 +46,7 @@ export default function HomeScreen() {
   }, [searchInput])
 
   const feed = useRestaurantFeed({ type: selection.type, cuisine: selection.cuisine, search, ...listFilters })
+  const pull = usePullRefresh(feed.refetch)
   const showSkeleton = useDelayedFlag(feed.isPending)
 
   const clearFilters = () => {
@@ -112,7 +114,7 @@ export default function HomeScreen() {
         onEndReached={feed.fetchNextPage}
         onEndReachedThreshold={0.6}
         refreshControl={
-          <RefreshControl refreshing={feed.isRefetching} onRefresh={() => void feed.refetch()} tintColor={colors.accent} colors={[colors.accent]} />
+          <RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} tintColor={colors.accent} colors={[colors.accent]} />
         }
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"

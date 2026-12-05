@@ -4,11 +4,11 @@ import { fetchMyOrders, isOrderActive, queryKeys } from '@diatable/core'
 import { useSession } from '@/auth/SessionProvider'
 import { supabase } from '@/lib/supabase'
 
-const LIVE_REFRESH_MS = 15_000
+const LIVE_REFRESH_MS = 30_000
 
 /**
  * The signed-in customer's orders, split into ongoing and history.
- * While an order is ongoing the list refreshes every 15 s (and on focus /
+ * While an order is ongoing the list refreshes every 30 s (and on focus /
  * pull-to-refresh), so its status moves without reopening the app.
  */
 export function useMyOrders() {
