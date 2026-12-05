@@ -1138,7 +1138,17 @@
       "full": "Vous avez déjà {{max}} courses en cours. Terminez-en une avant d'en accepter une autre.",
       "full_banner": "Maximum atteint : terminez une course pour en recevoir d'autres.",
       "not_first": "Remettez d'abord votre course la plus ancienne : les commandes se remettent dans l'ordre reçu.",
-      "handover_after": "À remettre après la course #{{id}} (ordre reçu)."
+      "handover_after": "À remettre après la course #{{id}} (ordre reçu).",
+      "contact_when_turn": "Adresse et téléphone du client visibles quand ce sera le tour de cette course.",
+      "reported": "Client signalé : {{reason}}. À livrer après les autres.",
+      "problem_cta": "Problème avec le client ?",
+      "problem_title": "Le client n'est pas joignable ?",
+      "problem_body": "La course passe en fin de file : vous pourrez remettre la suivante et revenir ensuite. Le client et l'équipe DiaTable sont prévenus. Une seule fois par course.",
+      "problem_no_answer": "Il ne répond pas au téléphone",
+      "problem_absent": "Il est absent à l'adresse",
+      "problem_address": "Adresse introuvable",
+      "problem_done": "Course mise en fin de file",
+      "problem_error": "Le signalement n'a pas pu être envoyé."
     },
     "payment_return": {
       "title": "Retour du paiement",

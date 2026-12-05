@@ -76,7 +76,23 @@ export interface DriverRun {
   delivery_notes: string | null
   customer_name: string | null
   created_at: string
+  /** Set when the driver reported the customer (no answer…): the run moved to the end of the queue. */
+  handover_deferred_at?: string | null
+  handover_defer_reason?: 'no_answer' | 'absent' | 'address' | null
   restaurant: { name: string; location: string | null; latitude: number | null; longitude: number | null; phone: string | null } | null
+}
+
+function queueKey(r: Pick<DriverRun, 'created_at' | 'handover_deferred_at'>): number {
+  return new Date(r.handover_deferred_at ?? r.created_at).getTime()
+}
+
+export type HandoverProblem = 'no_answer' | 'absent' | 'address'
+
+/** The customer cannot be reached: the run goes to the end of the queue (once per run). */
+export async function reportHandoverProblem(client: DiaTableClient, orderId: string, reason: HandoverProblem): Promise<void> {
+  const rpcClient = client as unknown as { rpc: (fn: string, args: Record<string, unknown>) => PromiseLike<{ error: Error | null }> }
+  const { error } = await rpcClient.rpc('report_handover_problem', { p_order_id: orderId, p_reason: reason })
+  if (error) throw error
 }
 
 /** A run proposed to the driver, waiting for an answer. */
@@ -129,9 +145,9 @@ export async function fetchMyDriver(client: DiaTableClient, userId: string, emai
   return { ...row, profile_id: userId }
 }
 
-const RUN_COLUMNS =
-  'id, status, total, delivery_fee, payment_method, order_items(name, quantity, options), delivery_address, delivery_lat, delivery_lng, delivery_phone, delivery_notes, customer_name, created_at, ' +
-  'restaurant:restaurants(name, location, latitude, longitude, phone)'
+// '*' rather than a column list: columns added by a later migration
+// (handover_deferred_at…) must not make the runs list fail before it is applied.
+const RUN_COLUMNS = '*, order_items(name, quantity, options), restaurant:restaurants(name, location, latitude, longitude, phone)'
 
 /** Runs in progress and the last 30 delivered. */
 export async function fetchDriverRuns(client: DiaTableClient, driverId: string): Promise<{ active: DriverRun[]; history: DriverRun[] }> {
@@ -141,7 +157,10 @@ export async function fetchDriverRuns(client: DiaTableClient, driverId: string):
   ])
   if (active.error) throw active.error
   if (history.error) throw history.error
-  return { active: (active.data ?? []) as unknown as DriverRun[], history: (history.data ?? []) as unknown as DriverRun[] }
+  // Queue order: order time, or the report time for a reported customer.
+  const queue = [...((active.data ?? []) as unknown as DriverRun[])].sort((a, b) =>
+    queueKey(a) - queueKey(b) || a.id.localeCompare(b.id))
+  return { active: queue, history: (history.data ?? []) as unknown as DriverRun[] }
 }
 
 export async function fetchDriverOffers(client: DiaTableClient, driverId: string): Promise<DriverOffer[]> {

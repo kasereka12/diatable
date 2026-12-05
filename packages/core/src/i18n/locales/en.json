@@ -1138,7 +1138,17 @@
       "full": "You already have {{max}} runs in progress. Finish one before accepting another.",
       "full_banner": "Limit reached: finish a run to get new ones.",
       "not_first": "Hand over your oldest run first: orders are handed over in the order received.",
-      "handover_after": "To hand over after run #{{id}} (order received)."
+      "handover_after": "To hand over after run #{{id}} (order received).",
+      "contact_when_turn": "Customer address and phone appear when it is this run's turn.",
+      "reported": "Customer reported: {{reason}}. To deliver after the others.",
+      "problem_cta": "Problem with the customer?",
+      "problem_title": "The customer cannot be reached?",
+      "problem_body": "The run goes to the end of the queue: you can hand over the next one and come back. The customer and the DiaTable team are told. Once per run.",
+      "problem_no_answer": "Not answering the phone",
+      "problem_absent": "Not at the address",
+      "problem_address": "Address not found",
+      "problem_done": "Run moved to the end of the queue",
+      "problem_error": "The report could not be sent."
     },
     "payment_return": {
       "title": "Payment return",

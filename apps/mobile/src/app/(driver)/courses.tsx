@@ -128,7 +128,7 @@ export default function DriverRunsScreen() {
             </View>
           ) : (
             active.map((run, i) => (
-              <RunCard key={run.id} run={run} first={i === 0} before={i > 0 ? active[0].id : null} />
+              <RunCard key={run.id} run={run} first={i === 0} before={i > 0 ? active[0].id : null} hasOthers={active.length > 1} />
             ))
           )}
         </View>

@@ -1,9 +1,14 @@
 import { useEffect, useState } from 'react'
-import { Linking, Pressable, View } from 'react-native'
+import { Alert, Linking, Pressable, View } from 'react-native'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { router } from 'expo-router'
 import { useTranslation } from 'react-i18next'
-import type { DriverOffer, DriverRun } from '@diatable/core'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { reportHandoverProblem, type DriverOffer, type DriverRun, type HandoverProblem } from '@diatable/core'
+import { withReason } from '@/lib/errorText'
+import { supabase } from '@/lib/supabase'
+import { BottomSheet } from '@/ui/BottomSheet'
+import { showToast } from '@/ui/Toast'
 import { makeStyles, radii, space } from '@/theme'
 import { Button } from '@/ui/Button'
 import { Icon } from '@/ui/Icon'
@@ -128,9 +133,20 @@ function savePicked(id: string) {
  * table, deliver to the customer) ticked as they go, the customer's note,
  * directions and calls, then the hand-over with the customer's code.
  */
-export function RunCard({ run, first = true, before = null }: { run: DriverRun; first?: boolean; before?: string | null }) {
+export function RunCard({ run, first = true, before = null, hasOthers = false }: { run: DriverRun; first?: boolean; before?: string | null; hasOthers?: boolean }) {
   const styles = useStyles()
   const { t } = useTranslation()
+  const queryClient = useQueryClient()
+  const [problemOpen, setProblemOpen] = useState(false)
+  const report = useMutation({
+    mutationFn: (reason: HandoverProblem) => reportHandoverProblem(supabase, run.id, reason),
+    onSuccess: () => {
+      setProblemOpen(false)
+      showToast({ text: t('mobile.driver.problem_done') })
+      void queryClient.invalidateQueries({ queryKey: ['driver'] })
+    },
+    onError: e => { setProblemOpen(false); Alert.alert(t('mobile.driver.problem_title'), withReason(t('mobile.driver.problem_error'), e)) },
+  })
   const r = run.restaurant
   const ready = run.status === 'ready'
   const [picked, setPicked] = useState(() => pickedUp.has(run.id))
@@ -187,12 +203,25 @@ export function RunCard({ run, first = true, before = null }: { run: DriverRun; 
         </View>
         <View style={styles.flex}>
           <Text variant="bodyStrong">{t('mobile.driver.step_deliver', { name: run.customer_name?.trim() || t('mobile.driver.client') })}</Text>
-          {run.delivery_address ? <Text variant="meta" color="inkMuted">{run.delivery_address}</Text> : null}
-          {run.delivery_notes?.trim() ? <View style={styles.note}><Text variant="meta">« {run.delivery_notes.trim()} »</Text></View> : null}
-          <View style={styles.actions}>
-            <Action icon={Navigation} label={t('mobile.driver.route')} onPress={() => openDirections(run.delivery_lat, run.delivery_lng, run.delivery_address)} />
-            {run.delivery_phone ? <Action icon={Phone} label={t('mobile.driver.call')} onPress={() => call(run.delivery_phone)} /> : null}
-          </View>
+          {first ? (
+            <>
+              {run.delivery_address ? <Text variant="meta" color="inkMuted">{run.delivery_address}</Text> : null}
+              {run.delivery_notes?.trim() ? <View style={styles.note}><Text variant="meta">« {run.delivery_notes.trim()} »</Text></View> : null}
+              <View style={styles.actions}>
+                <Action icon={Navigation} label={t('mobile.driver.route')} onPress={() => openDirections(run.delivery_lat, run.delivery_lng, run.delivery_address)} />
+                {run.delivery_phone ? <Action icon={Phone} label={t('mobile.driver.call')} onPress={() => call(run.delivery_phone)} /> : null}
+              </View>
+            </>
+          ) : (
+            // Not this run's turn yet: no address, directions or call, so runs
+            // are delivered in the order received.
+            <Text variant="meta" color="inkMuted">{t('mobile.driver.contact_when_turn')}</Text>
+          )}
+          {run.handover_deferred_at ? (
+            <View style={styles.reported}>
+              <Text variant="caption" color="danger">{t('mobile.driver.reported', { reason: t(`mobile.driver.problem_${run.handover_defer_reason ?? 'no_answer'}`) })}</Text>
+            </View>
+          ) : null}
         </View>
       </View>
 
@@ -208,7 +237,25 @@ export function RunCard({ run, first = true, before = null }: { run: DriverRun; 
 
       {/* Hand-over only once the order is in the driver's hands. */}
       {picked && first ? (
-        <Button large label={t('mobile.driver.mark_delivered_code')} onPress={() => router.push(`/remise/${run.id}`)} />
+        <View style={styles.handover}>
+          <Button large label={t('mobile.driver.mark_delivered_code')} onPress={() => router.push(`/remise/${run.id}`)} />
+          {/* The customer cannot be reached: report it, the run goes to the end of the queue. */}
+          {!run.handover_deferred_at && hasOthers && (
+            <Button variant="quiet" label={t('mobile.driver.problem_cta')} onPress={() => setProblemOpen(true)} />
+          )}
+          <BottomSheet visible={problemOpen} title={t('mobile.driver.problem_title')} subtitle={t('mobile.driver.problem_body')} onClose={() => setProblemOpen(false)}>
+            {(['no_answer', 'absent', 'address'] as const).map(reason => (
+              <Button
+                key={reason}
+                variant="secondary"
+                label={t(`mobile.driver.problem_${reason}`)}
+                loading={report.isPending && report.variables === reason}
+                disabled={report.isPending}
+                onPress={() => report.mutate(reason)}
+              />
+            ))}
+          </BottomSheet>
+        </View>
       ) : picked && before ? (
         <View style={styles.locked}>
           <Text variant="meta" color="inkMuted" align="center">{t('mobile.driver.handover_after', { id: before.slice(0, 8).toUpperCase() })}</Text>
@@ -280,5 +327,7 @@ const useStyles = makeStyles(colors => ({
   chipStrong: { backgroundColor: colors.success },
   chipPressed: { opacity: 0.8 },
   locked: { borderRadius: radii.md, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.line, paddingVertical: space[4], paddingHorizontal: space[3] },
+  reported: { alignSelf: 'flex-start', borderRadius: radii.sm, backgroundColor: colors.surface, paddingHorizontal: space[2], paddingVertical: 3, marginTop: 6 },
+  handover: { gap: space[1] },
   history: { flexDirection: 'row', alignItems: 'center', gap: space[3], paddingVertical: space[3] },
 }))
