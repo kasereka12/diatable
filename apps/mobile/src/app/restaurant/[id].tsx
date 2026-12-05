@@ -5,7 +5,7 @@ import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
 import { setStatusBarStyle } from 'expo-status-bar'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
-import { DISH_FILTERS, dishPrice, getEffectivelyOpen, logRestaurantView, matchesDishFilter, menuHasDishInfo, prepWindow, sortOptionGroups, type CartOption, type DishFilter, type MenuItem } from '@diatable/core'
+import { cartLineId, DISH_FILTERS, dishPrice, getEffectivelyOpen, logRestaurantView, matchesDishFilter, menuHasDishInfo, prepWindow, sortOptionGroups, type CartOption, type DishFilter, type MenuItem } from '@diatable/core'
 import { useSession } from '@/auth/SessionProvider'
 import { SITE_URL } from '@/lib/env'
 import { supabase } from '@/lib/supabase'
@@ -26,6 +26,8 @@ import { ArrowLeft, ChevronRight, Heart, Info, MessageCircle, Share2, Star } fro
 import { Segmented } from '@/ui/Segmented'
 import { SkeletonBlock, useSkeletonPulse } from '@/ui/Skeleton'
 import { Text } from '@/ui/Text'
+import { tapFeedback } from '@/lib/haptics'
+import { showToast } from '@/ui/Toast'
 
 const HERO_HEIGHT = 250
 
@@ -132,17 +134,25 @@ export default function RestaurantScreen() {
     (item: MenuItem) => {
       if (!r) return
       if (sortOptionGroups(item.menu_option_groups).length > 0) { setOptionsFor(item); return }
+      const line = cartLineId({ menuItemId: item.id })
+      const before = cart.model.cart.items.find(i => cartLineId(i) === line)?.quantity ?? 0
       cart.add({ id: restaurantId, name: r.name.trim() }, { menuItemId: item.id, name: item.name, price: dishPrice(item) })
+      tapFeedback()
+      showToast({ text: t('mobile.toast.added', { name: item.name }), action: { label: t('mobile.toast.undo'), onPress: () => cart.setQuantity(line, before) } })
     },
-    [cart, r, restaurantId],
+    [cart, r, restaurantId, t],
   )
   const onAddWithOptions = useCallback(
     (item: MenuItem, options: CartOption[], quantity: number) => {
       if (!r) return
       const price = dishPrice(item) + options.reduce((s, o) => s + o.price, 0)
+      const line = cartLineId({ menuItemId: item.id, options })
+      const before = cart.model.cart.items.find(i => cartLineId(i) === line)?.quantity ?? 0
       cart.add({ id: restaurantId, name: r.name.trim() }, { menuItemId: item.id, name: item.name, price, options }, quantity)
+      tapFeedback()
+      showToast({ text: t('mobile.toast.added', { name: item.name }), action: { label: t('mobile.toast.undo'), onPress: () => cart.setQuantity(line, before) } })
     },
-    [cart, r, restaurantId],
+    [cart, r, restaurantId, t],
   )
 
   const barOpacity = scrollY.interpolate({ inputRange: [threshold - 30, threshold], outputRange: [0, 1], extrapolate: 'clamp' })

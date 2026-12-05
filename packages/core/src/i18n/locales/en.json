@@ -1563,7 +1563,39 @@
       "no_match": "No dish matches this filter."
     },
     "password_show": "Show password",
-    "password_hide": "Hide password"
+    "password_hide": "Hide password",
+    "toast": {
+      "added": "{{name}} added",
+      "undo": "Undo",
+      "address_saved": "Address saved",
+      "review_sent": "Thank you, your review is sent"
+    },
+    "order_sent": {
+      "title": "Order sent",
+      "received_by": "{{name}} received it. You will be told at each step.",
+      "received": "Your order is received.",
+      "eta": "Estimated arrival",
+      "ready_at": "Ready around",
+      "scheduled": "Planned delivery",
+      "around": "around {{time}}",
+      "eta_soon": "Confirmed soon",
+      "waiting": "Waiting for the restaurant to confirm",
+      "pay_driver": "To pay the driver",
+      "pay_pickup": "To pay at pickup",
+      "paid": "Paid",
+      "track": "Track my order",
+      "home": "Back to home"
+    },
+    "live_bar": {
+      "step_at": "{{step}} · {{name}}",
+      "eta": "Arrives around {{time}}",
+      "scheduled": "Planned for {{time}}",
+      "follow": "Track the order",
+      "open": "Track ›",
+      "more_one": "+{{count}} other",
+      "more_other": "+{{count}} others",
+      "a11y": "Track my current order"
+    }
   },
   "home_page": {
     "badge_promo": "Promo",

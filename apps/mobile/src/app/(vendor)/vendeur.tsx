@@ -9,6 +9,7 @@ import { Button } from '@/ui/Button'
 import { Icon } from '@/ui/Icon'
 import { Bell, CalendarClock, ReceiptText } from '@/ui/icons'
 import { Text } from '@/ui/Text'
+import { useKeepAwake } from 'expo-keep-awake'
 
 type Tab = 'active' | 'done'
 
@@ -26,6 +27,8 @@ export default function VendorOrdersScreen() {
   const orders = useVendorOrders(restaurant.id)
   const status = useVendorOrderStatus(restaurant.id)
   const [tab, setTab] = useState<Tab>('active')
+  // A kitchen screen: never goes to sleep while the orders are shown.
+  useKeepAwake()
   // Clock for the 'il y a X min' labels, ticking every 30 s.
   const [now, setNow] = useState(() => Date.now())
   useEffect(() => {
