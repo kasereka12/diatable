@@ -128,7 +128,7 @@ function savePicked(id: string) {
  * table, deliver to the customer) ticked as they go, the customer's note,
  * directions and calls, then the hand-over with the customer's code.
  */
-export function RunCard({ run }: { run: DriverRun }) {
+export function RunCard({ run, first = true, before = null }: { run: DriverRun; first?: boolean; before?: string | null }) {
   const styles = useStyles()
   const { t } = useTranslation()
   const r = run.restaurant
@@ -207,8 +207,12 @@ export function RunCard({ run }: { run: DriverRun }) {
       ) : null}
 
       {/* Hand-over only once the order is in the driver's hands. */}
-      {picked ? (
+      {picked && first ? (
         <Button large label={t('mobile.driver.mark_delivered_code')} onPress={() => router.push(`/remise/${run.id}`)} />
+      ) : picked && before ? (
+        <View style={styles.locked}>
+          <Text variant="meta" color="inkMuted" align="center">{t('mobile.driver.handover_after', { id: before.slice(0, 8).toUpperCase() })}</Text>
+        </View>
       ) : (
         <View style={styles.locked}>
           <Text variant="meta" color="inkMuted" align="center">{t('mobile.driver.handover_after_pickup')}</Text>

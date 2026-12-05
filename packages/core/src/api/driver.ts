@@ -216,6 +216,8 @@ export type DeliveryCodeResult =
   | { result: 'ok' }
   | { result: 'wrong'; attempts_left: number }
   | { result: 'locked' }
+  /** An older run of this driver must be handed over first. */
+  | { result: 'not_first' }
 
 /**
  * The driver closes a run with the 4-digit code the customer gives at the

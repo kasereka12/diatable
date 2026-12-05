@@ -335,6 +335,8 @@ export default function DriverDashboard() {
         setOrders(prev => prev.filter(o => o.id !== orderId))
         if (done) setHistory(prev => [{ ...done, status: 'delivered' }, ...prev])
         setHandover(null)
+      } else if (res.result === 'not_first') {
+        setHandover(h => h && { ...h, busy: false, code: '', msg: 'Remettez d\'abord la course la plus ancienne : les commandes se remettent dans l\'ordre reçu.' })
       } else if (res.result === 'locked') {
         setHandover(h => h && { ...h, busy: false, code: '', locked: true, msg: 'Trop de codes faux : la remise est bloquée et l\'équipe DiaTable est prévenue.' })
       } else {
