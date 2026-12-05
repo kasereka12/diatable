@@ -961,7 +961,9 @@
       "discount_code": "Discount ({{code}})",
       "code_title": "Hand-over code",
       "code_body": "Give this code to the driver when they hand you the order, not before.",
-      "scheduled": "Scheduled: {{day}}, between {{from}} and {{to}}"
+      "scheduled": "Scheduled: {{day}}, between {{from}} and {{to}}",
+      "step_waiting_pickup": "Waiting for the driver",
+      "step_on_the_way": "On the way"
     },
     "profile": {
       "title": "Profile",

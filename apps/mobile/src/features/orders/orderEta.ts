@@ -1,12 +1,4 @@
-import type { Order, OrderStatus } from '@diatable/core'
-
-/** Progress steps shown in the confirmation and the live bar. */
-export const ETA_STEPS: OrderStatus[] = ['pending', 'confirmed', 'preparing', 'ready', 'delivered']
-
-/** How many steps are done (1 = received). */
-export function stepsDone(status: OrderStatus): number {
-  return Math.max(1, ETA_STEPS.indexOf(status) + 1)
-}
+import { customerStep, customerStepIndex, customerSteps, type Order } from '@diatable/core'
 
 /**
  * When the order should arrive: the chosen slot for an order for later, the
@@ -19,13 +11,19 @@ export function orderEta(o: Pick<Order, 'scheduled_for' | 'estimated_delivery_at
   return null
 }
 
-/** Translation key for the live step label. */
-export function stepKey(status: OrderStatus, pickup: boolean): string {
-  switch (status) {
-    case 'pending': return 'mobile.orders.step_received'
-    case 'confirmed': return 'mobile.orders.step_confirmed'
-    case 'preparing': return 'mobile.orders.step_preparing'
-    case 'ready': return pickup ? 'mobile.orders.step_ready_pickup' : 'mobile.orders.step_ready_delivery'
-    default: return 'mobile.orders.step_received'
-  }
+type StepOrder = Pick<Order, 'status' | 'delivery_mode'> & { picked_up_at?: string | null }
+
+/** Steps of the order (the progress bars). */
+export function orderSteps(o: StepOrder) {
+  return customerSteps(o)
+}
+
+/** How many steps are done, counting the current one. */
+export function stepsDone(o: StepOrder): number {
+  return customerStepIndex(o)
+}
+
+/** Translation key of the current step ("En attente de récupération", "En route"…). */
+export function stepKey(o: StepOrder): string {
+  return `mobile.orders.step_${customerStep(o)}`
 }

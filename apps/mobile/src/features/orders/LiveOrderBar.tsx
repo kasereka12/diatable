@@ -3,7 +3,7 @@ import { router } from 'expo-router'
 import { useTranslation } from 'react-i18next'
 import { layout, makeStyles, radii, space } from '@/theme'
 import { Text } from '@/ui/Text'
-import { ETA_STEPS, orderEta, stepKey, stepsDone } from './orderEta'
+import { orderEta, orderSteps, stepKey, stepsDone } from './orderEta'
 import { useMyOrders } from './useMyOrders'
 
 /**
@@ -20,9 +20,9 @@ export function LiveOrderBar({ bottom }: { bottom: number }) {
 
   const eta = orderEta(o)
   const time = eta?.toLocaleTimeString(i18n.language === 'en' ? 'en-GB' : 'fr-FR', { hour: '2-digit', minute: '2-digit' })
-  const done = stepsDone(o.status)
+  const done = stepsDone(o)
+  const steps = orderSteps(o)
   const name = (o as { restaurants?: { name?: string } | null }).restaurants?.name?.trim()
-  const pickup = o.delivery_mode === 'pickup'
 
   return (
     <Pressable
@@ -34,14 +34,14 @@ export function LiveOrderBar({ bottom }: { bottom: number }) {
       <View style={styles.dot} />
       <View style={styles.flex}>
         <Text variant="bodyStrong" color="onPhoto" numberOfLines={1}>
-          {name ? t('mobile.live_bar.step_at', { step: t(stepKey(o.status, pickup)), name }) : t(stepKey(o.status, pickup))}
+          {name ? t('mobile.live_bar.step_at', { step: t(stepKey(o)), name }) : t(stepKey(o))}
         </Text>
         <Text variant="caption" style={styles.sub} numberOfLines={1}>
           {o.scheduled_for && time ? t('mobile.live_bar.scheduled', { time }) : time ? t('mobile.live_bar.eta', { time }) : t('mobile.live_bar.follow')}
           {active.length > 1 ? `  ·  ${t('mobile.live_bar.more', { count: active.length - 1 })}` : ''}
         </Text>
         <View style={styles.steps}>
-          {ETA_STEPS.map((s, i) => <View key={s} style={[styles.step, i < done && styles.stepDone]} />)}
+          {steps.map((s, i) => <View key={s} style={[styles.step, i < done && styles.stepDone]} />)}
         </View>
       </View>
       <Text variant="bodyStrong" color="onPhoto">{t('mobile.live_bar.open')}</Text>

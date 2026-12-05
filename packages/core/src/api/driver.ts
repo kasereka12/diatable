@@ -78,12 +78,21 @@ export interface DriverRun {
   created_at: string
   /** Set when the driver reported the customer (no answer…): the run moved to the end of the queue. */
   handover_deferred_at?: string | null
+  /** Driver tapped "Récupérée" (customer sees "En route"). */
+  picked_up_at?: string | null
   handover_defer_reason?: 'no_answer' | 'absent' | 'address' | null
   restaurant: { name: string; location: string | null; latitude: number | null; longitude: number | null; phone: string | null } | null
 }
 
 function queueKey(r: Pick<DriverRun, 'created_at' | 'handover_deferred_at'>): number {
   return new Date(r.handover_deferred_at ?? r.created_at).getTime()
+}
+
+/** The driver has the order: the customer now sees "En route". */
+export async function markPickedUp(client: DiaTableClient, orderId: string): Promise<void> {
+  const rpcClient = client as unknown as { rpc: (fn: string, args: Record<string, unknown>) => PromiseLike<{ error: Error | null }> }
+  const { error } = await rpcClient.rpc('mark_picked_up', { p_order_id: orderId })
+  if (error) throw error
 }
 
 export type HandoverProblem = 'no_answer' | 'absent' | 'address'

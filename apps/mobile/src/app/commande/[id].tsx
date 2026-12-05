@@ -2,7 +2,7 @@ import { ActivityIndicator, Alert, RefreshControl, ScrollView, View } from 'reac
 import { Redirect, router, useLocalSearchParams } from 'expo-router'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
-import { CANCELLABLE_ORDER_STATUSES, isOrderActive, optionsLabel, type OrderDetail, type OrderStatus } from '@diatable/core'
+import { CANCELLABLE_ORDER_STATUSES, customerStep, customerSteps, isOrderActive, optionsLabel, type OrderDetail } from '@diatable/core'
 import { useSession } from '@/auth/SessionProvider'
 import { useStartConversation } from '@/features/messaging/useMessaging'
 import { TrackingMap } from '@/features/orders/TrackingMap'
@@ -17,8 +17,6 @@ import { Icon } from '@/ui/Icon'
 import { Bike, Check, FileText, MessageCircle, RefreshCw, Star, X } from '@/ui/icons'
 import { ScreenHeader } from '@/ui/ScreenHeader'
 import { Text } from '@/ui/Text'
-
-const STEPS: OrderStatus[] = ['pending', 'confirmed', 'preparing', 'ready', 'delivered']
 
 /**
  * An order's detail: live progress, the dishes and totals, delivery and
@@ -179,20 +177,17 @@ function Progress({ order: o }: { order: OrderDetail }) {
       </View>
     )
   }
-  const step = STEPS.indexOf(o.status)
-  const labels = [
-    t('mobile.orders.step_received'),
-    t('mobile.orders.step_confirmed'),
-    t('mobile.orders.step_preparing'),
-    o.delivery_mode === 'pickup' ? t('mobile.orders.step_ready_pickup') : t('mobile.orders.step_ready_delivery'),
-  ]
+  // Delivery: … En préparation → En attente de récupération → En route.
+  const steps = customerSteps(o)
+  const step = steps.indexOf(customerStep(o))
+  const labels = steps.map(s => t(`mobile.orders.step_${s}`))
   return (
     <View style={styles.progress} accessible accessibilityLabel={labels[step]}>
       <View style={styles.bars}>
         {labels.map((_, i) => <View key={i} style={[styles.bar, i <= step && styles.barDone]} />)}
       </View>
       <View style={styles.stepRow}>
-        {o.status === 'ready' && o.delivery_mode === 'delivery' && <Icon icon={Bike} size="sm" color="accent" />}
+        {customerStep(o) === 'on_the_way' && <Icon icon={Bike} size="sm" color="accent" />}
         <Text variant="bodyStrong" color="accent">{labels[step]}</Text>
       </View>
       {isOrderActive(o.status) && o.estimated_delivery_at ? (

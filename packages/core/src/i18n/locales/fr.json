@@ -961,7 +961,9 @@
       "discount_code": "Réduction ({{code}})",
       "code_title": "Code de remise",
       "code_body": "Donnez ce code au livreur quand il vous remet la commande, pas avant.",
-      "scheduled": "Programmée : {{day}}, entre {{from}} et {{to}}"
+      "scheduled": "Programmée : {{day}}, entre {{from}} et {{to}}",
+      "step_waiting_pickup": "En attente de récupération",
+      "step_on_the_way": "En route"
     },
     "profile": {
       "title": "Profil",

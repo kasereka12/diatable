@@ -4,8 +4,9 @@ import AsyncStorage from '@react-native-async-storage/async-storage'
 import { router } from 'expo-router'
 import { useTranslation } from 'react-i18next'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { reportHandoverProblem, type DriverOffer, type DriverRun, type HandoverProblem } from '@diatable/core'
+import { markPickedUp, reportHandoverProblem, type DriverOffer, type DriverRun, type HandoverProblem } from '@diatable/core'
 import { withReason } from '@/lib/errorText'
+import { tapFeedback } from '@/lib/haptics'
 import { supabase } from '@/lib/supabase'
 import { BottomSheet } from '@/ui/BottomSheet'
 import { showToast } from '@/ui/Toast'
@@ -149,9 +150,18 @@ export function RunCard({ run, first = true, before = null, hasOthers = false }:
   })
   const r = run.restaurant
   const ready = run.status === 'ready'
-  const [picked, setPicked] = useState(() => pickedUp.has(run.id))
+  const [pickedLocal, setPicked] = useState(() => pickedUp.has(run.id))
+  const picked = pickedLocal || !!run.picked_up_at
   const cash = run.payment_method === 'cash_on_delivery'
-  const markPicked = () => { savePicked(run.id); setPicked(true) }
+  const markPicked = () => {
+    savePicked(run.id)
+    setPicked(true)
+    tapFeedback()
+    // The customer now sees "En route". Kept locally too if the server call fails.
+    markPickedUp(supabase, run.id)
+      .then(() => queryClient.invalidateQueries({ queryKey: ['driver'] }))
+      .catch(e => console.warn('[pickup]', e))
+  }
 
   useEffect(() => {
     let alive = true
