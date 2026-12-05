@@ -1255,7 +1255,10 @@
       "dark": "Dark",
       "system": "System",
       "system_hint": "Follows your phone’s setting",
-      "language": "Language"
+      "language": "Language",
+      "legal": "Legal",
+      "privacy": "Privacy policy",
+      "privacy_hint": "Your data and your rights"
     },
     "faq": {
       "title": "Frequently asked questions",

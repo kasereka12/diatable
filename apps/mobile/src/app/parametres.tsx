@@ -1,17 +1,18 @@
 import { Linking, ScrollView, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
+import { SITE_URL } from '@/lib/env'
 import { setAppLanguage, type AppLanguage } from '@/lib/i18n'
 import { useUserLocation } from '@/location/LocationProvider'
 import { layout, makeStyles, space, useTheme, type ThemePreference } from '@/theme'
-import { Bell, MapPin } from '@/ui/icons'
+import { Bell, LockKeyhole, MapPin } from '@/ui/icons'
 import { ListDivider, ListRow, ListSection } from '@/ui/ListRow'
 import { ScreenHeader } from '@/ui/ScreenHeader'
 
 /**
  * App settings: notifications (opens the phone's settings for DiaTable),
  * appearance (light / dark / system) and language. Appearance and language
- * are remembered on this device.
+ * are remembered on this device. Last: the privacy policy (web page).
  */
 export default function SettingsScreen() {
   const styles = useStyles()
@@ -77,6 +78,17 @@ export default function SettingsScreen() {
             </View>
           ))}
         </ListSection>
+
+        {SITE_URL && (
+          <ListSection title={t('mobile.settings.legal')}>
+            <ListRow
+              icon={LockKeyhole}
+              title={t('mobile.settings.privacy')}
+              subtitle={t('mobile.settings.privacy_hint')}
+              onPress={() => void Linking.openURL(`${SITE_URL}/confidentialite`)}
+            />
+          </ListSection>
+        )}
       </ScrollView>
     </SafeAreaView>
   )
