@@ -66,6 +66,9 @@ export interface DriverRun {
   id: string
   status: 'pending' | 'confirmed' | 'preparing' | 'ready' | 'delivered' | 'cancelled'
   total: number
+  delivery_fee: number
+  payment_method: 'cash_on_delivery' | 'card' | 'mobile_payment'
+  order_items: { name: string; quantity: number; options: { name: string }[] | null }[]
   delivery_address: string | null
   delivery_lat: number | null
   delivery_lng: number | null
@@ -73,7 +76,32 @@ export interface DriverRun {
   delivery_notes: string | null
   customer_name: string | null
   created_at: string
+  /** Set when the driver reported the customer (no answer…): the run moved to the end of the queue. */
+  handover_deferred_at?: string | null
+  /** Driver tapped "Récupérée" (customer sees "En route"). */
+  picked_up_at?: string | null
+  handover_defer_reason?: 'no_answer' | 'absent' | 'address' | null
   restaurant: { name: string; location: string | null; latitude: number | null; longitude: number | null; phone: string | null } | null
+}
+
+function queueKey(r: Pick<DriverRun, 'created_at' | 'handover_deferred_at'>): number {
+  return new Date(r.handover_deferred_at ?? r.created_at).getTime()
+}
+
+/** The driver has the order: the customer now sees "En route". */
+export async function markPickedUp(client: DiaTableClient, orderId: string): Promise<void> {
+  const rpcClient = client as unknown as { rpc: (fn: string, args: Record<string, unknown>) => PromiseLike<{ error: Error | null }> }
+  const { error } = await rpcClient.rpc('mark_picked_up', { p_order_id: orderId })
+  if (error) throw error
+}
+
+export type HandoverProblem = 'no_answer' | 'absent' | 'address'
+
+/** The customer cannot be reached: the run goes to the end of the queue (once per run). */
+export async function reportHandoverProblem(client: DiaTableClient, orderId: string, reason: HandoverProblem): Promise<void> {
+  const rpcClient = client as unknown as { rpc: (fn: string, args: Record<string, unknown>) => PromiseLike<{ error: Error | null }> }
+  const { error } = await rpcClient.rpc('report_handover_problem', { p_order_id: orderId, p_reason: reason })
+  if (error) throw error
 }
 
 /** A run proposed to the driver, waiting for an answer. */
@@ -82,9 +110,13 @@ export interface DriverOffer {
   order_id: string
   distance_km: number | null
   created_at: string
+  /** The offer lapses after this (pg_cron expires it). */
+  expires_at: string | null
   order: {
     id: string
     total: number
+    delivery_fee: number
+    payment_method: 'cash_on_delivery' | 'card' | 'mobile_payment'
     delivery_address: string | null
     customer_name: string | null
     status: string
@@ -122,28 +154,31 @@ export async function fetchMyDriver(client: DiaTableClient, userId: string, emai
   return { ...row, profile_id: userId }
 }
 
-const RUN_COLUMNS =
-  'id, status, total, delivery_address, delivery_lat, delivery_lng, delivery_phone, delivery_notes, customer_name, created_at, ' +
-  'restaurant:restaurants(name, location, latitude, longitude, phone)'
+// '*' rather than a column list: columns added by a later migration
+// (handover_deferred_at…) must not make the runs list fail before it is applied.
+const RUN_COLUMNS = '*, order_items(name, quantity, options), restaurant:restaurants(name, location, latitude, longitude, phone)'
 
 /** Runs in progress and the last 30 delivered. */
 export async function fetchDriverRuns(client: DiaTableClient, driverId: string): Promise<{ active: DriverRun[]; history: DriverRun[] }> {
   const [active, history] = await Promise.all([
-    client.from('orders').select(RUN_COLUMNS).eq('driver_id', driverId).not('status', 'in', '("delivered","cancelled")').order('created_at', { ascending: false }),
+    client.from('orders').select(RUN_COLUMNS).eq('driver_id', driverId).not('status', 'in', '("delivered","cancelled")').order('created_at', { ascending: true }),
     client.from('orders').select(RUN_COLUMNS).eq('driver_id', driverId).eq('status', 'delivered').order('created_at', { ascending: false }).limit(30),
   ])
   if (active.error) throw active.error
   if (history.error) throw history.error
-  return { active: (active.data ?? []) as unknown as DriverRun[], history: (history.data ?? []) as unknown as DriverRun[] }
+  // Queue order: order time, or the report time for a reported customer.
+  const queue = [...((active.data ?? []) as unknown as DriverRun[])].sort((a, b) =>
+    queueKey(a) - queueKey(b) || a.id.localeCompare(b.id))
+  return { active: queue, history: (history.data ?? []) as unknown as DriverRun[] }
 }
 
 export async function fetchDriverOffers(client: DiaTableClient, driverId: string): Promise<DriverOffer[]> {
   const { data, error } = await client
     .from('delivery_offers')
-    .select('id, order_id, distance_km, created_at, order:orders(id, total, delivery_address, customer_name, status, restaurant:restaurants(name, location))')
+    .select('id, order_id, distance_km, created_at, expires_at, order:orders(id, total, delivery_fee, payment_method, delivery_address, customer_name, status, restaurant:restaurants(name, location))')
     .eq('driver_id', driverId)
     .eq('status', 'pending')
-    .order('created_at', { ascending: false })
+    .order('created_at', { ascending: true })
   if (error) throw error
   return (data ?? []) as unknown as DriverOffer[]
 }
@@ -182,7 +217,6 @@ export async function acceptDriverOffer(
     return 'already_taken'
   }
 
-  await table(client, 'delivery_drivers').update({ is_available: false }).eq('id', driver.id)
   await table(client, 'delivery_offers').update({ status: 'accepted', responded_at: now }).eq('id', offer.id)
   await table(client, 'delivery_offers').update({ status: 'expired' }).eq('order_id', offer.order_id).eq('status', 'pending')
   return 'accepted'
@@ -210,11 +244,16 @@ export type DeliveryCodeResult =
   | { result: 'ok' }
   | { result: 'wrong'; attempts_left: number }
   | { result: 'locked' }
+  /** An older run of this driver must be handed over first. */
+  | { result: 'not_first' }
 
 /**
  * The driver closes a run with the 4-digit code the customer gives at the
  * door. After 5 wrong codes the run is locked and the admins are told.
  */
+/** A driver carries at most this many runs at once (enforced by the database). */
+export const MAX_ACTIVE_RUNS = 3
+
 export async function confirmDelivery(client: DiaTableClient, orderId: string, code: string): Promise<DeliveryCodeResult> {
   // Called on the client itself: a detached client.rpc loses its 'this' ("cannot read property 'rest' of undefined").
   const rpcClient = client as unknown as { rpc: (fn: string, args: Record<string, unknown>) => PromiseLike<{ data: unknown; error: Error | null }> }
@@ -365,6 +404,8 @@ export interface AssignableDriver {
   is_active: boolean
   is_suspended: boolean
   distance_km: number | null
+  /** Runs in progress (a driver carries at most MAX_ACTIVE_RUNS). */
+  active_runs?: number
 }
 
 export async function fetchAssignableDrivers(client: DiaTableClient, restaurantId: string): Promise<AssignableDriver[]> {

@@ -1,4 +1,4 @@
-import { fetchAssignableDrivers, type AssignableDriver } from '@diatable/core'
+import { fetchAssignableDrivers, MAX_ACTIVE_RUNS, type AssignableDriver } from '@diatable/core'
 import { supabase, callEdgeFunction } from './supabase'
 
 /**
@@ -42,7 +42,7 @@ export async function autoAssignDriver(
   // au restaurant est calculée en base : la position exacte des livreurs
   // n'est pas exposée au vendeur.
   const drivers: DriverRow[] = (await fetchAssignableDrivers(supabase, restaurantId))
-    .filter(d => d.is_available && !d.is_suspended)
+    .filter(d => d.is_available && !d.is_suspended && (d.active_runs ?? 0) < MAX_ACTIVE_RUNS)
 
   // ── Étape 1 : livreurs rattachés au restaurant ──────────────────────────────
   const restaurantDrivers = drivers.filter(d => d.type === 'restaurant' && d.restaurant_id === restaurantId)
@@ -88,9 +88,6 @@ async function assignDirect(orderId: string, driverId: string, driverName: strin
   await (supabase.from('orders') as any)
     .update({ driver_id: driverId, driver_name: driverName })
     .eq('id', orderId)
-  await (supabase.from('delivery_drivers') as any)
-    .update({ is_available: false })
-    .eq('id', driverId)
 }
 
 /**
@@ -134,9 +131,6 @@ export async function acceptOffer(offerId: string, orderId: string, driverId: st
       .eq('id', offerId)
     return { ok: false, reason: 'already_taken' }
   }
-  await (supabase.from('delivery_drivers') as any)
-    .update({ is_available: false })
-    .eq('id', driverId)
 
   // Marque cette offre acceptée, les autres expirées
   await (supabase.from('delivery_offers') as any)

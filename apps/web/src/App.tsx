@@ -30,6 +30,7 @@ const PaymentReturn     = lazy(() => import('./pages/PaymentReturn'))
 const OrderTracking     = lazy(() => import('./pages/OrderTracking'))
 const Messages          = lazy(() => import('./pages/Messages'))
 const About             = lazy(() => import('./pages/About'))
+const Confidentialite   = lazy(() => import('./pages/Confidentialite'))
 const Contact           = lazy(() => import('./pages/Contact'))
 const CuisinesPage      = lazy(() => import('./pages/Cuisines'))
 const HomeChef          = lazy(() => import('./pages/HomeChef'))
@@ -90,6 +91,7 @@ export default function App() {
                 <Route path="/presse" element={<SuspenseLayout><Presse /></SuspenseLayout>} />
                 <Route path="/carrieres" element={<SuspenseLayout><Carrieres /></SuspenseLayout>} />
                 <Route path="/aide" element={<SuspenseLayout><Aide /></SuspenseLayout>} />
+                <Route path="/confidentialite" element={<SuspenseLayout><Confidentialite /></SuspenseLayout>} />
                 <Route path="/galerie" element={<SuspenseLayout><Galerie /></SuspenseLayout>} />
 
                 {/* Auth pages (no footer, own full-screen layout) */}

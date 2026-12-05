@@ -819,7 +819,18 @@
     "options_count": "{{count}} option choices",
     "dish_tags": "Diet and taste",
     "dish_allergens": "Allergens",
-    "dish_allergens_hint": "Tick what the dish contains. Customers can filter the menu."
+    "dish_allergens_hint": "Tick what the dish contains. Customers can filter the menu.",
+    "dish_explanation": "For the curious",
+    "dish_explanation_hint": "Explain the dish to someone who does not know it (shown behind the \"?\" next to its name).",
+    "dish_explanation_placeholder": "E.g. rice cooked in a tomato sauce with fish and vegetables, Senegal's national dish.",
+    "dish_eaten_with": "Eaten with",
+    "dish_eaten_with_placeholder": "E.g. attiéké, white rice, by hand…",
+    "dish_weekly": "Weekly rendezvous",
+    "dish_weekly_none": "Every day",
+    "dish_portions": "Portions per day",
+    "dish_portions_placeholder": "No limit",
+    "dish_weekly_hint": "A dish with a day can only be ordered that day and shows in \"Today's rendezvous\". With portions, orders stop when none are left.",
+    "portions_invalid": "Portions per day must be a number between 1 and 500."
   },
   "mobile": {
     "tabs": {
@@ -950,7 +961,9 @@
       "discount_code": "Discount ({{code}})",
       "code_title": "Hand-over code",
       "code_body": "Give this code to the driver when they hand you the order, not before.",
-      "scheduled": "Scheduled: {{day}}, between {{from}} and {{to}}"
+      "scheduled": "Scheduled: {{day}}, between {{from}} and {{to}}",
+      "step_waiting_pickup": "Waiting for the driver",
+      "step_on_the_way": "On the way"
     },
     "profile": {
       "title": "Profile",
@@ -1102,7 +1115,42 @@
       "cash_rule": "Pilot rule: you collect the total, hand the food price to the restaurant and keep the delivery fee.",
       "rating_value_one": "My rating: {{rating}} ★ ({{count}} review)",
       "rating_value_other": "My rating: {{rating}} ★ ({{count}} reviews)",
-      "rating_none": "No rating yet"
+      "rating_none": "No rating yet",
+      "offer_new": "New run",
+      "offer_expires": "expires in {{time}}",
+      "offer_from_you": "{{km}} km from you",
+      "offer_earn": "You earn",
+      "offer_collect": "To collect",
+      "offer_paid": "Already paid online",
+      "accept_run": "Accept the run",
+      "run_number": "Run #{{id}}",
+      "collect_cash": "Cash to collect",
+      "already_paid": "Already paid: nothing to collect",
+      "step_pickup": "Pick up at {{name}}",
+      "step_deliver": "Deliver to {{name}}",
+      "pickup_ready": "The order is ready.",
+      "pickup_wait": "Being prepared, the table lets you know when it is ready.",
+      "route": "Directions",
+      "call": "Call",
+      "picked_up": "Picked up",
+      "mark_delivered_code": "Hand over (customer code)",
+      "kpi_earned": "Earned today",
+      "kpi_runs": "Runs today",
+      "handover_after_pickup": "Tick \"Picked up\" once the order is in your hands to hand it over to the customer.",
+      "full": "You already have {{max}} runs in progress. Finish one before accepting another.",
+      "full_banner": "Limit reached: finish a run to get new ones.",
+      "not_first": "Hand over your oldest run first: orders are handed over in the order received.",
+      "handover_after": "To hand over after run #{{id}} (order received).",
+      "contact_when_turn": "Customer address and phone appear when it is this run's turn.",
+      "reported": "Customer reported: {{reason}}. To deliver after the others.",
+      "problem_cta": "Problem with the customer?",
+      "problem_title": "The customer cannot be reached?",
+      "problem_body": "The run goes to the end of the queue: you can hand over the next one and come back. The customer and the DiaTable team are told. Once per run.",
+      "problem_no_answer": "Not answering the phone",
+      "problem_absent": "Not at the address",
+      "problem_address": "Address not found",
+      "problem_done": "Run moved to the end of the queue",
+      "problem_error": "The report could not be sent."
     },
     "payment_return": {
       "title": "Payment return",
@@ -1207,7 +1255,10 @@
       "dark": "Dark",
       "system": "System",
       "system_hint": "Follows your phone’s setting",
-      "language": "Language"
+      "language": "Language",
+      "legal": "Legal",
+      "privacy": "Privacy policy",
+      "privacy_hint": "Your data and your rights"
     },
     "faq": {
       "title": "Frequently asked questions",
@@ -1251,12 +1302,19 @@
       "password_saved": "Password changed.",
       "danger": "Danger zone",
       "delete": "Delete my account",
-      "delete_hint": "Handled within 72 h",
+      "delete_hint": "Deletes your account and personal data.",
       "delete_confirm_title": "Delete your account?",
-      "delete_confirm_body": "We will open a request email to {{email}}. Your account and data will be deleted within 72 h.",
+      "delete_confirm_body": "Your account, addresses, favourites and messages will be deleted. Order history stays anonymous with the restaurants. This cannot be undone.",
       "delete_confirm": "Continue",
       "delete_no_mail": "No email app found. Write to {{email}} from your account’s address.",
-      "delete_subject": "Delete my DiaTable account"
+      "delete_subject": "Delete my DiaTable account",
+      "delete_final_title": "Confirm deletion",
+      "delete_final_body": "Permanently delete your DiaTable account?",
+      "delete_final_yes": "Delete permanently",
+      "delete_done": "Your account has been deleted",
+      "delete_active_orders": "You have an order or a run in progress. Wait until it is finished to delete your account.",
+      "delete_admin": "An admin account cannot be deleted from the app.",
+      "delete_error": "The deletion did not go through. Try again, or write to us at {{email}}."
     },
     "checkout": {
       "title": "Checkout",
@@ -1335,7 +1393,11 @@
       "when_closed": "The table is closed right now: pick a slot.",
       "when_none": "No slot available today or tomorrow.",
       "when_summary": "Delivery planned: {{day}} between {{from}} and {{to}}.",
-      "err_schedule": "This slot is no longer available. Pick another one."
+      "err_schedule": "This slot is no longer available. Pick another one.",
+      "err_not_today": "A dish in the cart can only be ordered on its day. Remove it or pick that day.",
+      "err_sold_out": "A dish in the cart is sold out for today. Remove it to continue.",
+      "promo_have": "I have a promo code",
+      "promo_sheet_hint": "The code is checked for this cart before it is applied."
     },
     "messages": {
       "title": "Messages",
@@ -1437,7 +1499,11 @@
       "save_error": "Could not save the address. Try again.",
       "delete": "Delete",
       "delete_title": "Delete “{{label}}”?",
-      "delete_a11y": "Delete the address {{label}}"
+      "delete_a11y": "Delete the address {{label}}",
+      "family": "Family",
+      "other": "Other",
+      "save_title": "Save this address",
+      "label_placeholder": "E.g. Mum's place, Gym…"
     },
     "vendor": {
       "tab_orders": "Orders",
@@ -1488,7 +1554,10 @@
       "sold_out": "unavailable",
       "available_a11y": "{{name}} available",
       "menu_empty": "No dish. Add them from the website.",
-      "orders_error": "Could not load the orders."
+      "orders_error": "Could not load the orders.",
+      "ago_min_one": "{{count}} min ago",
+      "ago_min_other": "{{count}} min ago",
+      "ago_h": "{{h}} h {{m}} ago"
     },
     "driver_review": {
       "cta": "Rate the delivery",
@@ -1538,6 +1607,89 @@
       "filter_sans_gluten": "Gluten-free",
       "filter_sans_lait": "Dairy-free",
       "no_match": "No dish matches this filter."
+    },
+    "password_show": "Show password",
+    "password_hide": "Hide password",
+    "toast": {
+      "added": "{{name}} added",
+      "undo": "Undo",
+      "address_saved": "Address saved",
+      "review_sent": "Thank you, your review is sent"
+    },
+    "order_sent": {
+      "title": "Order sent",
+      "received_by": "{{name}} received it. You will be told at each step.",
+      "received": "Your order is received.",
+      "eta": "Estimated arrival",
+      "ready_at": "Ready around",
+      "scheduled": "Planned delivery",
+      "around": "around {{time}}",
+      "eta_soon": "Confirmed soon",
+      "waiting": "Waiting for the restaurant to confirm",
+      "pay_driver": "To pay the driver",
+      "pay_pickup": "To pay at pickup",
+      "paid": "Paid",
+      "track": "Track my order",
+      "home": "Back to home"
+    },
+    "live_bar": {
+      "step_at": "{{step}} · {{name}}",
+      "eta": "Arrives around {{time}}",
+      "scheduled": "Planned for {{time}}",
+      "follow": "Track the order",
+      "open": "Track ›",
+      "more_one": "+{{count}} other",
+      "more_other": "+{{count}} others",
+      "a11y": "Track my current order"
+    },
+    "origin": {
+      "title": "Where are you from?",
+      "body": "We will put the tables from home first. You can change it later in your profile.",
+      "discover": "I'm exploring, show me everything",
+      "profile_row": "My country of origin",
+      "none": "Exploring",
+      "greeting_morning": "This morning, like in {{city}}",
+      "greeting_noon": "This lunchtime, like in {{city}}",
+      "greeting_afternoon": "This afternoon, like in {{city}}",
+      "greeting_evening": "Tonight, like in {{city}}",
+      "greeting_night": "Late tonight, like in {{city}}",
+      "country_SN": "Senegal",
+      "country_CI": "Côte d'Ivoire",
+      "country_CD": "DR Congo",
+      "country_CM": "Cameroon",
+      "country_NG": "Nigeria",
+      "country_GH": "Ghana",
+      "country_MA": "Morocco",
+      "country_LB": "Lebanon",
+      "country_SY": "Syria",
+      "country_TR": "Turkey",
+      "country_IN": "India",
+      "country_CN": "China",
+      "country_IT": "Italy",
+      "country_FR": "France",
+      "country_BR": "Brazil"
+    },
+    "rendezvous": {
+      "title": "{{day}} special",
+      "tag": "{{day}} dish",
+      "back_on": "Back on {{day}}",
+      "sold_out": "Sold out",
+      "sold_out_today": "Sold out for today",
+      "left_one": "Only {{count}} portion left",
+      "left_other": "Only {{count}} portions left",
+      "day_0": "Sunday",
+      "day_1": "Monday",
+      "day_2": "Tuesday",
+      "day_3": "Wednesday",
+      "day_4": "Thursday",
+      "day_5": "Friday",
+      "day_6": "Saturday"
+    },
+    "dish_story": {
+      "kicker": "For the curious",
+      "eaten_with": "Eaten with",
+      "ok": "Got it",
+      "open": "What is {{name}}?"
     }
   },
   "home_page": {

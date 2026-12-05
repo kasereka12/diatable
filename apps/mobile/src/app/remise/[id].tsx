@@ -14,6 +14,8 @@ import { Icon } from '@/ui/Icon'
 import { LockKeyhole } from '@/ui/icons'
 import { ScreenHeader } from '@/ui/ScreenHeader'
 import { Text } from '@/ui/Text'
+import { goBack } from '@/lib/navigation'
+import { withReason } from '@/lib/errorText'
 
 const LENGTH = 4
 
@@ -46,14 +48,14 @@ export default function HandOverScreen() {
     setMessage(null)
     confirm.mutate({ orderId: id, code }, {
       onSuccess: res => {
-        if (res.result === 'ok') { router.back(); return }
+        if (res.result === 'ok') { goBack(); return }
         setCode('')
+        if (res.result === 'not_first') { setMessage(t('mobile.driver.not_first')); return }
         if (res.result === 'locked') { setLocked(true); setMessage(t('mobile.driver.code_locked')); return }
         setMessage(t('mobile.driver.code_wrong', { count: res.attempts_left }))
       },
       // The server's reason is shown under the message, to diagnose a refusal.
-      onError: e => setMessage(`${t('mobile.driver.delivered_error')}${e instanceof Error && e.message ? `
-(${e.message})` : ''}`),
+      onError: e => setMessage(withReason(t('mobile.driver.delivered_error'), e)),
     })
   }
 

@@ -211,12 +211,14 @@ export default function DriverDashboard() {
       vehicle_type: driverData.vehicle_type ?? 'moto',
     })
 
-    const cols = 'id, status, total, delivery_address, delivery_lat, delivery_lng, delivery_phone, customer_name, created_at, restaurant:restaurants(name, flag, location)'
+    // '*': handover_deferred_at (migration 20261218) is read when present.
+    const cols = '*, restaurant:restaurants(name, flag, location)'
     const [activeRes, historyRes] = await Promise.all([
       supabase.from('orders').select(cols)
         .eq('driver_id', driverData.id)
         .not('status', 'in', '("delivered","cancelled")')
-        .order('created_at', { ascending: false }),
+        // In the order received: the oldest run first.
+        .order('created_at', { ascending: true }),
       supabase.from('orders').select(cols)
         .eq('driver_id', driverData.id)
         .eq('status', 'delivered')
@@ -224,7 +226,8 @@ export default function DriverDashboard() {
         .limit(30),
     ])
 
-    setOrders((activeRes.data || []) as AssignedOrder[])
+    const queueKey = (o: AssignedOrder) => new Date((o as AssignedOrder & { handover_deferred_at?: string | null }).handover_deferred_at ?? o.created_at).getTime()
+    setOrders(((activeRes.data || []) as AssignedOrder[]).sort((a, b) => queueKey(a) - queueKey(b) || a.id.localeCompare(b.id)))
     setHistory((historyRes.data || []) as AssignedOrder[])
     await loadOffers(driverData.id)
     setLoading(false)
@@ -237,7 +240,7 @@ export default function DriverDashboard() {
       .select('id, order_id, distance_km, order:orders(id, total, delivery_address, customer_name, status, restaurant:restaurants(name, flag))')
       .eq('driver_id', driverId)
       .eq('status', 'pending')
-      .order('created_at', { ascending: false })
+      .order('created_at', { ascending: true })
     setOffers((data || []) as DeliveryOffer[])
   }
 
@@ -334,6 +337,8 @@ export default function DriverDashboard() {
         setOrders(prev => prev.filter(o => o.id !== orderId))
         if (done) setHistory(prev => [{ ...done, status: 'delivered' }, ...prev])
         setHandover(null)
+      } else if (res.result === 'not_first') {
+        setHandover(h => h && { ...h, busy: false, code: '', msg: 'Remettez d\'abord la course la plus ancienne : les commandes se remettent dans l\'ordre reçu.' })
       } else if (res.result === 'locked') {
         setHandover(h => h && { ...h, busy: false, code: '', locked: true, msg: 'Trop de codes faux : la remise est bloquée et l\'équipe DiaTable est prévenue.' })
       } else {
@@ -546,8 +551,8 @@ export default function DriverDashboard() {
               </button>
             </div>
             <div className="space-y-3">
-              {orders.slice(0, 2).map(order => (
-                <ActiveOrderCard key={order.id} order={order}
+              {orders.slice(0, 2).map((order, i) => (
+                <ActiveOrderCard key={order.id} order={order} locked={i > 0}
                   onNavigateRestaurant={() => openMaps(null, null, order.restaurant?.location ?? order.restaurant?.name ?? null)}
                   onNavigateClient={() => openMaps(order.delivery_lat, order.delivery_lng, order.delivery_address)}
                   onDeliver={() => markDelivered(order.id)} />
@@ -569,8 +574,8 @@ export default function DriverDashboard() {
           <EmptyState icon={Bike} text="Aucune commande assignée pour le moment" />
         ) : (
           <div className="space-y-3">
-            {orders.map(order => (
-              <ActiveOrderCard key={order.id} order={order}
+            {orders.map((order, i) => (
+              <ActiveOrderCard key={order.id} order={order} locked={i > 0}
                 onNavigateRestaurant={() => openMaps(null, null, order.restaurant?.location ?? order.restaurant?.name ?? null)}
                 onNavigateClient={() => openMaps(order.delivery_lat, order.delivery_lng, order.delivery_address)}
                 onDeliver={() => markDelivered(order.id)} />
@@ -818,8 +823,10 @@ function EmptyState({ icon: Icon, text }: { icon: React.ElementType; text: strin
   )
 }
 
-function ActiveOrderCard({ order, onNavigateRestaurant, onNavigateClient, onDeliver }: {
+function ActiveOrderCard({ order, locked = false, onNavigateRestaurant, onNavigateClient, onDeliver }: {
   order: AssignedOrder
+  /** Not this run's turn yet: no customer contact, no hand-over (order received). */
+  locked?: boolean
   onNavigateRestaurant: () => void
   onNavigateClient: () => void
   onDeliver: () => void
@@ -852,7 +859,10 @@ function ActiveOrderCard({ order, onNavigateRestaurant, onNavigateClient, onDeli
 
       {/* Body */}
       <div className="px-5 py-4 space-y-3">
-        {order.delivery_phone && (
+        {locked && (
+          <p className="text-xs" style={{ color: C.muted }}>Adresse et téléphone du client visibles quand ce sera le tour de cette course (remise dans l'ordre reçu).</p>
+        )}
+        {!locked && order.delivery_phone && (
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2 text-xs" style={{ color: C.muted }}>
               <Phone size={13} /> {order.delivery_phone}
@@ -865,7 +875,7 @@ function ActiveOrderCard({ order, onNavigateRestaurant, onNavigateClient, onDeli
           </div>
         )}
 
-        {order.delivery_address && (
+        {!locked && order.delivery_address && (
           <div className="flex items-start gap-2 text-xs" style={{ color: C.muted }}>
             <MapPin size={13} className="shrink-0 mt-0.5" style={{ color: C.terra }} />
             <span className="leading-relaxed">{order.delivery_address}</span>
@@ -880,7 +890,7 @@ function ActiveOrderCard({ order, onNavigateRestaurant, onNavigateClient, onDeli
             onMouseLeave={e => e.currentTarget.style.backgroundColor = 'transparent'}>
             <ChefHat size={13} style={{ color: C.terra }} /> Au restaurant
           </button>
-          <button onClick={onNavigateClient}
+          {!locked && <button onClick={onNavigateClient}
             className="flex items-center justify-center gap-1.5 text-xs font-semibold px-3 py-2.5 rounded-xl border transition-all"
             style={isReady
               ? { backgroundColor: C.terra, borderColor: C.terra, color: C.creamLight }
@@ -888,14 +898,14 @@ function ActiveOrderCard({ order, onNavigateRestaurant, onNavigateClient, onDeli
             onMouseEnter={e => { if (isReady) e.currentTarget.style.backgroundColor = C.terraLight; else e.currentTarget.style.backgroundColor = 'rgba(80,70,64,0.05)' }}
             onMouseLeave={e => { if (isReady) e.currentTarget.style.backgroundColor = C.terra; else e.currentTarget.style.backgroundColor = 'transparent' }}>
             <Navigation2 size={13} /> Naviguer
-          </button>
+          </button>}
         </div>
       </div>
 
       {/* Footer */}
       <div className="px-5 pb-4 flex items-center justify-between">
         <span className="text-base font-bold" style={{ color: C.terra }}>{Number(order.total).toFixed(2)} MAD</span>
-        {isReady && (
+        {isReady && !locked && (
           <button onClick={onDeliver}
             className="flex items-center gap-1.5 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition-all"
             style={{ backgroundColor: '#16a34a' }}

@@ -10,7 +10,10 @@
     "backgroundColor": "#ffffff",
     "ios": {
       "bundleIdentifier": "com.diatable.app",
-      "supportsTablet": false
+      "supportsTablet": false,
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "package": "com.diatable.app",

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Alert, Pressable, RefreshControl, ScrollView, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
@@ -9,6 +9,8 @@ import { Button } from '@/ui/Button'
 import { Icon } from '@/ui/Icon'
 import { Bell, CalendarClock, ReceiptText } from '@/ui/icons'
 import { Text } from '@/ui/Text'
+import { useKeepAwake } from 'expo-keep-awake'
+import { usePullRefresh } from '@/lib/usePullRefresh'
 
 type Tab = 'active' | 'done'
 
@@ -24,8 +26,17 @@ export default function VendorOrdersScreen() {
   const { t, i18n } = useTranslation()
   const { restaurant } = useVendorTable()
   const orders = useVendorOrders(restaurant.id)
+  const pull = usePullRefresh(orders.refetch)
   const status = useVendorOrderStatus(restaurant.id)
   const [tab, setTab] = useState<Tab>('active')
+  // A kitchen screen: never goes to sleep while the orders are shown.
+  useKeepAwake()
+  // Clock for the 'il y a X min' labels, ticking every 30 s.
+  const [now, setNow] = useState(() => Date.now())
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), 30_000)
+    return () => clearInterval(id)
+  }, [])
 
   const active = orders.data?.active ?? []
   const fresh = active.filter(o => o.status === 'pending')
@@ -51,13 +62,33 @@ export default function VendorOrdersScreen() {
     return today ? t('mobile.vendor.scheduled_today', { time }) : t('mobile.vendor.scheduled_on', { date: d.toLocaleDateString(locale, { weekday: 'long' }), time })
   }
 
-  const items = (o: VendorOrder) => o.order_items.map(i => `${i.quantity}× ${i.name}${i.options?.length ? ` (${optionsLabel(i.options)})` : ''}`).join(', ')
+  // "il y a 4 min" since the order arrived.
+  const ago = (iso: string) => {
+    const min = Math.max(0, Math.round((now - new Date(iso).getTime()) / 60_000))
+    return min < 60 ? t('mobile.vendor.ago_min', { count: min }) : t('mobile.vendor.ago_h', { h: Math.floor(min / 60), m: String(min % 60).padStart(2, '0') })
+  }
+  const notes = (o: VendorOrder) => o.order_items.filter(i => i.notes?.trim()).map(i => i.notes!.trim()).join(' · ') || o.delivery_notes?.trim() || null
+  const pillStyle = (s: VendorOrder['status']) => (s === 'ready' ? styles.pillReady : s === 'preparing' ? styles.pillCooking : styles.pill)
+  const pillColor = (s: VendorOrder['status']) => (s === 'ready' ? 'success' : s === 'preparing' ? 'accent' : 'inkSecondary') as 'success' | 'accent' | 'inkSecondary'
+
+  /** One dish per line, quantity in the accent colour, options after. */
+  const renderItems = (o: VendorOrder, light = false) => (
+    <View style={styles.items}>
+      {o.order_items.map(i => (
+        <Text key={i.id} variant="body" color={light ? 'onAccent' : 'ink'}>
+          <Text variant="bodyStrong" color={light ? 'onAccent' : 'accent'}>{i.quantity}× </Text>
+          {i.name}
+          {i.options?.length ? <Text variant="meta" color={light ? 'onAccent' : 'inkMuted'}>{`  ${optionsLabel(i.options)}`}</Text> : null}
+        </Text>
+      ))}
+    </View>
+  )
 
   return (
     <SafeAreaView edges={['top']} style={styles.screen}>
       <ScrollView
         contentContainerStyle={styles.content}
-        refreshControl={<RefreshControl refreshing={orders.isRefetching} onRefresh={() => void orders.refetch()} tintColor={colors.accent} colors={[colors.accent]} />}
+        refreshControl={<RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} tintColor={colors.accent} colors={[colors.accent]} />}
       >
         <View style={styles.head}>
           <Text variant="display" accessibilityRole="header" numberOfLines={1} style={styles.flex}>{restaurant.name}</Text>
@@ -70,12 +101,18 @@ export default function VendorOrdersScreen() {
           <View key={o.id} style={styles.fresh}>
             <View style={styles.row}>
               <Icon icon={Bell} size="sm" color="onAccent" />
-              <Text variant="name" color="onAccent" style={styles.flex}>{t('mobile.vendor.new_order')} · #{o.id.slice(0, 8).toUpperCase()}</Text>
+              <Text variant="name" color="onAccent" style={styles.flex}>{t('mobile.vendor.new_order')}</Text>
+              <Text variant="meta" color="onAccent">{ago(o.created_at)}</Text>
+            </View>
+            <View style={styles.between}>
+              <Text variant="bodyStrong" color="onAccent" numberOfLines={1} style={styles.flex}>{o.customer_name?.trim() || t('mobile.driver.client')}</Text>
+              <Text variant="name" color="onAccent" tabular>{mad(o.total)}</Text>
             </View>
             {when(o) && <Text variant="bodyStrong" color="onAccent">{when(o)}</Text>}
-            <Text variant="body" color="onAccent">{items(o)}</Text>
-            <Text variant="meta" color="onAccent">{mad(o.total)} · {o.payment_method === 'cash_on_delivery' ? t('mobile.orders.pay_cash') : t('mobile.orders.pay_card')} · {o.delivery_mode === 'pickup' ? t('mobile.orders.pickup') : t('mobile.orders.delivery')}</Text>
-            <View style={styles.row}>
+            {renderItems(o, true)}
+            {notes(o) && <View style={styles.noteLight}><Text variant="meta" color="onAccent">« {notes(o)} »</Text></View>}
+            <Text variant="meta" color="onAccent">{o.payment_method === 'cash_on_delivery' ? t('mobile.orders.pay_cash') : t('mobile.orders.pay_card')} · {o.delivery_mode === 'pickup' ? t('mobile.orders.pickup') : t('mobile.orders.delivery')}</Text>
+            <View style={[styles.row, styles.buttons]}>
               <Pressable onPress={() => refuse(o)} style={[styles.ghost, styles.flex]} accessibilityRole="button">
                 <Text variant="button" color="onAccent">{t('mobile.vendor.refuse')}</Text>
               </Pressable>
@@ -98,9 +135,12 @@ export default function VendorOrdersScreen() {
           const next = nextVendorStatus(o)
           return (
             <View key={o.id} style={styles.card}>
-              <View style={styles.row}>
-                <Text variant="nameSmall" style={styles.flex} numberOfLines={1}>#{o.id.slice(0, 8).toUpperCase()} · {o.customer_name?.trim() || t('mobile.driver.client')}</Text>
-                <View style={styles.pill}><Text variant="label" color="inkSecondary">{t(`mobile.vendor.status_${o.status}`)}</Text></View>
+              <View style={styles.between}>
+                <View style={styles.flex}>
+                  <Text variant="name" numberOfLines={1}>{o.customer_name?.trim() || t('mobile.driver.client')}</Text>
+                  <Text variant="meta" color="inkMuted">#{o.id.slice(0, 8).toUpperCase()} · {ago(o.created_at)}</Text>
+                </View>
+                <View style={pillStyle(o.status)}><Text variant="label" color={pillColor(o.status)}>{t(`mobile.vendor.status_${o.status}`)}</Text></View>
               </View>
               {when(o) && (
                 <View style={styles.row}>
@@ -108,11 +148,14 @@ export default function VendorOrdersScreen() {
                   <Text variant="meta" color="accent">{when(o)}</Text>
                 </View>
               )}
-              <Text variant="body" color="inkSecondary">{items(o)}</Text>
-              {o.order_items.some(i => i.notes) && <Text variant="meta" color="inkMuted">« {o.order_items.filter(i => i.notes).map(i => i.notes).join(' · ')} »</Text>}
-              <Text variant="meta" color="inkMuted">
-                {mad(o.total)} · {o.delivery_mode === 'pickup' ? t('mobile.orders.pickup') : o.driver_name ? t('mobile.vendor.driver', { name: o.driver_name }) : t('mobile.vendor.no_driver')}
-              </Text>
+              {renderItems(o)}
+              {notes(o) && <View style={styles.note}><Text variant="meta" color="inkSecondary">« {notes(o)} »</Text></View>}
+              <View style={styles.between}>
+                <Text variant="meta" color="inkMuted" style={styles.flex} numberOfLines={1}>
+                  {o.delivery_mode === 'pickup' ? t('mobile.orders.pickup') : o.driver_name ? t('mobile.vendor.driver', { name: o.driver_name }) : t('mobile.vendor.no_driver')}
+                </Text>
+                <Text variant="bodyStrong" tabular>{mad(o.total)}</Text>
+              </View>
               {tab === 'active' && (next
                 ? <Button label={t(`mobile.vendor.to_${next}`)} variant={next === 'ready' ? 'primary' : 'secondary'} loading={status.isPending && status.variables?.order.id === o.id} onPress={() => move(o, next)} />
                 : o.status === 'ready' && <Text variant="meta" color="inkMuted">{t('mobile.vendor.wait_driver')}</Text>)}
@@ -141,18 +184,25 @@ export default function VendorOrdersScreen() {
 
 const useStyles = makeStyles(colors => ({
   screen: { flex: 1, backgroundColor: colors.background },
-  content: { paddingHorizontal: layout.gutter, paddingTop: space[5], paddingBottom: space[10], gap: space[3] },
+  content: { paddingHorizontal: layout.gutter, paddingTop: space[5], paddingBottom: space[10], gap: space[4] },
+  between: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space[3] },
+  items: { gap: 2 },
+  note: { borderRadius: radii.sm, backgroundColor: colors.surface, paddingHorizontal: space[3], paddingVertical: space[2] },
+  noteLight: { borderRadius: radii.sm, backgroundColor: 'rgba(255,255,255,0.16)', paddingHorizontal: space[3], paddingVertical: space[2] },
+  buttons: { marginTop: space[1] },
+  pillCooking: { borderRadius: radii.pill, backgroundColor: colors.surface, paddingHorizontal: space[2], paddingVertical: 3, borderWidth: 1, borderColor: colors.accent },
+  pillReady: { borderRadius: radii.pill, backgroundColor: colors.surface, paddingHorizontal: space[2], paddingVertical: 3, borderWidth: 1, borderColor: colors.success },
   head: { flexDirection: 'row', alignItems: 'center', gap: space[3], marginBottom: space[2] },
   state: { borderRadius: radii.pill, paddingHorizontal: space[3], paddingVertical: 4 },
   flex: { flex: 1 },
   row: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
-  fresh: { borderRadius: radii.lg, backgroundColor: colors.accent, padding: space[4], gap: space[2] },
+  fresh: { borderRadius: radii.lg, backgroundColor: colors.accent, padding: space[4], gap: space[3] },
   ghost: { height: 48, borderRadius: radii.md, borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.6)', alignItems: 'center', justifyContent: 'center' },
   accept: { height: 48, borderRadius: radii.md, backgroundColor: colors.elevated, alignItems: 'center', justifyContent: 'center' },
   segment: { flexDirection: 'row', backgroundColor: colors.surface, borderRadius: radii.md, padding: 3, marginTop: space[2] },
   segItem: { flex: 1, alignItems: 'center', paddingVertical: space[2], borderRadius: radii.md - 2 },
   segOn: { backgroundColor: colors.elevated },
-  card: { borderRadius: radii.lg, borderWidth: 1, borderColor: colors.line, padding: space[4], gap: space[2] },
+  card: { borderRadius: radii.lg, borderWidth: 1, borderColor: colors.line, padding: space[4], gap: space[3] },
   pill: { borderRadius: radii.pill, backgroundColor: colors.surface, paddingHorizontal: space[2], paddingVertical: 3 },
   empty: { alignItems: 'center', gap: space[2], paddingTop: space[8] },
   badge: { width: 56, height: 56, borderRadius: radii.pill, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },

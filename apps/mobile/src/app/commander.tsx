@@ -30,17 +30,21 @@ import { useAddresses } from '@/features/addresses/useAddresses'
 import { CARD_PAYMENT_ENABLED } from '@/features/checkout/paymentConfig'
 import { useDeliveryAddress } from '@/features/checkout/useDeliveryAddress'
 import { WhenPicker, type When } from '@/features/checkout/WhenPicker'
+import { SaveAddressSheet } from '@/features/checkout/SaveAddressSheet'
+import { PromoSheet } from '@/features/checkout/PromoSheet'
 import { supabase } from '@/lib/supabase'
 import { layout, makeStyles, radii, space, useColors } from '@/theme'
 import { Button } from '@/ui/Button'
 import { Icon } from '@/ui/Icon'
-import { Check, CreditCard, MapPin, Tag, X } from '@/ui/icons'
+import { Bookmark, Check, ChevronRight, CreditCard, MapPin, Tag, X } from '@/ui/icons'
 import { ListSection } from '@/ui/ListRow'
 import { PhoneField } from '@/ui/PhoneField'
 import { ScreenHeader } from '@/ui/ScreenHeader'
 import { Segmented } from '@/ui/Segmented'
 import { Text } from '@/ui/Text'
 import { TextField } from '@/ui/TextField'
+import { tapFeedback } from '@/lib/haptics'
+import { showToast } from '@/ui/Toast'
 
 type Payment = 'cash_on_delivery' | 'card'
 type Stage = { kind: 'form' } | { kind: 'paying'; order: Order } | { kind: 'not_paid'; order: Order } | { kind: 'done' }
@@ -70,8 +74,8 @@ export default function CheckoutScreen() {
   const [error, setError] = useState<string | null>(null)
   const [stage, setStage] = useState<Stage>({ kind: 'form' })
   const { addresses, save: saveAddress } = useAddresses()
-  const [savingLabel, setSavingLabel] = useState<string | null>(null)
-  const [promoInput, setPromoInput] = useState('')
+  const [saveOpen, setSaveOpen] = useState(false)
+  const [promoOpen, setPromoOpen] = useState(false)
   const [promoCode, setPromoCode] = useState<string | null>(null)
   const [when, setWhen] = useState<When>('now')
   const [slotDay, setSlotDay] = useState<0 | 1>(0)
@@ -126,11 +130,12 @@ export default function CheckoutScreen() {
   }
 
   // Leave first, then empty the cart: an empty cart on this screen would otherwise redirect Home.
-  const finish = async () => {
+  const finish = async (orderId?: string) => {
     setStage({ kind: 'done' })
     await queryClient.invalidateQueries({ queryKey: queryKeys.myOrders(session.user.id) })
     router.dismissAll()
-    router.navigate('/commandes')
+    if (orderId) router.replace(`/commande-envoyee/${orderId}`)
+    else router.navigate('/commandes')
     cart.clear()
   }
 
@@ -148,7 +153,7 @@ export default function CheckoutScreen() {
       const url = await requestPaymentUrl(order.id)
       await WebBrowser.openBrowserAsync(url)
       const paid = await waitForPayment(order.id)
-      if (paid) await finish()
+      if (paid) await finish(order.id)
       else setStage({ kind: 'not_paid', order })
     } catch (e) {
       setError(messageFor(e))
@@ -184,7 +189,7 @@ export default function CheckoutScreen() {
         scheduledFor: later ? slotIso : null,
       })
       if (CARD_PAYMENT_ENABLED && payment === 'card') await pay(order)
-      else await finish()
+      else await finish(order.id)
     } catch (e) {
       if (e instanceof CheckoutError && e.messageKey === 'sign_in_needed') router.push('/connexion')
       setError(messageFor(e))
@@ -289,38 +294,11 @@ export default function CheckoutScreen() {
                 </View>
               )}
               {session && delivery.address.coords && !alreadySaved && !outside && (
-                savingLabel === null ? (
-                  <Pressable onPress={() => setSavingLabel(savedAddresses.length === 0 ? t('mobile.addresses.home') : '')} accessibilityRole="button" hitSlop={6}>
-                    <Text variant="meta" color="accent">{t('mobile.addresses.save_this')}</Text>
-                  </Pressable>
-                ) : (
-                  <View style={styles.saveBox}>
-                    <View style={styles.chipsRow}>
-                      {[t('mobile.addresses.home'), t('mobile.addresses.work')].map(l => (
-                        <Pressable key={l} onPress={() => setSavingLabel(l)} style={[styles.chip, savingLabel === l && styles.chipOn]} accessibilityRole="radio" accessibilityState={{ checked: savingLabel === l }}>
-                          <Text variant="label" color={savingLabel === l ? 'onAccent' : 'ink'}>{l}</Text>
-                        </Pressable>
-                      ))}
-                    </View>
-                    <TextField label={t('mobile.addresses.label')} value={savingLabel} onChangeText={setSavingLabel} maxLength={40} />
-                    <View style={styles.chipsRow}>
-                      <Button
-                        block={false}
-                        label={t('mobile.addresses.save')}
-                        loading={saveAddress.isPending}
-                        disabled={!savingLabel.trim()}
-                        onPress={() => {
-                          const coords = delivery.address.coords
-                          saveAddress.mutate(
-                            { label: savingLabel.trim(), address: delivery.address.text.trim(), latitude: coords?.lat ?? null, longitude: coords?.lng ?? null, zone: delivery.address.zone },
-                            { onSuccess: () => setSavingLabel(null), onError: () => setError(t('mobile.addresses.save_error')) },
-                          )
-                        }}
-                      />
-                      <Button block={false} variant="quiet" label={t('common.cancel')} onPress={() => setSavingLabel(null)} />
-                    </View>
-                  </View>
-                )
+                <Pressable onPress={() => setSaveOpen(true)} accessibilityRole="button" style={({ pressed }) => [styles.saveRow, pressed && styles.pressed]}>
+                  <Icon icon={Bookmark} size="sm" color="accent" />
+                  <Text variant="bodyStrong" color="accent" style={styles.flex}>{t('mobile.addresses.save_this')}</Text>
+                  <Icon icon={ChevronRight} size="sm" color="inkMuted" />
+                </Pressable>
               )}
               {delivery.searching && !delivery.address.coords && (
                 <Text variant="meta" color="inkMuted">{t('mobile.checkout.searching')}</Text>
@@ -367,48 +345,25 @@ export default function CheckoutScreen() {
             )}
           </View>
 
-          <View style={styles.block}>
-            <Text variant="title">{t('mobile.checkout.promo_title')}</Text>
-            {promoCode && promo.data?.ok ? (
-              <View style={styles.promoApplied}>
-                <Icon icon={Tag} size="sm" color="success" />
-                <Text variant="bodyStrong" color="success" style={styles.flex}>{t('mobile.checkout.promo_applied', { code: promo.data.code, amount: promo.data.discount })}</Text>
-                <Pressable onPress={() => { setPromoCode(null); setPromoInput('') }} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('mobile.checkout.promo_remove')}>
-                  <Icon icon={X} size="sm" color="inkSecondary" />
-                </Pressable>
-              </View>
-            ) : (
-              <>
-                <View style={styles.promoRow}>
-                  <View style={styles.flex}>
-                    <TextField
-                      label={t('mobile.checkout.promo_label')}
-                      placeholder={t('mobile.checkout.promo_placeholder')}
-                      value={promoInput}
-                      onChangeText={v => { setPromoInput(v.toUpperCase()); if (promoCode) setPromoCode(null) }}
-                      autoCapitalize="characters"
-                      autoCorrect={false}
-                    />
-                  </View>
-                  <Button
-                    block={false}
-                    variant="secondary"
-                    label={t('mobile.checkout.promo_apply')}
-                    loading={promo.isFetching}
-                    disabled={!promoInput.trim()}
-                    onPress={() => {
-                      if (!session) { router.push('/connexion'); return }
-                      setPromoCode(promoInput.trim().toUpperCase())
-                    }}
-                  />
-                </View>
-                {promoCode && promo.data && !promo.data.ok && (
-                  <Text variant="meta" color="danger">{t(`mobile.checkout.promo_${promo.data.reason}`)}</Text>
-                )}
-                {promoCode && promo.isError && <Text variant="meta" color="danger">{t('mobile.checkout.promo_invalid')}</Text>}
-              </>
-            )}
-          </View>
+          {promoCode && promo.data?.ok ? (
+            <View style={styles.promoApplied}>
+              <Icon icon={Tag} size="sm" color="success" />
+              <Text variant="bodyStrong" color="success" style={styles.flex}>{t('mobile.checkout.promo_applied', { code: promo.data.code, amount: promo.data.discount })}</Text>
+              <Pressable onPress={() => setPromoCode(null)} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('mobile.checkout.promo_remove')}>
+                <Icon icon={X} size="sm" color="inkSecondary" />
+              </Pressable>
+            </View>
+          ) : (
+            <Pressable
+              onPress={() => (session ? setPromoOpen(true) : router.push('/connexion'))}
+              accessibilityRole="button"
+              style={({ pressed }) => [styles.promoRow, pressed && styles.pressed]}
+            >
+              <Icon icon={Tag} size="sm" color="ink" />
+              <Text variant="bodyStrong" style={styles.flex}>{t('mobile.checkout.promo_have')}</Text>
+              <Icon icon={ChevronRight} size="sm" color="inkMuted" />
+            </Pressable>
+          )}
 
           <View style={styles.summary}>
             <Text variant="title">{t('mobile.checkout.summary')}</Text>
@@ -448,6 +403,34 @@ export default function CheckoutScreen() {
           />
         </View>
       </KeyboardAvoidingView>
+
+      <SaveAddressSheet
+        key={saveOpen ? 'save-open' : 'save-closed'}
+        visible={saveOpen}
+        address={delivery.address.text}
+        firstOne={savedAddresses.length === 0}
+        saving={saveAddress.isPending}
+        onClose={() => setSaveOpen(false)}
+        onSave={label => {
+          const coords = delivery.address.coords
+          saveAddress.mutate(
+            { label, address: delivery.address.text.trim(), latitude: coords?.lat ?? null, longitude: coords?.lng ?? null, zone: delivery.address.zone },
+            {
+              onSuccess: () => { setSaveOpen(false); tapFeedback(); showToast({ text: t('mobile.toast.address_saved') }) },
+              onError: () => { setSaveOpen(false); setError(t('mobile.addresses.save_error')) },
+            },
+          )
+        }}
+      />
+      <PromoSheet
+        key={promoOpen ? 'promo-open' : 'promo-closed'}
+        visible={promoOpen}
+        checking={!!promoCode && promo.isFetching}
+        applied={!!promoCode && !!promo.data?.ok}
+        error={promoCode && promo.data && !promo.data.ok ? t(`mobile.checkout.promo_${promo.data.reason}`) : promoCode && promo.isError ? t('mobile.checkout.promo_invalid') : null}
+        onClose={() => { setPromoOpen(false); if (!promo.data?.ok) setPromoCode(null) }}
+        onApply={code => setPromoCode(code.toUpperCase())}
+      />
     </SafeAreaView>
   )
 }
@@ -481,8 +464,9 @@ const useStyles = makeStyles(colors => ({
   chipsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: space[2], alignItems: 'center' },
   chip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: space[3], height: 36, borderRadius: radii.pill, backgroundColor: colors.surface },
   chipOn: { backgroundColor: colors.accent },
-  saveBox: { gap: space[3], padding: space[3], borderRadius: radii.md, backgroundColor: colors.surface },
-  promoRow: { flexDirection: 'row', alignItems: 'flex-end', gap: space[3] },
+  promoRow: { flexDirection: 'row', alignItems: 'center', gap: space[3], borderRadius: radii.md, backgroundColor: colors.surface, paddingHorizontal: space[4], minHeight: 54 },
+  saveRow: { flexDirection: 'row', alignItems: 'center', gap: space[2], borderRadius: radii.md, borderWidth: 1, borderColor: colors.line, paddingHorizontal: space[3], minHeight: 48 },
+  pressed: { opacity: 0.7 },
   promoApplied: { flexDirection: 'row', alignItems: 'center', gap: space[2], padding: space[3], borderRadius: radii.md, backgroundColor: colors.surface },
   screen: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1 },

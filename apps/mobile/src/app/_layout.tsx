@@ -19,6 +19,7 @@ import { ThemeProvider, useTheme } from '@/theme'
 import { useAppFonts } from '@/theme/useAppFonts'
 import { LaunchScreen } from '@/ui/LaunchScreen'
 import { InAppBanner } from '@/features/notifications/InAppBanner'
+import { Toast } from '@/ui/Toast'
 
 // The native splash stays until the theme is known, then the in-app
 // LaunchScreen (DiaTable logo) takes over while fonts and session load.
@@ -85,6 +86,7 @@ function RootStack() {
           <Stack.Screen name="adresses" />
           <Stack.Screen name="conversation/[id]" />
           <Stack.Screen name="commande/[id]" />
+          <Stack.Screen name="commande-envoyee/[id]" options={{ gestureEnabled: false }} />
           <Stack.Screen name="remise/[id]" />
           <Stack.Screen name="avis/[id]" />
           <Stack.Screen name="avis/ecrire" options={{ presentation: 'modal' }} />
@@ -94,12 +96,14 @@ function RootStack() {
           <Stack.Screen name="devenir-livreur" />
           <Stack.Screen name="mot-de-passe" />
           <Stack.Screen name="bienvenue" />
+          <Stack.Screen name="origine" options={{ presentation: 'modal' }} />
           <Stack.Screen name="auth/callback" />
           <Stack.Screen name="paiement/retour" />
         </Stack>
       )}
       {ready && <PushNotifications />}
       {ready && <InAppBanner />}
+      {ready && <Toast />}
       {launching && <LaunchScreen ready={ready} onDone={onLaunchDone} />}
     </View>
   )

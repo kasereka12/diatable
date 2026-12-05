@@ -20,7 +20,7 @@ export function useOrder(orderId: string) {
     queryFn: () => fetchOrder(supabase, orderId),
     enabled: !!userId && !!orderId,
     // Safety net if the realtime channel drops: poll while the order moves.
-    refetchInterval: q => (q.state.data && isOrderActive(q.state.data.status) ? 15_000 : false),
+    refetchInterval: q => (q.state.data && isOrderActive(q.state.data.status) ? 30_000 : false),
   })
 
   useEffect(() => {

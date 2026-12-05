@@ -1,19 +1,24 @@
 import { Alert, Linking, RefreshControl, ScrollView, Switch, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
-import type { DriverOffer } from '@diatable/core'
+import { MAX_ACTIVE_RUNS, type DriverOffer } from '@diatable/core'
 import { OfferCard, RunCard } from '@/features/driver/RunCards'
 import { useDriver, useDriverActions, useDriverGps, useDriverWork } from '@/features/driver/useDriver'
+import { useDriverCash } from '@/features/driver/useDriverCash'
 import { layout, makeStyles, radii, space, useColors } from '@/theme'
 import { Button } from '@/ui/Button'
 import { Icon } from '@/ui/Icon'
-import { Bike, MapPin, Power } from '@/ui/icons'
+import { Bike, MapPin } from '@/ui/icons'
 import { Text } from '@/ui/Text'
+import { useKeepAwake } from 'expo-keep-awake'
+import { withReason } from '@/lib/errorText'
+import { usePullRefresh } from '@/lib/usePullRefresh'
 
 /**
- * Runs (driver home): availability switch, location sharing status, runs
- * proposed (accept / decline), then the runs in progress with directions,
- * calls and "Delivered". Large touch targets: used on the road.
+ * Runs (driver home): one banner with availability, location sharing and
+ * today's earnings, then the runs proposed (time left, route, earnings) and
+ * the runs in progress (cash to collect, pick up then deliver, hand-over
+ * with the code). Large touch targets: used on the road.
  */
 export default function DriverRunsScreen() {
   const styles = useStyles()
@@ -26,6 +31,8 @@ export default function DriverRunsScreen() {
   // A run in progress keeps the position shared with the app closed.
   const inRun = (runs.data?.active.length ?? 0) > 0
   const gps = useDriverGps(d?.is_active ? d.id : undefined, inRun)
+  const cash = useDriverCash(d?.is_active ? d.id : undefined, 'today')
+  const pull = usePullRefresh(() => Promise.all([runs.refetch(), offers.refetch(), driver.refetch(), cash.refetch()]))
 
   if (!d) return null
   const firstName = d.full_name.split(' ')[0] ?? ''
@@ -33,57 +40,61 @@ export default function DriverRunsScreen() {
   const active = runs.data?.active ?? []
   const pendingOffers = offers.data ?? []
   const gpsKey = gps === 'idle' ? 'requesting' : gps
-  const gpsOn = gps === 'active' || gps === 'background'
 
   const onAccept = (offer: DriverOffer) => actions.accept.mutate(offer, {
     onSuccess: result => { if (result === 'already_taken') Alert.alert(t('mobile.driver.offers_title'), t('mobile.driver.offer_taken')) },
-    onError: () => Alert.alert(t('mobile.driver.offers_title'), t('mobile.driver.offer_error')),
+    onError: e => Alert.alert(
+      t('mobile.driver.offers_title'),
+      /driver_full/.test(String((e as { message?: string })?.message ?? '')) ? t('mobile.driver.full', { max: MAX_ACTIVE_RUNS }) : withReason(t('mobile.driver.offer_error'), e),
+    ),
   })
   const onDecline = (offer: DriverOffer) => actions.decline.mutate(offer, {
-    onError: () => Alert.alert(t('mobile.driver.offers_title'), t('mobile.driver.offer_error')),
+    onError: e => Alert.alert(t('mobile.driver.offers_title'), withReason(t('mobile.driver.offer_error'), e)),
   })
 
-  const refreshing = runs.isRefetching || offers.isRefetching || driver.isRefetching
-  const refresh = () => { void runs.refetch(); void offers.refetch(); void driver.refetch() }
 
   return (
     <SafeAreaView edges={['top']} style={styles.screen}>
+      {inRun && <StayAwake />}
       <ScrollView
         contentContainerStyle={styles.content}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.accent} colors={[colors.accent]} />}
+        refreshControl={<RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} tintColor={colors.accent} colors={[colors.accent]} />}
       >
         <View>
           <Text variant="display" accessibilityRole="header">{t('mobile.driver.hello', { name: firstName })}</Text>
           <Text variant="meta" color="inkMuted" style={styles.capitalize}>{today}</Text>
         </View>
 
-        {/* Availability */}
-        <View style={styles.status}>
-          <View style={[styles.statusIcon, { backgroundColor: d.is_available ? colors.success : colors.surface }]}>
-            <Icon icon={Power} size="md" color={d.is_available ? 'onAccent' : 'inkSecondary'} />
+        {/* Availability, location and today's earnings */}
+        <View style={[styles.hero, { backgroundColor: d.is_available ? colors.success : colors.surface }]}>
+          <View style={styles.heroTop}>
+            <View style={styles.flex}>
+              <Text variant="name" color={d.is_available ? 'onAccent' : 'ink'}>{d.is_available ? t('mobile.driver.available') : t('mobile.driver.busy')}</Text>
+              <View style={styles.gpsRow}>
+                <Icon icon={MapPin} size={14} color={d.is_available ? 'onAccent' : gps === 'denied' ? 'danger' : 'inkMuted'} />
+                <Text variant="meta" color={d.is_available ? 'onAccent' : 'inkMuted'}>{t(`mobile.driver.gps_${gpsKey}`)}</Text>
+              </View>
+            </View>
+            <Switch
+              value={d.is_available}
+              onValueChange={v => actions.availability.mutate(v)}
+              disabled={actions.availability.isPending}
+              trackColor={{ true: colors.onAccent, false: colors.line }}
+              thumbColor={d.is_available ? colors.success : undefined}
+              accessibilityLabel={t('mobile.driver.available')}
+            />
           </View>
-          <View style={styles.flex}>
-            <Text variant="bodyStrong">{d.is_available ? t('mobile.driver.available') : t('mobile.driver.busy')}</Text>
-            <Text variant="meta" color="inkMuted">{d.is_available ? t('mobile.driver.available_body') : t('mobile.driver.busy_body')}</Text>
+          <View style={styles.kpis}>
+            <View style={[styles.kpi, { backgroundColor: d.is_available ? 'rgba(255,255,255,0.16)' : colors.background }]}>
+              <Text variant="caption" color={d.is_available ? 'onAccent' : 'inkMuted'}>{t('mobile.driver.kpi_earned')}</Text>
+              <Text variant="title" color={d.is_available ? 'onAccent' : 'ink'} tabular>{`${cash.summary.earned.toFixed(0)} MAD`}</Text>
+            </View>
+            <View style={[styles.kpi, { backgroundColor: d.is_available ? 'rgba(255,255,255,0.16)' : colors.background }]}>
+              <Text variant="caption" color={d.is_available ? 'onAccent' : 'inkMuted'}>{t('mobile.driver.kpi_runs')}</Text>
+              <Text variant="title" color={d.is_available ? 'onAccent' : 'ink'} tabular>{cash.summary.runs}</Text>
+            </View>
           </View>
-          <Switch
-            value={d.is_available}
-            onValueChange={v => actions.availability.mutate(v)}
-            disabled={actions.availability.isPending}
-            trackColor={{ true: colors.success, false: colors.line }}
-            accessibilityLabel={t('mobile.driver.available')}
-          />
-        </View>
-
-        {/* Location sharing */}
-        <View style={styles.status}>
-          <View style={[styles.statusIcon, { backgroundColor: gpsOn ? colors.success : colors.surface }]}>
-            <Icon icon={MapPin} size="md" color={gpsOn ? 'onAccent' : gps === 'denied' ? 'danger' : 'inkSecondary'} />
-          </View>
-          <View style={styles.flex}>
-            <Text variant="bodyStrong">{t(`mobile.driver.gps_${gpsKey}`)}</Text>
-            <Text variant="meta" color="inkMuted">{t(`mobile.driver.gps_${gpsKey}_body`)}</Text>
-          </View>
+          {!d.is_available && <Text variant="meta" color="inkMuted">{t('mobile.driver.busy_body')}</Text>}
         </View>
         {(gps === 'denied' || gps === 'background_denied') && <Button variant="secondary" label={t('mobile.driver.open_settings')} onPress={() => void Linking.openSettings()} />}
 
@@ -108,7 +119,7 @@ export default function DriverRunsScreen() {
 
         {/* Runs in progress */}
         <View style={styles.section}>
-          <Text variant="title" accessibilityRole="header">{t('mobile.driver.runs_title')}</Text>
+          <Text variant="title" accessibilityRole="header">{t('mobile.driver.runs_title')} <Text variant="title" color={active.length >= MAX_ACTIVE_RUNS ? 'danger' : 'inkMuted'}>{active.length}/{MAX_ACTIVE_RUNS}</Text></Text>
           {active.length === 0 ? (
             <View style={styles.empty}>
               <View style={styles.badge}><Icon icon={Bike} size="lg" color="inkSecondary" /></View>
@@ -116,8 +127,8 @@ export default function DriverRunsScreen() {
               <Text variant="meta" color="inkMuted" align="center">{t('mobile.driver.runs_empty_body')}</Text>
             </View>
           ) : (
-            active.map(run => (
-              <RunCard key={run.id} run={run} />
+            active.map((run, i) => (
+              <RunCard key={run.id} run={run} first={i === 0} before={i > 0 ? active[0].id : null} hasOthers={active.length > 1} />
             ))
           )}
         </View>
@@ -126,13 +137,22 @@ export default function DriverRunsScreen() {
   )
 }
 
+/** Keeps the screen on while mounted (only during a run). */
+function StayAwake() {
+  useKeepAwake()
+  return null
+}
+
 const useStyles = makeStyles(colors => ({
   screen: { flex: 1, backgroundColor: colors.background },
   content: { paddingHorizontal: layout.gutter, paddingTop: space[5], paddingBottom: space[10], gap: space[4] },
   capitalize: { textTransform: 'capitalize' },
   flex: { flex: 1, gap: 2 },
-  status: { flexDirection: 'row', alignItems: 'center', gap: space[3], borderRadius: radii.lg, borderWidth: 1, borderColor: colors.line, padding: space[4] },
-  statusIcon: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+  hero: { borderRadius: radii.lg, padding: space[4], gap: space[3] },
+  heroTop: { flexDirection: 'row', alignItems: 'center', gap: space[3] },
+  gpsRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  kpis: { flexDirection: 'row', gap: space[2] },
+  kpi: { flex: 1, borderRadius: radii.md, paddingHorizontal: space[3], paddingVertical: space[2] },
   section: { gap: space[3], marginTop: space[2] },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
   dot: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.accent },

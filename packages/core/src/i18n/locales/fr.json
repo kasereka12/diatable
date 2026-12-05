@@ -819,7 +819,18 @@
     "options_count": "{{count}} choix d’options",
     "dish_tags": "Régime et goût",
     "dish_allergens": "Allergènes",
-    "dish_allergens_hint": "Cochez ce que le plat contient. Les clients peuvent filtrer la carte."
+    "dish_allergens_hint": "Cochez ce que le plat contient. Les clients peuvent filtrer la carte.",
+    "dish_explanation": "Pour les curieux",
+    "dish_explanation_hint": "Expliquez le plat à quelqu'un qui ne le connaît pas (il apparaît derrière le « ? » à côté du nom).",
+    "dish_explanation_placeholder": "Ex. : riz cuit dans une sauce tomate avec du poisson et des légumes, le plat national du Sénégal.",
+    "dish_eaten_with": "Se mange avec",
+    "dish_eaten_with_placeholder": "Ex. : attiéké, riz blanc, à la main…",
+    "dish_weekly": "Rendez-vous de la semaine",
+    "dish_weekly_none": "Tous les jours",
+    "dish_portions": "Portions par jour",
+    "dish_portions_placeholder": "Sans limite",
+    "dish_weekly_hint": "Un plat avec un jour ne se commande que ce jour-là et apparaît dans « Le rendez-vous du jour ». Avec des portions, les commandes s'arrêtent quand il n'en reste plus.",
+    "portions_invalid": "Les portions par jour doivent être un nombre entre 1 et 500."
   },
   "mobile": {
     "tabs": {
@@ -950,7 +961,9 @@
       "discount_code": "Réduction ({{code}})",
       "code_title": "Code de remise",
       "code_body": "Donnez ce code au livreur quand il vous remet la commande, pas avant.",
-      "scheduled": "Programmée : {{day}}, entre {{from}} et {{to}}"
+      "scheduled": "Programmée : {{day}}, entre {{from}} et {{to}}",
+      "step_waiting_pickup": "En attente de récupération",
+      "step_on_the_way": "En route"
     },
     "profile": {
       "title": "Profil",
@@ -1102,7 +1115,42 @@
       "cash_rule": "Règle du pilote : vous encaissez le total, remettez le prix des plats au restaurant et gardez les frais de livraison.",
       "rating_value_one": "Ma note : {{rating}} ★ ({{count}} avis)",
       "rating_value_other": "Ma note : {{rating}} ★ ({{count}} avis)",
-      "rating_none": "Pas encore de note"
+      "rating_none": "Pas encore de note",
+      "offer_new": "Nouvelle course",
+      "offer_expires": "expire dans {{time}}",
+      "offer_from_you": "à {{km}} km de vous",
+      "offer_earn": "Vous gagnez",
+      "offer_collect": "À encaisser",
+      "offer_paid": "Déjà payée en ligne",
+      "accept_run": "Accepter la course",
+      "run_number": "Course #{{id}}",
+      "collect_cash": "À encaisser en espèces",
+      "already_paid": "Déjà payée : rien à encaisser",
+      "step_pickup": "Récupérer chez {{name}}",
+      "step_deliver": "Livrer à {{name}}",
+      "pickup_ready": "La commande est prête.",
+      "pickup_wait": "En préparation, la table vous prévient quand c'est prêt.",
+      "route": "Itinéraire",
+      "call": "Appeler",
+      "picked_up": "Récupérée",
+      "mark_delivered_code": "Remettre la commande (code client)",
+      "kpi_earned": "Gagné aujourd'hui",
+      "kpi_runs": "Courses aujourd'hui",
+      "handover_after_pickup": "Cochez « Récupérée » quand la commande est entre vos mains pour pouvoir la remettre au client.",
+      "full": "Vous avez déjà {{max}} courses en cours. Terminez-en une avant d'en accepter une autre.",
+      "full_banner": "Maximum atteint : terminez une course pour en recevoir d'autres.",
+      "not_first": "Remettez d'abord votre course la plus ancienne : les commandes se remettent dans l'ordre reçu.",
+      "handover_after": "À remettre après la course #{{id}} (ordre reçu).",
+      "contact_when_turn": "Adresse et téléphone du client visibles quand ce sera le tour de cette course.",
+      "reported": "Client signalé : {{reason}}. À livrer après les autres.",
+      "problem_cta": "Problème avec le client ?",
+      "problem_title": "Le client n'est pas joignable ?",
+      "problem_body": "La course passe en fin de file : vous pourrez remettre la suivante et revenir ensuite. Le client et l'équipe DiaTable sont prévenus. Une seule fois par course.",
+      "problem_no_answer": "Il ne répond pas au téléphone",
+      "problem_absent": "Il est absent à l'adresse",
+      "problem_address": "Adresse introuvable",
+      "problem_done": "Course mise en fin de file",
+      "problem_error": "Le signalement n'a pas pu être envoyé."
     },
     "payment_return": {
       "title": "Retour du paiement",
@@ -1207,7 +1255,10 @@
       "dark": "Sombre",
       "system": "Système",
       "system_hint": "Suit le réglage du téléphone",
-      "language": "Langue"
+      "language": "Langue",
+      "legal": "Informations légales",
+      "privacy": "Politique de confidentialité",
+      "privacy_hint": "Vos données et vos droits"
     },
     "faq": {
       "title": "Questions fréquentes",
@@ -1251,12 +1302,19 @@
       "password_saved": "Mot de passe modifié.",
       "danger": "Zone sensible",
       "delete": "Supprimer mon compte",
-      "delete_hint": "Demande traitée sous 72 h",
+      "delete_hint": "Supprime votre compte et vos données personnelles.",
       "delete_confirm_title": "Supprimer votre compte ?",
-      "delete_confirm_body": "Nous allons ouvrir un e-mail de demande adressé à {{email}}. Votre compte et vos données seront supprimés sous 72 h.",
+      "delete_confirm_body": "Votre compte, vos adresses, vos favoris et vos messages seront supprimés. L'historique des commandes reste anonyme chez les restaurants. Cette action est définitive.",
       "delete_confirm": "Continuer",
       "delete_no_mail": "Aucune application e-mail trouvée. Écrivez-nous à {{email}} depuis l’adresse de votre compte.",
-      "delete_subject": "Suppression de mon compte DiaTable"
+      "delete_subject": "Suppression de mon compte DiaTable",
+      "delete_final_title": "Confirmer la suppression",
+      "delete_final_body": "Supprimer définitivement votre compte DiaTable ?",
+      "delete_final_yes": "Supprimer définitivement",
+      "delete_done": "Votre compte a été supprimé",
+      "delete_active_orders": "Vous avez une commande ou une course en cours. Attendez qu'elle soit terminée pour supprimer votre compte.",
+      "delete_admin": "Un compte administrateur ne peut pas être supprimé depuis l'app.",
+      "delete_error": "La suppression n'a pas pu se faire. Réessayez, ou écrivez-nous à {{email}}."
     },
     "checkout": {
       "title": "Commander",
@@ -1335,7 +1393,11 @@
       "when_closed": "La table est fermée en ce moment : choisissez un créneau.",
       "when_none": "Aucun créneau disponible aujourd'hui ni demain.",
       "when_summary": "Livraison prévue : {{day}} entre {{from}} et {{to}}.",
-      "err_schedule": "Ce créneau n'est plus disponible. Choisissez-en un autre."
+      "err_schedule": "Ce créneau n'est plus disponible. Choisissez-en un autre.",
+      "err_not_today": "Un plat du panier ne se commande que son jour de rendez-vous. Retirez-le ou choisissez ce jour-là.",
+      "err_sold_out": "Un plat du panier est épuisé pour aujourd'hui. Retirez-le pour continuer.",
+      "promo_have": "J'ai un code promo",
+      "promo_sheet_hint": "Le code est vérifié pour ce panier avant d'être appliqué."
     },
     "messages": {
       "title": "Messages",
@@ -1437,7 +1499,11 @@
       "save_error": "Impossible d’enregistrer l’adresse. Réessayez.",
       "delete": "Supprimer",
       "delete_title": "Supprimer « {{label}} » ?",
-      "delete_a11y": "Supprimer l’adresse {{label}}"
+      "delete_a11y": "Supprimer l’adresse {{label}}",
+      "family": "Famille",
+      "other": "Autre",
+      "save_title": "Enregistrer cette adresse",
+      "label_placeholder": "Ex. : Chez maman, Salle de sport…"
     },
     "vendor": {
       "tab_orders": "Commandes",
@@ -1488,7 +1554,10 @@
       "sold_out": "indisponible",
       "available_a11y": "{{name}} disponible",
       "menu_empty": "Aucun plat. Ajoutez-les depuis le site.",
-      "orders_error": "Impossible de charger les commandes."
+      "orders_error": "Impossible de charger les commandes.",
+      "ago_min_one": "il y a {{count}} min",
+      "ago_min_other": "il y a {{count}} min",
+      "ago_h": "il y a {{h}} h {{m}}"
     },
     "driver_review": {
       "cta": "Noter la livraison",
@@ -1538,6 +1607,89 @@
       "filter_sans_gluten": "Sans gluten",
       "filter_sans_lait": "Sans lait",
       "no_match": "Aucun plat ne correspond à ce filtre."
+    },
+    "password_show": "Afficher le mot de passe",
+    "password_hide": "Masquer le mot de passe",
+    "toast": {
+      "added": "{{name}} ajouté",
+      "undo": "Annuler",
+      "address_saved": "Adresse enregistrée",
+      "review_sent": "Merci, votre avis est envoyé"
+    },
+    "order_sent": {
+      "title": "Commande envoyée",
+      "received_by": "{{name}} l'a bien reçue. Vous serez prévenu à chaque étape.",
+      "received": "Votre commande est bien reçue.",
+      "eta": "Arrivée estimée",
+      "ready_at": "Prête vers",
+      "scheduled": "Livraison prévue",
+      "around": "vers {{time}}",
+      "eta_soon": "Bientôt confirmée",
+      "waiting": "En attente de confirmation du restaurant",
+      "pay_driver": "À payer au livreur",
+      "pay_pickup": "À payer au retrait",
+      "paid": "Payée",
+      "track": "Suivre ma commande",
+      "home": "Retour à l'accueil"
+    },
+    "live_bar": {
+      "step_at": "{{step}} · {{name}}",
+      "eta": "Arrivée vers {{time}}",
+      "scheduled": "Prévue pour {{time}}",
+      "follow": "Suivre la commande",
+      "open": "Suivre ›",
+      "more_one": "+{{count}} autre",
+      "more_other": "+{{count}} autres",
+      "a11y": "Suivre ma commande en cours"
+    },
+    "origin": {
+      "title": "Vous venez d'où ?",
+      "body": "On mettra en avant les tables de chez vous. Vous pourrez changer plus tard dans votre profil.",
+      "discover": "Je découvre, montrez-moi tout",
+      "profile_row": "Mon pays d'origine",
+      "none": "Je découvre",
+      "greeting_morning": "Ce matin, comme à {{city}}",
+      "greeting_noon": "Ce midi, comme à {{city}}",
+      "greeting_afternoon": "Cet après-midi, comme à {{city}}",
+      "greeting_evening": "Ce soir, comme à {{city}}",
+      "greeting_night": "Cette nuit, comme à {{city}}",
+      "country_SN": "Sénégal",
+      "country_CI": "Côte d'Ivoire",
+      "country_CD": "RD Congo",
+      "country_CM": "Cameroun",
+      "country_NG": "Nigeria",
+      "country_GH": "Ghana",
+      "country_MA": "Maroc",
+      "country_LB": "Liban",
+      "country_SY": "Syrie",
+      "country_TR": "Turquie",
+      "country_IN": "Inde",
+      "country_CN": "Chine",
+      "country_IT": "Italie",
+      "country_FR": "France",
+      "country_BR": "Brésil"
+    },
+    "rendezvous": {
+      "title": "Le rendez-vous du {{day}}",
+      "tag": "Plat du {{day}}",
+      "back_on": "Revient {{day}}",
+      "sold_out": "Épuisé",
+      "sold_out_today": "Épuisé pour aujourd'hui",
+      "left_one": "Plus que {{count}} portion",
+      "left_other": "Plus que {{count}} portions",
+      "day_0": "dimanche",
+      "day_1": "lundi",
+      "day_2": "mardi",
+      "day_3": "mercredi",
+      "day_4": "jeudi",
+      "day_5": "vendredi",
+      "day_6": "samedi"
+    },
+    "dish_story": {
+      "kicker": "Pour les curieux",
+      "eaten_with": "Se mange avec",
+      "ok": "Compris",
+      "open": "C'est quoi, {{name}} ?"
     }
   },
   "home_page": {

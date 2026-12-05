@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Alert, Linking, ScrollView, View } from 'react-native'
+import { Alert, ScrollView, View } from 'react-native'
 import { Redirect, router } from 'expo-router'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useQueryClient } from '@tanstack/react-query'
@@ -9,6 +9,8 @@ import { formatMoroccanPhone } from '@/auth/phone'
 import { useSession } from '@/auth/SessionProvider'
 import { AuthFormError, saveFullName, signOut } from '@/auth/signIn'
 import { SUPPORT_EMAIL } from '@/lib/support'
+import { callEdgeFunction } from '@/lib/supabase'
+import { showToast } from '@/ui/Toast'
 import { layout, makeStyles, space } from '@/theme'
 import { Button } from '@/ui/Button'
 import { Heart, KeyRound, Trash2 } from '@/ui/icons'
@@ -16,10 +18,11 @@ import { ListDivider, ListRow, ListSection } from '@/ui/ListRow'
 import { ScreenHeader } from '@/ui/ScreenHeader'
 import { Text } from '@/ui/Text'
 import { TextField } from '@/ui/TextField'
+import { goBack } from '@/lib/navigation'
 
 /**
  * Account management: name (editable), email and phone, favourites,
- * password (email accounts), account deletion request, sign out.
+ * password (email accounts), account deletion (in the app), sign out.
  */
 export default function AccountScreen() {
   const styles = useStyles()
@@ -29,6 +32,7 @@ export default function AccountScreen() {
   const [name, setName] = useState(profile?.full_name ?? '')
   const [saving, setSaving] = useState(false)
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null)
+  const [deleting, setDeleting] = useState(false)
 
   if (!session) return <Redirect href="/connexion" />
   const user = session.user
@@ -50,25 +54,43 @@ export default function AccountScreen() {
     }
   }
 
+  /** Deletes the account in the app (App Store rule): twice confirmed, then signed out. */
+  async function deleteAccount() {
+    setDeleting(true)
+    try {
+      const res = await callEdgeFunction('delete-account', {})
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) {
+        const key = data?.error === 'active_orders' ? 'delete_active_orders' : data?.error === 'admin' ? 'delete_admin' : 'delete_error'
+        Alert.alert(t('mobile.account.delete'), t(`mobile.account.${key}`, { email: SUPPORT_EMAIL }))
+        return
+      }
+      await signOut().catch(() => {})
+      queryClient.clear()
+      router.replace('/')
+      showToast({ text: t('mobile.account.delete_done') })
+    } catch {
+      Alert.alert(t('mobile.account.delete'), t('mobile.account.delete_error', { email: SUPPORT_EMAIL }))
+    } finally {
+      setDeleting(false)
+    }
+  }
+
   function requestDeletion() {
+    if (deleting) return
     Alert.alert(
       t('mobile.account.delete_confirm_title'),
-      t('mobile.account.delete_confirm_body', { email: SUPPORT_EMAIL }),
+      t('mobile.account.delete_confirm_body'),
       [
         { text: t('common.cancel'), style: 'cancel' },
         {
           text: t('mobile.account.delete_confirm'),
           style: 'destructive',
-          onPress: async () => {
-            const subject = encodeURIComponent(t('mobile.account.delete_subject'))
-            const body = encodeURIComponent(`Account ID: ${user.id}\n${user.email ?? phone ?? ''}`)
-            const url = `mailto:${SUPPORT_EMAIL}?subject=${subject}&body=${body}`
-            try {
-              await Linking.openURL(url)
-            } catch {
-              Alert.alert(t('mobile.account.delete'), t('mobile.account.delete_no_mail', { email: SUPPORT_EMAIL }))
-            }
-          },
+          // Second, final confirmation: deletion cannot be undone.
+          onPress: () => Alert.alert(t('mobile.account.delete_final_title'), t('mobile.account.delete_final_body'), [
+            { text: t('common.cancel'), style: 'cancel' },
+            { text: t('mobile.account.delete_final_yes'), style: 'destructive', onPress: () => void deleteAccount() },
+          ]),
         },
       ],
     )
@@ -113,7 +135,7 @@ export default function AccountScreen() {
           <ListRow icon={Trash2} title={t('mobile.account.delete')} subtitle={t('mobile.account.delete_hint')} onPress={requestDeletion} />
         </ListSection>
 
-        <Button variant="secondary" label={t('mobile.profile.sign_out')} onPress={() => { void signOut(); router.back() }} />
+        <Button variant="secondary" label={t('mobile.profile.sign_out')} onPress={() => { void signOut(); goBack() }} />
       </ScrollView>
     </SafeAreaView>
   )

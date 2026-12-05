@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native'
-import { router } from 'expo-router'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useMutation } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -14,6 +13,7 @@ import { Check } from '@/ui/icons'
 import { ScreenHeader } from '@/ui/ScreenHeader'
 import { Text } from '@/ui/Text'
 import { TextField } from '@/ui/TextField'
+import { goBack } from '@/lib/navigation'
 
 // Same subjects as the web form (minus "become a vendor", a web flow).
 const REASONS = ['reason_general', 'reason_issue', 'reason_press', 'reason_other'] as const
@@ -48,7 +48,7 @@ export default function ContactScreen() {
           <View style={styles.badge}><Icon icon={Check} size="lg" color="success" /></View>
           <Text variant="title" align="center">{t('mobile.contact.sent_title')}</Text>
           <Text variant="body" color="inkMuted" align="center">{t('mobile.contact.sent_body')}</Text>
-          <Button block={false} label={t('common.back')} onPress={() => router.back()} />
+          <Button block={false} label={t('common.back')} onPress={() => goBack()} />
         </View>
       </SafeAreaView>
     )

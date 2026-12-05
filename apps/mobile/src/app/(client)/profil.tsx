@@ -15,6 +15,7 @@ import { Icon } from '@/ui/Icon'
 import { Bike, CircleHelp, CircleUserRound, Heart, LogIn, Mail, MapPin, ReceiptText, Settings } from '@/ui/icons'
 import { ListDivider, ListRow, ListSection } from '@/ui/ListRow'
 import { Text } from '@/ui/Text'
+import { useOrigin } from '@/features/origin/useOrigin'
 
 /** Brand orange, same in light and dark mode (launch screen). */
 const BRAND = '#c8481a'
@@ -32,6 +33,7 @@ function initials(name: string | null | undefined): string | null {
  * addresses, become a driver) and the app (settings, help, contact).
  */
 export default function ProfileScreen() {
+  const { origin } = useOrigin()
   const styles = useStyles()
   const insets = useSafeAreaInsets()
   const { scheme } = useTheme()
@@ -108,6 +110,8 @@ export default function ProfileScreen() {
 
         <ListSection title={t('mobile.profile.section_app')}>
           <ListRow icon={Settings} title={t('mobile.profile.settings_short')} onPress={() => router.push('/parametres')} />
+          <ListDivider afterIcon />
+          <ListRow icon={MapPin} title={t('mobile.origin.profile_row')} value={origin ? `${origin.flag} ${t(`mobile.origin.country_${origin.code}`)}` : t('mobile.origin.none')} onPress={() => router.push('/origine')} />
           <ListDivider afterIcon />
           <ListRow icon={CircleHelp} title={t('mobile.profile.help')} onPress={() => router.push('/faq')} />
           <ListDivider afterIcon />

@@ -5,7 +5,7 @@ import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
 import { setStatusBarStyle } from 'expo-status-bar'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
-import { DISH_FILTERS, dishPrice, getEffectivelyOpen, logRestaurantView, matchesDishFilter, menuHasDishInfo, prepWindow, sortOptionGroups, type CartOption, type DishFilter, type MenuItem } from '@diatable/core'
+import { cartLineId, DISH_FILTERS, dishPrice, fetchPortionsLeft, getEffectivelyOpen, logRestaurantView, matchesDishFilter, menuHasDishInfo, prepWindow, sortOptionGroups, type CartOption, type DishFilter, type MenuItem } from '@diatable/core'
 import { useSession } from '@/auth/SessionProvider'
 import { SITE_URL } from '@/lib/env'
 import { supabase } from '@/lib/supabase'
@@ -26,6 +26,12 @@ import { ArrowLeft, ChevronRight, Heart, Info, MessageCircle, Share2, Star } fro
 import { Segmented } from '@/ui/Segmented'
 import { SkeletonBlock, useSkeletonPulse } from '@/ui/Skeleton'
 import { Text } from '@/ui/Text'
+import { tapFeedback } from '@/lib/haptics'
+import { showToast } from '@/ui/Toast'
+import { DishStorySheet } from '@/features/restaurants/DishStorySheet'
+import { useQuery } from '@tanstack/react-query'
+import { goBack } from '@/lib/navigation'
+import { usePullRefresh } from '@/lib/usePullRefresh'
 
 const HERO_HEIGHT = 250
 
@@ -46,7 +52,8 @@ export default function RestaurantScreen() {
   const insets = useSafeAreaInsets()
   const cart = useCart()
   const { session } = useSession()
-  const { restaurant: r, sections, isMenuPending, isError, refetch, isRefetching } = useRestaurant(id)
+  const { restaurant: r, sections, isMenuPending, isError, refetch } = useRestaurant(id)
+  const pull = usePullRefresh(refetch)
 
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null)
   const [scrollY] = useState(() => new Animated.Value(0))
@@ -128,21 +135,38 @@ export default function RestaurantScreen() {
   // A dish with options (size, side…) opens the choice sheet; others go straight to the cart.
   const [optionsFor, setOptionsFor] = useState<MenuItem | null>(null)
   const [dishFilter, setDishFilter] = useState<DishFilter | null>(null)
+  const [storyFor, setStoryFor] = useState<MenuItem | null>(null)
+  const today = new Date().getDay()
+  const limitedIds = sections.flatMap(s => s.items).filter(i => i.daily_portions != null).map(i => i.id).sort()
+  const portions = useQuery({
+    queryKey: ['portions-left', limitedIds],
+    queryFn: () => fetchPortionsLeft(supabase, limitedIds),
+    enabled: limitedIds.length > 0,
+    refetchInterval: 60_000,
+  })
   const onAdd = useCallback(
     (item: MenuItem) => {
       if (!r) return
       if (sortOptionGroups(item.menu_option_groups).length > 0) { setOptionsFor(item); return }
+      const line = cartLineId({ menuItemId: item.id })
+      const before = cart.model.cart.items.find(i => cartLineId(i) === line)?.quantity ?? 0
       cart.add({ id: restaurantId, name: r.name.trim() }, { menuItemId: item.id, name: item.name, price: dishPrice(item) })
+      tapFeedback()
+      showToast({ text: t('mobile.toast.added', { name: item.name }), action: { label: t('mobile.toast.undo'), onPress: () => cart.setQuantity(line, before) } })
     },
-    [cart, r, restaurantId],
+    [cart, r, restaurantId, t],
   )
   const onAddWithOptions = useCallback(
     (item: MenuItem, options: CartOption[], quantity: number) => {
       if (!r) return
       const price = dishPrice(item) + options.reduce((s, o) => s + o.price, 0)
+      const line = cartLineId({ menuItemId: item.id, options })
+      const before = cart.model.cart.items.find(i => cartLineId(i) === line)?.quantity ?? 0
       cart.add({ id: restaurantId, name: r.name.trim() }, { menuItemId: item.id, name: item.name, price, options }, quantity)
+      tapFeedback()
+      showToast({ text: t('mobile.toast.added', { name: item.name }), action: { label: t('mobile.toast.undo'), onPress: () => cart.setQuantity(line, before) } })
     },
-    [cart, r, restaurantId],
+    [cart, r, restaurantId, t],
   )
 
   const barOpacity = scrollY.interpolate({ inputRange: [threshold - 30, threshold], outputRange: [0, 1], extrapolate: 'clamp' })
@@ -154,7 +178,7 @@ export default function RestaurantScreen() {
       <View style={[styles.screen, styles.center, { paddingTop: insets.top }]}>
         <Text variant="title" align="center">{t('mobile.restaurant.error_title')}</Text>
         <Button block={false} label={t('mobile.home.retry')} onPress={() => void refetch()} />
-        <Button variant="quiet" block={false} label={t('mobile.restaurant.back')} onPress={() => router.back()} />
+        <Button variant="quiet" block={false} label={t('mobile.restaurant.back')} onPress={() => goBack()} />
       </View>
     )
   }
@@ -181,7 +205,7 @@ export default function RestaurantScreen() {
         onScroll={onScroll}
         scrollEventThrottle={16}
         contentContainerStyle={styles.content}
-        refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={() => void refetch()} tintColor={colors.onPhoto} progressViewOffset={insets.top} />}
+        refreshControl={<RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} tintColor={colors.onPhoto} progressViewOffset={insets.top} />}
       >
         {/* Photo, slight parallax and stretch on pull */}
         <Animated.View style={[styles.hero, { transform: [{ translateY: heroTranslate }, { scale: heroScale }] }]}>
@@ -290,18 +314,19 @@ export default function RestaurantScreen() {
             >
               <Text variant="title" accessibilityRole="header" style={styles.sectionTitle}>{s.title}</Text>
               {s.items.map(item => (
-                <MenuItemRow key={item.id} item={item} quantity={cart.quantityOf(item.id)} disabled={closed} onAdd={onAdd} />
+                <MenuItemRow key={item.id} item={item} quantity={cart.quantityOf(item.id)} disabled={closed} onAdd={onAdd} portionsLeft={portions.data?.[item.id] ?? null} today={today} onStory={setStoryFor} />
               ))}
             </View>
           ))
         )}
       </Animated.ScrollView>
 
+      <DishStorySheet item={storyFor} onClose={() => setStoryFor(null)} />
       <DishOptionsSheet item={optionsFor} disabled={closed} onClose={() => setOptionsFor(null)} onAdd={onAddWithOptions} />
 
       {/* Back button over the photo */}
       <Pressable
-        onPress={() => router.back()}
+        onPress={() => goBack()}
         accessibilityRole="button"
         accessibilityLabel={t('mobile.restaurant.back')}
         hitSlop={8}
@@ -334,7 +359,7 @@ export default function RestaurantScreen() {
       {/* Compact bar once the photo is scrolled away */}
       <Animated.View pointerEvents={compact ? 'auto' : 'none'} style={[styles.compact, { paddingTop: insets.top, opacity: barOpacity }]}>
         <View style={styles.compactRow}>
-          <Pressable onPress={() => router.back()} accessibilityRole="button" accessibilityLabel={t('mobile.restaurant.back')} hitSlop={10} style={styles.compactBack}>
+          <Pressable onPress={() => goBack()} accessibilityRole="button" accessibilityLabel={t('mobile.restaurant.back')} hitSlop={10} style={styles.compactBack}>
             <Icon icon={ArrowLeft} size="md" color="ink" />
           </Pressable>
           <Text variant="name" numberOfLines={1} style={styles.flex}>{r?.name.trim()}</Text>

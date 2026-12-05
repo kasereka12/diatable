@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native'
-import { Redirect, router, useLocalSearchParams } from 'expo-router'
+import { Redirect, useLocalSearchParams } from 'expo-router'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -21,6 +21,9 @@ import { Button } from '@/ui/Button'
 import { ScreenHeader } from '@/ui/ScreenHeader'
 import { Text } from '@/ui/Text'
 import { TextField } from '@/ui/TextField'
+import { successFeedback } from '@/lib/haptics'
+import { showToast } from '@/ui/Toast'
+import { goBack } from '@/lib/navigation'
 
 /**
  * Rate the delivery of an order (not the restaurant): stars, quick tags and
@@ -63,7 +66,7 @@ function RateForm({ orderId, driverId, driverName, customerId, initial }: {
   const [missing, setMissing] = useState(false)
   const save = useMutation({
     mutationFn: () => saveDriverReview(supabase, { orderId, driverId, customerId, rating, tags, comment }),
-    onSuccess: () => { void queryClient.invalidateQueries({ queryKey: ['driver-review', orderId] }); router.back() },
+    onSuccess: () => { void queryClient.invalidateQueries({ queryKey: ['driver-review', orderId] }); successFeedback(); showToast({ text: t('mobile.toast.review_sent') }); goBack() },
   })
 
   const toggle = (tag: DriverReviewTag) => setTags(ts => (ts.includes(tag) ? ts.filter(x => x !== tag) : [...ts, tag]))

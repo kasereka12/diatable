@@ -126,6 +126,14 @@ export interface Database {
           dietary_tags: string[]
           /** Main allergens (see utils/dishInfo). */
           allergens: string[]
+          /** For the curious: what the dish is, written by the vendor. */
+          explanation: string | null
+          /** "Se mange avec…". */
+          eaten_with: string | null
+          /** Weekly rendezvous day, 0 = Sunday; orderable that day only. */
+          weekly_day: number | null
+          /** Portions cooked per day; null = no limit. */
+          daily_portions: number | null
           created_at: string
         }
         Insert: {
@@ -143,6 +151,10 @@ export interface Database {
           promo_price?: number | null
           dietary_tags?: string[]
           allergens?: string[]
+          explanation?: string | null
+          eaten_with?: string | null
+          weekly_day?: number | null
+          daily_portions?: number | null
           created_at?: string
         }
         Update: Partial<Database['public']['Tables']['menu_items']['Insert']>
@@ -198,6 +210,8 @@ export interface Database {
           /** Order for later: start of the wanted 30-minute slot. */
           scheduled_for: string | null
           schedule_reminded_at: string | null
+          /** Driver tapped "Récupérée" (migration 20261219). */
+          picked_up_at?: string | null
           created_at: string
           updated_at: string
         }

@@ -13,6 +13,10 @@ import { RestaurantCard } from '@/features/restaurants/RestaurantCard'
 import { useOnline } from '@/lib/useOnline'
 import { makeStyles, layout, space, useColors } from '@/theme'
 import { useDelayedFlag } from '@/ui/Skeleton'
+import { LiveOrderBar } from '@/features/orders/LiveOrderBar'
+import { useCart } from '@/cart/CartProvider'
+import { TasteOfHome } from '@/features/home/TasteOfHome'
+import { usePullRefresh } from '@/lib/usePullRefresh'
 
 const SEARCH_DEBOUNCE_MS = 300
 
@@ -25,6 +29,7 @@ type Row = { kind: 'filters' } | { kind: 'state' } | { kind: 'table'; restaurant
  * opens its table.
  */
 export default function HomeScreen() {
+  const cart = useCart()
   const styles = useStyles()
   const colors = useColors()
   const online = useOnline()
@@ -41,6 +46,7 @@ export default function HomeScreen() {
   }, [searchInput])
 
   const feed = useRestaurantFeed({ type: selection.type, cuisine: selection.cuisine, search, ...listFilters })
+  const pull = usePullRefresh(feed.refetch)
   const showSkeleton = useDelayedFlag(feed.isPending)
 
   const clearFilters = () => {
@@ -94,6 +100,7 @@ export default function HomeScreen() {
           <View style={styles.header}>
             <HomeTop search={searchInput} onSearchChange={setSearchInput} />
             <LocationCard />
+            {!searchInput.trim() && <TasteOfHome />}
             {feed.isStale && <StaleBanner />}
           </View>
         }
@@ -107,12 +114,13 @@ export default function HomeScreen() {
         onEndReached={feed.fetchNextPage}
         onEndReachedThreshold={0.6}
         refreshControl={
-          <RefreshControl refreshing={feed.isRefetching} onRefresh={() => void feed.refetch()} tintColor={colors.accent} colors={[colors.accent]} />
+          <RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} tintColor={colors.accent} colors={[colors.accent]} />
         }
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
         contentContainerStyle={styles.content}
       />
+      <LiveOrderBar bottom={cart.totals.itemCount > 0 ? space[3] + 68 : space[3]} />
       <CartBar bottom={space[3]} />
     </SafeAreaView>
   )
