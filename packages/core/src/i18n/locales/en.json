@@ -1508,7 +1508,10 @@
       "sold_out": "unavailable",
       "available_a11y": "{{name}} available",
       "menu_empty": "No dish. Add them from the website.",
-      "orders_error": "Could not load the orders."
+      "orders_error": "Could not load the orders.",
+      "ago_min_one": "{{count}} min ago",
+      "ago_min_other": "{{count}} min ago",
+      "ago_h": "{{h}} h {{m}} ago"
     },
     "driver_review": {
       "cta": "Rate the delivery",

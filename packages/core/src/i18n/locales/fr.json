@@ -1508,7 +1508,10 @@
       "sold_out": "indisponible",
       "available_a11y": "{{name}} disponible",
       "menu_empty": "Aucun plat. Ajoutez-les depuis le site.",
-      "orders_error": "Impossible de charger les commandes."
+      "orders_error": "Impossible de charger les commandes.",
+      "ago_min_one": "il y a {{count}} min",
+      "ago_min_other": "il y a {{count}} min",
+      "ago_h": "il y a {{h}} h {{m}}"
     },
     "driver_review": {
       "cta": "Noter la livraison",
