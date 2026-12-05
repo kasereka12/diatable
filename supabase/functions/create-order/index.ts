@@ -10,6 +10,7 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { buildResponseHeaders, handleCors } from '../_shared/secureHeaders.ts'
 import { validateOrigin } from '../_shared/csrf.ts'
+import { requireCaller } from '../_shared/auth.ts'
 import { checkRateLimit } from '../_shared/ratelimit.ts'
 
 const RATE_LIMIT_MAX = 20
@@ -71,26 +72,7 @@ Deno.serve(async (req: Request) => {
   try {
     validateOrigin(req)
 
-    const authHeader = req.headers.get('Authorization')
-    if (!authHeader) {
-      throw new Response(JSON.stringify({ error: 'Unauthorized' }), {
-        status: 401,
-        headers: { 'Content-Type': 'application/json' },
-      })
-    }
-
-    const authedClient = createClient(
-      Deno.env.get('SUPABASE_URL')!,
-      Deno.env.get('SUPABASE_ANON_KEY')!,
-      { global: { headers: { Authorization: authHeader } } },
-    )
-    const { data: { user }, error: authError } = await authedClient.auth.getUser()
-    if (authError || !user) {
-      throw new Response(JSON.stringify({ error: 'Unauthorized' }), {
-        status: 401,
-        headers: { 'Content-Type': 'application/json' },
-      })
-    }
+    const user = await requireCaller(req)
 
     stage = 'rate_limit'
     await checkRateLimit(user.id, 'create-order', RATE_LIMIT_MAX, RATE_LIMIT_WINDOW_SEC)
