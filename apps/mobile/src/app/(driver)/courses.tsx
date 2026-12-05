@@ -11,6 +11,7 @@ import { Icon } from '@/ui/Icon'
 import { Bike, MapPin } from '@/ui/icons'
 import { Text } from '@/ui/Text'
 import { useKeepAwake } from 'expo-keep-awake'
+import { withReason } from '@/lib/errorText'
 
 /**
  * Runs (driver home): one banner with availability, location sharing and
@@ -40,14 +41,10 @@ export default function DriverRunsScreen() {
 
   const onAccept = (offer: DriverOffer) => actions.accept.mutate(offer, {
     onSuccess: result => { if (result === 'already_taken') Alert.alert(t('mobile.driver.offers_title'), t('mobile.driver.offer_taken')) },
-    onError: e => Alert.alert(t('mobile.driver.offers_title'), `${t('mobile.driver.offer_error')}${e instanceof Error && e.message ? `
-
-(${e.message})` : ''}`),
+    onError: e => Alert.alert(t('mobile.driver.offers_title'), withReason(t('mobile.driver.offer_error'), e)),
   })
   const onDecline = (offer: DriverOffer) => actions.decline.mutate(offer, {
-    onError: e => Alert.alert(t('mobile.driver.offers_title'), `${t('mobile.driver.offer_error')}${e instanceof Error && e.message ? `
-
-(${e.message})` : ''}`),
+    onError: e => Alert.alert(t('mobile.driver.offers_title'), withReason(t('mobile.driver.offer_error'), e)),
   })
 
   const refreshing = runs.isRefetching || offers.isRefetching || driver.isRefetching
