@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Linking, Pressable, View } from 'react-native'
+import AsyncStorage from '@react-native-async-storage/async-storage'
 import { router } from 'expo-router'
 import { useTranslation } from 'react-i18next'
 import type { DriverOffer, DriverRun } from '@diatable/core'
@@ -105,8 +106,22 @@ export function OfferCard({ offer, busy, onAccept, onDecline }: { offer: DriverO
   )
 }
 
-// Picked-up runs, kept for the session (there is no "picked up" status in the database).
+// Picked-up runs (there is no "picked up" status in the database): kept on the
+// device so a restart does not hide the hand-over button again.
+const PICKED_KEY = 'diatable.driver.picked'
 const pickedUp = new Set<string>()
+let pickedLoaded: Promise<void> | null = null
+function loadPicked() {
+  pickedLoaded ??= AsyncStorage.getItem(PICKED_KEY)
+    .then(v => { for (const id of (v ? (JSON.parse(v) as string[]) : [])) pickedUp.add(id) })
+    .catch(() => {})
+  return pickedLoaded
+}
+function savePicked(id: string) {
+  pickedUp.add(id)
+  // Keep the last 50 only: runs end, the list must not grow forever.
+  void AsyncStorage.setItem(PICKED_KEY, JSON.stringify([...pickedUp].slice(-50))).catch(() => {})
+}
 
 /**
  * A run in progress: cash to collect in large, two steps (pick up at the
@@ -120,7 +135,13 @@ export function RunCard({ run }: { run: DriverRun }) {
   const ready = run.status === 'ready'
   const [picked, setPicked] = useState(() => pickedUp.has(run.id))
   const cash = run.payment_method === 'cash_on_delivery'
-  const markPicked = () => { pickedUp.add(run.id); setPicked(true) }
+  const markPicked = () => { savePicked(run.id); setPicked(true) }
+
+  useEffect(() => {
+    let alive = true
+    void loadPicked().then(() => { if (alive && pickedUp.has(run.id)) setPicked(true) })
+    return () => { alive = false }
+  }, [run.id])
 
   return (
     <View style={styles.card}>
@@ -185,7 +206,14 @@ export function RunCard({ run }: { run: DriverRun }) {
         </View>
       ) : null}
 
-      <Button large label={t('mobile.driver.mark_delivered_code')} onPress={() => router.push(`/remise/${run.id}`)} />
+      {/* Hand-over only once the order is in the driver's hands. */}
+      {picked ? (
+        <Button large label={t('mobile.driver.mark_delivered_code')} onPress={() => router.push(`/remise/${run.id}`)} />
+      ) : (
+        <View style={styles.locked}>
+          <Text variant="meta" color="inkMuted" align="center">{t('mobile.driver.handover_after_pickup')}</Text>
+        </View>
+      )}
     </View>
   )
 }
@@ -247,5 +275,6 @@ const useStyles = makeStyles(colors => ({
   chip: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 40, paddingHorizontal: space[3], borderRadius: radii.pill, backgroundColor: colors.surface },
   chipStrong: { backgroundColor: colors.success },
   chipPressed: { opacity: 0.8 },
+  locked: { borderRadius: radii.md, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.line, paddingVertical: space[4], paddingHorizontal: space[3] },
   history: { flexDirection: 'row', alignItems: 'center', gap: space[3], paddingVertical: space[3] },
 }))

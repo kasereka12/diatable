@@ -1133,7 +1133,8 @@
       "picked_up": "Picked up",
       "mark_delivered_code": "Hand over (customer code)",
       "kpi_earned": "Earned today",
-      "kpi_runs": "Runs today"
+      "kpi_runs": "Runs today",
+      "handover_after_pickup": "Tick \"Picked up\" once the order is in your hands to hand it over to the customer."
     },
     "payment_return": {
       "title": "Payment return",
