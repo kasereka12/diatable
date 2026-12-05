@@ -88,6 +88,20 @@ function MenuItem({ item, quantity, onAddToCart, onSetQuantity, restaurantClosed
         {item.description && (
           <p className="text-xs leading-relaxed" style={{ color: '#80716a' }}>{item.description}</p>
         )}
+        {(item.dietary_tags?.length ?? 0) > 0 && (
+          <div className="mt-1 flex flex-wrap gap-1">
+            {item.dietary_tags.map(tag => (
+              <span key={tag} className={`rounded-md px-1.5 py-0.5 text-[0.65rem] font-bold ${tag === 'epice' ? 'bg-red-50 text-red-700' : 'bg-green-50 text-green-700'}`}>
+                {t(`mobile.dish_info.tag_${tag}`)}
+              </span>
+            ))}
+          </div>
+        )}
+        {(item.allergens?.length ?? 0) > 0 && (
+          <p className="text-[0.7rem] mt-1" style={{ color: '#80716a' }}>
+            {t('mobile.dish_info.contains', { list: item.allergens.map(a => t(`mobile.dish_info.allergen_${a}`)).join(', ') })}
+          </p>
+        )}
         {(() => {
           const w = prepWindow(item.prep_time_min, item.prep_time_max)
           return w && (

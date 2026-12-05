@@ -1,16 +1,18 @@
 import { useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native'
 import { router } from 'expo-router'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
-import type { DeliveryDriver, VehicleType } from '@diatable/core'
+import { fetchDriverRatingSummary, POSITIVE_DRIVER_TAGS, type DeliveryDriver, type DriverReviewTag, type VehicleType } from '@diatable/core'
+import { supabase } from '@/lib/supabase'
 import { formatMoroccanPhone } from '@/auth/phone'
 import { signOut } from '@/auth/signIn'
 import { VehiclePicker } from '@/features/driver/Onboarding'
 import { useDriver, useDriverActions } from '@/features/driver/useDriver'
 import { layout, makeStyles, space } from '@/theme'
 import { Button } from '@/ui/Button'
-import { BadgeCheck, Bell, Bike, Mail, Phone, Settings } from '@/ui/icons'
+import { BadgeCheck, Bell, Bike, Mail, Phone, Settings, Star } from '@/ui/icons'
 import { ListDivider, ListRow, ListSection } from '@/ui/ListRow'
 import { Text } from '@/ui/Text'
 import { TextField } from '@/ui/TextField'
@@ -32,6 +34,7 @@ export default function DriverProfileScreen() {
         <ScrollView contentContainerStyle={styles.content}>
           <Text variant="display" accessibilityRole="header">{t('mobile.driver.profile_title')}</Text>
           <Text variant="title">{d.full_name}</Text>
+          <RatingCard driverId={d.id} />
           <ListSection>
             <ListRow icon={Phone} title={t('mobile.driver.phone')} subtitle={d.phone ? formatPhone(d.phone) : '—'} />
             <ListDivider afterIcon />
@@ -92,6 +95,24 @@ function EditDriver({ driver, onDone }: { driver: DeliveryDriver; onDone: () => 
         <Button variant="quiet" label={t('common.cancel')} onPress={onDone} />
       </View>
     </KeyboardAvoidingView>
+  )
+}
+
+/** The driver's average rating and the tags customers gave most. */
+function RatingCard({ driverId }: { driverId: string }) {
+  const { t, i18n } = useTranslation()
+  const summary = useQuery({ queryKey: ['driver-rating', driverId], queryFn: () => fetchDriverRatingSummary(supabase, driverId) })
+  const s = summary.data
+  if (!s) return null
+  const top = (Object.entries(s.tags) as [DriverReviewTag, number][]).sort((a, b) => b[1] - a[1]).slice(0, 3)
+  return (
+    <ListSection>
+      <ListRow
+        icon={Star}
+        title={s.average != null ? t('mobile.driver.rating_value', { rating: s.average.toFixed(1).replace('.', i18n.language === 'fr' ? ',' : '.'), count: s.count }) : t('mobile.driver.rating_none')}
+        subtitle={top.length ? top.map(([tag, n]) => `${POSITIVE_DRIVER_TAGS.includes(tag) ? '' : '⚠ '}${t(`mobile.driver_review.tag_${tag}`)} (${n})`).join(' · ') : undefined}
+      />
+    </ListSection>
   )
 }
 
