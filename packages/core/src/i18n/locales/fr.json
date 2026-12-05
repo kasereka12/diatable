@@ -1368,7 +1368,9 @@
       "when_summary": "Livraison prévue : {{day}} entre {{from}} et {{to}}.",
       "err_schedule": "Ce créneau n'est plus disponible. Choisissez-en un autre.",
       "err_not_today": "Un plat du panier ne se commande que son jour de rendez-vous. Retirez-le ou choisissez ce jour-là.",
-      "err_sold_out": "Un plat du panier est épuisé pour aujourd'hui. Retirez-le pour continuer."
+      "err_sold_out": "Un plat du panier est épuisé pour aujourd'hui. Retirez-le pour continuer.",
+      "promo_have": "J'ai un code promo",
+      "promo_sheet_hint": "Le code est vérifié pour ce panier avant d'être appliqué."
     },
     "messages": {
       "title": "Messages",
@@ -1470,7 +1472,11 @@
       "save_error": "Impossible d’enregistrer l’adresse. Réessayez.",
       "delete": "Supprimer",
       "delete_title": "Supprimer « {{label}} » ?",
-      "delete_a11y": "Supprimer l’adresse {{label}}"
+      "delete_a11y": "Supprimer l’adresse {{label}}",
+      "family": "Famille",
+      "other": "Autre",
+      "save_title": "Enregistrer cette adresse",
+      "label_placeholder": "Ex. : Chez maman, Salle de sport…"
     },
     "vendor": {
       "tab_orders": "Commandes",
