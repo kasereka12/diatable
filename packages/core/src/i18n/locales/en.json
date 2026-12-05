@@ -819,7 +819,18 @@
     "options_count": "{{count}} option choices",
     "dish_tags": "Diet and taste",
     "dish_allergens": "Allergens",
-    "dish_allergens_hint": "Tick what the dish contains. Customers can filter the menu."
+    "dish_allergens_hint": "Tick what the dish contains. Customers can filter the menu.",
+    "dish_explanation": "For the curious",
+    "dish_explanation_hint": "Explain the dish to someone who does not know it (shown behind the \"?\" next to its name).",
+    "dish_explanation_placeholder": "E.g. rice cooked in a tomato sauce with fish and vegetables, Senegal's national dish.",
+    "dish_eaten_with": "Eaten with",
+    "dish_eaten_with_placeholder": "E.g. attiéké, white rice, by hand…",
+    "dish_weekly": "Weekly rendezvous",
+    "dish_weekly_none": "Every day",
+    "dish_portions": "Portions per day",
+    "dish_portions_placeholder": "No limit",
+    "dish_weekly_hint": "A dish with a day can only be ordered that day and shows in \"Today's rendezvous\". With portions, orders stop when none are left.",
+    "portions_invalid": "Portions per day must be a number between 1 and 500."
   },
   "mobile": {
     "tabs": {
@@ -1355,7 +1366,9 @@
       "when_closed": "The table is closed right now: pick a slot.",
       "when_none": "No slot available today or tomorrow.",
       "when_summary": "Delivery planned: {{day}} between {{from}} and {{to}}.",
-      "err_schedule": "This slot is no longer available. Pick another one."
+      "err_schedule": "This slot is no longer available. Pick another one.",
+      "err_not_today": "A dish in the cart can only be ordered on its day. Remove it or pick that day.",
+      "err_sold_out": "A dish in the cart is sold out for today. Remove it to continue."
     },
     "messages": {
       "title": "Messages",
@@ -1595,6 +1608,55 @@
       "more_one": "+{{count}} other",
       "more_other": "+{{count}} others",
       "a11y": "Track my current order"
+    },
+    "origin": {
+      "title": "Where are you from?",
+      "body": "We will put the tables from home first. You can change it later in your profile.",
+      "discover": "I'm exploring, show me everything",
+      "profile_row": "My country of origin",
+      "none": "Exploring",
+      "greeting_morning": "This morning, like in {{city}}",
+      "greeting_noon": "This lunchtime, like in {{city}}",
+      "greeting_afternoon": "This afternoon, like in {{city}}",
+      "greeting_evening": "Tonight, like in {{city}}",
+      "greeting_night": "Late tonight, like in {{city}}",
+      "country_SN": "Senegal",
+      "country_CI": "Côte d'Ivoire",
+      "country_CD": "DR Congo",
+      "country_CM": "Cameroon",
+      "country_NG": "Nigeria",
+      "country_GH": "Ghana",
+      "country_MA": "Morocco",
+      "country_LB": "Lebanon",
+      "country_SY": "Syria",
+      "country_TR": "Turkey",
+      "country_IN": "India",
+      "country_CN": "China",
+      "country_IT": "Italy",
+      "country_FR": "France",
+      "country_BR": "Brazil"
+    },
+    "rendezvous": {
+      "title": "{{day}} special",
+      "tag": "{{day}} dish",
+      "back_on": "Back on {{day}}",
+      "sold_out": "Sold out",
+      "sold_out_today": "Sold out for today",
+      "left_one": "Only {{count}} portion left",
+      "left_other": "Only {{count}} portions left",
+      "day_0": "Sunday",
+      "day_1": "Monday",
+      "day_2": "Tuesday",
+      "day_3": "Wednesday",
+      "day_4": "Thursday",
+      "day_5": "Friday",
+      "day_6": "Saturday"
+    },
+    "dish_story": {
+      "kicker": "For the curious",
+      "eaten_with": "Eaten with",
+      "ok": "Got it",
+      "open": "What is {{name}}?"
     }
   },
   "home_page": {

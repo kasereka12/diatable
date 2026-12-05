@@ -5,7 +5,7 @@ import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
 import { setStatusBarStyle } from 'expo-status-bar'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
-import { cartLineId, DISH_FILTERS, dishPrice, getEffectivelyOpen, logRestaurantView, matchesDishFilter, menuHasDishInfo, prepWindow, sortOptionGroups, type CartOption, type DishFilter, type MenuItem } from '@diatable/core'
+import { cartLineId, DISH_FILTERS, dishPrice, fetchPortionsLeft, getEffectivelyOpen, logRestaurantView, matchesDishFilter, menuHasDishInfo, prepWindow, sortOptionGroups, type CartOption, type DishFilter, type MenuItem } from '@diatable/core'
 import { useSession } from '@/auth/SessionProvider'
 import { SITE_URL } from '@/lib/env'
 import { supabase } from '@/lib/supabase'
@@ -28,6 +28,8 @@ import { SkeletonBlock, useSkeletonPulse } from '@/ui/Skeleton'
 import { Text } from '@/ui/Text'
 import { tapFeedback } from '@/lib/haptics'
 import { showToast } from '@/ui/Toast'
+import { DishStorySheet } from '@/features/restaurants/DishStorySheet'
+import { useQuery } from '@tanstack/react-query'
 
 const HERO_HEIGHT = 250
 
@@ -130,6 +132,15 @@ export default function RestaurantScreen() {
   // A dish with options (size, side…) opens the choice sheet; others go straight to the cart.
   const [optionsFor, setOptionsFor] = useState<MenuItem | null>(null)
   const [dishFilter, setDishFilter] = useState<DishFilter | null>(null)
+  const [storyFor, setStoryFor] = useState<MenuItem | null>(null)
+  const today = new Date().getDay()
+  const limitedIds = sections.flatMap(s => s.items).filter(i => i.daily_portions != null).map(i => i.id).sort()
+  const portions = useQuery({
+    queryKey: ['portions-left', limitedIds],
+    queryFn: () => fetchPortionsLeft(supabase, limitedIds),
+    enabled: limitedIds.length > 0,
+    refetchInterval: 60_000,
+  })
   const onAdd = useCallback(
     (item: MenuItem) => {
       if (!r) return
@@ -300,13 +311,14 @@ export default function RestaurantScreen() {
             >
               <Text variant="title" accessibilityRole="header" style={styles.sectionTitle}>{s.title}</Text>
               {s.items.map(item => (
-                <MenuItemRow key={item.id} item={item} quantity={cart.quantityOf(item.id)} disabled={closed} onAdd={onAdd} />
+                <MenuItemRow key={item.id} item={item} quantity={cart.quantityOf(item.id)} disabled={closed} onAdd={onAdd} portionsLeft={portions.data?.[item.id] ?? null} today={today} onStory={setStoryFor} />
               ))}
             </View>
           ))
         )}
       </Animated.ScrollView>
 
+      <DishStorySheet item={storyFor} onClose={() => setStoryFor(null)} />
       <DishOptionsSheet item={optionsFor} disabled={closed} onClose={() => setOptionsFor(null)} onAdd={onAddWithOptions} />
 
       {/* Back button over the photo */}

@@ -96,6 +96,7 @@ function RootStack() {
           <Stack.Screen name="devenir-livreur" />
           <Stack.Screen name="mot-de-passe" />
           <Stack.Screen name="bienvenue" />
+          <Stack.Screen name="origine" options={{ presentation: 'modal' }} />
           <Stack.Screen name="auth/callback" />
           <Stack.Screen name="paiement/retour" />
         </Stack>

@@ -148,12 +148,47 @@ Deno.serve(async (req: Request) => {
     stage = 'menu'
     const { data: menuItems, error: menuErr } = await supabase
       .from('menu_items')
-      .select('id, name, price, promo_price, is_available, restaurant_id, prep_time_min, prep_time_max')
+      // '*': weekly_day / daily_portions (migration 20261215) are read when present.
+      .select('*')
       .in('id', menuItemIds)
 
     if (menuErr) throw menuErr
 
     const menuById = new Map((menuItems || []).map((m: any) => [m.id, m])) // eslint-disable-line @typescript-eslint/no-explicit-any
+
+    // Weekly dish ("Thiéboudienne du vendredi"): orderable on its day only,
+    // judged on the delivery day in Casablanca (the chosen slot, or now).
+    stage = 'weekly'
+    const dayName = new Intl.DateTimeFormat('en-US', { timeZone: 'Africa/Casablanca', weekday: 'short' }).format(new Date(scheduledFor ?? Date.now()))
+    const deliveryWeekday = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(dayName)
+    for (const m of (menuItems || []) as { name: string; weekly_day?: number | null }[]) {
+      if (m.weekly_day != null && m.weekly_day !== deliveryWeekday) {
+        return new Response(JSON.stringify({ error: 'not_today', item: m.name }), {
+          status: 409,
+          headers: buildResponseHeaders(req, { 'Content-Type': 'application/json' }),
+        })
+      }
+    }
+
+    // Limited portions: never beyond what is left today.
+    stage = 'portions'
+    const limited = ((menuItems || []) as { id: string; daily_portions?: number | null }[]).filter(m => m.daily_portions != null).map(m => m.id)
+    if (limited.length > 0) {
+      const wanted = new Map<string, number>()
+      for (const it of items as { menu_item_id: string; quantity: number }[]) {
+        wanted.set(it.menu_item_id, (wanted.get(it.menu_item_id) ?? 0) + Number(it.quantity || 0))
+      }
+      const { data: left, error: leftErr } = await (supabase as any).rpc('dish_portions_left', { p_item_ids: limited }) // eslint-disable-line @typescript-eslint/no-explicit-any
+      if (leftErr) throw leftErr
+      for (const row of (left ?? []) as { menu_item_id: string; portions_left: number }[]) {
+        if ((wanted.get(row.menu_item_id) ?? 0) > row.portions_left) {
+          return new Response(JSON.stringify({ error: 'sold_out', item: menuById.get(row.menu_item_id)?.name, left: row.portions_left }), {
+            status: 409,
+            headers: buildResponseHeaders(req, { 'Content-Type': 'application/json' }),
+          })
+        }
+      }
+    }
 
     // Option groups of the ordered dishes (size, side, drink…): chosen
     // options are checked and priced here, never trusted from the client.

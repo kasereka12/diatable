@@ -1,5 +1,5 @@
 import { View } from 'react-native'
-import { Redirect, Tabs } from 'expo-router'
+import { Redirect, router, Tabs } from 'expo-router'
 import { useTranslation } from 'react-i18next'
 import { useSession } from '@/auth/SessionProvider'
 import { useInboxRealtime, useUnreadMessages } from '@/features/messaging/useMessaging'
@@ -7,6 +7,8 @@ import { useNotificationsRealtime } from '@/features/notifications/useNotificati
 import { fonts, useColors } from '@/theme'
 import { CircleUserRound, House, MessageCircle, ReceiptText } from '@/ui/icons'
 import { tabIcon, useTabScreenOptions } from '@/ui/tabBar'
+import { useEffect } from 'react'
+import { useOrigin } from '@/features/origin/useOrigin'
 
 /**
  * Client space. Open without an account (Home lists the tables publicly);
@@ -23,6 +25,11 @@ export default function ClientLayout() {
   useInboxRealtime()
   useNotificationsRealtime()
   const unread = useUnreadMessages()
+  const origin = useOrigin()
+  // "Vous venez d'où ?" once, at first launch (answer kept on the device).
+  useEffect(() => {
+    if (origin.ready && !origin.asked && !roleLoading && role !== 'driver' && role !== 'vendor') router.push('/origine')
+  }, [origin.ready, origin.asked, roleLoading, role])
 
   if (roleLoading) return <View style={{ flex: 1, backgroundColor: colors.background }} />
   if (role === 'driver') return <Redirect href="/courses" />
