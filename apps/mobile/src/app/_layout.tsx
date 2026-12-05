@@ -87,6 +87,7 @@ function RootStack() {
           <Stack.Screen name="remise/[id]" />
           <Stack.Screen name="avis/[id]" />
           <Stack.Screen name="avis/ecrire" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="avis/livraison/[id]" options={{ presentation: 'modal' }} />
           <Stack.Screen name="notifications" />
           <Stack.Screen name="contact" />
           <Stack.Screen name="devenir-livreur" />

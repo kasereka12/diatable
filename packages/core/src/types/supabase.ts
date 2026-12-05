@@ -122,6 +122,10 @@ export interface Database {
           prep_time_max: number | null
           /** Price during a promotion (below price), set by the vendor. */
           promo_price: number | null
+          /** halal, vegetarien, vegan, epice (see utils/dishInfo). */
+          dietary_tags: string[]
+          /** Main allergens (see utils/dishInfo). */
+          allergens: string[]
           created_at: string
         }
         Insert: {
@@ -137,6 +141,8 @@ export interface Database {
           prep_time_min?: number | null
           prep_time_max?: number | null
           promo_price?: number | null
+          dietary_tags?: string[]
+          allergens?: string[]
           created_at?: string
         }
         Update: Partial<Database['public']['Tables']['menu_items']['Insert']>

@@ -9,11 +9,12 @@ import { TrackingMap } from '@/features/orders/TrackingMap'
 import { useOrder } from '@/features/orders/useOrder'
 import { useReorder } from '@/features/orders/useReorder'
 import { useDeliveryCode } from '@/features/driver/useDriverCash'
+import { shareReceipt } from '@/features/orders/receipt'
 import { RestaurantPhoto } from '@/features/restaurants/RestaurantPhoto'
 import { layout, makeStyles, radii, space, useColors } from '@/theme'
 import { Button } from '@/ui/Button'
 import { Icon } from '@/ui/Icon'
-import { Bike, Check, MessageCircle, RefreshCw, Star, X } from '@/ui/icons'
+import { Bike, Check, FileText, MessageCircle, RefreshCw, Star, X } from '@/ui/icons'
 import { ScreenHeader } from '@/ui/ScreenHeader'
 import { Text } from '@/ui/Text'
 
@@ -115,6 +116,17 @@ export default function OrderDetailScreen() {
             ) : null}
             {o.status === 'delivered' && o.restaurants ? (
               <Button variant="secondary" icon={Star} label={t('mobile.orders.rate')} onPress={() => router.push({ pathname: '/avis/ecrire', params: { id: o.restaurants?.id as string } })} />
+            ) : null}
+            {o.status === 'delivered' && o.driver_id ? (
+              <Button variant="secondary" icon={Bike} label={t('mobile.driver_review.cta')} onPress={() => router.push(`/avis/livraison/${o.id}`)} />
+            ) : null}
+            {o.status === 'delivered' ? (
+              <Button
+                variant="secondary"
+                icon={FileText}
+                label={t('mobile.receipt.cta')}
+                onPress={() => void shareReceipt(o, t, i18n.language).catch(() => Alert.alert(t('mobile.receipt.cta'), t('mobile.receipt.error')))}
+              />
             ) : null}
             {o.restaurants?.owner_id ? (
               <Button variant="secondary" icon={MessageCircle} label={t('mobile.orders.contact_table')} loading={startConversation.isPending} onPress={onContact} />

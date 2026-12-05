@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'react'
-import { Alert, Animated, Pressable, RefreshControl, ScrollView, View, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native'
+import { Alert, Animated, Pressable, RefreshControl, ScrollView, Share, View, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native'
 import { LinearGradient } from 'expo-linear-gradient'
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
 import { setStatusBarStyle } from 'expo-status-bar'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
-import { dishPrice, getEffectivelyOpen, logRestaurantView, prepWindow, sortOptionGroups, type CartOption, type MenuItem } from '@diatable/core'
+import { DISH_FILTERS, dishPrice, getEffectivelyOpen, logRestaurantView, matchesDishFilter, menuHasDishInfo, prepWindow, sortOptionGroups, type CartOption, type DishFilter, type MenuItem } from '@diatable/core'
 import { useSession } from '@/auth/SessionProvider'
+import { SITE_URL } from '@/lib/env'
 import { supabase } from '@/lib/supabase'
 import { CartBar } from '@/cart/CartBar'
 import { useFavoriteIds } from '@/features/favorites/useFavorites'
@@ -21,7 +22,7 @@ import { useRestaurant } from '@/features/restaurants/useRestaurant'
 import { makeStyles, layout, radii, shadowSoft, space, useTheme } from '@/theme'
 import { Button } from '@/ui/Button'
 import { Icon } from '@/ui/Icon'
-import { ArrowLeft, ChevronRight, Heart, Info, MessageCircle, Star } from '@/ui/icons'
+import { ArrowLeft, ChevronRight, Heart, Info, MessageCircle, Share2, Star } from '@/ui/icons'
 import { Segmented } from '@/ui/Segmented'
 import { SkeletonBlock, useSkeletonPulse } from '@/ui/Skeleton'
 import { Text } from '@/ui/Text'
@@ -126,6 +127,7 @@ export default function RestaurantScreen() {
   const restaurantId = id
   // A dish with options (size, side…) opens the choice sheet; others go straight to the cart.
   const [optionsFor, setOptionsFor] = useState<MenuItem | null>(null)
+  const [dishFilter, setDishFilter] = useState<DishFilter | null>(null)
   const onAdd = useCallback(
     (item: MenuItem) => {
       if (!r) return
@@ -159,7 +161,18 @@ export default function RestaurantScreen() {
 
   const prep = prepWindow(r?.prep_time_min, r?.prep_time_max)
   const hasRating = !!r && r.reviews > 0 && r.rating != null
-  const titles = sections.map(s => s.title)
+  const allItems = sections.flatMap(s => s.items)
+  const showFilters = menuHasDishInfo(allItems)
+  // Diet / allergen filter: only the matching dishes, empty categories hidden.
+  const visible = dishFilter
+    ? sections.map(s => ({ ...s, items: s.items.filter(i => matchesDishFilter(i, dishFilter)) })).filter(s => s.items.length > 0)
+    : sections
+  const titles = visible.map(s => s.title)
+  const shareUrl = SITE_URL && r ? `${SITE_URL}/restaurants/${r.id}` : null
+  const onShare = () => {
+    if (!shareUrl || !r) return
+    void Share.share({ message: t('mobile.restaurant.share_message', { name: r.name.trim(), url: shareUrl }), url: shareUrl, title: r.name.trim() })
+  }
 
   return (
     <View style={styles.screen}>
@@ -249,13 +262,27 @@ export default function RestaurantScreen() {
         </View>
 
         {/* Menu */}
+        {showFilters && (
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filters}>
+            {DISH_FILTERS.map(f => {
+              const on = dishFilter === f
+              return (
+                <Pressable key={f} onPress={() => setDishFilter(on ? null : f)} accessibilityRole="button" accessibilityState={{ selected: on }} style={[styles.filter, on && styles.filterOn]}>
+                  <Text variant="label" color={on ? 'onAccent' : 'ink'}>{t(`mobile.dish_info.filter_${f}`)}</Text>
+                </Pressable>
+              )
+            })}
+          </ScrollView>
+        )}
         {titles.length > 1 && <CategoryTabs titles={titles} active={active} onSelect={jumpTo} />}
         {isMenuPending ? (
           <MenuSkeleton />
         ) : sections.length === 0 ? (
           <Text variant="body" color="inkMuted" style={styles.noMenu}>{t('mobile.restaurant.no_menu')}</Text>
+        ) : visible.length === 0 ? (
+          <Text variant="body" color="inkMuted" style={styles.noMenu}>{t('mobile.dish_info.no_match')}</Text>
         ) : (
-          sections.map((s, i) => (
+          visible.map((s, i) => (
             <View
               key={s.title}
               style={styles.section}
@@ -292,6 +319,17 @@ export default function RestaurantScreen() {
       >
         <Icon icon={Heart} size="md" color={liked ? 'accent' : 'ink'} fill={liked ? 'accent' : undefined} />
       </Pressable>
+      {shareUrl && (
+        <Pressable
+          onPress={onShare}
+          accessibilityRole="button"
+          accessibilityLabel={t('mobile.restaurant.share')}
+          hitSlop={8}
+          style={[styles.roundBack, styles.roundRight2, { top: insets.top + 8 }]}
+        >
+          <Icon icon={Share2} size="md" color="ink" />
+        </Pressable>
+      )}
 
       {/* Compact bar once the photo is scrolled away */}
       <Animated.View pointerEvents={compact ? 'auto' : 'none'} style={[styles.compact, { paddingTop: insets.top, opacity: barOpacity }]}>
@@ -386,4 +424,8 @@ const useStyles = makeStyles(colors => ({
   compactRow: { flexDirection: 'row', alignItems: 'center', gap: space[2], height: 52, paddingHorizontal: layout.gutter - 4 },
   compactBack: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
   roundRight: { left: undefined, right: layout.gutter },
+  roundRight2: { left: undefined, right: layout.gutter + 48 },
+  filters: { gap: space[2], paddingHorizontal: layout.gutter, paddingTop: space[4] },
+  filter: { paddingHorizontal: space[3], height: 34, borderRadius: radii.pill, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
+  filterOn: { backgroundColor: colors.accent },
 }))
