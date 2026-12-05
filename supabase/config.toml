@@ -21,3 +21,6 @@ verify_jwt = false
 
 [functions.estimate-delivery]
 verify_jwt = false
+
+[functions.delete-account]
+verify_jwt = false

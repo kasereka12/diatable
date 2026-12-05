@@ -1299,12 +1299,19 @@
       "password_saved": "Mot de passe modifié.",
       "danger": "Zone sensible",
       "delete": "Supprimer mon compte",
-      "delete_hint": "Demande traitée sous 72 h",
+      "delete_hint": "Supprime votre compte et vos données personnelles.",
       "delete_confirm_title": "Supprimer votre compte ?",
-      "delete_confirm_body": "Nous allons ouvrir un e-mail de demande adressé à {{email}}. Votre compte et vos données seront supprimés sous 72 h.",
+      "delete_confirm_body": "Votre compte, vos adresses, vos favoris et vos messages seront supprimés. L'historique des commandes reste anonyme chez les restaurants. Cette action est définitive.",
       "delete_confirm": "Continuer",
       "delete_no_mail": "Aucune application e-mail trouvée. Écrivez-nous à {{email}} depuis l’adresse de votre compte.",
-      "delete_subject": "Suppression de mon compte DiaTable"
+      "delete_subject": "Suppression de mon compte DiaTable",
+      "delete_final_title": "Confirmer la suppression",
+      "delete_final_body": "Supprimer définitivement votre compte DiaTable ?",
+      "delete_final_yes": "Supprimer définitivement",
+      "delete_done": "Votre compte a été supprimé",
+      "delete_active_orders": "Vous avez une commande ou une course en cours. Attendez qu'elle soit terminée pour supprimer votre compte.",
+      "delete_admin": "Un compte administrateur ne peut pas être supprimé depuis l'app.",
+      "delete_error": "La suppression n'a pas pu se faire. Réessayez, ou écrivez-nous à {{email}}."
     },
     "checkout": {
       "title": "Commander",
