@@ -216,8 +216,9 @@ export type DeliveryCodeResult =
  * door. After 5 wrong codes the run is locked and the admins are told.
  */
 export async function confirmDelivery(client: DiaTableClient, orderId: string, code: string): Promise<DeliveryCodeResult> {
-  const rpc = client.rpc as unknown as (fn: string, args: Record<string, unknown>) => PromiseLike<{ data: unknown; error: Error | null }>
-  const { data, error } = await rpc('confirm_delivery', { p_order_id: orderId, p_code: code })
+  // Called on the client itself: a detached client.rpc loses its 'this' ("cannot read property 'rest' of undefined").
+  const rpcClient = client as unknown as { rpc: (fn: string, args: Record<string, unknown>) => PromiseLike<{ data: unknown; error: Error | null }> }
+  const { data, error } = await rpcClient.rpc('confirm_delivery', { p_order_id: orderId, p_code: code })
   if (error) throw error
   return data as DeliveryCodeResult
 }

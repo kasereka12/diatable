@@ -51,7 +51,9 @@ export default function HandOverScreen() {
         if (res.result === 'locked') { setLocked(true); setMessage(t('mobile.driver.code_locked')); return }
         setMessage(t('mobile.driver.code_wrong', { count: res.attempts_left }))
       },
-      onError: () => setMessage(t('mobile.driver.delivered_error')),
+      // The server's reason is shown under the message, to diagnose a refusal.
+      onError: e => setMessage(`${t('mobile.driver.delivered_error')}${e instanceof Error && e.message ? `
+(${e.message})` : ''}`),
     })
   }
 
