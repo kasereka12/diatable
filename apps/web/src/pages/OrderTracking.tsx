@@ -23,6 +23,8 @@ interface TrackOrder {
   delivery_phone?: string | null
   delivery_mode?: string
   driver_id?: string | null
+  /** Driver picked it up: "En route" (migration 20261219). */
+  picked_up_at?: string | null
   created_at: string
   restaurant?: { name: string; cuisine_label?: string; flag?: string } | null
   order_items?: OrderItem[]
@@ -40,6 +42,12 @@ const STATUS_CONFIG: Record<string, StatusCfg> = {
 }
 
 const STEPS = ['pending', 'confirmed', 'preparing', 'ready', 'delivered']
+
+/** Label of the step: a ready delivery waits for the driver, then is on its way. */
+function stepLabel(order: TrackOrder, cfg: StatusCfg): string {
+  if (order.status !== 'ready' || order.delivery_mode === 'pickup') return cfg.label
+  return order.picked_up_at ? 'En route' : 'En attente de récupération'
+}
 
 /** The 4-digit code the customer gives the driver at the door, once a driver has the order. */
 function HandOverCode({ orderId }: { orderId: string }) {
@@ -83,7 +91,7 @@ function OrderCard({ order, onSelect }: { order: TrackOrder; onSelect: (o: Track
           </p>
         </div>
         <span className={`inline-flex items-center gap-1 text-xs font-bold px-3 py-1 rounded-full ${status.bg} ${status.color} ${status.border} border`}>
-          <StatusIcon size={12} /> {status.label}
+          <StatusIcon size={12} /> {stepLabel(order, status)}
         </span>
       </div>
       <div className="flex items-center justify-between">
@@ -120,7 +128,7 @@ function OrderDetail({ order, onBack, onCancel }: { order: TrackOrder; onBack: (
             <p className="text-sm mt-0.5" style={{ color: '#80716a' }}>Commande #{order.id.slice(0, 8)}</p>
           </div>
           <span className={`inline-flex items-center gap-1 text-xs font-bold px-3 py-1.5 rounded-full ${status.bg} ${status.color} ${status.border} border`}>
-            <status.icon size={14} /> {status.label}
+            <status.icon size={14} /> {stepLabel(order, status)}
           </span>
         </div>
 

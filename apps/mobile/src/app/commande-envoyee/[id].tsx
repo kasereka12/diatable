@@ -4,7 +4,7 @@ import { router, useLocalSearchParams } from 'expo-router'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
 import { useOrder } from '@/features/orders/useOrder'
-import { ETA_STEPS, orderEta, stepKey, stepsDone } from '@/features/orders/orderEta'
+import { orderEta, orderSteps, stepKey, stepsDone } from '@/features/orders/orderEta'
 import { successFeedback } from '@/lib/haptics'
 import { layout, makeStyles, radii, space } from '@/theme'
 import { Button } from '@/ui/Button'
@@ -29,7 +29,8 @@ export default function OrderSentScreen() {
   useEffect(() => { successFeedback() }, [])
 
   const eta = o ? orderEta(o) : null
-  const done = o ? stepsDone(o.status) : 1
+  const done = o ? stepsDone(o) : 1
+  const steps = o ? orderSteps(o) : orderSteps({ delivery_mode: 'delivery', status: 'pending' })
   const name = o?.restaurants?.name?.trim() ?? ''
   const cash = o?.payment_method === 'cash_on_delivery'
   const pickup = o?.delivery_mode === 'pickup'
@@ -53,9 +54,9 @@ export default function OrderSentScreen() {
             {eta ? (o?.scheduled_for ? `${time(eta)} – ${time(new Date(eta.getTime() + 30 * 60_000))}` : t('mobile.order_sent.around', { time: time(eta) })) : t('mobile.order_sent.eta_soon')}
           </Text>
           <View style={styles.steps}>
-            {ETA_STEPS.map((s, i) => <View key={s} style={[styles.step, i < done && styles.stepDone]} />)}
+            {steps.map((s, i) => <View key={s} style={[styles.step, i < done && styles.stepDone]} />)}
           </View>
-          {o && <Text variant="meta" color="inkSecondary">{o.status === 'pending' ? t('mobile.order_sent.waiting') : t(stepKey(o.status, pickup))}</Text>}
+          {o && <Text variant="meta" color="inkSecondary">{o.status === 'pending' ? t('mobile.order_sent.waiting') : t(stepKey(o))}</Text>}
         </View>
 
         {o && (

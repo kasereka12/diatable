@@ -210,6 +210,8 @@ export interface Database {
           /** Order for later: start of the wanted 30-minute slot. */
           scheduled_for: string | null
           schedule_reminded_at: string | null
+          /** Driver tapped "Récupérée" (migration 20261219). */
+          picked_up_at?: string | null
           created_at: string
           updated_at: string
         }
