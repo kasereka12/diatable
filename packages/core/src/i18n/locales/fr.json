@@ -1487,7 +1487,8 @@
       "menu_off_other": "{{count}} plats indisponibles",
       "sold_out": "indisponible",
       "available_a11y": "{{name}} disponible",
-      "menu_empty": "Aucun plat. Ajoutez-les depuis le site."
+      "menu_empty": "Aucun plat. Ajoutez-les depuis le site.",
+      "orders_error": "Impossible de charger les commandes."
     },
     "driver_review": {
       "cta": "Noter la livraison",

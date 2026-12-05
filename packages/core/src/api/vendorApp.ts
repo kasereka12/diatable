@@ -25,7 +25,7 @@ export interface VendorOrder {
   driver_id: string | null
   driver_name: string | null
   estimated_prep_min: number | null
-  scheduled_for: string | null
+  scheduled_for?: string | null
   created_at: string
   order_items: { id: string; name: string; quantity: number; options: OrderItemOption[] | null; notes: string | null }[]
 }
@@ -57,7 +57,9 @@ export async function fetchMyRestaurants(client: DiaTableClient, userId: string)
  * and those finished since the start of today.
  */
 export async function fetchVendorOrders(client: DiaTableClient, restaurantId: string): Promise<{ active: VendorOrder[]; done: VendorOrder[] }> {
-  const cols = 'id, status, delivery_mode, payment_method, total, customer_name, delivery_phone, delivery_notes, driver_id, driver_name, estimated_prep_min, scheduled_for, created_at, order_items(id, name, quantity, options, notes)'
+  // '*' rather than a column list: a column added by a migration not applied
+  // yet (scheduled_for…) must not make the whole list fail.
+  const cols = '*, order_items(*)'
   const today = new Date()
   today.setHours(0, 0, 0, 0)
   const [active, done] = await Promise.all([
