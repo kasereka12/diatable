@@ -15,6 +15,7 @@ import { LockKeyhole } from '@/ui/icons'
 import { ScreenHeader } from '@/ui/ScreenHeader'
 import { Text } from '@/ui/Text'
 import { goBack } from '@/lib/navigation'
+import { withReason } from '@/lib/errorText'
 
 const LENGTH = 4
 
@@ -53,8 +54,7 @@ export default function HandOverScreen() {
         setMessage(t('mobile.driver.code_wrong', { count: res.attempts_left }))
       },
       // The server's reason is shown under the message, to diagnose a refusal.
-      onError: e => setMessage(`${t('mobile.driver.delivered_error')}${e instanceof Error && e.message ? `
-(${e.message})` : ''}`),
+      onError: e => setMessage(withReason(t('mobile.driver.delivered_error'), e)),
     })
   }
 
