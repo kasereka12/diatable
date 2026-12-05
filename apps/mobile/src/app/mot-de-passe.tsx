@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { ScrollView, View } from 'react-native'
-import { Redirect, router } from 'expo-router'
+import { Redirect } from 'expo-router'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
 import { useSession } from '@/auth/SessionProvider'
@@ -10,6 +10,7 @@ import { Button } from '@/ui/Button'
 import { ScreenHeader } from '@/ui/ScreenHeader'
 import { Text } from '@/ui/Text'
 import { TextField } from '@/ui/TextField'
+import { goBack } from '@/lib/navigation'
 
 /** New password for email accounts (Supabase Auth updateUser). */
 export default function ChangePasswordScreen() {
@@ -33,7 +34,7 @@ export default function ChangePasswordScreen() {
     try {
       await changePassword(password)
       setMessage({ ok: true, text: t('mobile.account.password_saved') })
-      setTimeout(() => router.back(), 900)
+      setTimeout(() => goBack(), 900)
     } catch (e) {
       setMessage({ ok: false, text: t(`mobile.auth.errors.${e instanceof AuthFormError ? e.messageKey : 'generic'}`) })
     } finally {

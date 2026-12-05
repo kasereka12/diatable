@@ -40,10 +40,14 @@ export default function DriverRunsScreen() {
 
   const onAccept = (offer: DriverOffer) => actions.accept.mutate(offer, {
     onSuccess: result => { if (result === 'already_taken') Alert.alert(t('mobile.driver.offers_title'), t('mobile.driver.offer_taken')) },
-    onError: () => Alert.alert(t('mobile.driver.offers_title'), t('mobile.driver.offer_error')),
+    onError: e => Alert.alert(t('mobile.driver.offers_title'), `${t('mobile.driver.offer_error')}${e instanceof Error && e.message ? `
+
+(${e.message})` : ''}`),
   })
   const onDecline = (offer: DriverOffer) => actions.decline.mutate(offer, {
-    onError: () => Alert.alert(t('mobile.driver.offers_title'), t('mobile.driver.offer_error')),
+    onError: e => Alert.alert(t('mobile.driver.offers_title'), `${t('mobile.driver.offer_error')}${e instanceof Error && e.message ? `
+
+(${e.message})` : ''}`),
   })
 
   const refreshing = runs.isRefetching || offers.isRefetching || driver.isRefetching

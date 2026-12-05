@@ -16,6 +16,7 @@ import { ListDivider, ListRow, ListSection } from '@/ui/ListRow'
 import { ScreenHeader } from '@/ui/ScreenHeader'
 import { Text } from '@/ui/Text'
 import { TextField } from '@/ui/TextField'
+import { goBack } from '@/lib/navigation'
 
 /**
  * Account management: name (editable), email and phone, favourites,
@@ -113,7 +114,7 @@ export default function AccountScreen() {
           <ListRow icon={Trash2} title={t('mobile.account.delete')} subtitle={t('mobile.account.delete_hint')} onPress={requestDeletion} />
         </ListSection>
 
-        <Button variant="secondary" label={t('mobile.profile.sign_out')} onPress={() => { void signOut(); router.back() }} />
+        <Button variant="secondary" label={t('mobile.profile.sign_out')} onPress={() => { void signOut(); goBack() }} />
       </ScrollView>
     </SafeAreaView>
   )

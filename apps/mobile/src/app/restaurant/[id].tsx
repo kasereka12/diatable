@@ -30,6 +30,7 @@ import { tapFeedback } from '@/lib/haptics'
 import { showToast } from '@/ui/Toast'
 import { DishStorySheet } from '@/features/restaurants/DishStorySheet'
 import { useQuery } from '@tanstack/react-query'
+import { goBack } from '@/lib/navigation'
 
 const HERO_HEIGHT = 250
 
@@ -175,7 +176,7 @@ export default function RestaurantScreen() {
       <View style={[styles.screen, styles.center, { paddingTop: insets.top }]}>
         <Text variant="title" align="center">{t('mobile.restaurant.error_title')}</Text>
         <Button block={false} label={t('mobile.home.retry')} onPress={() => void refetch()} />
-        <Button variant="quiet" block={false} label={t('mobile.restaurant.back')} onPress={() => router.back()} />
+        <Button variant="quiet" block={false} label={t('mobile.restaurant.back')} onPress={() => goBack()} />
       </View>
     )
   }
@@ -323,7 +324,7 @@ export default function RestaurantScreen() {
 
       {/* Back button over the photo */}
       <Pressable
-        onPress={() => router.back()}
+        onPress={() => goBack()}
         accessibilityRole="button"
         accessibilityLabel={t('mobile.restaurant.back')}
         hitSlop={8}
@@ -356,7 +357,7 @@ export default function RestaurantScreen() {
       {/* Compact bar once the photo is scrolled away */}
       <Animated.View pointerEvents={compact ? 'auto' : 'none'} style={[styles.compact, { paddingTop: insets.top, opacity: barOpacity }]}>
         <View style={styles.compactRow}>
-          <Pressable onPress={() => router.back()} accessibilityRole="button" accessibilityLabel={t('mobile.restaurant.back')} hitSlop={10} style={styles.compactBack}>
+          <Pressable onPress={() => goBack()} accessibilityRole="button" accessibilityLabel={t('mobile.restaurant.back')} hitSlop={10} style={styles.compactBack}>
             <Icon icon={ArrowLeft} size="md" color="ink" />
           </Pressable>
           <Text variant="name" numberOfLines={1} style={styles.flex}>{r?.name.trim()}</Text>

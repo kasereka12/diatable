@@ -14,6 +14,7 @@ import { Icon } from '@/ui/Icon'
 import { LockKeyhole } from '@/ui/icons'
 import { ScreenHeader } from '@/ui/ScreenHeader'
 import { Text } from '@/ui/Text'
+import { goBack } from '@/lib/navigation'
 
 const LENGTH = 4
 
@@ -46,7 +47,7 @@ export default function HandOverScreen() {
     setMessage(null)
     confirm.mutate({ orderId: id, code }, {
       onSuccess: res => {
-        if (res.result === 'ok') { router.back(); return }
+        if (res.result === 'ok') { goBack(); return }
         setCode('')
         if (res.result === 'locked') { setLocked(true); setMessage(t('mobile.driver.code_locked')); return }
         setMessage(t('mobile.driver.code_wrong', { count: res.attempts_left }))
