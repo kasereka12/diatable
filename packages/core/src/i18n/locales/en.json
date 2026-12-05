@@ -1749,6 +1749,7 @@
     "sort_by": "Sort by",
     "open": "Open",
     "reviews_count_one": "({{count}} review)",
-    "reviews_count_other": "({{count}} reviews)"
+    "reviews_count_other": "({{count}} reviews)",
+    "see_more": "See more tables"
   }
 }

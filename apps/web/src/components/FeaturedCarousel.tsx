@@ -67,10 +67,6 @@ export default function FeaturedCarousel() {
             <h2 className="font-serif text-3xl md:text-5xl font-black text-white leading-[1.05] tracking-[-0.015em]">
               Nos <em className="italic text-[#f4a828]">coups de cœur</em>
             </h2>
-            <div className="flex items-center gap-3 mt-3">
-              <span className="h-px w-10 bg-[#d9722a]" aria-hidden="true" />
-              <span className="text-xs font-bold uppercase tracking-[0.18em] text-[#d9722a]">Sélection</span>
-            </div>
           </div>
 
           {/* Prev / Next */}

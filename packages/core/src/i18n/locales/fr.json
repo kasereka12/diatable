@@ -1749,6 +1749,7 @@
     "sort_by": "Trier par",
     "open": "Ouvert",
     "reviews_count_one": "({{count}} avis)",
-    "reviews_count_other": "({{count}} avis)"
+    "reviews_count_other": "({{count}} avis)",
+    "see_more": "Voir plus de tables"
   }
 }
