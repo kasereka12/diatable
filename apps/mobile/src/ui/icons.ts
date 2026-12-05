@@ -54,6 +54,8 @@ export { default as UtensilsCrossed } from 'lucide-react-native/icons/utensils-c
 export { default as CalendarClock } from 'lucide-react-native/icons/calendar-clock'
 export { default as Share2 } from 'lucide-react-native/icons/share-2'
 export { default as Eye } from 'lucide-react-native/icons/eye'
+export { default as Bookmark } from 'lucide-react-native/icons/bookmark'
+export { default as Briefcase } from 'lucide-react-native/icons/briefcase'
 export { default as EyeOff } from 'lucide-react-native/icons/eye-off'
 export { default as FileText } from 'lucide-react-native/icons/file-text'
 export { default as LockKeyhole } from 'lucide-react-native/icons/lock-keyhole'
