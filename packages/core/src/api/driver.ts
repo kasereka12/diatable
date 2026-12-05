@@ -66,6 +66,9 @@ export interface DriverRun {
   id: string
   status: 'pending' | 'confirmed' | 'preparing' | 'ready' | 'delivered' | 'cancelled'
   total: number
+  delivery_fee: number
+  payment_method: 'cash_on_delivery' | 'card' | 'mobile_payment'
+  order_items: { name: string; quantity: number; options: { name: string }[] | null }[]
   delivery_address: string | null
   delivery_lat: number | null
   delivery_lng: number | null
@@ -82,9 +85,13 @@ export interface DriverOffer {
   order_id: string
   distance_km: number | null
   created_at: string
+  /** The offer lapses after this (pg_cron expires it). */
+  expires_at: string | null
   order: {
     id: string
     total: number
+    delivery_fee: number
+    payment_method: 'cash_on_delivery' | 'card' | 'mobile_payment'
     delivery_address: string | null
     customer_name: string | null
     status: string
@@ -123,7 +130,7 @@ export async function fetchMyDriver(client: DiaTableClient, userId: string, emai
 }
 
 const RUN_COLUMNS =
-  'id, status, total, delivery_address, delivery_lat, delivery_lng, delivery_phone, delivery_notes, customer_name, created_at, ' +
+  'id, status, total, delivery_fee, payment_method, order_items(name, quantity, options), delivery_address, delivery_lat, delivery_lng, delivery_phone, delivery_notes, customer_name, created_at, ' +
   'restaurant:restaurants(name, location, latitude, longitude, phone)'
 
 /** Runs in progress and the last 30 delivered. */
@@ -140,7 +147,7 @@ export async function fetchDriverRuns(client: DiaTableClient, driverId: string):
 export async function fetchDriverOffers(client: DiaTableClient, driverId: string): Promise<DriverOffer[]> {
   const { data, error } = await client
     .from('delivery_offers')
-    .select('id, order_id, distance_km, created_at, order:orders(id, total, delivery_address, customer_name, status, restaurant:restaurants(name, location))')
+    .select('id, order_id, distance_km, created_at, expires_at, order:orders(id, total, delivery_fee, payment_method, delivery_address, customer_name, status, restaurant:restaurants(name, location))')
     .eq('driver_id', driverId)
     .eq('status', 'pending')
     .order('created_at', { ascending: false })
