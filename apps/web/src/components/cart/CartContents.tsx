@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { ArrowRight, ShoppingBag } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
-import { cartLineId, DEFAULT_DELIVERY_PRICING, fetchDeliveryPricing, minimumDeliveryFee, optionsLabel, queryKeys } from '@diatable/core'
+import { cartLineId, DEFAULT_DELIVERY_PRICING, deliverySlotAt, fetchDeliveryPricing, fetchDeliveryTimeSlots, minimumDeliveryFee, optionsLabel, queryKeys } from '@diatable/core'
 import { supabase } from '../../lib/supabase'
 import { useCart } from '../../context/CartContext'
 import QuantityStepper from './QuantityStepper'
@@ -23,6 +23,9 @@ export default function CartContents({ onNavigate, emptyHint = 'browse' }: Props
   const { cart, itemCount, subtotal, total, updateQuantity, clearCart } = useCart()
   // Same as the app: the lowest fee until the address is known (capped for the customer).
   const pricing = useQuery({ queryKey: queryKeys.deliveryPricing(), queryFn: () => fetchDeliveryPricing(supabase), staleTime: 30 * 60 * 1000 })
+  // Same time-of-day rate (lunch, dinner, night) as the checkout, so both show the same 'from' price.
+  const slots = useQuery({ queryKey: ['delivery-time-slots'], queryFn: () => fetchDeliveryTimeSlots(supabase), staleTime: 10 * 60 * 1000 })
+  const multiplier = deliverySlotAt(slots.data ?? [])?.multiplier ?? 1
 
   if (itemCount === 0) {
     return (
@@ -76,7 +79,7 @@ export default function CartContents({ onNavigate, emptyHint = 'browse' }: Props
           </div>
           <div className="flex justify-between gap-4">
             <dt className="whitespace-nowrap" style={{ color: '#80716a' }}>{t('cart.delivery_fee')}</dt>
-            <dd className="text-right text-[0.8125rem] leading-snug" style={{ color: '#1f1f1f' }}>{t('mobile.checkout.fee_from', { fee: minimumDeliveryFee(pricing.data ?? DEFAULT_DELIVERY_PRICING) })}</dd>
+            <dd className="text-right text-[0.8125rem] leading-snug" style={{ color: '#1f1f1f' }}>{t('mobile.checkout.fee_from', { fee: minimumDeliveryFee(pricing.data ?? DEFAULT_DELIVERY_PRICING, multiplier) })}</dd>
           </div>
         </dl>
 
