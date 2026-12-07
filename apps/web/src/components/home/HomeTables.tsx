@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { Search, SlidersHorizontal, X } from 'lucide-react'
 import type { ListingSort } from '@diatable/core'
@@ -9,6 +10,8 @@ import FeaturedTables, { type FeaturedTable } from './FeaturedTables'
 import { useListings } from './useListings'
 import { plainCuisineLabel } from '../../lib/cuisineLabel'
 
+/** Tables shown on the home page; the rest is on /restaurants. */
+const HOME_LIMIT = 6
 const SORTS: ListingSort[] = ['recommended', 'rating', 'fastest', 'newest']
 const PREPS = [20, 40, 0] as const
 type TypeFilter = 'all' | 'restaurant' | 'homecook'
@@ -34,6 +37,8 @@ function useFeatured() {
  * admin put forward, one at a time; hidden when there are none), then "Toutes les
  * tables" with a filter sidebar on the left (search, cuisines, type,
  * promotions, 4.5+, preparation time) and a grid of fiches on the right.
+ * Only the first 6 fiches are shown, each fading in after the
+ * previous one, then a "Voir plus" link to /restaurants.
  * Below lg the sidebar folds behind a "Filtres" button. `pick` comes from the
  * hero: a cuisine to filter on (or none), and the page scrolls to the tables.
  */
@@ -212,14 +217,18 @@ export default function HomeTables({ pick }: { pick: { cuisine: string | null; a
               ) : (
                 <>
                   <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
-                    {items.map(r => <TableCard key={r.id} restaurant={r} />)}
+                    {items.slice(0, HOME_LIMIT).map((r, i) => (
+                      <div key={r.id} className="card-in" style={{ animationDelay: `${i * 90}ms` }}>
+                        <TableCard restaurant={r} />
+                      </div>
+                    ))}
                   </div>
-                  {list.hasNextPage && (
+                  {count > HOME_LIMIT && (
                     <div className="mt-8 flex justify-center">
-                      <button type="button" onClick={() => void list.fetchNextPage()} disabled={list.isFetchingNextPage}
-                        className="rounded-[10px] border-[1.5px] border-[#121212] px-5 py-3 text-[15px] font-extrabold text-[#121212] hover:bg-[#f4f4f5] disabled:opacity-60">
-                        {list.isFetchingNextPage ? '…' : t('home_page.load_more')}
-                      </button>
+                      <Link to="/restaurants"
+                        className="rounded-[10px] border-[1.5px] border-[#121212] px-5 py-3 text-[15px] font-extrabold text-[#121212] hover:bg-[#f4f4f5]">
+                        {t('home_page.see_more')}
+                      </Link>
                     </div>
                   )}
                 </>

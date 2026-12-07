@@ -5,8 +5,8 @@ import woodTexture from '../../assets/WoodGrain08-byGhostlyPixels.png'
 interface PageHeroProps {
   /** Kept for API compatibility; the banner no longer draws an icon badge. */
   icon?: LucideIcon
-  /** Short wayfinding label, shown as a rule + label under the title. */
-  eyebrow: string
+  /** Kept for callers; no longer shown. */
+  eyebrow?: string
   title: ReactNode
   subtitle?: ReactNode
   /** 'tall' for pages with no separate pt-24 body wrapper (header sits right under the fixed navbar) */
@@ -25,7 +25,7 @@ const wood = {
 // Shared page banner, built from the home hero's own devices: a dark wood
 // field whose bottom edge curves away over a band of terracotta wood, and
 // display type at the home hero's scale.
-export default function PageHero({ eyebrow, title, subtitle, variant = 'compact', children }: PageHeroProps) {
+export default function PageHero({ title, subtitle, variant = 'compact', children }: PageHeroProps) {
   return (
     <header className="relative" style={{ backgroundColor: '#c5611a' }}>
       {/* Terracotta wood band that shows under the curved edge */}
@@ -51,12 +51,6 @@ export default function PageHero({ eyebrow, title, subtitle, variant = 'compact'
             {title}
           </h1>
 
-          <div className="flex items-center gap-3 mt-6" data-reveal data-delay="0.05s">
-            <span className="h-px w-12 md:w-16" style={{ backgroundColor: '#d9722a' }} aria-hidden="true" />
-            <span className="text-xs font-bold uppercase tracking-[0.2em]" style={{ color: '#f2ebe0' }}>
-              {eyebrow}
-            </span>
-          </div>
 
           {subtitle && (
             <p

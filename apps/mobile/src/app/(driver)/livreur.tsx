@@ -12,7 +12,7 @@ import { VehiclePicker } from '@/features/driver/Onboarding'
 import { useDriver, useDriverActions } from '@/features/driver/useDriver'
 import { layout, makeStyles, space } from '@/theme'
 import { Button } from '@/ui/Button'
-import { BadgeCheck, Bell, Bike, Mail, Phone, Settings, Star } from '@/ui/icons'
+import { BadgeCheck, Bell, Bike, HandCoins, Mail, Phone, Settings, ShieldCheck, Star } from '@/ui/icons'
 import { ListDivider, ListRow, ListSection } from '@/ui/ListRow'
 import { Text } from '@/ui/Text'
 import { TextField } from '@/ui/TextField'
@@ -45,6 +45,11 @@ export default function DriverProfileScreen() {
             <ListRow icon={BadgeCheck} title={t('mobile.driver.documents')} subtitle={t('mobile.driver.documents_ok')} />
           </ListSection>
           <Button large variant="secondary" label={t('mobile.driver.edit_profile')} onPress={() => setEditing(true)} />
+          <ListSection>
+            <ListRow icon={ShieldCheck} title={t('mobile.trust.title')} subtitle={t('mobile.trust.row_file')} onPress={() => router.push('/activation?role=driver')} />
+            <ListDivider afterIcon />
+            <ListRow icon={HandCoins} title={t('mobile.trust.my_deposit')} subtitle={t('mobile.trust.row_deposit')} onPress={() => router.push('/ma-caution?role=driver')} />
+          </ListSection>
           <ListSection>
             <ListRow icon={Bell} title={t('mobile.notifications.title')} onPress={() => router.push('/notifications')} />
             <ListDivider afterIcon />

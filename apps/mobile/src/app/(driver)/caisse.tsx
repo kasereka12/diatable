@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Pressable, RefreshControl, ScrollView, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
+import { driverEarning } from '@diatable/core'
 import { useDriver } from '@/features/driver/useDriver'
 import { useDriverCash, type CashPeriod } from '@/features/driver/useDriverCash'
 import { layout, makeStyles, radii, space, useColors } from '@/theme'
@@ -86,7 +87,7 @@ export default function DriverCashScreen() {
                 </View>
                 <View style={styles.amounts}>
                   <Text variant="bodyStrong" tabular>{run.payment_method === 'cash_on_delivery' ? mad(Number(run.total)) : '—'}</Text>
-                  <Text variant="caption" color="success" tabular>+{mad(Number(run.delivery_fee) || 0)}</Text>
+                  <Text variant="caption" color="success" tabular>+{mad(driverEarning(run))}</Text>
                 </View>
               </View>
             ))}

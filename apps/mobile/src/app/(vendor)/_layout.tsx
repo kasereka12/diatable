@@ -7,6 +7,8 @@ import { SITE_URL } from '@/lib/env'
 import { useSession } from '@/auth/SessionProvider'
 import { useNotificationsRealtime } from '@/features/notifications/useNotifications'
 import { useMyRestaurants, useVendorOrders, VendorContext } from '@/features/vendor/useVendor'
+import { RulesView } from '@/features/trust/TrustViews'
+import { usePartnerStatus } from '@/features/trust/useTrust'
 import { fonts, layout, space, useColors } from '@/theme'
 import { Button } from '@/ui/Button'
 import { ReceiptText, Store, UtensilsCrossed } from '@/ui/icons'
@@ -32,6 +34,9 @@ export default function VendorLayout() {
   const restaurant = list.find(r => r.id === selected) ?? list[0]
   const orders = useVendorOrders(restaurant?.id)
   const pending = orders.data?.active.filter(o => o.status === 'pending').length ?? 0
+  // Home cooks accept the quality rules (current version) when they log in.
+  const isHomecook = list.some(r => r.type === 'homecook')
+  const trust = usePartnerStatus('homecook', isHomecook)
 
   if (!session) return <Redirect href="/connexion" />
   if (roleLoading || restaurants.isPending) return <View style={{ flex: 1, backgroundColor: colors.background }} />
@@ -49,6 +54,8 @@ export default function VendorLayout() {
       </View>
     )
   }
+
+  if (isHomecook && trust.data && !trust.data.terms_accepted) return <RulesView role="homecook" version={trust.data.terms_version} gate />
 
   return (
     <VendorContext.Provider value={{ restaurant, restaurants: list, select: setSelected }}>

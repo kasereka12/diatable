@@ -33,7 +33,7 @@ export default function TableCard({ restaurant: r }: { restaurant: RestaurantWit
         {r.has_promo ? (
           <span className="absolute left-2.5 top-2.5 rounded-md bg-[#c5611a] px-2 py-1 text-[11px] font-extrabold text-white">{t('mobile.home.badge_promo')}</span>
         ) : r.type === 'homecook' ? (
-          <span className="absolute left-2.5 top-2.5 rounded-md bg-[#121212] px-2 py-1 text-[11px] font-extrabold text-white">{t('mobile.home.badge_homecook')}</span>
+          <span className="absolute left-2.5 top-2.5 rounded-md bg-[#121212] px-2 py-1 text-[11px] font-extrabold text-white">{t('home_page.badge_homecook')}</span>
         ) : null}
       </div>
 

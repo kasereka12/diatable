@@ -19,6 +19,7 @@ import {
 import { useTranslation } from 'react-i18next'
 import { useSession } from '@/auth/SessionProvider'
 import { startBackgroundTracking, stopBackgroundTracking, type BackgroundResult } from './backgroundLocation'
+import { alertIfNotReady } from '@/features/trust/notReady'
 import { callEdgeFunction, supabase } from '@/lib/supabase'
 
 /** The signed-in driver's row (null: no driver record yet → onboarding). */
@@ -72,6 +73,7 @@ export function useDriverWork(driver: DeliveryDriver | null | undefined) {
 /** Accept / decline an offer, availability, profile edits (delivery: useConfirmDelivery). */
 export function useDriverActions(driver: DeliveryDriver | null | undefined) {
   const queryClient = useQueryClient()
+  const { t } = useTranslation()
   const { session } = useSession()
   const driverKey = queryKeys.driver(session?.user.id)
   const driverId = driver?.id
@@ -101,7 +103,10 @@ export function useDriverActions(driver: DeliveryDriver | null | undefined) {
   const availability = useMutation({
     mutationFn: (available: boolean) => setDriverAvailability(supabase, driverId as string, available),
     onMutate: available => queryClient.setQueryData<DeliveryDriver | null>(driverKey, old => (old ? { ...old, is_available: available } : old)),
-    onError: () => queryClient.invalidateQueries({ queryKey: driverKey }),
+    onError: e => {
+      alertIfNotReady(e, 'driver', t)
+      void queryClient.invalidateQueries({ queryKey: driverKey })
+    },
   })
 
   const saveProfile = useMutation({

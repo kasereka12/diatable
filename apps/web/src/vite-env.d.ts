@@ -3,6 +3,8 @@
 interface ImportMetaEnv {
   readonly VITE_SUPABASE_URL: string
   readonly VITE_SUPABASE_ANON_KEY: string
+  /** Optional mp4 looping behind the home hero on phones. */
+  readonly VITE_HERO_VIDEO_URL?: string
 }
 
 interface ImportMeta {

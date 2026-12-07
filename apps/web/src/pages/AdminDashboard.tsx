@@ -18,6 +18,7 @@ import { useConfirm } from '../context/ConfirmContext'
 import { useDriverDocumentUrls } from '../hooks/useDriverDocumentUrls'
 import PaginationControls from '../components/ui/PaginationControls'
 import PromoCodesSection from '../components/admin/PromoCodesSection'
+import PartnerTrustSection from '../components/admin/PartnerTrustSection'
 import { Tag as PromoIcon } from 'lucide-react'
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -2996,16 +2997,25 @@ function SectionDeliverySettings() {
   const [pricePerKm, setPricePerKm] = useState('')
   const [maxFee, setMaxFee]         = useState('')
   const [commissionPct, setCommissionPct] = useState('')
+  // Customer side (migration 20261220): null when the columns are not there yet.
+  const [customerFee, setCustomerFee] = useState<string | null>(null)
+  const [markupPct, setMarkupPct]     = useState('0')
+  const [serviceMin, setServiceMin]   = useState('0')
   const [loading, setLoading]       = useState(true)
   const [saving, setSaving]         = useState(false)
   const [saved, setSaved]           = useState(false)
 
   useEffect(() => {
     (supabase.from('platform_settings') as any)
-      .select('delivery_base_fee, delivery_price_per_km, delivery_max_fee, commission_pct')
+      .select('*')
       .eq('id', 1)
       .maybeSingle()
       .then(({ data }: any) => {
+        if (data && 'customer_delivery_fee' in data) {
+          setCustomerFee(String(data.customer_delivery_fee ?? 15))
+          setMarkupPct(String(data.dish_markup_pct ?? 0))
+          setServiceMin(String(data.service_fee_min ?? 0))
+        }
         setBaseFee(String(data?.delivery_base_fee ?? 8))
         setPricePerKm(String(data?.delivery_price_per_km ?? 2.5))
         setMaxFee(String(data?.delivery_max_fee ?? 30))
@@ -3023,6 +3033,11 @@ function SectionDeliverySettings() {
         delivery_price_per_km: parseFloat(pricePerKm) || 0,
         delivery_max_fee:      parseFloat(maxFee) || 0,
         commission_pct:        parseFloat(commissionPct) || 0,
+        ...(customerFee != null ? {
+          customer_delivery_fee: parseFloat(customerFee) || 0,
+          dish_markup_pct:       parseFloat(markupPct) || 0,
+          service_fee_min:       parseFloat(serviceMin) || 0,
+        } : {}),
       })
       .eq('id', 1)
     setSaving(false)
@@ -3083,6 +3098,45 @@ function SectionDeliverySettings() {
             <p>Exemple 15 km : <strong className="text-dark">{cappedFee(15).toFixed(2)} MAD</strong>{cappedFee(15) === rawFee(15) ? '' : ' (plafonné)'}</p>
           </div>
 
+          {customerFee != null && (() => {
+            const cap = parseFloat(customerFee) || 0
+            const pct = parseFloat(markupPct) || 0
+            const min = parseFloat(serviceMin) || 0
+            const split = (real: number, subtotal: number) => {
+              const delivery = Math.min(real, cap)
+              const share = pct > 0 ? subtotal * pct / (100 + pct) : 0
+              return { delivery, service: Math.max(min, Math.ceil(Math.max(0, real - delivery - share))) }
+            }
+            const ex = split(cappedFee(8), 100 * (1 + pct / 100))
+            return (
+              <div className="pt-2 border-t border-black/[0.06] space-y-4">
+                <p className="text-sm font-semibold text-dark">Côté client</p>
+                <div>
+                  <label className="block text-xs font-medium text-gray-500 mb-1.5">Livraison payée par le client, au maximum (MAD)</label>
+                  <input type="number" min="0" step="1" value={customerFee} onChange={e => setCustomerFee(e.target.value)}
+                    className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm text-dark focus:outline-none focus:ring-2 focus:ring-[#c5611a]/40" />
+                  <p className="text-xs text-muted mt-1.5">Le livreur touche toujours le vrai prix de la course ci-dessus.</p>
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-gray-500 mb-1.5">Majoration sur le prix des plats (%)</label>
+                  <input type="number" min="0" max="100" step="0.5" value={markupPct} onChange={e => setMarkupPct(e.target.value)}
+                    className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm text-dark focus:outline-none focus:ring-2 focus:ring-[#c5611a]/40" />
+                  <p className="text-xs text-muted mt-1.5">Ajoutée à tous les prix affichés aux clients (arrondis au dirham). Le vendeur touche toujours son propre prix.</p>
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-gray-500 mb-1.5">Frais de service minimum (MAD)</label>
+                  <input type="number" min="0" step="0.5" value={serviceMin} onChange={e => setServiceMin(e.target.value)}
+                    className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm text-dark focus:outline-none focus:ring-2 focus:ring-[#c5611a]/40" />
+                  <p className="text-xs text-muted mt-1.5">Les frais de service couvrent ce qui manque encore pour payer le livreur, jamais moins que ce minimum.</p>
+                </div>
+                <div className="bg-cream rounded-xl px-4 py-3 text-xs text-muted space-y-1">
+                  <p>Exemple 8 km, plats à 100 MAD (prix vendeur) :</p>
+                  <p>Livreur payé <strong className="text-dark">{cappedFee(8).toFixed(2)} MAD</strong> · client : plats <strong className="text-dark">{(100 * (1 + pct / 100)).toFixed(0)} MAD</strong>, livraison <strong className="text-dark">{ex.delivery.toFixed(2)} MAD</strong>, service <strong className="text-dark">{ex.service.toFixed(2)} MAD</strong></p>
+                </div>
+              </div>
+            )
+          })()}
+
           <div className="pt-2 border-t border-black/[0.06]">
             <label className="block text-xs font-medium text-gray-500 mb-1.5">Commission plateforme (%)</label>
             <input
@@ -3123,6 +3177,7 @@ const NAV_ITEMS = [
   { key: 'gallery',        label: 'Galerie',       icon: ImageIcon },
   { key: 'team',           label: 'Équipe',        icon: Users2 },
   { key: 'drivers',        label: 'Livreurs',      icon: Bike },
+  { key: 'trust',          label: 'Cautions',      icon: ShieldCheck },
   { key: 'delivery',       label: 'Livraison',     icon: Truck },
   { key: 'promos',         label: 'Codes promo',   icon: PromoIcon },
 ]
@@ -3264,6 +3319,7 @@ export default function AdminDashboard() {
       case 'gallery': return <SectionGallery />
       case 'team': return <SectionTeam />
       case 'drivers': return <SectionDrivers />
+      case 'trust': return <PartnerTrustSection />
       case 'delivery': return <SectionDeliverySettings />
       case 'promos': return <PromoCodesSection />
       default: return <SectionOverview />

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { createContext, useContext, useEffect, useRef } from 'react'
 import { Vibration } from 'react-native'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -13,6 +14,7 @@ import {
   type VendorRestaurant,
 } from '@diatable/core'
 import { useSession } from '@/auth/SessionProvider'
+import { alertIfNotReady } from '@/features/trust/notReady'
 import { supabase } from '@/lib/supabase'
 
 export const vendorKeys = {
@@ -98,11 +100,15 @@ export function useVendorMenu(restaurantId: string | undefined) {
 
 export function useRestaurantOpenSwitch() {
   const queryClient = useQueryClient()
+  const { t } = useTranslation()
   const { session } = useSession()
   const key = vendorKeys.restaurants(session?.user.id)
   return useMutation({
     mutationFn: ({ id, open }: { id: string; open: boolean }) => setRestaurantOpen(supabase, id, open),
     onMutate: ({ id, open }) => queryClient.setQueryData<VendorRestaurant[]>(key, old => old?.map(r => (r.id === id ? { ...r, is_open: open } : r))),
-    onError: () => queryClient.invalidateQueries({ queryKey: key }),
+    onError: e => {
+      alertIfNotReady(e, 'homecook', t)
+      void queryClient.invalidateQueries({ queryKey: key })
+    },
   })
 }

@@ -54,12 +54,7 @@ export default function About() {
             {t('about_page.mission_title_before')}{' '}
             <em>{t('about_page.mission_title_em')}</em>
           </h2>
-          <div className="flex items-center justify-center gap-3 mt-5 mb-8">
-            <span className="h-px w-10" style={{ backgroundColor: '#a04d12' }} aria-hidden="true" />
-            <span className="section-label">{t('about_page.mission_label')}</span>
-            <span className="h-px w-10" style={{ backgroundColor: '#a04d12' }} aria-hidden="true" />
-          </div>
-          <p className="leading-relaxed mb-4" style={{ color: 'rgba(31,31,31,0.70)' }}>
+          <p className="mt-6 leading-relaxed mb-4" style={{ color: 'rgba(31,31,31,0.70)' }}>
             {t('about_page.mission_p1')}
           </p>
           <p className="leading-relaxed" style={{ color: 'rgba(31,31,31,0.70)' }}>

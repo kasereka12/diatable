@@ -5,7 +5,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useCart } from '../context/CartContext'
 import { useAuth } from '../context/AuthContext'
 import { supabase, callEdgeFunction } from '../lib/supabase'
-import { cartLineId, checkoutSchema, deliverySlotAt, fetchCartPrepWindow, fetchDeliveryTimeSlots, flattenErrors, optionsLabel, previewPromo, shiftWindow } from '@diatable/core'
+import { cartLineId, checkoutSchema, deliverySlotAt, fetchCartPrepWindow, fetchDeliveryTimeSlots, flattenErrors, optionsLabel, previewPromo, shiftWindow, customerFees, pricingFromSettings, DEFAULT_DELIVERY_PRICING } from '@diatable/core'
 import { openPaymentWindow } from '../lib/paymentWindow'
 import {
   ArrowLeft, ShoppingBag, MapPin, Phone, FileText,
@@ -215,22 +215,16 @@ export default function Checkout() {
     queryFn: async () => {
       const [{ data: restRaw }, { data: settingsRaw }, timeSlots] = await Promise.all([
         supabase.from('restaurants').select('latitude, longitude').eq('id', cart.restaurantId ?? '').maybeSingle(),
-        (supabase.from('platform_settings') as any)
-          .select('delivery_base_fee, delivery_price_per_km, delivery_max_fee').eq('id', 1).maybeSingle(),
+        // '*': the customer-fee columns (migration 20261220) are read when present.
+        (supabase.from('platform_settings') as any).select('*').eq('id', 1).maybeSingle(),
         fetchDeliveryTimeSlots(supabase),
       ])
       type RestRow = { latitude: number | null; longitude: number | null }
-      type SettingsRow = { delivery_base_fee: number; delivery_price_per_km: number; delivery_max_fee: number }
       const rest = restRaw as RestRow | null
-      const settings = settingsRaw as SettingsRow | null
       const restaurantCoords = rest?.latitude && rest?.longitude
         ? { lat: Number(rest.latitude), lng: Number(rest.longitude) }
         : null
-      const pricing = {
-        baseFee:    Number(settings?.delivery_base_fee ?? 8),
-        pricePerKm: Number(settings?.delivery_price_per_km ?? 2.5),
-        maxFee:     Number(settings?.delivery_max_fee ?? 30),
-      }
+      const pricing = pricingFromSettings(settingsRaw as Record<string, unknown> | null)
       return { restaurantCoords, pricing, timeSlots }
     },
     enabled: !!cart.restaurantId,
@@ -245,7 +239,7 @@ export default function Checkout() {
   })
 
   const restaurantCoords = checkoutData?.restaurantCoords ?? null
-  const pricing          = checkoutData?.pricing          ?? { baseFee: 8, pricePerKm: 2.5, maxFee: 30 }
+  const pricing          = checkoutData?.pricing          ?? DEFAULT_DELIVERY_PRICING
   // Time-of-day surcharge (lunch, dinner, night), same rule as create-order.
   const timeMultiplier   = deliverySlotAt(checkoutData?.timeSlots ?? [])?.multiplier ?? 1
 
@@ -258,8 +252,9 @@ export default function Checkout() {
         const travelMin  = estimateTravelMin(distanceKm)
         const rawFee     = pricing.baseFee + pricing.pricePerKm * distanceKm
         const capped     = pricing.maxFee > 0 ? Math.min(rawFee, pricing.maxFee) : rawFee
-        const fee        = Math.round(capped * timeMultiplier)
-        return { distanceKm, travelMin, fee }
+        // The driver's real fee; the customer pays a capped delivery fee + a service fee.
+        const fees       = customerFees(pricing, Math.round(capped * timeMultiplier), subtotal)
+        return { distanceKm, travelMin, fee: fees.delivery, serviceFee: fees.service }
       })()
     : null
 
@@ -281,7 +276,8 @@ export default function Checkout() {
     enabled: !!promoCode && !!cart.restaurantId && !!user,
   })
   const discount = promo?.ok ? promo.discount : 0
-  const grandTotal = Math.max(0, Math.round((total - discount) * 100) / 100)
+  const serviceFee = !isPickup ? deliveryCalc?.serviceFee ?? 0 : 0
+  const grandTotal = Math.max(0, Math.round((total + serviceFee - discount) * 100) / 100)
 
   const handlePlaceSelect = useCallback((place: { lat: number; lng: number; quartier?: string; address?: string }) => {
     setClientCoords({ lat: place.lat, lng: place.lng })
@@ -342,7 +338,7 @@ export default function Checkout() {
         <div className="bg-white rounded-2xl p-8 shadow-sm border border-black/[0.05] max-w-md w-full">
           <h1 className="font-serif text-xl font-bold text-dark mb-1 text-center">{t('checkout.card_payment_title')}</h1>
           <p className="text-muted text-sm mb-6 text-center">
-            {t('checkout.card_payment_sub', { total: total.toFixed(2) })}
+            {t('checkout.card_payment_sub', { total: grandTotal.toFixed(2) })}
           </p>
 
           {preparingPayment || !cardToken || !paymentUrl ? (
@@ -728,6 +724,13 @@ export default function Checkout() {
                       }
                     </span>
                   </div>
+
+                  {serviceFee > 0 && (
+                    <div className="flex justify-between text-sm">
+                      <span className="text-muted">{t('checkout.service_fee')}</span>
+                      <span className="font-semibold text-dark">{serviceFee.toFixed(2)} MAD</span>
+                    </div>
+                  )}
 
                   {discount > 0 && (
                     <div className="flex justify-between text-sm">

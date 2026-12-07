@@ -8,7 +8,7 @@ import { useRestaurantOpenSwitch, useVendorTable } from '@/features/vendor/useVe
 import { layout, makeStyles, radii, space, useColors } from '@/theme'
 import { Button } from '@/ui/Button'
 import { ListDivider, ListRow, ListSection } from '@/ui/ListRow'
-import { Bell, CircleHelp, LayoutGrid, Mail, Settings, Store } from '@/ui/icons'
+import { Bell, CircleHelp, HandCoins, LayoutGrid, Mail, Settings, ShieldCheck, Store } from '@/ui/icons'
 import { Text } from '@/ui/Text'
 
 /**
@@ -49,6 +49,14 @@ export default function VendorTableScreen() {
                 <ListRow icon={Store} title={r.name} selected={r.id === restaurant.id} accessibilityRole="radio" onPress={() => select(r.id)} />
               </View>
             ))}
+          </ListSection>
+        )}
+
+        {restaurants.some(r => r.type === 'homecook') && (
+          <ListSection title={t('mobile.trust.home_chef')}>
+            <ListRow icon={ShieldCheck} title={t('mobile.trust.title')} subtitle={t('mobile.trust.row_file')} onPress={() => router.push('/activation?role=homecook')} />
+            <ListDivider afterIcon />
+            <ListRow icon={HandCoins} title={t('mobile.trust.my_deposit')} subtitle={t('mobile.trust.row_deposit')} onPress={() => router.push('/ma-caution?role=homecook')} />
           </ListSection>
         )}
 
