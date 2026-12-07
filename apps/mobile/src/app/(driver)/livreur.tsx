@@ -45,11 +45,11 @@ export default function DriverProfileScreen() {
             <ListRow icon={BadgeCheck} title={t('mobile.driver.documents')} subtitle={t('mobile.driver.documents_ok')} />
           </ListSection>
           <Button large variant="secondary" label={t('mobile.driver.edit_profile')} onPress={() => setEditing(true)} />
-          <ListSection>
+          {d.type !== 'restaurant' && <ListSection>
             <ListRow icon={ShieldCheck} title={t('mobile.trust.title')} subtitle={t('mobile.trust.row_file')} onPress={() => router.push('/activation?role=driver')} />
             <ListDivider afterIcon />
             <ListRow icon={HandCoins} title={t('mobile.trust.my_deposit')} subtitle={t('mobile.trust.row_deposit')} onPress={() => router.push('/ma-caution?role=driver')} />
-          </ListSection>
+          </ListSection>}
           <ListSection>
             <ListRow icon={Bell} title={t('mobile.notifications.title')} onPress={() => router.push('/notifications')} />
             <ListDivider afterIcon />

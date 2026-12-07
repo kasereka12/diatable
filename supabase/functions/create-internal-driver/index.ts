@@ -117,7 +117,9 @@ Deno.serve(async (req: Request) => {
         photo_back: photo_back || null,
         photo_left: photo_left || null,
         photo_right: photo_right || null,
-        is_active: false,
+        // The restaurant vouches for its own drivers: usable at once, no
+        // admin validation (external drivers still go through it).
+        is_active: true,
         is_available: true,
       })
       .select()

@@ -47,9 +47,11 @@ export default function DriverLayout() {
 
   const d = driver.data
   if (!d) return <DriverApplication />
-  if (!isDriverProfileComplete(d)) return <DriverDocuments driver={d} />
-  if (trust.data && !trust.data.terms_accepted) return <RulesView role="driver" version={trust.data.terms_version} gate />
-  if (!d.is_active) return <DriverPending driver={d} status={trust.data} refreshing={driver.isRefetching} onRefresh={() => void Promise.all([driver.refetch(), trust.refetch()])} />
+  // Restaurant drivers: the restaurant handles their papers (no file, no deposit, no rules).
+  const external = d.type !== 'restaurant'
+  if (external && !isDriverProfileComplete(d)) return <DriverDocuments driver={d} />
+  if (external && trust.data && !trust.data.terms_accepted) return <RulesView role="driver" version={trust.data.terms_version} gate />
+  if (!d.is_active) return <DriverPending driver={d} status={external ? trust.data : null} refreshing={driver.isRefetching} onRefresh={() => void Promise.all([driver.refetch(), trust.refetch()])} />
 
   return (
     <Tabs screenOptions={tabScreenOptions}>

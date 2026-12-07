@@ -230,7 +230,7 @@ export default function DriverDashboard() {
     setHistory((historyRes.data || []) as AssignedOrder[])
     await loadOffers(driverData.id)
     setLoading(false)
-    if ((driverData as any).is_active && isDriverProfileComplete(driverData as DriverProfile)) startGps()
+    if ((driverData as any).is_active && ((driverData as any).type === 'restaurant' || isDriverProfileComplete(driverData as DriverProfile))) startGps()
   }
 
   async function loadOffers(driverId: string) {
@@ -390,7 +390,8 @@ export default function DriverDashboard() {
 
   // Profil incomplet : toujours proposer de le compléter, actif ou non
   // (ex : un livreur activé manuellement par l'admin avant d'avoir tout soumis).
-  if (driver && !isDriverProfileComplete(driver)) {
+  // Restaurant drivers: the restaurant handles their papers (no file, no deposit).
+  if (driver && driver.type !== 'restaurant' && !isDriverProfileComplete(driver)) {
     return <DriverDocsForm driver={driver} onSubmitted={setDriver} onSignOut={handleSignOut} />
   }
 
@@ -443,7 +444,7 @@ export default function DriverDashboard() {
         <NavItem icon={LayoutDashboard} label="Aperçu"       active={section === 'apercu'}       onClick={() => { setSection('apercu'); setSidebarOpen(false) }} badge={offers.length || undefined} />
         <NavItem icon={Package}         label="En cours"     active={section === 'encours'}      onClick={() => { setSection('encours'); setSidebarOpen(false) }} badge={orders.length || undefined} />
         <NavItem icon={History}         label="Historique"   active={section === 'historique'}   onClick={() => { setSection('historique'); setSidebarOpen(false) }} />
-        <NavItem icon={ShieldCheck}     label="Mon dossier"  active={section === 'dossier'}      onClick={() => { setSection('dossier'); setSidebarOpen(false) }} />
+        {driver.type !== 'restaurant' && <NavItem icon={ShieldCheck}     label="Mon dossier"  active={section === 'dossier'}      onClick={() => { setSection('dossier'); setSidebarOpen(false) }} />}
       </nav>
 
       <div className="px-3 py-4 space-y-1" style={{ borderTop: '1px solid rgba(248,248,248,0.10)' }}>
@@ -614,7 +615,7 @@ export default function DriverDashboard() {
 
   return (
     <div className="flex flex-col h-screen overflow-hidden" style={{ backgroundColor: C.cream }}>
-      {user && <PartnerRulesGate role="driver" userId={user.id} />}
+      {user && driver?.type !== 'restaurant' && <PartnerRulesGate role="driver" userId={user.id} />}
       <div className="flex flex-1 overflow-hidden">
         {sidebarOpen && (
           <div className="fixed inset-0 bg-black/50 z-20 lg:hidden" onClick={() => setSidebarOpen(false)} />

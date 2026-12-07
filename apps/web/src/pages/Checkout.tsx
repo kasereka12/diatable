@@ -102,8 +102,14 @@ export default function Checkout() {
       const res = await callEdgeFunction('create-order', orderPayload, {
         headers: { Authorization: `Bearer ${session?.access_token}` },
       })
-      const data = await res.json()
-      if (!res.ok) throw new Error(['items', 'location', 'promo', 'options'].includes(data.error) ? data.error : 'order')
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) {
+        const known = ['items', 'location', 'promo', 'options', 'schedule', 'not_today', 'sold_out']
+        if (known.includes(data.error)) throw new Error(data.error)
+        // Unknown refusal: keep the server's reason so it can be reported.
+        const detail = data.error === 'order' ? [data.stage, data.code].filter(Boolean).join(' / ') : data.error || data.message
+        throw new Error(`order:${res.status}${detail ? ` · ${detail}` : ''}`)
+      }
       return data
     },
     onSuccess: async (order) => {
@@ -126,7 +132,10 @@ export default function Checkout() {
         : err.message === 'options' ? t('mobile.checkout.err_options')
         : err.message === 'items' ? t('checkout.err_items')
         : err.message === 'location' ? t('checkout.err_location')
-        : t('checkout.err_order'),
+        : err.message === 'schedule' ? t('mobile.checkout.err_schedule')
+        : err.message === 'not_today' ? t('mobile.checkout.err_not_today')
+        : err.message === 'sold_out' ? t('mobile.checkout.err_sold_out')
+        : `${t('checkout.err_order')}${err.message.startsWith('order:') ? ` (${err.message.slice(6)})` : ''}`,
       )
     },
   })
