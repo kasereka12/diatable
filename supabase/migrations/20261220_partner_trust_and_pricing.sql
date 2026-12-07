@@ -123,8 +123,7 @@ begin
 end;
 $$;
 
--- ─── Drivers: moto only, registration card ──────────────────────────────────
-alter table delivery_drivers add column if not exists registration_photo_url text;
+-- ─── Drivers: moto only ─────────────────────────────────────────────────────
 
 create or replace function drivers_moto_only()
 returns trigger language plpgsql set search_path = public as $$

@@ -8,6 +8,7 @@ import type { OrderItemOption } from '../types/supabase'
 export interface VendorRestaurant {
   id: string
   name: string
+  type: 'restaurant' | 'homecook' | 'popup'
   is_open: boolean
   image_url: string | null
   hours: string | null
@@ -45,7 +46,7 @@ const writes = (client: DiaTableClient, t: 'orders' | 'menu_items' | 'restaurant
 export async function fetchMyRestaurants(client: DiaTableClient, userId: string): Promise<VendorRestaurant[]> {
   const { data, error } = await client
     .from('restaurants')
-    .select('id, name, is_open, image_url, hours')
+    .select('id, name, type, is_open, image_url, hours')
     .eq('owner_id', userId)
     .order('created_at')
   if (error) throw error

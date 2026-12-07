@@ -13,6 +13,8 @@ import { Text } from '@/ui/Text'
 import { useKeepAwake } from 'expo-keep-awake'
 import { withReason } from '@/lib/errorText'
 import { usePullRefresh } from '@/lib/usePullRefresh'
+import { TrustBanner } from '@/features/trust/TrustViews'
+import { usePartnerStatus } from '@/features/trust/useTrust'
 
 /**
  * Runs (driver home): one banner with availability, location sharing and
@@ -25,6 +27,7 @@ export default function DriverRunsScreen() {
   const colors = useColors()
   const { t, i18n } = useTranslation()
   const driver = useDriver()
+  const trust = usePartnerStatus('driver')
   const d = driver.data
   const { runs, offers } = useDriverWork(d)
   const actions = useDriverActions(d)
@@ -64,6 +67,7 @@ export default function DriverRunsScreen() {
           <Text variant="display" accessibilityRole="header">{t('mobile.driver.hello', { name: firstName })}</Text>
           <Text variant="meta" color="inkMuted" style={styles.capitalize}>{today}</Text>
         </View>
+        <TrustBanner role="driver" status={trust.data} />
 
         {/* Availability, location and today's earnings */}
         <View style={[styles.hero, { backgroundColor: d.is_available ? colors.success : colors.surface }]}>

@@ -11,6 +11,8 @@ import { Bell, CalendarClock, ReceiptText } from '@/ui/icons'
 import { Text } from '@/ui/Text'
 import { useKeepAwake } from 'expo-keep-awake'
 import { usePullRefresh } from '@/lib/usePullRefresh'
+import { TrustBanner } from '@/features/trust/TrustViews'
+import { usePartnerStatus } from '@/features/trust/useTrust'
 
 type Tab = 'active' | 'done'
 
@@ -25,6 +27,8 @@ export default function VendorOrdersScreen() {
   const colors = useColors()
   const { t, i18n } = useTranslation()
   const { restaurant } = useVendorTable()
+  const isHomecook = restaurant.type === 'homecook'
+  const trust = usePartnerStatus('homecook', isHomecook)
   const orders = useVendorOrders(restaurant.id)
   const pull = usePullRefresh(orders.refetch)
   const status = useVendorOrderStatus(restaurant.id)
@@ -96,6 +100,7 @@ export default function VendorOrdersScreen() {
             <Text variant="label" color={restaurant.is_open ? 'onAccent' : 'inkSecondary'}>{restaurant.is_open ? t('mobile.vendor.open') : t('mobile.vendor.closed')}</Text>
           </View>
         </View>
+        {isHomecook && <TrustBanner role="homecook" status={trust.data} />}
 
         {fresh.map(o => (
           <View key={o.id} style={styles.fresh}>
