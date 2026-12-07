@@ -494,7 +494,13 @@
     "card_payment_cancel": "Cancel and go back to the order",
     "err_location": "Pick your address from the suggestions so we can calculate the delivery.",
     "minutes_range": "{{min}}–{{max}} min",
-    "service_fee": "Service fee"
+    "service_fee": "Service fee",
+    "use_current_location": "Use my current location",
+    "locating": "Locating…",
+    "location_done": "Location saved. Add the floor, door or a landmark in “Address details”.",
+    "location_denied": "Location refused. Allow it in your browser (icon left of the site address), then try again.",
+    "location_error": "Location not found. Try again or type your address.",
+    "current_location_address": "My current location"
   },
   "vd": {
     "vendor_space": "Vendor space",
