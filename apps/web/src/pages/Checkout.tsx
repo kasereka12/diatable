@@ -5,7 +5,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useCart } from '../context/CartContext'
 import { useAuth } from '../context/AuthContext'
 import { supabase, callEdgeFunction } from '../lib/supabase'
-import { cartLineId, checkoutSchema, deliverySlotAt, fetchCartPrepWindow, fetchDeliveryTimeSlots, flattenErrors, optionsLabel, previewPromo, shiftWindow, customerFees, pricingFromSettings, DEFAULT_DELIVERY_PRICING } from '@diatable/core'
+import { cartLineId, checkoutSchema, deliverySlotAt, fetchCartPrepWindow, minimumDeliveryFee, fetchDeliveryTimeSlots, flattenErrors, optionsLabel, previewPromo, shiftWindow, customerFees, pricingFromSettings, DEFAULT_DELIVERY_PRICING } from '@diatable/core'
 import { openPaymentWindow } from '../lib/paymentWindow'
 import {
   ArrowLeft, ShoppingBag, MapPin, Phone, FileText,
@@ -724,12 +724,12 @@ export default function Checkout() {
                     <span className="text-muted">
                       {isPickup ? t('checkout.pickup_fee') : t('checkout.delivery_fee')}
                     </span>
-                    <span className={`font-semibold ${isPickup ? 'text-green-600' : deliveryCalc ? 'text-dark' : 'text-amber-600'}`}>
+                    <span className={`font-semibold ${isPickup ? 'text-green-600' : 'text-dark'}`}>
                       {isPickup
                         ? t('checkout.free')
                         : deliveryCalc
                           ? `${deliveryFee.toFixed(2)} MAD`
-                          : t('checkout.to_confirm')
+                          : t('mobile.checkout.fee_from', { fee: minimumDeliveryFee(pricing, timeMultiplier) })
                       }
                     </span>
                   </div>
