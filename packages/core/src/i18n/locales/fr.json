@@ -906,7 +906,9 @@
       "forgot_subtitle": "Entrez l’e-mail de votre compte : nous vous envoyons un lien pour en choisir un nouveau.",
       "forgot_submit": "Envoyer le lien",
       "forgot_sent": "Si un compte existe pour cet e-mail, un lien vient de vous être envoyé. Ouvrez-le sur ce téléphone.",
-      "remembered": "Vous vous en souvenez ?"
+      "remembered": "Vous vous en souvenez ?",
+      "hero_title": "Le goût de chez vous, livré à Casablanca.",
+      "or": "ou"
     },
     "orders": {
       "title": "Vos commandes",
@@ -961,7 +963,7 @@
       "reorder": "Commander à nouveau",
       "reorder_partial": "Certains plats ne sont plus disponibles : {{names}}.",
       "reorder_none": "Aucun plat de cette commande n’est encore disponible.",
-      "reorder_error": "Impossible de préparer la commande. Réessayez.",
+      "reorder_error": "Impossible de charger cette commande. Réessayez.",
       "reorder_replace_title": "Remplacer le panier ?",
       "reorder_replace_body": "Votre panier chez {{current}} sera vidé.",
       "reorder_replace": "Remplacer",
@@ -971,7 +973,13 @@
       "scheduled": "Programmée : {{day}}, entre {{from}} et {{to}}",
       "step_waiting_pickup": "En attente de récupération",
       "step_on_the_way": "En route",
-      "service_fee": "Frais de service"
+      "service_fee": "Frais de service",
+      "planned": "prévue",
+      "expected": "arrivée prévue",
+      "code_short": "Code à donner au livreur",
+      "past_title": "Déjà dégustées",
+      "reorder_short": "Recommander",
+      "reorder_a11y": "Recommander chez {{name}}"
     },
     "profile": {
       "title": "Profil",
@@ -994,7 +1002,19 @@
       "section_app": "L’app",
       "orders": "Mes commandes",
       "settings_short": "Réglages",
-      "help": "Aide & FAQ"
+      "help": "Aide & FAQ",
+      "taste_of_home": "Le goût de chez moi : {{country}}",
+      "stat_orders_one": "commande",
+      "stat_orders_other": "commandes",
+      "stat_favorites_one": "table favorite",
+      "stat_favorites_other": "tables favorites",
+      "stat_tables_one": "table goûtée",
+      "stat_tables_other": "tables goûtées",
+      "top_dish": "Votre plat préféré : {{dish}}",
+      "join_title": "Vous cuisinez ou livrez ?",
+      "join_body": "Rejoignez DiaTable comme livreur ou comme Home Chef.",
+      "join_driver": "Devenir livreur",
+      "join_cook": "Devenir Home Chef"
     },
     "driver": {
       "overline": "Espace livreur",
@@ -1232,7 +1252,10 @@
       "prep_a11y": "Préparation {{min}} à {{max}} minutes",
       "was_price": "Au lieu de {{price}} MAD",
       "share": "Partager",
-      "share_message": "{{name}} sur DiaTable : {{url}}"
+      "share_message": "{{name}} sur DiaTable : {{url}}",
+      "delivery_max": "livraison max.",
+      "delivery_from": "livraison dès",
+      "minutes_label": "minutes"
     },
     "cart": {
       "view": "Voir le panier",
@@ -1251,7 +1274,9 @@
       "increase": "Ajouter un {{name}}",
       "switch_title": "Nouveau panier ?",
       "switch_body": "Votre panier contient des plats de {{current}}. Le vider pour commander chez {{next}} ?",
-      "switch_confirm": "Vider et ajouter"
+      "switch_confirm": "Vider et ajouter",
+      "total_estimate": "Total estimé",
+      "to_checkout": "Choisir l’adresse et payer"
     },
     "settings": {
       "title": "Paramètres",

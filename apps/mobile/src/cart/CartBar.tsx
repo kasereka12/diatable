@@ -43,10 +43,10 @@ export function CartBar({ bottom }: { bottom: number }) {
         style={({ pressed }) => [styles.bar, pressed && styles.pressed]}
       >
         <View style={styles.count}>
-          <Text variant="label" color="accent" tabular>{totals.itemCount}</Text>
+          <Text variant="label" color="onAccent" tabular>{totals.itemCount}</Text>
         </View>
-        <Text variant="button" color="onAccent" style={styles.label}>{t('mobile.cart.view')}</Text>
-        <Text variant="button" color="onAccent" tabular>{totals.subtotal} MAD</Text>
+        <Text variant="button" style={[styles.label, styles.onInk]}>{t('mobile.cart.view')}</Text>
+        <Text variant="button" style={styles.onInk} tabular>{totals.subtotal} MAD</Text>
       </Pressable>
     </Animated.View>
   )
@@ -58,19 +58,21 @@ const useStyles = makeStyles(colors => ({
     flexDirection: 'row',
     alignItems: 'center',
     gap: space[3],
-    minHeight: 54,
+    minHeight: 58,
     paddingHorizontal: space[4],
-    borderRadius: radii.pill,
-    backgroundColor: colors.accent,
+    borderRadius: radii.lg,
+    // Ink bar (dark in light mode, light in dark mode): stands apart from the orange buttons.
+    backgroundColor: colors.ink,
     ...shadowFloat,
   },
-  pressed: { backgroundColor: colors.accentPressed },
+  pressed: { opacity: 0.9 },
+  onInk: { color: colors.background },
   count: {
-    minWidth: 26,
-    height: 26,
+    minWidth: 28,
+    height: 28,
     paddingHorizontal: 6,
-    borderRadius: 13,
-    backgroundColor: colors.onAccent,
+    borderRadius: 14,
+    backgroundColor: colors.accent,
     alignItems: 'center',
     justifyContent: 'center',
   },

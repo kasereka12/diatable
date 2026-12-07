@@ -71,13 +71,22 @@ function RootStack() {
     <View style={{ flex: 1, backgroundColor: colors.background }}>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
       {ready && (
-        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
+        <Stack
+          screenOptions={{
+            headerShown: false,
+            contentStyle: { backgroundColor: colors.background },
+            // Pages slide in from the side (both platforms) and can be swiped back from anywhere on iOS.
+            animation: 'slide_from_right',
+            animationDuration: 280,
+            fullScreenGestureEnabled: true,
+          }}
+        >
           <Stack.Screen name="(client)" />
           <Stack.Screen name="(driver)" />
           <Stack.Screen name="(vendor)" />
-          <Stack.Screen name="(auth)" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="(auth)" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
           <Stack.Screen name="restaurant/[id]" />
-          <Stack.Screen name="panier" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="panier" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
           <Stack.Screen name="commander" />
           <Stack.Screen name="parametres" />
           <Stack.Screen name="faq" />
@@ -86,17 +95,17 @@ function RootStack() {
           <Stack.Screen name="adresses" />
           <Stack.Screen name="conversation/[id]" />
           <Stack.Screen name="commande/[id]" />
-          <Stack.Screen name="commande-envoyee/[id]" options={{ gestureEnabled: false }} />
+          <Stack.Screen name="commande-envoyee/[id]" options={{ gestureEnabled: false, animation: 'fade_from_bottom' }} />
           <Stack.Screen name="remise/[id]" />
           <Stack.Screen name="avis/[id]" />
-          <Stack.Screen name="avis/ecrire" options={{ presentation: 'modal' }} />
-          <Stack.Screen name="avis/livraison/[id]" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="avis/ecrire" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
+          <Stack.Screen name="avis/livraison/[id]" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
           <Stack.Screen name="notifications" />
           <Stack.Screen name="contact" />
           <Stack.Screen name="devenir-livreur" />
           <Stack.Screen name="mot-de-passe" />
           <Stack.Screen name="bienvenue" />
-          <Stack.Screen name="origine" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="origine" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
           <Stack.Screen name="auth/callback" />
           <Stack.Screen name="paiement/retour" />
         </Stack>

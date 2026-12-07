@@ -12,6 +12,8 @@ export function useTabScreenOptions() {
   const colors = useColors()
   return useMemo(() => ({
     headerShown: false,
+    // Switching tabs slides the content slightly instead of a hard cut.
+    animation: 'shift' as const,
     tabBarActiveTintColor: colors.accent,
     tabBarInactiveTintColor: colors.inkMuted,
     tabBarStyle: {

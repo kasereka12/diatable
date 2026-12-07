@@ -906,7 +906,9 @@
       "forgot_subtitle": "Enter your account email: we will send you a link to choose a new one.",
       "forgot_submit": "Send link",
       "forgot_sent": "If an account exists for this email, a link is on its way. Open it on this phone.",
-      "remembered": "Remember it?"
+      "remembered": "Remember it?",
+      "hero_title": "A taste of home, delivered in Casablanca.",
+      "or": "or"
     },
     "orders": {
       "title": "Your orders",
@@ -961,7 +963,7 @@
       "reorder": "Order again",
       "reorder_partial": "Some dishes are no longer available: {{names}}.",
       "reorder_none": "None of the dishes in this order are available anymore.",
-      "reorder_error": "Could not prepare the order. Try again.",
+      "reorder_error": "Could not load this order. Try again.",
       "reorder_replace_title": "Replace the cart?",
       "reorder_replace_body": "Your cart from {{current}} will be emptied.",
       "reorder_replace": "Replace",
@@ -971,7 +973,13 @@
       "scheduled": "Scheduled: {{day}}, between {{from}} and {{to}}",
       "step_waiting_pickup": "Waiting for the driver",
       "step_on_the_way": "On the way",
-      "service_fee": "Service fee"
+      "service_fee": "Service fee",
+      "planned": "planned",
+      "expected": "expected",
+      "code_short": "Code for the driver",
+      "past_title": "Already enjoyed",
+      "reorder_short": "Order again",
+      "reorder_a11y": "Order again from {{name}}"
     },
     "profile": {
       "title": "Profile",
@@ -994,7 +1002,19 @@
       "section_app": "The app",
       "orders": "My orders",
       "settings_short": "Settings",
-      "help": "Help & FAQ"
+      "help": "Help & FAQ",
+      "taste_of_home": "Taste of home: {{country}}",
+      "stat_orders_one": "order",
+      "stat_orders_other": "orders",
+      "stat_favorites_one": "favourite table",
+      "stat_favorites_other": "favourite tables",
+      "stat_tables_one": "table tried",
+      "stat_tables_other": "tables tried",
+      "top_dish": "Your favourite dish: {{dish}}",
+      "join_title": "Do you cook or deliver?",
+      "join_body": "Join DiaTable as a driver or a Home Chef.",
+      "join_driver": "Become a driver",
+      "join_cook": "Become a Home Chef"
     },
     "driver": {
       "overline": "Driver space",
@@ -1232,7 +1252,10 @@
       "prep_a11y": "Preparation {{min}} to {{max}} minutes",
       "was_price": "Instead of {{price}} MAD",
       "share": "Share",
-      "share_message": "{{name}} on DiaTable: {{url}}"
+      "share_message": "{{name}} on DiaTable: {{url}}",
+      "delivery_max": "max. delivery",
+      "delivery_from": "delivery from",
+      "minutes_label": "minutes"
     },
     "cart": {
       "view": "View cart",
@@ -1251,7 +1274,9 @@
       "increase": "Add one {{name}}",
       "switch_title": "Start a new cart?",
       "switch_body": "Your cart has dishes from {{current}}. Empty it to order from {{next}}?",
-      "switch_confirm": "Empty and add"
+      "switch_confirm": "Empty and add",
+      "total_estimate": "Estimated total",
+      "to_checkout": "Choose address and pay"
     },
     "settings": {
       "title": "Settings",
