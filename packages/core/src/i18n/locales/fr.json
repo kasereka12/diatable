@@ -494,7 +494,13 @@
     "card_payment_cancel": "Annuler et revenir à la commande",
     "err_location": "Choisissez votre adresse dans la liste des suggestions pour que nous puissions calculer la livraison.",
     "minutes_range": "{{min}}–{{max}} min",
-    "service_fee": "Frais de service"
+    "service_fee": "Frais de service",
+    "use_current_location": "Utiliser ma position actuelle",
+    "locating": "Localisation…",
+    "location_done": "Position enregistrée. Précisez l’étage, la porte ou un repère dans « Complément d’adresse ».",
+    "location_denied": "Localisation refusée. Autorisez-la dans votre navigateur (icône à gauche de l’adresse du site), puis réessayez.",
+    "location_error": "Position introuvable. Réessayez ou saisissez votre adresse.",
+    "current_location_address": "Ma position actuelle"
   },
   "vd": {
     "vendor_space": "Espace vendeur",

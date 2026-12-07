@@ -10,7 +10,7 @@ import { openPaymentWindow } from '../lib/paymentWindow'
 import {
   ArrowLeft, ShoppingBag, MapPin, Phone, FileText,
   CreditCard, Smartphone, Banknote, CheckCircle, Clock, Lock,
-  Truck, Store, Navigation, X } from 'lucide-react'
+  Truck, Store, Navigation, X, LocateFixed } from 'lucide-react'
 import AddressAutocomplete from '../components/AddressAutocomplete'
 
 // Haversine distance in km
@@ -79,6 +79,8 @@ export default function Checkout() {
   // GPS & estimated time
   const [clientCoords,     setClientCoords]     = useState<{ lat: number; lng: number } | null>(null)
   const [rawQuartier,      setRawQuartier]       = useState<string | null>(null)
+  // 'Use my current location' (browser geolocation), for when the address search is not available.
+  const [geo, setGeo] = useState<'idle' | 'locating' | 'done' | 'denied' | 'error'>('idle')
   // Card payment (YouCan Pay) — order is created first, then a payment token
   // is requested for it; the embedded form appears while we wait for the
   // youcanpay-webhook Edge Function to confirm payment server-side.
@@ -287,6 +289,21 @@ export default function Checkout() {
   const discount = promo?.ok ? promo.discount : 0
   const serviceFee = !isPickup ? deliveryCalc?.serviceFee ?? 0 : 0
   const grandTotal = Math.max(0, Math.round((total + serviceFee - discount) * 100) / 100)
+
+  function locateMe() {
+    if (!('geolocation' in navigator)) { setGeo('error'); return }
+    setGeo('locating')
+    navigator.geolocation.getCurrentPosition(
+      pos => {
+        setClientCoords({ lat: pos.coords.latitude, lng: pos.coords.longitude })
+        setRawQuartier(null)
+        if (!form.address.trim()) updateForm('address', t('checkout.current_location_address'))
+        setGeo('done')
+      },
+      err => setGeo(err.code === err.PERMISSION_DENIED ? 'denied' : 'error'),
+      { enableHighAccuracy: true, timeout: 15_000, maximumAge: 60_000 },
+    )
+  }
 
   const handlePlaceSelect = useCallback((place: { lat: number; lng: number; quartier?: string; address?: string }) => {
     setClientCoords({ lat: place.lat, lng: place.lng })
@@ -568,6 +585,18 @@ export default function Checkout() {
                           onChange={val => updateForm('address', val)}
                           onPlaceSelect={handlePlaceSelect}
                         />
+                        <button
+                          type="button"
+                          onClick={locateMe}
+                          disabled={geo === 'locating'}
+                          className="mt-2 inline-flex items-center gap-2 rounded-xl border border-gray-200 px-3 py-2 text-sm font-semibold text-dark hover:border-[#c5611a] disabled:opacity-60"
+                        >
+                          <LocateFixed size={15} className="text-[#c5611a]" />
+                          {geo === 'locating' ? t('checkout.locating') : t('checkout.use_current_location')}
+                        </button>
+                        {geo === 'done' && <p className="text-green-700 text-xs mt-1" role="status">{t('checkout.location_done')}</p>}
+                        {geo === 'denied' && <p className="text-red-500 text-xs mt-1" role="status">{t('checkout.location_denied')}</p>}
+                        {geo === 'error' && <p className="text-red-500 text-xs mt-1" role="status">{t('checkout.location_error')}</p>}
                         {fieldErrors.address && <p className="text-red-500 text-xs mt-1">{fieldErrors.address}</p>}
                         <p className="text-xs text-muted mt-1.5 flex items-center gap-1">
                           <Navigation size={10} /> {t('checkout.phone_hint')}
