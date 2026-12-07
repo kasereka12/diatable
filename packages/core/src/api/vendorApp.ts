@@ -96,12 +96,15 @@ export async function setVendorOrderStatus(client: DiaTableClient, orderId: stri
 export async function fetchVendorMenu(client: DiaTableClient, restaurantId: string): Promise<VendorDish[]> {
   const { data, error } = await client
     .from('menu_items')
-    .select('id, name, category, price, is_available, image_url')
+    // '*': vendor_price (migration 20261220) is read when present.
+    .select('*')
     .eq('restaurant_id', restaurantId)
     .order('category')
     .order('name')
   if (error) throw error
-  return (data ?? []) as unknown as VendorDish[]
+  // The vendor sees their own price, not the customer price (with the markup).
+  return ((data ?? []) as unknown as (VendorDish & { vendor_price?: number | null })[])
+    .map(d => ({ ...d, price: d.vendor_price ?? d.price }))
 }
 
 export async function setDishAvailable(client: DiaTableClient, dishId: string, available: boolean): Promise<void> {

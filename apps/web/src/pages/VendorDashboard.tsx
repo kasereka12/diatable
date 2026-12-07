@@ -320,7 +320,9 @@ export default function VendorDashboard() {
           (supabase.from('subscriptions') as any).select('*').eq('vendor_id', user!.id).maybeSingle(),
         ])
 
-        setMenuItems(menu || [])
+        // The vendor works with their own prices; customers see them with the
+        // platform markup (menu_items.price, migration 20261220).
+        setMenuItems(((menu || []) as any[]).map(m => ({ ...m, price: m.vendor_price ?? m.price })))
         if (menu && menu.length > 0) { setMenuCategory(menu[0].category || 'Plats Principaux'); setNewDish(prev => ({ ...prev, categorie: menu[0].category || 'Plats Principaux' })) }
         setReviewStats((revs as any[]) || [])
         setViewsThisMonth(vCount || 0)
@@ -667,7 +669,9 @@ export default function VendorDashboard() {
     if (editingDish) {
       let imageUrl = null
       if (dishImageFile) imageUrl = await uploadDishImage(editingDish)
-      await (supabase.from('menu_items') as any).update({ name: newDish.nom, price: parseFloat(newDish.prix) || 0, description: newDish.description, category: cat, is_popular: newDish.populaire, ...prep, ...(imageUrl ? { image_url: imageUrl } : {}) }).eq('id', editingDish)
+      const vendorPrice = parseFloat(newDish.prix) || 0
+      const editedRow = menuItems.find(d => d.id === editingDish) as Record<string, unknown> | undefined
+      await (supabase.from('menu_items') as any).update({ name: newDish.nom, price: vendorPrice, ...(editedRow && 'vendor_price' in editedRow ? { vendor_price: vendorPrice } : {}), description: newDish.description, category: cat, is_popular: newDish.populaire, ...prep, ...(imageUrl ? { image_url: imageUrl } : {}) }).eq('id', editingDish)
       await saveOptions(editingDish)
       setMenuItems(prev => prev.map(d => d.id === editingDish ? { ...d, name: newDish.nom, price: newDish.prix, description: newDish.description, category: cat, is_popular: newDish.populaire, ...prep, option_groups_count: parsedOptions.groups.length, ...(dishImageFile && dishImagePreview ? { image_url: dishImagePreview } : {}) } : d))
       setEditingDish(null)
