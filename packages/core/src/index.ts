@@ -34,6 +34,8 @@ export * from './api/driver'
 export * from './api/vendorApp'
 export * from './api/driverReviews'
 export * from './api/rendezvous'
+export * from './api/partnerTrust'
+export * from './config/partnerRules'
 export * from './api/push'
 export * from './api/queryKeys'
 

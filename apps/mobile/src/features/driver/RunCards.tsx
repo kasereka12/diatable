@@ -4,7 +4,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage'
 import { router } from 'expo-router'
 import { useTranslation } from 'react-i18next'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { markPickedUp, reportHandoverProblem, type DriverOffer, type DriverRun, type HandoverProblem } from '@diatable/core'
+import { markPickedUp, reportHandoverProblem, type DriverOffer, type DriverRun, type HandoverProblem, driverEarning } from '@diatable/core'
 import { withReason } from '@/lib/errorText'
 import { tapFeedback } from '@/lib/haptics'
 import { supabase } from '@/lib/supabase'
@@ -100,7 +100,7 @@ export function OfferCard({ offer, busy, onAccept, onDecline }: { offer: DriverO
       />
       {o ? (
         <View style={styles.earn}>
-          <Text variant="body">{t('mobile.driver.offer_earn')} <Text variant="bodyStrong" color="success" tabular>{formatMad(Number(o.delivery_fee) || 0)}</Text></Text>
+          <Text variant="body">{t('mobile.driver.offer_earn')} <Text variant="bodyStrong" color="success" tabular>{formatMad(driverEarning(o))}</Text></Text>
           <Text variant="body">{cash ? t('mobile.driver.offer_collect') : t('mobile.driver.offer_paid')} {cash ? <Text variant="bodyStrong" tabular>{formatMad(o.total)}</Text> : null}</Text>
         </View>
       ) : null}

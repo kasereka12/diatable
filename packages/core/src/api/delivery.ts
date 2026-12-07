@@ -11,25 +11,64 @@ export interface DeliveryPricing {
   pricePerKm: number
   /** 0 = no cap. */
   maxFee: number
+  /** What the customer pays for delivery at most (the driver is paid the real fee). */
+  customerDeliveryFee: number
+  /** Markup already included in the dish prices shown to customers. */
+  dishMarkupPct: number
+  /** Service fee floor on a delivery. */
+  serviceFeeMin: number
 }
 
 /** Defaults used by create-order when a setting is missing. */
-export const DEFAULT_DELIVERY_PRICING: DeliveryPricing = { baseFee: 8, pricePerKm: 2.5, maxFee: 30 }
+export const DEFAULT_DELIVERY_PRICING: DeliveryPricing = {
+  baseFee: 8, pricePerKm: 2.5, maxFee: 30, customerDeliveryFee: 15, dishMarkupPct: 0, serviceFeeMin: 0,
+}
 
 export async function fetchDeliveryPricing(client: DiaTableClient): Promise<DeliveryPricing> {
   const settings = client.from('platform_settings' as never) as unknown as {
     select: (cols: string) => { eq: (c: string, v: number) => { maybeSingle: () => PromiseLike<{ data: Record<string, unknown> | null; error: Error | null }> } }
   }
-  const { data, error } = await settings
-    .select('delivery_base_fee, delivery_price_per_km, delivery_max_fee')
-    .eq('id', 1)
-    .maybeSingle()
+  // '*': the customer-fee columns (migration 20261220) are read when present.
+  const { data, error } = await settings.select('*').eq('id', 1).maybeSingle()
   if (error) throw error
+  return pricingFromSettings(data)
+}
+
+/** platform_settings row -> pricing (missing values: defaults; before 20261220 no cap applies). */
+export function pricingFromSettings(data: Record<string, unknown> | null | undefined): DeliveryPricing {
+  const d = DEFAULT_DELIVERY_PRICING
+  const has = !!data && 'customer_delivery_fee' in data
   return {
-    baseFee:    Number(data?.delivery_base_fee ?? DEFAULT_DELIVERY_PRICING.baseFee),
-    pricePerKm: Number(data?.delivery_price_per_km ?? DEFAULT_DELIVERY_PRICING.pricePerKm),
-    maxFee:     Number(data?.delivery_max_fee ?? DEFAULT_DELIVERY_PRICING.maxFee),
+    baseFee:    Number(data?.delivery_base_fee ?? d.baseFee),
+    pricePerKm: Number(data?.delivery_price_per_km ?? d.pricePerKm),
+    maxFee:     Number(data?.delivery_max_fee ?? d.maxFee),
+    customerDeliveryFee: has ? Number(data?.customer_delivery_fee) : Number.POSITIVE_INFINITY,
+    dishMarkupPct: has ? Number(data?.dish_markup_pct ?? 0) : 0,
+    serviceFeeMin: has ? Number(data?.service_fee_min ?? 0) : 0,
   }
+}
+
+export interface CustomerFees {
+  /** Delivery line shown to the customer (capped). */
+  delivery: number
+  /** Service fee line (0 when nothing is missing and no floor). */
+  service: number
+}
+
+/**
+ * Split of the real delivery fee for the customer (same rule as create-order):
+ * delivery = min(real fee, cap); what is still missing for the driver, minus
+ * the share of the dish markup in the subtotal, becomes the service fee
+ * (never under the floor). Pickup: no delivery, no service fee.
+ */
+export function customerFees(pricing: DeliveryPricing, realFee: number, subtotal: number, pickup = false): CustomerFees {
+  if (pickup) return { delivery: 0, service: 0 }
+  const delivery = Math.min(realFee, pricing.customerDeliveryFee)
+  const missing = Math.max(0, realFee - delivery)
+  const pct = pricing.dishMarkupPct
+  const markupShare = pct > 0 ? (subtotal * pct) / (100 + pct) : 0
+  const service = Math.max(pricing.serviceFeeMin, Math.ceil(Math.max(0, missing - markupShare)))
+  return { delivery, service }
 }
 
 // ─── Time of day (delivery_time_slots) ───────────────────────────────────────
@@ -111,5 +150,5 @@ export function estimateDelivery(
 
 /** Lowest possible fee right now (distance 0), for "from X MAD". */
 export function minimumDeliveryFee(pricing: DeliveryPricing, multiplier = 1): number {
-  return Math.round(pricing.baseFee * multiplier)
+  return Math.min(Math.round(pricing.baseFee * multiplier), pricing.customerDeliveryFee)
 }

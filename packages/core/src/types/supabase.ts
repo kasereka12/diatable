@@ -134,6 +134,8 @@ export interface Database {
           weekly_day: number | null
           /** Portions cooked per day; null = no limit. */
           daily_portions: number | null
+          /** The vendor's price; price = vendor_price + platform markup (migration 20261220). */
+          vendor_price: number | null
           created_at: string
         }
         Insert: {
@@ -155,6 +157,7 @@ export interface Database {
           eaten_with?: string | null
           weekly_day?: number | null
           daily_portions?: number | null
+          vendor_price?: number | null
           created_at?: string
         }
         Update: Partial<Database['public']['Tables']['menu_items']['Insert']>
@@ -212,6 +215,12 @@ export interface Database {
           schedule_reminded_at: string | null
           /** Driver tapped "Récupérée" (migration 20261219). */
           picked_up_at?: string | null
+          /** Service fee (migration 20261220). */
+          service_fee?: number | null
+          /** Real fee paid to the driver (null on older orders: delivery_fee). */
+          driver_fee?: number | null
+          /** Subtotal at the vendor's own prices (null on older orders: subtotal). */
+          vendor_subtotal?: number | null
           created_at: string
           updated_at: string
         }

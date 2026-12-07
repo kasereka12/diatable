@@ -40,4 +40,8 @@ export const queryKeys = {
   driver:         (userId: Id)           => ['driver', userId] as const,
   driverRuns:     (driverId: Id)         => ['driver', 'runs', driverId] as const,
   driverOffers:   (driverId: Id)         => ['driver', 'offers', driverId] as const,
+  /** Partner trust (identity, deposit, rules): one tree per user and role. */
+  partner:        (userId: Id, role: string) => ['partner', userId, role] as const,
+  partnerPart:    (userId: Id, role: string, part: string) => ['partner', userId, role, part] as const,
+  depositAccounts: () => ['deposit-accounts'] as const,
 }

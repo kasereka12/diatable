@@ -15,6 +15,7 @@ import {
   VEHICLE_TYPES,
   type DeliveryDriver,
   type DriverPhotoKey,
+  type PartnerStatus,
   type VehicleType,
 } from '@diatable/core'
 import { toMoroccanE164 } from '@/auth/phone'
@@ -26,6 +27,7 @@ import { Button } from '@/ui/Button'
 import { Icon } from '@/ui/Icon'
 import { Camera, Clock } from '@/ui/icons'
 import { PhoneField } from '@/ui/PhoneField'
+import { ActivationChecklist } from '@/features/trust/TrustViews'
 import { ScreenHeader } from '@/ui/ScreenHeader'
 import { Text } from '@/ui/Text'
 import { TextField } from '@/ui/TextField'
@@ -38,7 +40,7 @@ export function VehiclePicker({ value, onChange }: { value: VehicleType; onChang
     <View style={styles.block}>
       <Text variant="meta" color="inkSecondary">{t('mobile.driver.vehicle')}</Text>
       <View style={styles.chips}>
-        {VEHICLE_TYPES.map(v => {
+        {VEHICLE_TYPES.filter(v => v === 'moto' || v === value).map(v => {
           const on = v === value
           return (
             <Pressable key={v} onPress={() => onChange(v)} accessibilityRole="radio" accessibilityState={{ selected: on }} style={[styles.chip, on && styles.chipOn]}>
@@ -47,6 +49,7 @@ export function VehiclePicker({ value, onChange }: { value: VehicleType; onChang
           )
         })}
       </View>
+      <Text variant="caption" color="inkMuted">{t('mobile.trust.moto_only')}</Text>
     </View>
   )
 }
@@ -253,9 +256,25 @@ function PhotoSlot({ uri, label, wide, onPress }: { uri: string | null; label: s
 }
 
 /** Documents sent, waiting for the admin to activate the account. */
-export function DriverPending({ driver, onRefresh, refreshing }: { driver: DeliveryDriver; onRefresh: () => void; refreshing: boolean }) {
+export function DriverPending({ driver, status, onRefresh, refreshing }: { driver: DeliveryDriver; status?: PartnerStatus | null; onRefresh: () => void; refreshing: boolean }) {
   const styles = useStyles()
   const { t } = useTranslation()
+  // Identity / deposit still to do: the checklist, with the vehicle file as sent.
+  if (status && !status.ready) {
+    return (
+      <SafeAreaView edges={['top', 'bottom']} style={styles.screen}>
+        <ScrollView contentContainerStyle={styles.content}>
+          <Text variant="display" accessibilityRole="header">{t('mobile.trust.title')}</Text>
+          <Text variant="body" color="inkSecondary">{t('mobile.trust.intro_driver')}</Text>
+          <ActivationChecklist role="driver" status={status} vehicleSent vehicleValidated={driver.is_active} />
+        </ScrollView>
+        <View style={styles.footer}>
+          <Button variant="secondary" label={t('mobile.driver.refresh')} loading={refreshing} onPress={onRefresh} />
+          <Button variant="quiet" label={t('mobile.profile.sign_out')} onPress={() => void signOut()} />
+        </View>
+      </SafeAreaView>
+    )
+  }
   return (
     <SafeAreaView edges={['top', 'bottom']} style={[styles.screen, styles.center]}>
       <View style={styles.badge}><Icon icon={Clock} size="lg" color="accent" /></View>

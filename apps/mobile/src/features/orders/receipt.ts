@@ -31,6 +31,7 @@ export function receiptHtml(o: OrderDetail, t: TFunction, lang: string): string 
     <table>${lines}
       <tr><td class="muted">${esc(t('mobile.orders.subtotal'))}</td><td class="r">${money(o.subtotal, lang)}</td></tr>
       ${o.delivery_mode === 'delivery' ? `<tr><td class="muted">${esc(t('mobile.orders.delivery_fee'))}</td><td class="r">${money(o.delivery_fee, lang)}</td></tr>` : ''}
+      ${Number(o.service_fee) > 0 ? `<tr><td class="muted">${esc(t('mobile.orders.service_fee'))}</td><td class="r">${money(Number(o.service_fee), lang)}</td></tr>` : ''}
       ${Number(o.discount) > 0 ? `<tr><td class="muted">${esc(o.promo_code ? t('mobile.orders.discount_code', { code: o.promo_code }) : t('mobile.checkout.discount'))}</td><td class="r">-${money(Number(o.discount), lang)}</td></tr>` : ''}
       <tr class="tot"><td>${esc(t('mobile.orders.total'))}</td><td class="r">${money(o.total, lang)}</td></tr>
     </table>

@@ -19,6 +19,7 @@ interface TrackOrder {
   total: number | string
   subtotal?: number | string
   delivery_fee?: number | string
+  service_fee?: number | string
   delivery_address?: string | null
   delivery_phone?: string | null
   delivery_mode?: string
@@ -187,6 +188,7 @@ function OrderDetail({ order, onBack, onCancel }: { order: TrackOrder; onBack: (
           {[
             { label: 'Sous-total', value: `${Number(order.subtotal).toFixed(2)} MAD` },
             { label: 'Livraison',  value: `${Number(order.delivery_fee).toFixed(2)} MAD` },
+            ...(Number(order.service_fee) > 0 ? [{ label: 'Frais de service', value: `${Number(order.service_fee).toFixed(2)} MAD` }] : []),
           ].map(({ label, value }) => (
             <div key={label} className="flex justify-between text-sm">
               <span style={{ color: '#80716a' }}>{label}</span>

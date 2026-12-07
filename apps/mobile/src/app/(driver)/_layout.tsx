@@ -5,6 +5,8 @@ import { isDriverProfileComplete } from '@diatable/core'
 import { useSession } from '@/auth/SessionProvider'
 import { DriverApplication, DriverDocuments, DriverPending } from '@/features/driver/Onboarding'
 import { useDriver } from '@/features/driver/useDriver'
+import { RulesView } from '@/features/trust/TrustViews'
+import { usePartnerStatus } from '@/features/trust/useTrust'
 import { useNotificationsRealtime } from '@/features/notifications/useNotifications'
 import { useColors } from '@/theme'
 import { Button } from '@/ui/Button'
@@ -15,8 +17,9 @@ import { Text } from '@/ui/Text'
 /**
  * Driver space: signed-in users with profiles.role = 'driver' only. Same
  * steps as the web dashboard: no driver record → application; documents
- * missing → driver file; not yet activated by the admin → waiting screen;
- * then the tabs (runs, cash, history, profile).
+ * missing → driver file; rules not accepted (current version) → rules;
+ * not yet activated by the admin → waiting screen with the checklist
+ * (identity, deposit); then the tabs (runs, cash, history, profile).
  * The driver profile cannot also be /profil: two groups resolving to the
  * same URL is a route conflict in Expo Router.
  */
@@ -26,6 +29,7 @@ export default function DriverLayout() {
   const tabScreenOptions = useTabScreenOptions()
   const { session, role, roleLoading } = useSession()
   const driver = useDriver()
+  const trust = usePartnerStatus('driver', role === 'driver')
   useNotificationsRealtime()
 
   if (!session) return <Redirect href="/connexion" />
@@ -44,7 +48,8 @@ export default function DriverLayout() {
   const d = driver.data
   if (!d) return <DriverApplication />
   if (!isDriverProfileComplete(d)) return <DriverDocuments driver={d} />
-  if (!d.is_active) return <DriverPending driver={d} refreshing={driver.isRefetching} onRefresh={() => void driver.refetch()} />
+  if (trust.data && !trust.data.terms_accepted) return <RulesView role="driver" version={trust.data.terms_version} gate />
+  if (!d.is_active) return <DriverPending driver={d} status={trust.data} refreshing={driver.isRefetching} onRefresh={() => void Promise.all([driver.refetch(), trust.refetch()])} />
 
   return (
     <Tabs screenOptions={tabScreenOptions}>

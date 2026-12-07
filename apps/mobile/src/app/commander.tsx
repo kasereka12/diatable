@@ -17,6 +17,7 @@ import {
   previewPromo,
   fetchDeliveryTimeSlots,
   minimumDeliveryFee,
+  customerFees,
   fetchRestaurantListing,
   queryKeys,
   shiftWindow,
@@ -106,8 +107,11 @@ export default function CheckoutScreen() {
   const estimate = !isPickup && pricing.data && restaurantCoords && delivery.address.coords
     ? estimateDelivery(pricing.data, restaurantCoords, delivery.address.coords, multiplier)
     : null
-  const fee = isPickup ? 0 : estimate?.fee ?? null
   const subtotal = cart.totals.subtotal
+  // The customer pays a capped delivery fee plus a service fee (create-order's rule).
+  const fees = !isPickup && estimate && pricing.data ? customerFees(pricing.data, estimate.fee, subtotal) : null
+  const fee = isPickup ? 0 : fees?.delivery ?? null
+  const serviceFee = fees?.service ?? 0
   // Promo code: checked for this cart and fee (create-order applies the same rule).
   const promo = useQuery({
     queryKey: ['promoPreview', promoCode, restaurantId, subtotal, fee ?? 0],
@@ -115,7 +119,7 @@ export default function CheckoutScreen() {
     enabled: !!promoCode && !!restaurantId && !!session,
   })
   const discount = promo.data?.ok ? promo.data.discount : 0
-  const total = Math.max(0, Math.round((subtotal + (fee ?? 0) - discount) * 100) / 100)
+  const total = Math.max(0, Math.round((subtotal + (fee ?? 0) + serviceFee - discount) * 100) / 100)
   const savedAddresses = addresses.data ?? []
   // Order for later: slots inside the opening hours, far enough for the kitchen and the ride.
   const closedNow = getEffectivelyOpen(r) === false
@@ -373,8 +377,9 @@ export default function CheckoutScreen() {
               value={isPickup ? '0 MAD' : fee != null ? `${fee} MAD` : t('mobile.checkout.fee_from', { fee: minimumDeliveryFee(pricing.data ?? DEFAULT_DELIVERY_PRICING, multiplier) })}
               muted={!isPickup && fee == null}
             />
+            {serviceFee > 0 && <Row label={t('mobile.checkout.service_fee')} value={`${serviceFee} MAD`} />}
             {discount > 0 && <Row label={t('mobile.checkout.discount')} value={`-${discount} MAD`} />}
-            {!isPickup && slot && (
+            {!isPickup && slot && serviceFee > 0 && (
               <Text variant="caption" color="accent">{t('mobile.checkout.surge', { label: slot.label, percent: Math.round((multiplier - 1) * 100) })}</Text>
             )}
             {prep.data && (isPickup || estimate) && (
