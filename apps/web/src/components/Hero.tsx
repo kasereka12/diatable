@@ -6,8 +6,13 @@ import heroBg from '../assets/top-view-shakh-plov-delicious.jpg'
 import { plainCuisineLabel } from '../lib/cuisineLabel'
 
 const WORD_MS = 3000
-/** Optional looping video behind the hero on phones (VITE_HERO_VIDEO_URL, an mp4). Without it the dish photos drift slowly instead. */
-const HERO_VIDEO = import.meta.env.VITE_HERO_VIDEO_URL as string | undefined
+/**
+ * Looping video behind the hero on phones: a free Pexels clip (rice cooking
+ * in an iron pot) stored in Supabase until DiaTable's own video; VITE_HERO_VIDEO_URL
+ * replaces it. Visitors saving data or reducing motion get the drifting photos.
+ */
+const HERO_VIDEO: string | undefined = import.meta.env.VITE_HERO_VIDEO_URL
+  || 'https://bdkvaytsxqjfowqsvvbn.supabase.co/storage/v1/object/public/menuimages/3209243-hd_1280_720_25fps.mp4'
 const MAX_CUISINES = 6
 
 type HeroCuisine = { value: string; label: string; image: string }
