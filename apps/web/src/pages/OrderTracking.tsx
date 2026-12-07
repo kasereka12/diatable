@@ -243,17 +243,23 @@ export default function OrderTracking() {
   const [selectedOrder, setSelectedOrder] = useState<TrackOrder | null>(null)
   const [activeTab, setActiveTab]     = useState('active')
 
-  const loadActive = useCallback(async () => {
+  // silent: background refresh (polling, focus), without the loading state.
+  const loadActive = useCallback(async (silent = false) => {
     if (!user) return
-    setLoading(true)
-    const { data } = await supabase
+    if (!silent) setLoading(true)
+    const { data, error } = await supabase
       .from('orders')
       .select(ORDER_SELECT)
       .eq('customer_id', user.id)
       .not('status', 'in', '(delivered,cancelled)')
       .order('created_at', { ascending: false })
-    setActiveOrders((data || []) as unknown as TrackOrder[])
-    setLoading(false)
+    if (!error) {
+      const rows = (data || []) as unknown as TrackOrder[]
+      setActiveOrders(rows)
+      // Keep the open order in step (it may also have just been delivered).
+      setSelectedOrder(prev => (prev ? rows.find(o => o.id === prev.id) ?? prev : prev))
+    }
+    if (!silent) setLoading(false)
   }, [user])
 
   const loadPast = useCallback(async () => {
@@ -290,13 +296,22 @@ export default function OrderTracking() {
         } else {
           setActiveOrders(prev => prev.map(o => o.id === updated.id ? { ...o, ...updated } : o))
         }
-        if (selectedOrder?.id === updated.id) {
-          setSelectedOrder(prev => prev ? ({ ...prev, ...(updated as Partial<TrackOrder>) }) : prev)
-        }
+        // Functional update: the open order is read at event time, not when the channel was created.
+        setSelectedOrder(prev => (prev && prev.id === updated.id ? { ...prev, ...(updated as Partial<TrackOrder>) } : prev))
       })
       .subscribe()
 
-    return () => { supabase.removeChannel(channel) }
+    // Safety net when a realtime event is missed: refresh quietly every
+    // 15 s while the page is visible, and when the tab comes back.
+    const poll = setInterval(() => { if (document.visibilityState === 'visible') void loadActive(true) }, 15_000)
+    const onVisible = () => { if (document.visibilityState === 'visible') void loadActive(true) }
+    document.addEventListener('visibilitychange', onVisible)
+
+    return () => {
+      supabase.removeChannel(channel)
+      clearInterval(poll)
+      document.removeEventListener('visibilitychange', onVisible)
+    }
   }, [user, loadActive, loadPast])
 
   useEffect(() => {
