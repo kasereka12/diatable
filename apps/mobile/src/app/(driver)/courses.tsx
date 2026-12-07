@@ -67,7 +67,7 @@ export default function DriverRunsScreen() {
           <Text variant="display" accessibilityRole="header">{t('mobile.driver.hello', { name: firstName })}</Text>
           <Text variant="meta" color="inkMuted" style={styles.capitalize}>{today}</Text>
         </View>
-        <TrustBanner role="driver" status={trust.data} />
+        {d.type !== 'restaurant' && <TrustBanner role="driver" status={trust.data} />}
 
         {/* Availability, location and today's earnings */}
         <View style={[styles.hero, { backgroundColor: d.is_available ? colors.success : colors.surface }]}>
