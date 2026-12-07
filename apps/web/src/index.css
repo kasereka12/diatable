@@ -207,6 +207,9 @@
 .net-pill { font-size: 12px; font-weight: 800; line-height: 1; border-radius: 999px; padding: 6px 10px; }
 
 /* "À la une" (FeaturedTables): each table slides in; the bar fills then moves on. */
+@keyframes heroDrift { from { transform: scale(1.05) translate3d(0, 0, 0); } to { transform: scale(1.18) translate3d(-3%, -2%, 0); } }
+.hero-drift { animation: heroDrift 14s ease-in-out infinite alternate; }
+@media (prefers-reduced-motion: reduce) { .hero-drift { animation: none; } }
 @keyframes cardIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 .card-in { animation: cardIn 0.45s ease-out both; }
 @media (prefers-reduced-motion: reduce) { .card-in { animation: none; } }

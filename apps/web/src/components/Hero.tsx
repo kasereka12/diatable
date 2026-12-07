@@ -6,6 +6,8 @@ import heroBg from '../assets/top-view-shakh-plov-delicious.jpg'
 import { plainCuisineLabel } from '../lib/cuisineLabel'
 
 const WORD_MS = 3000
+/** Optional looping video behind the hero on phones (VITE_HERO_VIDEO_URL, an mp4). Without it the dish photos drift slowly instead. */
+const HERO_VIDEO = import.meta.env.VITE_HERO_VIDEO_URL as string | undefined
 const MAX_CUISINES = 6
 
 type HeroCuisine = { value: string; label: string; image: string }
@@ -21,6 +23,11 @@ function dayPeriod(hour: number): 'morning' | 'noon' | 'afternoon' | 'evening' |
 
 const reducedMotion = () =>
   typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+
+/** No video for visitors asking to save data or to reduce motion (the photo stays). */
+const videoAllowed = () =>
+  !!HERO_VIDEO && !reducedMotion() &&
+  !(typeof navigator !== 'undefined' && (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData)
 
 /**
  * "Ce soir, cuisine sénégalaise": the headline cycles through the cuisines
@@ -73,6 +80,8 @@ export default function Hero({ onPickCuisine, onFind }: { onPickCuisine: (cuisin
 
   const current = cuisines.length ? cuisines[idx % cuisines.length] : null
   const word = current ? (i18n.language.startsWith('fr') ? current.label.toLocaleLowerCase('fr') : current.label) : ''
+  const [withVideo] = useState(videoAllowed)
+  const photos = cuisines.length ? cuisines : [{ value: 'house', label: '', image: heroBg }]
   const titleStyle = { fontSize: 'clamp(2.2rem, 5vw, 4rem)', textShadow: '0 4px 24px rgba(0,0,0,0.25)' }
 
   return (
@@ -81,8 +90,25 @@ export default function Hero({ onPickCuisine, onFind }: { onPickCuisine: (cuisin
       className="relative w-full overflow-hidden"
       style={{ background: 'linear-gradient(135deg, #6b2a12 0%, #8a3a17 55%, #a8481c 100%)' }}
     >
+      {/* Phones: full-bleed moving background (video, or the dish photos drifting) under a dark veil. */}
+      <div className="absolute inset-0 md:hidden" aria-hidden="true">
+        {withVideo ? (
+          <video className="h-full w-full object-cover" src={HERO_VIDEO} poster={photos[0].image} autoPlay muted loop playsInline preload="metadata" />
+        ) : photos.map((c, i) => (
+          <img
+            key={c.value}
+            src={c.image}
+            alt=""
+            loading={i === 0 ? 'eager' : 'lazy'}
+            className="hero-drift absolute inset-0 h-full w-full object-cover transition-opacity duration-1000"
+            style={{ opacity: i === idx % photos.length ? 1 : 0 }}
+          />
+        ))}
+        <div className="absolute inset-0 bg-gradient-to-b from-black/45 via-black/45 to-black/75" />
+      </div>
 
-      <div className="relative mx-auto grid max-w-7xl grid-cols-1 items-center gap-8 px-4 pb-14 pt-28 sm:px-6 md:grid-cols-2 md:gap-12 md:px-12 md:pb-20 md:pt-36">
+
+      <div className="relative mx-auto grid min-h-[600px] max-w-7xl grid-cols-1 content-end items-center gap-8 px-4 pb-14 pt-28 sm:px-6 md:min-h-0 md:content-center md:grid-cols-2 md:gap-12 md:px-12 md:pb-20 md:pt-36">
         <div className="relative z-10 text-white">
           {current ? (
             <h1 className="font-serif font-black leading-[1.04] tracking-tight" style={titleStyle}>
@@ -113,9 +139,8 @@ export default function Hero({ onPickCuisine, onFind }: { onPickCuisine: (cuisin
           </button>
         </div>
 
-        {/* The dish photo (rounded rectangle, the round shape stays the logo's);
-            under the text on phones, beside it on wider screens. Photos crossfade with the word. */}
-        <div className="relative mx-auto aspect-[16/10] w-full md:aspect-[4/5] md:max-w-[420px]">
+        {/* Wider screens: the dish photo as a rounded card beside the text (the round shape stays the logo's). Photos crossfade with the word. */}
+        <div className="relative mx-auto hidden aspect-[4/5] w-full max-w-[420px] md:block">
           <div className="absolute inset-0 overflow-hidden rounded-3xl bg-[#f1eee8] shadow-[0_18px_40px_-18px_rgba(0,0,0,0.55)]">
             {cuisines.length === 0 ? (
               <img src={heroBg} alt="" className="h-full w-full object-cover" />
