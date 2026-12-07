@@ -113,10 +113,10 @@ export default function Hero({ onPickCuisine, onFind }: { onPickCuisine: (cuisin
           </button>
         </div>
 
-        {/* The plate: a round photo with a white rim; photos crossfade with the word. */}
-        <div className="relative order-first mx-auto aspect-square w-[min(78vw,300px)] md:order-none md:w-full md:max-w-[440px]">
-          <div className="absolute inset-0 translate-x-2 translate-y-3 rounded-full bg-black/20 blur-md" />
-          <div className="absolute inset-0 overflow-hidden rounded-full border-[10px] border-[#fbfaf7] bg-[#f1eee8] md:border-[14px]">
+        {/* The dish photo (rounded rectangle, the round shape stays the logo's);
+            under the text on phones, beside it on wider screens. Photos crossfade with the word. */}
+        <div className="relative mx-auto aspect-[16/10] w-full md:aspect-[4/5] md:max-w-[420px]">
+          <div className="absolute inset-0 overflow-hidden rounded-3xl bg-[#f1eee8] shadow-[0_18px_40px_-18px_rgba(0,0,0,0.55)]">
             {cuisines.length === 0 ? (
               <img src={heroBg} alt="" className="h-full w-full object-cover" />
             ) : cuisines.map((c, i) => (
