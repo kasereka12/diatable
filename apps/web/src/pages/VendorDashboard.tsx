@@ -8,8 +8,9 @@ import {
   Instagram, Menu, ChevronRight, ChevronLeft, Edit2, Trash2, Plus,
   CheckCircle, AlertCircle, MessageSquare, Lock, ImageIcon, X as XIcon,
   Heart, Package, MessageCircle, Crown, Sparkles, Zap, MapPin, Power, Clock, Bike,
-  Wallet, Banknote, ArrowDownLeft, ArrowUpRight, RefreshCw
+  Wallet, Banknote, ArrowDownLeft, ArrowUpRight, RefreshCw, ShieldCheck
 } from 'lucide-react'
+import PartnerFilePanel, { PartnerRulesGate } from '../components/partner/PartnerFilePanel'
 import { useAuth } from '../context/AuthContext'
 import { useConfirm } from '../context/ConfirmContext'
 import { supabase, callEdgeFunction } from '../lib/supabase'
@@ -482,6 +483,8 @@ export default function VendorDashboard() {
     const next = !(restaurant.is_open !== false)
     const { error } = await (supabase.from('restaurants') as any).update({ is_open: next }).eq('id', restaurant.id)
     if (!error) setRestaurant((prev: any) => ({ ...prev, is_open: next }))
+    // Home Chef: the table opens only once the file is complete (migration 20261220).
+    else if (String(error.message).includes('partner_not_ready')) { window.alert('Complétez votre dossier (identité, caution, règles de qualité) pour ouvrir votre table.'); navigate_to('dossier') }
   }
 
   async function createRestaurant() {
@@ -755,6 +758,9 @@ export default function VendorDashboard() {
         <NavItem icon={Wallet}          label={t('vd.wallet.nav')}      active={activeSection === 'wallet'}      onClick={() => navigate_to('wallet')}      collapsed={collapsed} />
         <NavItem icon={Bell}            label={t('vd.notifications')}   active={activeSection === 'notifs'}      onClick={() => navigate_to('notifs')}      badge={unreadCount > 0 ? unreadCount : undefined} collapsed={collapsed} />
         <NavItem icon={Bike}            label="Livreurs"                active={activeSection === 'livreurs'}    onClick={() => navigate_to('livreurs')}    collapsed={collapsed} />
+        {restaurant?.type === 'homecook' && (
+          <NavItem icon={ShieldCheck}   label="Mon dossier"             active={activeSection === 'dossier'}     onClick={() => navigate_to('dossier')}     collapsed={collapsed} />
+        )}
       </nav>
 
       <div className="px-3 py-4 space-y-1" style={{ borderTop: '1px solid rgba(248,248,248,0.10)' }}>
@@ -3031,12 +3037,14 @@ export default function VendorDashboard() {
       case 'wallet':      return renderWallet()
       case 'notifs':      return renderNotifs()
       case 'livreurs':    return renderDrivers()
+      case 'dossier':     return user ? <PartnerFilePanel role="homecook" userId={user.id} /> : null
       default:            return renderApercu()
     }
   }
 
   return (
     <div className="flex flex-col h-screen overflow-hidden" style={{ backgroundColor: C.cream }}>
+      {user && restaurant?.type === 'homecook' && <PartnerRulesGate role="homecook" userId={user.id} />}
       <div className="flex flex-1 overflow-hidden">
         {sidebarOpen && (
           <div className="fixed inset-0 bg-black/50 z-20 lg:hidden" onClick={() => setSidebarOpen(false)} />

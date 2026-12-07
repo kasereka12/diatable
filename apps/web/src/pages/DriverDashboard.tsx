@@ -5,8 +5,9 @@ import {
   LayoutDashboard, Package, History, Bike, MapPin, CheckCircle, Clock,
   ChefHat, Truck, LogOut, Phone, Pencil, X as XIcon, AlertCircle, Mail,
   Navigation, Navigation2, Wifi, WifiOff, TrendingUp, Menu, Eye, Power,
-  Route, Hand, Camera, FileText,
+  Route, Hand, Camera, FileText, ShieldCheck,
 } from 'lucide-react'
+import PartnerFilePanel, { PartnerRulesGate } from '../components/partner/PartnerFilePanel'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
 import { VEHICLE_LABEL } from '../hooks/useDeliveryDrivers'
@@ -72,11 +73,9 @@ interface AssignedOrder {
   created_at: string
 }
 
+// Deliveries by motorbike only (migration 20261220).
 const VEHICLE_OPTIONS = [
   { value: 'moto',    label: '🛵 Moto' },
-  { value: 'voiture', label: '🚗 Voiture' },
-  { value: 'velo',    label: '🚲 Vélo' },
-  { value: 'pieton',  label: '🚶 Piéton' },
 ]
 
 const STATUS_CONFIG: Record<string, { label: string; color: string; bg: string; icon: React.ElementType }> = {
@@ -100,7 +99,7 @@ interface DeliveryOffer {
   } | null
 }
 
-type Section = 'apercu' | 'encours' | 'historique'
+type Section = 'apercu' | 'encours' | 'historique' | 'dossier'
 type GeoStatus = 'idle' | 'requesting' | 'active' | 'denied'
 
 // ─── NavItem (reprend le style vendeur) ────────────────────────────────────────
@@ -317,9 +316,14 @@ export default function DriverDashboard() {
     if (!driver) return
     setToggling(true)
     const next = !driver.is_available
-    await (supabase.from('delivery_drivers') as any).update({ is_available: next }).eq('id', driver.id)
-    setDriver(prev => prev ? { ...prev, is_available: next } : prev)
+    const { error } = await (supabase.from('delivery_drivers') as any).update({ is_available: next }).eq('id', driver.id)
     setToggling(false)
+    if (error) {
+      // The file (identity, deposit, rules) must be complete to take runs (migration 20261220).
+      if (String(error.message).includes('partner_not_ready')) { window.alert('Complétez votre dossier (identité, caution, règles) pour recevoir des courses.'); setSection('dossier') }
+      return
+    }
+    setDriver(prev => prev ? { ...prev, is_available: next } : prev)
   }
 
   function markDelivered(orderId: string) {
@@ -392,7 +396,11 @@ export default function DriverDashboard() {
 
   // Profil complet mais pas encore validé par l'admin.
   if (driver && !driver.is_active) {
-    return <DriverPendingApproval firstName={firstName} onSignOut={handleSignOut} />
+    return (
+      <DriverPendingApproval firstName={firstName} onSignOut={handleSignOut}>
+        {user && <PartnerFilePanel role="driver" userId={user.id} />}
+      </DriverPendingApproval>
+    )
   }
 
   // ── Sidebar ───────────────────────────────────────────────────────────────────
@@ -435,6 +443,7 @@ export default function DriverDashboard() {
         <NavItem icon={LayoutDashboard} label="Aperçu"       active={section === 'apercu'}       onClick={() => { setSection('apercu'); setSidebarOpen(false) }} badge={offers.length || undefined} />
         <NavItem icon={Package}         label="En cours"     active={section === 'encours'}      onClick={() => { setSection('encours'); setSidebarOpen(false) }} badge={orders.length || undefined} />
         <NavItem icon={History}         label="Historique"   active={section === 'historique'}   onClick={() => { setSection('historique'); setSidebarOpen(false) }} />
+        <NavItem icon={ShieldCheck}     label="Mon dossier"  active={section === 'dossier'}      onClick={() => { setSection('dossier'); setSidebarOpen(false) }} />
       </nav>
 
       <div className="px-3 py-4 space-y-1" style={{ borderTop: '1px solid rgba(248,248,248,0.10)' }}>
@@ -605,6 +614,7 @@ export default function DriverDashboard() {
 
   return (
     <div className="flex flex-col h-screen overflow-hidden" style={{ backgroundColor: C.cream }}>
+      {user && <PartnerRulesGate role="driver" userId={user.id} />}
       <div className="flex flex-1 overflow-hidden">
         {sidebarOpen && (
           <div className="fixed inset-0 bg-black/50 z-20 lg:hidden" onClick={() => setSidebarOpen(false)} />
@@ -634,6 +644,7 @@ export default function DriverDashboard() {
               {section === 'apercu'     && renderApercu()}
               {section === 'encours'    && renderEnCours()}
               {section === 'historique' && renderHistorique()}
+              {section === 'dossier'    && user && <PartnerFilePanel role="driver" userId={user.id} />}
             </div>
           </main>
         </div>
@@ -1144,9 +1155,9 @@ function DriverDocsForm({ driver, onSubmitted, onSignOut }: {
   )
 }
 
-function DriverPendingApproval({ firstName, onSignOut }: { firstName: string; onSignOut: () => void }) {
+function DriverPendingApproval({ firstName, onSignOut, children }: { firstName: string; onSignOut: () => void; children?: React.ReactNode }) {
   return (
-    <div className="min-h-screen flex items-center justify-center p-4" style={{ backgroundColor: C.cream }}>
+    <div className="min-h-screen flex flex-col items-center justify-center gap-6 p-4" style={{ backgroundColor: C.cream }}>
       <div className="w-full max-w-md rounded-2xl p-8 text-center shadow-sm"
         style={{ backgroundColor: C.creamLight, border: '1px solid rgba(80,70,64,0.10)' }}>
         <div className="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-5"
@@ -1164,6 +1175,7 @@ function DriverPendingApproval({ firstName, onSignOut }: { firstName: string; on
           Déconnexion
         </button>
       </div>
+      {children && <div className="w-full max-w-2xl">{children}</div>}
     </div>
   )
 }
