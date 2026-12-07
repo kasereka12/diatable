@@ -493,7 +493,8 @@
     "card_payment_sub": "Amount due: {{total}} MAD",
     "card_payment_cancel": "Cancel and go back to the order",
     "err_location": "Pick your address from the suggestions so we can calculate the delivery.",
-    "minutes_range": "{{min}}–{{max}} min"
+    "minutes_range": "{{min}}–{{max}} min",
+    "service_fee": "Service fee"
   },
   "vd": {
     "vendor_space": "Vendor space",
@@ -963,7 +964,8 @@
       "code_body": "Give this code to the driver when they hand you the order, not before.",
       "scheduled": "Scheduled: {{day}}, between {{from}} and {{to}}",
       "step_waiting_pickup": "Waiting for the driver",
-      "step_on_the_way": "On the way"
+      "step_on_the_way": "On the way",
+      "service_fee": "Service fee"
     },
     "profile": {
       "title": "Profile",
@@ -1397,7 +1399,8 @@
       "err_not_today": "A dish in the cart can only be ordered on its day. Remove it or pick that day.",
       "err_sold_out": "A dish in the cart is sold out for today. Remove it to continue.",
       "promo_have": "I have a promo code",
-      "promo_sheet_hint": "The code is checked for this cart before it is applied."
+      "promo_sheet_hint": "The code is checked for this cart before it is applied.",
+      "service_fee": "Service fee"
     },
     "messages": {
       "title": "Messages",

@@ -98,6 +98,7 @@ export default function OrderDetailScreen() {
             <View style={styles.divider} />
             <Amount label={t('mobile.orders.subtotal')} value={formatMad(o.subtotal, i18n.language)} />
             {o.delivery_mode === 'delivery' && <Amount label={t('mobile.orders.delivery_fee')} value={formatMad(o.delivery_fee, i18n.language)} />}
+            {Number(o.service_fee) > 0 && <Amount label={t('mobile.orders.service_fee')} value={formatMad(Number(o.service_fee), i18n.language)} />}
             {Number(o.discount) > 0 && <Amount label={o.promo_code ? t('mobile.orders.discount_code', { code: o.promo_code }) : t('mobile.checkout.discount')} value={`-${formatMad(Number(o.discount), i18n.language)}`} />}
             <Amount label={t('mobile.orders.total')} value={formatMad(o.total, i18n.language)} strong />
           </Section>

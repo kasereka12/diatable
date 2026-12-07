@@ -67,6 +67,9 @@ export interface DriverRun {
   status: 'pending' | 'confirmed' | 'preparing' | 'ready' | 'delivered' | 'cancelled'
   total: number
   delivery_fee: number
+  /** What the driver earns (real fee, migration 20261220); null on older orders: delivery_fee. */
+  driver_fee?: number | null
+  service_fee?: number | null
   payment_method: 'cash_on_delivery' | 'card' | 'mobile_payment'
   order_items: { name: string; quantity: number; options: { name: string }[] | null }[]
   delivery_address: string | null
@@ -116,6 +119,7 @@ export interface DriverOffer {
     id: string
     total: number
     delivery_fee: number
+    driver_fee?: number | null
     payment_method: 'cash_on_delivery' | 'card' | 'mobile_payment'
     delivery_address: string | null
     customer_name: string | null
@@ -175,7 +179,7 @@ export async function fetchDriverRuns(client: DiaTableClient, driverId: string):
 export async function fetchDriverOffers(client: DiaTableClient, driverId: string): Promise<DriverOffer[]> {
   const { data, error } = await client
     .from('delivery_offers')
-    .select('id, order_id, distance_km, created_at, expires_at, order:orders(id, total, delivery_fee, payment_method, delivery_address, customer_name, status, restaurant:restaurants(name, location))')
+    .select('id, order_id, distance_km, created_at, expires_at, order:orders(*, restaurant:restaurants(name, location))')
     .eq('driver_id', driverId)
     .eq('status', 'pending')
     .order('created_at', { ascending: true })
@@ -276,6 +280,8 @@ export interface CashRun {
   id: string
   total: number
   delivery_fee: number
+  driver_fee?: number | null
+  service_fee?: number | null
   payment_method: 'cash_on_delivery' | 'card' | 'mobile_payment'
   delivered_at: string | null
   updated_at: string
@@ -286,7 +292,7 @@ export interface CashRun {
 export async function fetchDriverCash(client: DiaTableClient, driverId: string, sinceIso: string): Promise<CashRun[]> {
   const { data, error } = await client
     .from('orders')
-    .select('id, total, delivery_fee, payment_method, delivered_at, updated_at, restaurant:restaurants(id, name)')
+    .select('*, restaurant:restaurants(id, name)')
     .eq('driver_id', driverId)
     .eq('status', 'delivered')
     .or(`delivered_at.gte.${sinceIso},and(delivered_at.is.null,updated_at.gte.${sinceIso})`)
@@ -308,20 +314,27 @@ export interface CashSummary {
 }
 
 /**
- * Pilot rule: the driver takes the whole cash total, hands the food price
- * (total minus delivery fee) to the restaurant and keeps the delivery fee.
+ * Pilot rule: the driver takes the whole cash total and keeps his fee (the
+ * real fee, driverEarning). The rest (total minus what the customer paid for
+ * delivery and service) goes to the restaurant; the platform's share (dish
+ * markup, service fee minus the part of the driver's fee it covers) is settled
+ * with the restaurant, not by the driver.
  */
+/** What the driver earns on a run: the real fee, or the delivery fee on older orders. */
+export function driverEarning(r: { delivery_fee: number; driver_fee?: number | null }): number {
+  return Number(r.driver_fee ?? r.delivery_fee) || 0
+}
+
 export function summarizeCash(runs: CashRun[]): CashSummary {
   const by = new Map<string, { id: string; name: string; amount: number }>()
   let collected = 0
   let toRestaurants = 0
   let earned = 0
   for (const r of runs) {
-    const fee = Number(r.delivery_fee) || 0
-    earned += fee
+    earned += driverEarning(r)
     if (r.payment_method !== 'cash_on_delivery') continue
     const total = Number(r.total) || 0
-    const owed = Math.max(0, total - fee)
+    const owed = Math.max(0, total - driverEarning(r))
     collected += total
     toRestaurants += owed
     const key = r.restaurant?.id ?? 'unknown'

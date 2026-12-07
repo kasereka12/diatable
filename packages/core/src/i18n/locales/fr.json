@@ -493,7 +493,8 @@
     "card_payment_sub": "Montant à régler : {{total}} MAD",
     "card_payment_cancel": "Annuler et revenir à la commande",
     "err_location": "Choisissez votre adresse dans la liste des suggestions pour que nous puissions calculer la livraison.",
-    "minutes_range": "{{min}}–{{max}} min"
+    "minutes_range": "{{min}}–{{max}} min",
+    "service_fee": "Frais de service"
   },
   "vd": {
     "vendor_space": "Espace vendeur",
@@ -963,7 +964,8 @@
       "code_body": "Donnez ce code au livreur quand il vous remet la commande, pas avant.",
       "scheduled": "Programmée : {{day}}, entre {{from}} et {{to}}",
       "step_waiting_pickup": "En attente de récupération",
-      "step_on_the_way": "En route"
+      "step_on_the_way": "En route",
+      "service_fee": "Frais de service"
     },
     "profile": {
       "title": "Profil",
@@ -1397,7 +1399,8 @@
       "err_not_today": "Un plat du panier ne se commande que son jour de rendez-vous. Retirez-le ou choisissez ce jour-là.",
       "err_sold_out": "Un plat du panier est épuisé pour aujourd'hui. Retirez-le pour continuer.",
       "promo_have": "J'ai un code promo",
-      "promo_sheet_hint": "Le code est vérifié pour ce panier avant d'être appliqué."
+      "promo_sheet_hint": "Le code est vérifié pour ce panier avant d'être appliqué.",
+      "service_fee": "Frais de service"
     },
     "messages": {
       "title": "Messages",

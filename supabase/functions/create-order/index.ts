@@ -209,6 +209,8 @@ Deno.serve(async (req: Request) => {
     })
 
     let subtotal = 0
+
+    let vendorSubtotal = 0
     const orderItemsToInsert: Record<string, unknown>[] = []
     for (const item of items) {
       const menuItem = menuById.get(item.menu_item_id)
@@ -245,21 +247,27 @@ Deno.serve(async (req: Request) => {
       const base = menuItem.promo_price != null ? Number(menuItem.promo_price) : Number(menuItem.price)
       const price = Math.round((base + optionsPrice) * 100) / 100
       subtotal += price * quantity
+      // The vendor's own price (before the platform markup, migration 20261220).
+      const vendorBase = menuItem.promo_price != null ? Number(menuItem.promo_price)
+        : Number(menuItem.vendor_price ?? menuItem.price)
+      vendorSubtotal += Math.round((vendorBase + optionsPrice) * 100) / 100 * quantity
       const notes = typeof item.notes === 'string' && item.notes.trim() ? item.notes.trim().slice(0, 300) : null
       orderItemsToInsert.push({ menu_item_id: menuItem.id, name: menuItem.name, price, quantity, options: chosen, notes })
     }
     subtotal = Math.round(subtotal * 100) / 100
+    vendorSubtotal = Math.round(vendorSubtotal * 100) / 100
 
     const isPickup = delivery_mode === 'pickup'
     let deliveryFee = 0
     let travelMin = 0
+    // '*': the customer-fee columns (migration 20261220) are read when present.
+    const { data: settings } = await (supabase.from('platform_settings') as any) // eslint-disable-line @typescript-eslint/no-explicit-any
+      .select('*')
+      .eq('id', 1)
+      .maybeSingle()
+    const feeColumns = !!settings && 'customer_delivery_fee' in settings
 
     if (!isPickup && restaurant.latitude && restaurant.longitude && delivery_lat && delivery_lng) {
-      const { data: settings } = await (supabase.from('platform_settings') as any)
-        .select('delivery_base_fee, delivery_price_per_km, delivery_max_fee')
-        .eq('id', 1)
-        .maybeSingle()
-
       const baseFee    = Number(settings?.delivery_base_fee ?? 8)
       const pricePerKm = Number(settings?.delivery_price_per_km ?? 2.5)
       const maxFee     = Number(settings?.delivery_max_fee ?? 30)
@@ -275,6 +283,21 @@ Deno.serve(async (req: Request) => {
       stage = 'pricing'
       const multiplier = await timeOfDayMultiplier(supabase)
       deliveryFee = Math.round(capped * multiplier)
+    }
+
+    // Customer side (same rule as @diatable/core customerFees): delivery
+    // capped (15 DH by default), the rest of the driver's fee covered by the
+    // dish markup and a service fee. The driver keeps the real fee.
+    const driverFee = deliveryFee
+    let serviceFee = 0
+    if (feeColumns && !isPickup) {
+      const cap = Number(settings.customer_delivery_fee)
+      const pct = Number(settings.dish_markup_pct ?? 0)
+      const customerDelivery = Math.min(driverFee, cap)
+      const missing = Math.max(0, driverFee - customerDelivery)
+      const markupShare = pct > 0 ? (subtotal * pct) / (100 + pct) : 0
+      serviceFee = Math.max(Number(settings.service_fee_min ?? 0), Math.ceil(Math.max(0, missing - markupShare)))
+      deliveryFee = customerDelivery
     }
 
     // Promo code: same rule as the checkout preview (evaluate_promo).
@@ -298,7 +321,7 @@ Deno.serve(async (req: Request) => {
       appliedCode = result.code
     }
 
-    const total = Math.max(0, Math.round((subtotal + deliveryFee - discount) * 100) / 100)
+    const total = Math.max(0, Math.round((subtotal + deliveryFee + serviceFee - discount) * 100) / 100)
     // Preparation: the dishes are cooked in parallel, so the order is ready
     // when its slowest dish is (largest max entered by the vendor). Dishes
     // without a time are skipped; none known: the restaurant's window, else
@@ -336,6 +359,7 @@ Deno.serve(async (req: Request) => {
         estimated_time: estimatedTime,
         estimated_prep_min: prepTime,
         scheduled_for: scheduledFor,
+        ...(feeColumns ? { service_fee: serviceFee, driver_fee: isPickup ? null : driverFee, vendor_subtotal: vendorSubtotal } : {}),
       })
       .select()
       .single()
