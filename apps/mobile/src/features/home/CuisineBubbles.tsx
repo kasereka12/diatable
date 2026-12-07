@@ -15,7 +15,7 @@ export interface BubbleSelection {
 }
 
 /**
- * Quick filters as round bubbles: All, Home-made, then each cuisine with the
+ * Quick filters as round bubbles: All, Home Chef, then each cuisine with the
  * photo of one of its tables. One selection at a time; the active bubble gets
  * an ink ring and a bold label.
  */

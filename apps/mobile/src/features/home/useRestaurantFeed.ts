@@ -53,7 +53,7 @@ const flatten = (data: InfiniteData<Page> | undefined) => data?.pages.flatMap(p 
  * fetchRestaurantListings, 24 per page):
  * - base: every table, always loaded. It also feeds the cuisine bubbles, so the bar
  *   stays put while a filter is active;
- * - filtered: only while Home-made, a cuisine or a search is active.
+ * - filtered: only while Home Chef, a cuisine or a search is active.
  * With no filter there is a single request.
  */
 export function useRestaurantFeed(filters: FeedFilters) {
