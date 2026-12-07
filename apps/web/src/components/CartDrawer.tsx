@@ -1,10 +1,16 @@
 import { Link } from 'react-router-dom'
 import { useCart } from '../context/CartContext'
 import { X, Plus, Minus, Trash2, ShoppingBag, ArrowRight } from 'lucide-react'
-import { cartLineId, optionsLabel } from '@diatable/core'
+import { useQuery } from '@tanstack/react-query'
+import { useTranslation } from 'react-i18next'
+import { cartLineId, DEFAULT_DELIVERY_PRICING, fetchDeliveryPricing, minimumDeliveryFee, optionsLabel, queryKeys } from '@diatable/core'
+import { supabase } from '../lib/supabase'
 
 export default function CartDrawer() {
   const { cart, itemCount, subtotal, deliveryFee, total, isCartOpen, setIsCartOpen, updateQuantity, removeItem, clearCart } = useCart()
+  const { t } = useTranslation()
+  // Same as the app: the delivery line shows the lowest fee until the address is known (capped for the customer).
+  const pricing = useQuery({ queryKey: queryKeys.deliveryPricing(), queryFn: () => fetchDeliveryPricing(supabase), staleTime: 30 * 60 * 1000, enabled: isCartOpen })
 
   if (!isCartOpen) return null
 
@@ -106,7 +112,7 @@ export default function CartDrawer() {
                 </div>
                 <div className="flex justify-between text-sm">
                   <span className="text-muted">Frais de livraison</span>
-                  <span className="text-dark font-semibold"> A definir dans la finalisation</span>
+                  <span className="text-dark font-semibold">{t('mobile.checkout.fee_from', { fee: minimumDeliveryFee(pricing.data ?? DEFAULT_DELIVERY_PRICING) })}</span>
                 </div>
                 <div className="flex justify-between text-base pt-2 border-t border-black/[0.06]">
                   <span className="font-bold text-dark">Total</span>
