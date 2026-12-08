@@ -33,6 +33,7 @@ export function useFavoriteIds() {
 
   return {
     signedIn: !!userId,
+    count: ids.data?.length ?? 0,
     isFavorite: (restaurantId: string) => !!ids.data?.includes(restaurantId),
     toggle: (restaurantId: string) =>
       toggle.mutate({ restaurantId, liked: !ids.data?.includes(restaurantId) }),

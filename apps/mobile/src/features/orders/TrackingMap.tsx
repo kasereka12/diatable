@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef, type ReactNode } from 'react'
 import { StyleSheet, View } from 'react-native'
 import MapView, { Marker } from 'react-native-maps'
 import { useQuery } from '@tanstack/react-query'
@@ -18,7 +18,15 @@ const REFRESH_MS = 10_000
  * has taken the order, the driver (refreshed every 10 s). Positions come
  * from order_tracking, which only answers the order's own customer.
  */
-export function TrackingMap({ orderId, live }: { orderId: string; live: boolean }) {
+export function TrackingMap({ orderId, live, height = 240, flush = false, fallback = null }: {
+  orderId: string
+  live: boolean
+  height?: number
+  /** Edge to edge, no rounded corners, caption over the map (screen hero). */
+  flush?: boolean
+  /** Shown instead while there is nothing to draw (no position yet). */
+  fallback?: ReactNode
+}) {
   const styles = useStyles()
   const colors = useColors()
   const { t } = useTranslation()
@@ -53,17 +61,17 @@ export function TrackingMap({ orderId, live }: { orderId: string; live: boolean 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fitKey])
 
-  if (!data || (!data.restaurant && !data.destination)) return null
+  if (!data || (!data.restaurant && !data.destination)) return <>{fallback}</>
   const first = data.driver ?? data.destination ?? data.restaurant
-  if (!first) return null
+  if (!first) return <>{fallback}</>
 
   const minutesAgo = data.driver?.updatedAt ? Math.max(0, Math.round((Date.now() - new Date(data.driver.updatedAt).getTime()) / 60_000)) : null
 
   return (
-    <View style={styles.wrap}>
+    <View style={flush ? styles.flush : styles.wrap}>
       <MapView
         ref={map}
-        style={styles.map}
+        style={[styles.map, { height }]}
         initialRegion={{ latitude: first.lat, longitude: first.lng, latitudeDelta: 0.05, longitudeDelta: 0.05 }}
         toolbarEnabled={false}
         showsPointsOfInterests={false}
@@ -85,7 +93,7 @@ export function TrackingMap({ orderId, live }: { orderId: string; live: boolean 
           </Marker>
         )}
       </MapView>
-      <View style={styles.caption}>
+      <View style={flush ? styles.captionOver : styles.caption}>
         <Text variant="meta" color={data.driver ? 'accent' : 'inkMuted'}>
           {data.driver
             ? minutesAgo != null && minutesAgo >= 1
@@ -115,4 +123,7 @@ const useStyles = makeStyles(colors => ({
   wrap: { borderRadius: radii.lg, overflow: 'hidden', backgroundColor: colors.surface },
   map: { height: 240, width: '100%' },
   caption: { paddingHorizontal: space[4], paddingVertical: space[3] },
+  flush: { backgroundColor: colors.surface },
+  // Over the map, above the sheet that overlaps its bottom edge.
+  captionOver: { position: 'absolute', right: space[4], bottom: radii.sheet + space[3], backgroundColor: colors.elevated, borderRadius: radii.pill, paddingHorizontal: space[3], paddingVertical: 6 },
 }))

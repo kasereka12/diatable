@@ -906,7 +906,9 @@
       "forgot_subtitle": "Entrez l’e-mail de votre compte : nous vous envoyons un lien pour en choisir un nouveau.",
       "forgot_submit": "Envoyer le lien",
       "forgot_sent": "Si un compte existe pour cet e-mail, un lien vient de vous être envoyé. Ouvrez-le sur ce téléphone.",
-      "remembered": "Vous vous en souvenez ?"
+      "remembered": "Vous vous en souvenez ?",
+      "hero_title": "Le goût de chez vous, livré à Casablanca.",
+      "or": "ou"
     },
     "orders": {
       "title": "Vos commandes",
@@ -961,7 +963,7 @@
       "reorder": "Commander à nouveau",
       "reorder_partial": "Certains plats ne sont plus disponibles : {{names}}.",
       "reorder_none": "Aucun plat de cette commande n’est encore disponible.",
-      "reorder_error": "Impossible de préparer la commande. Réessayez.",
+      "reorder_error": "Impossible de charger cette commande. Réessayez.",
       "reorder_replace_title": "Remplacer le panier ?",
       "reorder_replace_body": "Votre panier chez {{current}} sera vidé.",
       "reorder_replace": "Remplacer",
@@ -971,7 +973,35 @@
       "scheduled": "Programmée : {{day}}, entre {{from}} et {{to}}",
       "step_waiting_pickup": "En attente de récupération",
       "step_on_the_way": "En route",
-      "service_fee": "Frais de service"
+      "service_fee": "Frais de service",
+      "planned": "prévue",
+      "expected": "arrivée prévue",
+      "code_short": "Code à donner au livreur",
+      "past_title": "Déjà dégustées",
+      "reorder_short": "Recommander",
+      "reorder_a11y": "Recommander chez {{name}}",
+      "step_of": "Étape {{step}} sur {{total}}",
+      "arrive_at": "Arrivée vers {{time}}",
+      "ready_at": "Prête vers {{time}}",
+      "planned_at": "Prévue à {{time}}",
+      "your_driver": "Votre livreur",
+      "summary_line": "{{name}} · {{count}} plat(s)",
+      "show_detail": "Détail",
+      "hide_detail": "Masquer",
+      "write_table": "Écrire à la table",
+      "problem": "Un problème",
+      "code_hint": "Seulement à la remise du sac",
+      "delivered_at": "Livrée à {{time}}",
+      "was_it_good": "C’était bon ?",
+      "rate_meal": "Notez votre repas",
+      "rate_stars_one": "{{count}} étoile",
+      "rate_stars_other": "{{count}} étoiles",
+      "rate_driver_q": "Et la livraison de {{name}} ?",
+      "the_driver": "votre livreur",
+      "receipt_short": "Reçu",
+      "write_short": "Écrire",
+      "reorder_total": "Recommander · {{total}}",
+      "number": "N° de commande"
     },
     "profile": {
       "title": "Profil",
@@ -994,7 +1024,36 @@
       "section_app": "L’app",
       "orders": "Mes commandes",
       "settings_short": "Réglages",
-      "help": "Aide & FAQ"
+      "help": "Aide & FAQ",
+      "taste_of_home": "Le goût de chez moi : {{country}}",
+      "stat_orders_one": "commande",
+      "stat_orders_other": "commandes",
+      "stat_favorites_one": "table favorite",
+      "stat_favorites_other": "tables favorites",
+      "stat_tables_one": "table goûtée",
+      "stat_tables_other": "tables goûtées",
+      "top_dish": "Votre plat préféré : {{dish}}",
+      "join_title": "Vous cuisinez ou livrez ?",
+      "join_body": "Rejoignez DiaTable et faites goûter votre pays.",
+      "join_driver": "Devenir livreur",
+      "join_cook": "Devenir Home Chef",
+      "member_since": "Membre depuis {{date}}",
+      "passport": "Mon passeport du goût",
+      "passport_count_zero": "Aucune cuisine pour l’instant",
+      "passport_count_one": "1 cuisine goûtée",
+      "passport_count_other": "{{count}} cuisines goûtées",
+      "passport_more": "À goûter",
+      "usual_tables": "Vos tables du moment",
+      "dish_times_one": "{{dish}}",
+      "dish_times_other": "{{dish}} · {{count}} fois",
+      "addresses_count_one": "1 adresse",
+      "addresses_count_other": "{{count}} adresses",
+      "addresses_none": "Aucune enregistrée",
+      "favorites_count_one": "1 table",
+      "favorites_count_other": "{{count}} tables",
+      "unread_count_one": "1 non lue",
+      "unread_count_other": "{{count}} non lues",
+      "all_read": "Tout est lu"
     },
     "driver": {
       "overline": "Espace livreur",
@@ -1232,7 +1291,10 @@
       "prep_a11y": "Préparation {{min}} à {{max}} minutes",
       "was_price": "Au lieu de {{price}} MAD",
       "share": "Partager",
-      "share_message": "{{name}} sur DiaTable : {{url}}"
+      "share_message": "{{name}} sur DiaTable : {{url}}",
+      "delivery_max": "livraison max.",
+      "delivery_from": "livraison dès",
+      "minutes_label": "minutes"
     },
     "cart": {
       "view": "Voir le panier",
@@ -1251,7 +1313,9 @@
       "increase": "Ajouter un {{name}}",
       "switch_title": "Nouveau panier ?",
       "switch_body": "Votre panier contient des plats de {{current}}. Le vider pour commander chez {{next}} ?",
-      "switch_confirm": "Vider et ajouter"
+      "switch_confirm": "Vider et ajouter",
+      "total_estimate": "Total estimé",
+      "to_checkout": "Choisir l’adresse et payer"
     },
     "settings": {
       "title": "Paramètres",
@@ -1457,7 +1521,12 @@
       "empty_body": "Le suivi de vos commandes et vos nouveaux messages apparaîtront ici.",
       "mark_all": "Tout marquer comme lu",
       "error": "Impossible de charger les notifications.",
-      "open_a11y": "Notifications, {{count}} non lue(s)"
+      "open_a11y": "Notifications, {{count}} non lue(s)",
+      "group_today": "Aujourd’hui",
+      "group_yesterday": "Hier",
+      "group_week": "Cette semaine",
+      "group_earlier": "Plus tôt",
+      "unread_a11y": "Non lue"
     },
     "contact": {
       "title": "Nous contacter",
@@ -1473,7 +1542,8 @@
       "error": "Le message n’a pas pu être envoyé. Réessayez.",
       "invalid": "Vérifiez les champs : nom (2 caractères), e-mail valide, objet, message (10 caractères minimum).",
       "profile_row": "Nous contacter",
-      "profile_hint": "Question, problème, partenariat"
+      "profile_hint": "Question, problème, partenariat",
+      "order_prefix": "Commande n° {{id}} : "
     },
     "tracking": {
       "map_a11y": "Carte de suivi de la livraison",
@@ -1781,6 +1851,14 @@
       "not_ready_driver": "Complétez votre dossier (identité, caution, règles) pour recevoir des courses.",
       "not_ready_homecook": "Complétez votre dossier (identité, caution, règles de qualité) pour ouvrir votre table.",
       "open_file": "Voir mon dossier"
+    },
+    "avatar": {
+      "title": "Photo de profil",
+      "change_a11y": "Changer la photo de profil",
+      "remove": "Retirer la photo",
+      "saved": "Photo de profil mise à jour",
+      "removed": "Photo retirée",
+      "error": "Impossible d’enregistrer la photo. Réessayez."
     }
   },
   "home_page": {

@@ -1,33 +1,43 @@
-import { ActivityIndicator, Alert, RefreshControl, ScrollView, View } from 'react-native'
+import { useState, type ReactElement } from 'react'
+import { ActivityIndicator, Alert, Pressable, RefreshControl, ScrollView, View } from 'react-native'
 import { Redirect, router, useLocalSearchParams } from 'expo-router'
-import { SafeAreaView } from 'react-native-safe-area-context'
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
 import { CANCELLABLE_ORDER_STATUSES, customerStep, customerSteps, isOrderActive, optionsLabel, type OrderDetail } from '@diatable/core'
 import { useSession } from '@/auth/SessionProvider'
 import { useStartConversation } from '@/features/messaging/useMessaging'
 import { TrackingMap } from '@/features/orders/TrackingMap'
+import { orderEta } from '@/features/orders/orderEta'
 import { useOrder } from '@/features/orders/useOrder'
 import { useReorder } from '@/features/orders/useReorder'
 import { useDeliveryCode } from '@/features/driver/useDriverCash'
 import { shareReceipt } from '@/features/orders/receipt'
-import { RestaurantPhoto } from '@/features/restaurants/RestaurantPhoto'
-import { layout, makeStyles, radii, space, useColors } from '@/theme'
+import { tapFeedback } from '@/lib/haptics'
+import { goBack } from '@/lib/navigation'
+import { usePullRefresh } from '@/lib/usePullRefresh'
+import { layout, makeStyles, radii, shadowSoft, space, useColors } from '@/theme'
 import { Button } from '@/ui/Button'
 import { Icon } from '@/ui/Icon'
-import { Bike, Check, FileText, MessageCircle, RefreshCw, Star, X } from '@/ui/icons'
+import { ArrowLeft, Bike, ChevronDown, CircleHelp, FileText, MessageCircle, Star, X } from '@/ui/icons'
+import { Reveal } from '@/ui/Reveal'
 import { ScreenHeader } from '@/ui/ScreenHeader'
 import { Text } from '@/ui/Text'
-import { usePullRefresh } from '@/lib/usePullRefresh'
+
+const locale = (lang: string) => (lang === 'en' ? 'en-GB' : 'fr-FR')
+const clock = (d: Date, lang: string) => d.toLocaleTimeString(locale(lang), { hour: '2-digit', minute: '2-digit' })
 
 /**
- * An order's detail: live progress, the dishes and totals, delivery and
- * payment, then "Contact the table" and, while still allowed (received or
- * confirmed), "Cancel order".
+ * An order. Three moments, three layouts:
+ * - in progress: the map on top, a sheet with the step, the expected time in
+ *   large, the hand-over code, the driver, and the order folded in one line;
+ * - delivered: "Was it good?" with the stars at hand, the dishes, three small
+ *   actions (receipt, write, a problem) and one main action, order again;
+ * - cancelled: the banner, the details, order again.
  */
 export default function OrderDetailScreen() {
   const styles = useStyles()
   const colors = useColors()
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
   const { id } = useLocalSearchParams<{ id: string }>()
   const { session } = useSession()
   const { order, cancel } = useOrder(id)
@@ -36,8 +46,23 @@ export default function OrderDetailScreen() {
   const reorder = useReorder()
 
   if (!session) return <Redirect href="/" />
-
   const o = order.data
+
+  if (!o) {
+    return (
+      <SafeAreaView edges={['top', 'bottom']} style={styles.screen}>
+        <ScreenHeader title={t('mobile.orders.detail_title')} />
+        {order.isPending ? (
+          <ActivityIndicator color={colors.accent} style={styles.loading} />
+        ) : (
+          <View style={styles.center}>
+            <Text variant="title" align="center">{order.isError ? t('mobile.orders.error') : t('mobile.orders.not_found')}</Text>
+            {order.isError && <Button block={false} label={t('mobile.orders.retry')} onPress={() => void order.refetch()} />}
+          </View>
+        )}
+      </SafeAreaView>
+    )
+  }
 
   const onCancel = () => {
     Alert.alert(t('mobile.orders.cancel_confirm_title'), t('mobile.orders.cancel_confirm_body'), [
@@ -49,9 +74,8 @@ export default function OrderDetailScreen() {
       },
     ])
   }
-
   const onContact = () => {
-    const r = o?.restaurants
+    const r = o.restaurants
     if (!r) return
     startConversation.mutate(
       { id: r.id, owner_id: r.owner_id },
@@ -61,154 +85,230 @@ export default function OrderDetailScreen() {
       },
     )
   }
+  const refresh = <RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} tintColor={colors.accent} colors={[colors.accent]} />
+  const actions = { onCancel, onContact, contacting: startConversation.isPending, cancelling: cancel.isPending, onReorder: () => reorder.mutate(o), reordering: reorder.isPending }
+
+  if (isOrderActive(o.status)) return <LiveOrder order={o} refresh={refresh} {...actions} />
+  if (o.status === 'delivered') return <DeliveredOrder order={o} refresh={refresh} {...actions} />
+  return <EndedOrder order={o} refresh={refresh} {...actions} />
+}
+
+interface ViewProps {
+  order: OrderDetail
+  refresh: ReactElement<typeof RefreshControl>
+  onCancel: () => void
+  onContact: () => void
+  contacting: boolean
+  cancelling: boolean
+  onReorder: () => void
+  reordering: boolean
+}
+
+/** In progress: map on top (delivery), sheet with time, code, driver, order folded. */
+function LiveOrder({ order: o, refresh, onCancel, onContact, contacting, cancelling }: ViewProps) {
+  const styles = useStyles()
+  const insets = useSafeAreaInsets()
+  const { t, i18n } = useTranslation()
+  const [open, setOpen] = useState(false)
+  const delivery = o.delivery_mode === 'delivery'
+  const steps = customerSteps(o)
+  const step = customerStep(o)
+  const done = steps.indexOf(step) + 1
+  const eta = orderEta(o)
+  const count = o.order_items.reduce((s, i) => s + i.quantity, 0)
+  const spacer = <View style={{ height: insets.top + 64 }} />
+
+  return (
+    <View style={styles.screen}>
+      <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + space[8] }} refreshControl={refresh}>
+        {delivery ? <TrackingMap orderId={o.id} live height={insets.top + 300} flush fallback={spacer} /> : spacer}
+        <View style={[styles.sheet, delivery && styles.sheetOverMap]}>
+          <View style={styles.handle} />
+          <Reveal>
+            <Text variant="label" color="accent">{t(`mobile.orders.step_${step}`)}</Text>
+            <Text variant="display" accessibilityRole="header">
+              {o.scheduled_for && eta
+                ? t('mobile.orders.planned_at', { time: clock(eta, i18n.language) })
+                : eta
+                  ? t(delivery ? 'mobile.orders.arrive_at' : 'mobile.orders.ready_at', { time: clock(eta, i18n.language) })
+                  : o.restaurants?.name?.trim() ?? t('mobile.orders.detail_title')}
+            </Text>
+          </Reveal>
+          <View style={styles.bars} accessibilityLabel={t('mobile.orders.step_of', { step: done, total: steps.length })}>
+            {steps.map((s, i) => <View key={s} style={[styles.bar, i < done ? styles.barDone : styles.barTodo]} />)}
+          </View>
+
+          {delivery && !!o.driver_id && <HandOverCode orderId={o.id} />}
+
+          {o.driver_name ? (
+            <Reveal index={1} style={styles.person}>
+              <View style={styles.avatar}><Text variant="bodyStrong">{o.driver_name.trim().charAt(0).toUpperCase()}</Text></View>
+              <View style={styles.flex}>
+                <Text variant="bodyStrong">{o.driver_name}</Text>
+                <Text variant="meta" color="inkMuted">{t('mobile.orders.your_driver')}</Text>
+              </View>
+              <Icon icon={Bike} size="md" color="accent" />
+            </Reveal>
+          ) : null}
+
+          <Pressable onPress={() => { tapFeedback(); setOpen(v => !v) }} accessibilityRole="button" accessibilityState={{ expanded: open }} style={styles.summary}>
+            <View style={styles.flex}>
+              <Text variant="bodyStrong" numberOfLines={1}>{t('mobile.orders.summary_line', { name: o.restaurants?.name?.trim() ?? '—', count })}</Text>
+              <Text variant="meta" color="inkMuted">{paymentLabel(o, t)} · {formatMad(o.total, i18n.language)}</Text>
+            </View>
+            <Text variant="label" color="accent">{open ? t('mobile.orders.hide_detail') : t('mobile.orders.show_detail')}</Text>
+            <View style={open ? styles.chevronUp : undefined}><Icon icon={ChevronDown} size="sm" color="accent" /></View>
+          </Pressable>
+          {open && <Reveal><OrderLines order={o} withFields /></Reveal>}
+
+          <View style={styles.row}>
+            {o.restaurants?.owner_id ? (
+              <QuickAction icon={MessageCircle} label={t('mobile.orders.write_table')} onPress={onContact} busy={contacting} />
+            ) : null}
+            <QuickAction icon={CircleHelp} label={t('mobile.orders.problem')} onPress={() => router.push({ pathname: '/contact', params: { order: o.id.slice(0, 8).toUpperCase() } })} />
+          </View>
+
+          {CANCELLABLE_ORDER_STATUSES.includes(o.status) && (
+            <Button variant="quiet" label={t('mobile.orders.cancel')} loading={cancelling} onPress={onCancel} />
+          )}
+        </View>
+      </ScrollView>
+      <Pressable onPress={() => goBack()} accessibilityRole="button" accessibilityLabel={t('common.back')} hitSlop={8} style={[styles.floatingBack, { top: insets.top + space[2] }]}>
+        <Icon icon={ArrowLeft} size="md" color="ink" />
+      </Pressable>
+    </View>
+  )
+}
+
+/** Delivered: rate first, then the dishes, small actions, "order again" at the bottom. */
+function DeliveredOrder({ order: o, refresh, onContact, contacting, onReorder, reordering }: ViewProps) {
+  const styles = useStyles()
+  const { t, i18n } = useTranslation()
+  const name = o.restaurants?.name?.trim() ?? '—'
+  const when = new Date(o.delivered_at ?? o.updated_at)
+  const date = when.toLocaleDateString(locale(i18n.language), { day: 'numeric', month: 'short' })
+  const rate = (n: number) => {
+    tapFeedback()
+    if (o.restaurants) router.push({ pathname: '/avis/ecrire', params: { id: o.restaurants.id, rating: String(n) } })
+  }
 
   return (
     <SafeAreaView edges={['top', 'bottom']} style={styles.screen}>
-      <ScreenHeader title={t('mobile.orders.detail_title')} />
-      {order.isPending ? (
-        <ActivityIndicator color={colors.accent} style={styles.loading} />
-      ) : !o ? (
-        <View style={styles.center}>
-          <Text variant="title" align="center">{order.isError ? t('mobile.orders.error') : t('mobile.orders.not_found')}</Text>
-          {order.isError && <Button block={false} label={t('mobile.orders.retry')} onPress={() => void order.refetch()} />}
+      <View style={styles.topBar}>
+        <Pressable onPress={() => goBack()} accessibilityRole="button" accessibilityLabel={t('common.back')} hitSlop={8} style={styles.roundBtn}>
+          <Icon icon={ArrowLeft} size="md" color="ink" />
+        </Pressable>
+      </View>
+      <ScrollView contentContainerStyle={styles.content} refreshControl={refresh}>
+        <Reveal style={styles.titleBlock}>
+          <View style={styles.okBadge}><Text variant="label" color="success">{t('mobile.orders.delivered_at', { time: clock(when, i18n.language) })}</Text></View>
+          <Text variant="display" accessibilityRole="header">{t('mobile.orders.was_it_good')}</Text>
+          <Text variant="meta" color="inkMuted">{name} · {date} · {t('mobile.orders.order_number', { id: o.id.slice(0, 8).toUpperCase() })}</Text>
+        </Reveal>
+
+        {o.restaurants && (
+          <Reveal index={1} style={styles.rateCard}>
+            <Text variant="bodyStrong">{t('mobile.orders.rate_meal')}</Text>
+            <View style={styles.stars}>
+              {[1, 2, 3, 4, 5].map(n => (
+                <Pressable key={n} onPress={() => rate(n)} accessibilityRole="button" accessibilityLabel={t('mobile.orders.rate_stars', { count: n })} style={({ pressed }) => [styles.star, pressed && styles.starPressed]}>
+                  <Icon icon={Star} size="md" color="star" fill="star" />
+                </Pressable>
+              ))}
+            </View>
+            {o.driver_id ? (
+              <Pressable onPress={() => router.push(`/avis/livraison/${o.id}`)} accessibilityRole="link" hitSlop={6}>
+                <Text variant="meta" color="inkSecondary">
+                  {t('mobile.orders.rate_driver_q', { name: o.driver_name?.trim() || t('mobile.orders.the_driver') })} <Text variant="meta" color="accent">{t('mobile.driver_review.cta')}</Text>
+                </Text>
+              </Pressable>
+            ) : null}
+          </Reveal>
+        )}
+
+        <Reveal index={2}><OrderLines order={o} /></Reveal>
+
+        <Reveal index={3} style={styles.row}>
+          <QuickAction icon={FileText} label={t('mobile.orders.receipt_short')} onPress={() => void shareReceipt(o, t, i18n.language).catch(() => Alert.alert(t('mobile.receipt.cta'), t('mobile.receipt.error')))} />
+          {o.restaurants?.owner_id ? <QuickAction icon={MessageCircle} label={t('mobile.orders.write_short')} onPress={onContact} busy={contacting} /> : null}
+          <QuickAction icon={CircleHelp} label={t('mobile.orders.problem')} onPress={() => router.push({ pathname: '/contact', params: { order: o.id.slice(0, 8).toUpperCase() } })} />
+        </Reveal>
+      </ScrollView>
+      {o.restaurants ? (
+        <View style={styles.footer}>
+          <Button large label={t('mobile.orders.reorder_total', { total: formatMad(o.total, i18n.language) })} loading={reordering} onPress={onReorder} />
         </View>
-      ) : (
-        <ScrollView
-          contentContainerStyle={styles.content}
-          refreshControl={<RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} tintColor={colors.accent} colors={[colors.accent]} />}
-        >
-          <Header order={o} />
-          {o.scheduled_for && isOrderActive(o.status) ? <ScheduledBanner iso={o.scheduled_for} /> : null}
-          <Progress order={o} />
-          {o.delivery_mode === 'delivery' && isOrderActive(o.status) && !!o.driver_id && <HandOverCode orderId={o.id} />}
-          {o.delivery_mode === 'delivery' && isOrderActive(o.status) && <TrackingMap orderId={o.id} live />}
-
-          <Section title={t('mobile.orders.items')}>
-            {o.order_items.map(item => (
-              <View key={item.id} style={styles.line}>
-                <Text variant="bodyStrong" color="accent" tabular>{item.quantity}×</Text>
-                <View style={styles.flex}>
-                  <Text variant="body">{item.name}</Text>
-                  {item.options?.length ? <Text variant="meta" color="inkMuted">{optionsLabel(item.options)}</Text> : null}
-                  {item.notes ? <Text variant="meta" color="inkMuted">« {item.notes} »</Text> : null}
-                </View>
-                <Text variant="body" tabular>{formatMad(Number(item.price) * item.quantity, i18n.language)}</Text>
-              </View>
-            ))}
-            <View style={styles.divider} />
-            <Amount label={t('mobile.orders.subtotal')} value={formatMad(o.subtotal, i18n.language)} />
-            {o.delivery_mode === 'delivery' && <Amount label={t('mobile.orders.delivery_fee')} value={formatMad(o.delivery_fee, i18n.language)} />}
-            {Number(o.service_fee) > 0 && <Amount label={t('mobile.orders.service_fee')} value={formatMad(Number(o.service_fee), i18n.language)} />}
-            {Number(o.discount) > 0 && <Amount label={o.promo_code ? t('mobile.orders.discount_code', { code: o.promo_code }) : t('mobile.checkout.discount')} value={`-${formatMad(Number(o.discount), i18n.language)}`} />}
-            <Amount label={t('mobile.orders.total')} value={formatMad(o.total, i18n.language)} strong />
-          </Section>
-
-          <Section title={o.delivery_mode === 'pickup' ? t('mobile.orders.pickup') : t('mobile.orders.delivery')}>
-            {o.delivery_mode === 'delivery' && <Field label={t('mobile.orders.address')} value={o.delivery_address} />}
-            <Field label={t('mobile.orders.phone')} value={o.delivery_phone} />
-            <Field label={t('mobile.orders.notes')} value={o.delivery_notes} />
-            {o.driver_name ? <Field label={t('mobile.orders.driver')} value={o.driver_name} /> : null}
-            <Field label={t('mobile.orders.payment')} value={paymentLabel(o, t)} />
-          </Section>
-
-          <View style={styles.actions}>
-            {(o.status === 'delivered' || o.status === 'cancelled') && o.restaurants ? (
-              <Button icon={RefreshCw} label={t('mobile.orders.reorder')} loading={reorder.isPending} onPress={() => reorder.mutate(o)} />
-            ) : null}
-            {o.status === 'delivered' && o.restaurants ? (
-              <Button variant="secondary" icon={Star} label={t('mobile.orders.rate')} onPress={() => router.push({ pathname: '/avis/ecrire', params: { id: o.restaurants?.id as string } })} />
-            ) : null}
-            {o.status === 'delivered' && o.driver_id ? (
-              <Button variant="secondary" icon={Bike} label={t('mobile.driver_review.cta')} onPress={() => router.push(`/avis/livraison/${o.id}`)} />
-            ) : null}
-            {o.status === 'delivered' ? (
-              <Button
-                variant="secondary"
-                icon={FileText}
-                label={t('mobile.receipt.cta')}
-                onPress={() => void shareReceipt(o, t, i18n.language).catch(() => Alert.alert(t('mobile.receipt.cta'), t('mobile.receipt.error')))}
-              />
-            ) : null}
-            {o.restaurants?.owner_id ? (
-              <Button variant="secondary" icon={MessageCircle} label={t('mobile.orders.contact_table')} loading={startConversation.isPending} onPress={onContact} />
-            ) : null}
-            {CANCELLABLE_ORDER_STATUSES.includes(o.status) && (
-              <Button variant="quiet" label={t('mobile.orders.cancel')} loading={cancel.isPending} onPress={onCancel} />
-            )}
-          </View>
-        </ScrollView>
-      )}
+      ) : null}
     </SafeAreaView>
   )
 }
 
-function Header({ order: o }: { order: OrderDetail }) {
+/** Cancelled. */
+function EndedOrder({ order: o, refresh, onReorder, reordering }: ViewProps) {
   const styles = useStyles()
-  const { t, i18n } = useTranslation()
-  const name = o.restaurants?.name?.trim() ?? '—'
-  const date = new Date(o.created_at).toLocaleString(i18n.language === 'en' ? 'en-GB' : 'fr-FR', {
-    day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit',
-  })
+  const { t } = useTranslation()
   return (
-    <View style={styles.header}>
-      <RestaurantPhoto uri={o.restaurants?.image_url ?? null} name={name} style={styles.thumb} initialSize={24} />
-      <View style={styles.flex}>
-        <Text variant="name" numberOfLines={1}>{name}</Text>
-        <Text variant="meta" color="inkMuted">{t('mobile.orders.order_number', { id: o.id.slice(0, 8).toUpperCase() })}</Text>
-        <Text variant="meta" color="inkMuted">{date}</Text>
-      </View>
-    </View>
-  )
-}
-
-function Progress({ order: o }: { order: OrderDetail }) {
-  const styles = useStyles()
-  const { t, i18n } = useTranslation()
-  if (o.status === 'cancelled') {
-    return (
-      <View style={[styles.banner, styles.bannerMuted]}>
-        <Icon icon={X} size="sm" color="danger" />
-        <Text variant="bodyStrong" color="danger">{t('mobile.orders.cancelled_banner')}</Text>
-      </View>
-    )
-  }
-  if (o.status === 'delivered') {
-    return (
-      <View style={[styles.banner, styles.bannerMuted]}>
-        <Icon icon={Check} size="sm" color="success" />
-        <Text variant="bodyStrong" color="success">{t('mobile.orders.delivered_banner')}</Text>
-      </View>
-    )
-  }
-  // Delivery: … En préparation → En attente de récupération → En route.
-  const steps = customerSteps(o)
-  const step = steps.indexOf(customerStep(o))
-  const labels = steps.map(s => t(`mobile.orders.step_${s}`))
-  return (
-    <View style={styles.progress} accessible accessibilityLabel={labels[step]}>
-      <View style={styles.bars}>
-        {labels.map((_, i) => <View key={i} style={[styles.bar, i <= step && styles.barDone]} />)}
-      </View>
-      <View style={styles.stepRow}>
-        {customerStep(o) === 'on_the_way' && <Icon icon={Bike} size="sm" color="accent" />}
-        <Text variant="bodyStrong" color="accent">{labels[step]}</Text>
-      </View>
-      {isOrderActive(o.status) && o.estimated_delivery_at ? (
-        <Text variant="meta" color="inkMuted">
-          {t('mobile.orders.eta', { time: new Date(o.estimated_delivery_at).toLocaleTimeString(i18n.language === 'en' ? 'en-GB' : 'fr-FR', { hour: '2-digit', minute: '2-digit' }) })}
-        </Text>
+    <SafeAreaView edges={['top', 'bottom']} style={styles.screen}>
+      <ScreenHeader title={t('mobile.orders.detail_title')} />
+      <ScrollView contentContainerStyle={styles.content} refreshControl={refresh}>
+        <View style={styles.cancelled}>
+          <Icon icon={X} size="sm" color="danger" />
+          <Text variant="bodyStrong" color="danger">{t('mobile.orders.cancelled_banner')}</Text>
+        </View>
+        <OrderLines order={o} withFields />
+      </ScrollView>
+      {o.restaurants ? (
+        <View style={styles.footer}>
+          <Button large label={t('mobile.orders.reorder')} loading={reordering} onPress={onReorder} />
+        </View>
       ) : null}
+    </SafeAreaView>
+  )
+}
+
+/** Dishes, amounts and (optionally) the delivery and payment details. */
+function OrderLines({ order: o, withFields }: { order: OrderDetail; withFields?: boolean }) {
+  const styles = useStyles()
+  const { t, i18n } = useTranslation()
+  return (
+    <View style={styles.lines}>
+      {o.order_items.map(item => (
+        <View key={item.id} style={styles.line}>
+          <Text variant="bodyStrong" color="accent" tabular>{item.quantity}×</Text>
+          <View style={styles.flex}>
+            <Text variant="body">{item.name}</Text>
+            {item.options?.length ? <Text variant="meta" color="inkMuted">{optionsLabel(item.options)}</Text> : null}
+            {item.notes ? <Text variant="meta" color="inkMuted">« {item.notes} »</Text> : null}
+          </View>
+          <Text variant="body" tabular>{formatMad(Number(item.price) * item.quantity, i18n.language)}</Text>
+        </View>
+      ))}
+      <View style={styles.divider} />
+      <Amount label={t('mobile.orders.subtotal')} value={formatMad(o.subtotal, i18n.language)} />
+      {o.delivery_mode === 'delivery' && <Amount label={t('mobile.orders.delivery_fee')} value={formatMad(o.delivery_fee, i18n.language)} />}
+      {Number(o.service_fee) > 0 && <Amount label={t('mobile.orders.service_fee')} value={formatMad(Number(o.service_fee), i18n.language)} />}
+      {Number(o.discount) > 0 && <Amount label={o.promo_code ? t('mobile.orders.discount_code', { code: o.promo_code }) : t('mobile.checkout.discount')} value={`-${formatMad(Number(o.discount), i18n.language)}`} />}
+      <Amount label={t('mobile.orders.total')} value={formatMad(o.total, i18n.language)} strong />
+      {withFields && (
+        <View style={styles.fields}>
+          {o.delivery_mode === 'delivery' && <Field label={t('mobile.orders.address')} value={o.delivery_address} />}
+          <Field label={t('mobile.orders.phone')} value={o.delivery_phone} />
+          <Field label={t('mobile.orders.notes')} value={o.delivery_notes} />
+          <Field label={t('mobile.orders.payment')} value={paymentLabel(o, t)} />
+          <Field label={t('mobile.orders.number')} value={o.id.slice(0, 8).toUpperCase()} />
+        </View>
+      )}
     </View>
   )
 }
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+function QuickAction({ icon, label, onPress, busy }: { icon: typeof Star; label: string; onPress: () => void; busy?: boolean }) {
   const styles = useStyles()
   return (
-    <View style={styles.section}>
-      <Text variant="title" accessibilityRole="header">{title}</Text>
-      <View style={styles.sectionBody}>{children}</View>
-    </View>
+    <Pressable onPress={onPress} disabled={busy} accessibilityRole="button" accessibilityState={{ busy: !!busy }} style={({ pressed }) => [styles.quick, (pressed || busy) && styles.quickPressed]}>
+      <Icon icon={icon} size="md" color="ink" />
+      <Text variant="label" align="center" numberOfLines={1}>{label}</Text>
+    </Pressable>
   )
 }
 
@@ -233,22 +333,6 @@ function Field({ label, value }: { label: string; value: string | null }) {
   )
 }
 
-/** Order for later: when it is wanted. */
-function ScheduledBanner({ iso }: { iso: string }) {
-  const styles = useStyles()
-  const { t, i18n } = useTranslation()
-  const locale = i18n.language === 'en' ? 'en-GB' : 'fr-FR'
-  const d = new Date(iso)
-  const end = new Date(d.getTime() + 30 * 60_000)
-  const time = (x: Date) => x.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })
-  const day = new Date().toDateString() === d.toDateString() ? t('mobile.checkout.when_today') : d.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' })
-  return (
-    <View style={[styles.banner, styles.bannerMuted]}>
-      <Text variant="bodyStrong">{t('mobile.orders.scheduled', { day, from: time(d), to: time(end) })}</Text>
-    </View>
-  )
-}
-
 /** The 4-digit code the customer gives the driver at the door (only once a driver has the order). */
 function HandOverCode({ orderId }: { orderId: string }) {
   const styles = useStyles()
@@ -256,11 +340,13 @@ function HandOverCode({ orderId }: { orderId: string }) {
   const code = useDeliveryCode(orderId, true)
   if (!code.data) return null
   return (
-    <View style={styles.codeCard} accessibilityLabel={`${t('mobile.orders.code_title')} ${code.data.split('').join(' ')}`}>
-      <Text variant="meta" color="inkMuted">{t('mobile.orders.code_title')}</Text>
-      <Text variant="display" tabular style={styles.code}>{code.data.split('').join(' ')}</Text>
-      <Text variant="meta" color="inkSecondary">{t('mobile.orders.code_body')}</Text>
-    </View>
+    <Reveal style={styles.codeCard}>
+      <View style={styles.flex} accessible accessibilityLabel={`${t('mobile.orders.code_title')} ${code.data.split('').join(' ')}`}>
+        <Text variant="bodyStrong" style={styles.codeTitle}>{t('mobile.orders.code_title')}</Text>
+        <Text variant="caption" style={styles.codeHint}>{t('mobile.orders.code_hint')}</Text>
+      </View>
+      <Text variant="display" tabular style={styles.code}>{code.data}</Text>
+    </Reveal>
   )
 }
 
@@ -280,24 +366,41 @@ const useStyles = makeStyles(colors => ({
   screen: { flex: 1, backgroundColor: colors.background },
   loading: { marginTop: space[10] },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space[3], paddingHorizontal: space[8] },
-  content: { paddingHorizontal: layout.gutter, paddingTop: space[3], paddingBottom: space[10], gap: space[5] },
-  header: { flexDirection: 'row', alignItems: 'center', gap: space[3] },
-  thumb: { width: 60, height: 60, borderRadius: radii.md },
-  flex: { flex: 1 },
-  progress: { gap: space[2] },
-  bars: { flexDirection: 'row', gap: 4 },
-  bar: { flex: 1, height: 5, borderRadius: 3, backgroundColor: colors.surface },
+  flex: { flex: 1, gap: 2 },
+  sheet: { backgroundColor: colors.background, paddingHorizontal: layout.gutter, paddingTop: space[2], gap: space[4] },
+  sheetOverMap: { marginTop: -radii.sheet, borderTopLeftRadius: radii.sheet, borderTopRightRadius: radii.sheet, ...shadowSoft },
+  handle: { alignSelf: 'center', width: 40, height: 5, borderRadius: 3, backgroundColor: colors.line, marginBottom: space[1] },
+  bars: { flexDirection: 'row', gap: 6 },
+  bar: { flex: 1, height: 6, borderRadius: 3 },
   barDone: { backgroundColor: colors.accent },
-  stepRow: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
-  banner: { flexDirection: 'row', alignItems: 'center', gap: space[2], borderRadius: radii.md, padding: space[3] },
-  bannerMuted: { backgroundColor: colors.surface },
-  section: { gap: space[3] },
-  sectionBody: { borderRadius: radii.lg, borderWidth: 1, borderColor: colors.line, padding: space[4], gap: space[3] },
+  barTodo: { backgroundColor: colors.surface },
+  codeCard: { flexDirection: 'row', alignItems: 'center', gap: space[3], backgroundColor: '#121212', borderRadius: radii.lg + 2, paddingHorizontal: space[4], paddingVertical: space[3] },
+  codeTitle: { color: '#ffffff' },
+  codeHint: { color: '#b9b9bf' },
+  code: { color: '#ffffff', letterSpacing: 8, fontSize: 30, lineHeight: 36 },
+  person: { flexDirection: 'row', alignItems: 'center', gap: space[3] },
+  avatar: { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
+  summary: { flexDirection: 'row', alignItems: 'center', gap: space[2], paddingTop: space[3], borderTopWidth: 1, borderTopColor: colors.line, minHeight: 56 },
+  chevronUp: { transform: [{ rotate: '180deg' }] },
+  row: { flexDirection: 'row', gap: space[2] },
+  quick: { flex: 1, minHeight: 76, borderRadius: radii.lg + 2, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center', gap: space[1], paddingHorizontal: space[2] },
+  quickPressed: { backgroundColor: colors.surfacePressed },
+  floatingBack: { position: 'absolute', left: layout.gutter, width: 44, height: 44, borderRadius: 22, backgroundColor: colors.elevated, alignItems: 'center', justifyContent: 'center', ...shadowSoft },
+  topBar: { paddingHorizontal: layout.gutter, paddingTop: space[2] },
+  roundBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
+  content: { paddingHorizontal: layout.gutter, paddingTop: space[3], paddingBottom: space[8], gap: space[5] },
+  titleBlock: { gap: space[1] },
+  okBadge: { alignSelf: 'flex-start', backgroundColor: colors.surface, borderRadius: 6, paddingHorizontal: 8, paddingVertical: 3 },
+  rateCard: { backgroundColor: colors.surface, borderRadius: radii.lg + 4, padding: space[4], gap: space[3] },
+  stars: { flexDirection: 'row', justifyContent: 'space-between' },
+  star: { width: 52, height: 52, borderRadius: 26, backgroundColor: colors.background, alignItems: 'center', justifyContent: 'center' },
+  starPressed: { transform: [{ scale: 0.92 }] },
+  lines: { gap: space[3] },
   line: { flexDirection: 'row', alignItems: 'flex-start', gap: space[2] },
   divider: { height: 1, backgroundColor: colors.line },
   amount: { flexDirection: 'row', justifyContent: 'space-between' },
+  fields: { gap: space[3], marginTop: space[2] },
   field: { gap: 2 },
-  actions: { gap: space[2] },
-  codeCard: { borderRadius: radii.lg, borderWidth: 2, borderColor: colors.ink, padding: space[4], gap: space[1] },
-  code: { letterSpacing: 8, fontSize: 34, lineHeight: 42 },
+  cancelled: { flexDirection: 'row', alignItems: 'center', gap: space[2], borderRadius: radii.md, padding: space[3], backgroundColor: colors.surface },
+  footer: { paddingHorizontal: layout.gutter, paddingTop: space[3], paddingBottom: space[2], borderTopWidth: 1, borderTopColor: colors.line },
 }))

@@ -5,7 +5,7 @@ import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
 import { setStatusBarStyle } from 'expo-status-bar'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
-import { cartLineId, DISH_FILTERS, dishPrice, fetchPortionsLeft, getEffectivelyOpen, logRestaurantView, matchesDishFilter, menuHasDishInfo, prepWindow, sortOptionGroups, type CartOption, type DishFilter, type MenuItem } from '@diatable/core'
+import { cartLineId, DEFAULT_DELIVERY_PRICING, DISH_FILTERS, dishPrice, fetchDeliveryPricing, fetchPortionsLeft, getEffectivelyOpen, logRestaurantView, matchesDishFilter, menuHasDishInfo, minimumDeliveryFee, prepWindow, queryKeys, sortOptionGroups, type CartOption, type DishFilter, type MenuItem } from '@diatable/core'
 import { useSession } from '@/auth/SessionProvider'
 import { SITE_URL } from '@/lib/env'
 import { supabase } from '@/lib/supabase'
@@ -25,6 +25,7 @@ import { Icon } from '@/ui/Icon'
 import { ArrowLeft, ChevronRight, Heart, Info, MessageCircle, Share2, Star } from '@/ui/icons'
 import { Segmented } from '@/ui/Segmented'
 import { SkeletonBlock, useSkeletonPulse } from '@/ui/Skeleton'
+import { Reveal } from '@/ui/Reveal'
 import { Text } from '@/ui/Text'
 import { tapFeedback } from '@/lib/haptics'
 import { showToast } from '@/ui/Toast'
@@ -33,14 +34,15 @@ import { useQuery } from '@tanstack/react-query'
 import { goBack } from '@/lib/navigation'
 import { usePullRefresh } from '@/lib/usePullRefresh'
 
-const HERO_HEIGHT = 250
+const HERO_HEIGHT = 310
 
 /** Tables already counted as viewed since the app started. */
 const viewedThisSession = new Set<string>()
 
 /**
- * A table's page (Net): full-bleed photo, white sheet with name, rating,
- * delivery window and the delivery/pickup switch, then the menu by category.
+ * A table's page: tall photo with the name, Home Chef badge and origin set on
+ * it, then three key figures (rating, preparation, delivery), contact and
+ * the delivery/pickup switch, then the menu by category.
  * Scrolling past the photo brings a compact bar (back, name, category tabs);
  * tabs jump to their section and follow the scroll. "+" adds to the cart.
  */
@@ -138,6 +140,12 @@ export default function RestaurantScreen() {
   const [storyFor, setStoryFor] = useState<MenuItem | null>(null)
   const today = new Date().getDay()
   const limitedIds = sections.flatMap(s => s.items).filter(i => i.daily_portions != null).map(i => i.id).sort()
+  const pricing = useQuery({ queryKey: queryKeys.deliveryPricing(), queryFn: () => fetchDeliveryPricing(supabase), staleTime: 30 * 60 * 1000 })
+  const p = pricing.data ?? DEFAULT_DELIVERY_PRICING
+  // The customer's delivery cap when set, else the lowest fee.
+  const deliveryFigure = Number.isFinite(p.customerDeliveryFee)
+    ? { value: `${p.customerDeliveryFee} MAD`, label: t('mobile.restaurant.delivery_max') }
+    : { value: `${minimumDeliveryFee(p)} MAD`, label: t('mobile.restaurant.delivery_from') }
   const portions = useQuery({
     queryKey: ['portions-left', limitedIds],
     queryFn: () => fetchPortionsLeft(supabase, limitedIds),
@@ -215,42 +223,48 @@ export default function RestaurantScreen() {
             <View style={[styles.heroPhoto, { backgroundColor: colors.surface }]} />
           )}
           <LinearGradient colors={['rgba(0,0,0,0.45)', 'transparent']} style={[styles.topShade, { height: insets.top + 70 }]} />
+          <LinearGradient colors={['transparent', 'rgba(10,8,6,0.85)']} style={styles.bottomShade} />
+          {r && (
+            <View style={styles.identity}>
+              {r.type === 'homecook' && <View style={styles.badge}><Text variant="label" style={styles.badgeText}>{t('mobile.home.badge_homecook')}</Text></View>}
+              <Text variant="display" style={styles.heroName} numberOfLines={2} accessibilityRole="header">{r.name.trim()}</Text>
+              <Text variant="meta" style={styles.heroOrigin} numberOfLines={1}>{originLabel(r)}</Text>
+            </View>
+          )}
         </Animated.View>
 
         {/* White sheet over the photo */}
         <View style={styles.sheet}>
           {r ? (
             <>
-              <Text variant="display" accessibilityRole="header">{r.name.trim()}</Text>
-              <View style={styles.metaRow}>
+              <View style={styles.figures}>
                 {/* Rating opens the reviews (read, write, edit). */}
                 <Pressable
                   onPress={() => router.push({ pathname: '/avis/[id]', params: { id } })}
                   accessibilityRole="button"
                   accessibilityLabel={t('mobile.reviews.title')}
-                  hitSlop={8}
-                  style={styles.ratingLink}
+                  style={({ pressed }) => [styles.figure, pressed && styles.figurePressed]}
                 >
-                  {hasRating ? (
-                    <>
-                      <Icon icon={Star} size={14} color="star" fill="star" />
-                      <Text variant="meta" tabular>{formatRating(r.rating as number, i18n.language)}</Text>
-                      <Text variant="meta" color="inkMuted" style={styles.underline}>({t('mobile.restaurant.reviews', { count: r.reviews })})</Text>
-                    </>
-                  ) : (
-                    <Text variant="meta" color="accent">{t('mobile.home.new')}</Text>
-                  )}
-                  <Icon icon={ChevronRight} size={14} color="inkMuted" />
+                  <View style={styles.figureTop}>
+                    <Text variant="name" tabular>{hasRating ? formatRating(r.rating as number, i18n.language) : t('mobile.home.new')}</Text>
+                    {hasRating && <Icon icon={Star} size={14} color="star" fill="star" />}
+                  </View>
+                  <View style={styles.figureTop}>
+                    <Text variant="caption" color="inkMuted" style={hasRating ? styles.underline : undefined}>{hasRating ? t('mobile.restaurant.reviews', { count: r.reviews }) : t('mobile.reviews.title')}</Text>
+                    <Icon icon={ChevronRight} size={12} color="inkMuted" />
+                  </View>
                 </Pressable>
-                {prep && (
-                  <>
-                    <Text variant="meta" color="inkMuted">·</Text>
-                    <Text variant="meta" color="inkMuted" tabular>{t('mobile.restaurant.minutes', prep)}</Text>
-                  </>
-                )}
+                <View style={[styles.figure, styles.figureMid]}>
+                  <Text variant="name" tabular>{prep ? `${prep.min}–${prep.max}` : '—'}</Text>
+                  <Text variant="caption" color="inkMuted">{t('mobile.restaurant.minutes_label')}</Text>
+                </View>
+                <View style={styles.figure}>
+                  <Text variant="name" tabular>{deliveryFigure.value}</Text>
+                  <Text variant="caption" color="inkMuted">{deliveryFigure.label}</Text>
+                </View>
               </View>
               <View style={styles.originRow}>
-                <Text variant="meta" color="inkMuted" numberOfLines={1} style={styles.flex}>{originLabel(r)}{r.type === 'homecook' ? ` · ${t('mobile.home.badge_homecook')}` : ''}</Text>
+                <View style={styles.flex} />
                 {r.owner_id ? (
                   <Pressable
                     onPress={onContact}
@@ -312,10 +326,12 @@ export default function RestaurantScreen() {
               style={styles.section}
               onLayout={(e: LayoutChangeEvent) => { const y = e.nativeEvent.layout.y; setSectionYs(prev => (prev[i] === y ? prev : Object.assign([...prev], { [i]: y }))) }}
             >
+              <Reveal index={i}>
               <Text variant="title" accessibilityRole="header" style={styles.sectionTitle}>{s.title}</Text>
               {s.items.map(item => (
                 <MenuItemRow key={item.id} item={item} quantity={cart.quantityOf(item.id)} disabled={closed} onAdd={onAdd} portionsLeft={portions.data?.[item.id] ?? null} today={today} onStory={setStoryFor} />
               ))}
+              </Reveal>
             </View>
           ))
         )}
@@ -410,6 +426,17 @@ const useStyles = makeStyles(colors => ({
   // Room at the bottom so the floating cart never hides the last dish.
   content: { paddingBottom: 120 },
   hero: { height: HERO_HEIGHT },
+  bottomShade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 190 },
+  identity: { position: 'absolute', left: layout.gutter, right: layout.gutter, bottom: radii.sheet + space[4], gap: 6 },
+  badge: { alignSelf: 'flex-start', backgroundColor: '#ffffff', borderRadius: 6, paddingHorizontal: 8, paddingVertical: 3 },
+  badgeText: { color: '#121212' },
+  heroName: { color: '#ffffff', fontSize: 32, lineHeight: 37, letterSpacing: -0.8 },
+  heroOrigin: { color: 'rgba(255,255,255,0.9)' },
+  figures: { flexDirection: 'row', borderWidth: 1, borderColor: colors.line, borderRadius: radii.lg, overflow: 'hidden' },
+  figure: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: space[3], gap: 2, minHeight: 64 },
+  figureMid: { borderLeftWidth: 1, borderRightWidth: 1, borderColor: colors.line },
+  figurePressed: { backgroundColor: colors.surfacePressed },
+  figureTop: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   heroPhoto: { width: '100%', height: '100%', borderRadius: 0 },
   topShade: { position: 'absolute', top: 0, left: 0, right: 0 },
   sheet: {
@@ -422,12 +449,10 @@ const useStyles = makeStyles(colors => ({
     paddingBottom: space[2],
     gap: space[1],
   },
-  metaRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: space[1] },
-  ratingLink: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   underline: { textDecorationLine: 'underline' },
   closed: { flexDirection: 'row', alignItems: 'center', gap: space[2], backgroundColor: colors.surface, borderRadius: radii.md, padding: space[3], marginTop: space[3] },
   segment: { marginTop: space[4] },
-  originRow: { flexDirection: 'row', alignItems: 'center', gap: space[3] },
+  originRow: { flexDirection: 'row', alignItems: 'center', gap: space[3], marginTop: space[3] },
   contact: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 34, paddingHorizontal: space[3], borderRadius: radii.pill, backgroundColor: colors.surface },
   contactPressed: { backgroundColor: colors.surfacePressed },
   section: { paddingHorizontal: layout.gutter },

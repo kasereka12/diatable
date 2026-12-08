@@ -906,7 +906,9 @@
       "forgot_subtitle": "Enter your account email: we will send you a link to choose a new one.",
       "forgot_submit": "Send link",
       "forgot_sent": "If an account exists for this email, a link is on its way. Open it on this phone.",
-      "remembered": "Remember it?"
+      "remembered": "Remember it?",
+      "hero_title": "A taste of home, delivered in Casablanca.",
+      "or": "or"
     },
     "orders": {
       "title": "Your orders",
@@ -961,7 +963,7 @@
       "reorder": "Order again",
       "reorder_partial": "Some dishes are no longer available: {{names}}.",
       "reorder_none": "None of the dishes in this order are available anymore.",
-      "reorder_error": "Could not prepare the order. Try again.",
+      "reorder_error": "Could not load this order. Try again.",
       "reorder_replace_title": "Replace the cart?",
       "reorder_replace_body": "Your cart from {{current}} will be emptied.",
       "reorder_replace": "Replace",
@@ -971,7 +973,35 @@
       "scheduled": "Scheduled: {{day}}, between {{from}} and {{to}}",
       "step_waiting_pickup": "Waiting for the driver",
       "step_on_the_way": "On the way",
-      "service_fee": "Service fee"
+      "service_fee": "Service fee",
+      "planned": "planned",
+      "expected": "expected",
+      "code_short": "Code for the driver",
+      "past_title": "Already enjoyed",
+      "reorder_short": "Order again",
+      "reorder_a11y": "Order again from {{name}}",
+      "step_of": "Step {{step}} of {{total}}",
+      "arrive_at": "Arriving around {{time}}",
+      "ready_at": "Ready around {{time}}",
+      "planned_at": "Planned at {{time}}",
+      "your_driver": "Your driver",
+      "summary_line": "{{name}} · {{count}} dish(es)",
+      "show_detail": "Details",
+      "hide_detail": "Hide",
+      "write_table": "Message the table",
+      "problem": "A problem",
+      "code_hint": "Only when you get the bag",
+      "delivered_at": "Delivered at {{time}}",
+      "was_it_good": "Was it good?",
+      "rate_meal": "Rate your meal",
+      "rate_stars_one": "{{count}} star",
+      "rate_stars_other": "{{count}} stars",
+      "rate_driver_q": "And {{name}}’s delivery?",
+      "the_driver": "your driver",
+      "receipt_short": "Receipt",
+      "write_short": "Message",
+      "reorder_total": "Order again · {{total}}",
+      "number": "Order number"
     },
     "profile": {
       "title": "Profile",
@@ -994,7 +1024,36 @@
       "section_app": "The app",
       "orders": "My orders",
       "settings_short": "Settings",
-      "help": "Help & FAQ"
+      "help": "Help & FAQ",
+      "taste_of_home": "Taste of home: {{country}}",
+      "stat_orders_one": "order",
+      "stat_orders_other": "orders",
+      "stat_favorites_one": "favourite table",
+      "stat_favorites_other": "favourite tables",
+      "stat_tables_one": "table tried",
+      "stat_tables_other": "tables tried",
+      "top_dish": "Your favourite dish: {{dish}}",
+      "join_title": "Do you cook or deliver?",
+      "join_body": "Join DiaTable and share the taste of your country.",
+      "join_driver": "Become a driver",
+      "join_cook": "Become a Home Chef",
+      "member_since": "Member since {{date}}",
+      "passport": "My taste passport",
+      "passport_count_zero": "No cuisine yet",
+      "passport_count_one": "1 cuisine tasted",
+      "passport_count_other": "{{count}} cuisines tasted",
+      "passport_more": "To taste",
+      "usual_tables": "Your usual tables",
+      "dish_times_one": "{{dish}}",
+      "dish_times_other": "{{dish}} · {{count}} times",
+      "addresses_count_one": "1 address",
+      "addresses_count_other": "{{count}} addresses",
+      "addresses_none": "None saved",
+      "favorites_count_one": "1 table",
+      "favorites_count_other": "{{count}} tables",
+      "unread_count_one": "1 unread",
+      "unread_count_other": "{{count}} unread",
+      "all_read": "All read"
     },
     "driver": {
       "overline": "Driver space",
@@ -1232,7 +1291,10 @@
       "prep_a11y": "Preparation {{min}} to {{max}} minutes",
       "was_price": "Instead of {{price}} MAD",
       "share": "Share",
-      "share_message": "{{name}} on DiaTable: {{url}}"
+      "share_message": "{{name}} on DiaTable: {{url}}",
+      "delivery_max": "max. delivery",
+      "delivery_from": "delivery from",
+      "minutes_label": "minutes"
     },
     "cart": {
       "view": "View cart",
@@ -1251,7 +1313,9 @@
       "increase": "Add one {{name}}",
       "switch_title": "Start a new cart?",
       "switch_body": "Your cart has dishes from {{current}}. Empty it to order from {{next}}?",
-      "switch_confirm": "Empty and add"
+      "switch_confirm": "Empty and add",
+      "total_estimate": "Estimated total",
+      "to_checkout": "Choose address and pay"
     },
     "settings": {
       "title": "Settings",
@@ -1457,7 +1521,12 @@
       "empty_body": "Order updates and new messages will show up here.",
       "mark_all": "Mark all as read",
       "error": "Could not load notifications.",
-      "open_a11y": "Notifications, {{count}} unread"
+      "open_a11y": "Notifications, {{count}} unread",
+      "group_today": "Today",
+      "group_yesterday": "Yesterday",
+      "group_week": "This week",
+      "group_earlier": "Earlier",
+      "unread_a11y": "Unread"
     },
     "contact": {
       "title": "Contact us",
@@ -1473,7 +1542,8 @@
       "error": "The message could not be sent. Try again.",
       "invalid": "Check the fields: name (2 characters), valid email, subject, message (at least 10 characters).",
       "profile_row": "Contact us",
-      "profile_hint": "Question, problem, partnership"
+      "profile_hint": "Question, problem, partnership",
+      "order_prefix": "Order no. {{id}}: "
     },
     "tracking": {
       "map_a11y": "Delivery tracking map",
@@ -1781,6 +1851,14 @@
       "not_ready_driver": "Complete your file (identity, deposit, rules) to get runs.",
       "not_ready_homecook": "Complete your file (identity, deposit, quality rules) to open your table.",
       "open_file": "See my file"
+    },
+    "avatar": {
+      "title": "Profile photo",
+      "change_a11y": "Change profile photo",
+      "remove": "Remove photo",
+      "saved": "Profile photo updated",
+      "removed": "Photo removed",
+      "error": "Could not save the photo. Try again."
     }
   },
   "home_page": {
