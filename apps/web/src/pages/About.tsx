@@ -4,11 +4,14 @@ import { useTranslation } from 'react-i18next'
 import { useScrollReveal } from '../hooks/useScrollReveal'
 import { useAuth } from '../context/AuthContext'
 import { supabase } from '../lib/supabase'
+import { ChefHat, HandHeart, MapPin, ShieldCheck, ArrowUpRight } from 'lucide-react'
 import dish from '../assets/top-view-shakh-plov-delicious.jpg'
 
 const INK = '#1f1a17'
 const PAPER = '#f7f2ea'
 const TERRA = '#a8481c'
+
+interface Table { id: string; name: string; image_url: string | null; cuisine_label: string | null; cuisine: string | null; location: string | null }
 
 interface TeamMember { id: string; initials: string; name: string; role: string; origin: string; bio?: string; avatar_bg?: string; photo_url?: string | null }
 
@@ -25,6 +28,25 @@ export default function About() {
   const isVendor = profile?.role === 'vendor'
   const [team, setTeam] = useState<TeamMember[]>([])
   const [teamLoading, setTeamLoading] = useState(true)
+  const [tables, setTables] = useState<Table[]>([])
+  const [stats, setStats] = useState<{ tables: number; cuisines: number } | null>(null)
+
+  // Real tables for the collage and the strip; live figures (no invented numbers).
+  useEffect(() => {
+    supabase
+      .from('restaurants')
+      .select('id, name, image_url, cuisine, cuisine_label, location')
+      .eq('is_active', true)
+      .then(({ data }) => {
+        const rows = (data ?? []) as Table[]
+        const withPhoto = rows.filter(r => r.image_url)
+        setTables(withPhoto.slice(0, 4))
+        const cuisines = new Set(rows.map(r => (r.cuisine_label || r.cuisine || '').trim().toLowerCase()).filter(Boolean))
+        if (rows.length) setStats({ tables: rows.length, cuisines: cuisines.size })
+      })
+  }, [])
+  const main = tables[0]
+  const second = tables[1]
 
   useEffect(() => {
     supabase
@@ -39,10 +61,10 @@ export default function About() {
   }, [])
 
   const values = [
-    { title: t('about_page.c1_title'), desc: t('about_page.c1_desc'), tone: 'terra' },
-    { title: t('about_page.c2_title'), desc: t('about_page.c2_desc'), tone: 'paper' },
-    { title: t('about_page.c3_title'), desc: t('about_page.c3_desc'), tone: 'ink' },
-    { title: t('about_page.c4_title'), desc: t('about_page.c4_desc'), tone: 'paper' },
+    { title: t('about_page.c1_title'), desc: t('about_page.c1_desc'), tone: 'terra', Icon: ChefHat },
+    { title: t('about_page.c2_title'), desc: t('about_page.c2_desc'), tone: 'paper', Icon: ShieldCheck },
+    { title: t('about_page.c3_title'), desc: t('about_page.c3_desc'), tone: 'ink', Icon: HandHeart },
+    { title: t('about_page.c4_title'), desc: t('about_page.c4_desc'), tone: 'paper', Icon: MapPin },
   ] as const
 
   return (
@@ -63,14 +85,43 @@ export default function About() {
           </div>
         </div>
         <div className="relative min-h-[420px] md:min-h-[520px]" data-reveal data-delay="0.1s">
-          <img src={dish} alt="" className="absolute right-0 top-0 w-[74%] h-[320px] md:h-[400px] object-cover rounded-[28px]" />
-          <img src={dish} alt="" className="absolute left-0 bottom-0 w-[50%] h-[200px] md:h-[260px] object-cover rounded-[28px] border-8" style={{ borderColor: PAPER, objectPosition: '80% 70%' }} />
-          <div className="absolute right-4 bottom-8 md:right-6 md:bottom-10 max-w-[220px] rounded-[20px] px-5 py-4" style={{ backgroundColor: INK, color: '#fff' }}>
-            <span className="block font-serif text-[22px] font-extrabold">Casablanca</span>
-            <span className="text-sm" style={{ color: '#d8c9bf' }}>{t('about_page.collage_caption')}</span>
+          <div className="absolute right-0 top-0 w-[74%] h-[320px] md:h-[400px] rounded-[28px] overflow-hidden shadow-[0_30px_60px_-30px_rgba(31,26,23,0.45)]" style={{ transform: 'rotate(1.2deg)' }}>
+            <img src={main?.image_url || dish} alt={main?.name ?? ''} className="w-full h-full object-cover" />
           </div>
+          <div className="absolute left-0 bottom-0 w-[50%] h-[200px] md:h-[260px] rounded-[28px] overflow-hidden border-8 shadow-[0_24px_50px_-28px_rgba(31,26,23,0.5)]" style={{ borderColor: PAPER, transform: 'rotate(-2deg)' }}>
+            <img src={second?.image_url || dish} alt={second?.name ?? ''} className="w-full h-full object-cover" style={second ? undefined : { objectPosition: '80% 70%' }} />
+          </div>
+          {main ? (
+            <Link to={`/restaurants/${main.id}`} className="group absolute right-4 bottom-8 md:right-6 md:bottom-10 max-w-[240px] rounded-[20px] px-5 py-4 transition-transform hover:-translate-y-0.5" style={{ backgroundColor: INK, color: '#fff' }}>
+              <span className="flex items-center justify-between gap-3 font-serif text-[20px] font-extrabold leading-tight">{main.name}<ArrowUpRight size={18} className="flex-none transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" style={{ color: '#f0a37e' }} /></span>
+              <span className="text-sm" style={{ color: '#d8c9bf' }}>{[main.cuisine_label || main.cuisine, main.location].filter(Boolean).join(' · ')}</span>
+            </Link>
+          ) : (
+            <div className="absolute right-4 bottom-8 md:right-6 md:bottom-10 max-w-[220px] rounded-[20px] px-5 py-4" style={{ backgroundColor: INK, color: '#fff' }}>
+              <span className="block font-serif text-[22px] font-extrabold">Casablanca</span>
+              <span className="text-sm" style={{ color: '#d8c9bf' }}>{t('about_page.collage_caption')}</span>
+            </div>
+          )}
         </div>
       </section>
+
+      {/* Live figures */}
+      {stats && (
+        <section className="max-w-7xl mx-auto px-6 md:px-12 pb-16">
+          <div className="grid grid-cols-3 rounded-[28px] overflow-hidden" style={{ border: '1px solid #e8dfd2', backgroundColor: '#fffdf9' }} data-reveal>
+            {[
+              { n: String(stats.tables), l: t('about_page.stat_tables') },
+              { n: String(stats.cuisines), l: t('about_page.stat_cuisines') },
+              { n: '1', l: t('about_page.stat_city') },
+            ].map((f, i) => (
+              <div key={f.l} className="px-5 py-7 md:px-9 md:py-9" style={{ borderLeft: i ? '1px solid #e8dfd2' : 'none' }}>
+                <span className="block font-serif font-black leading-none" style={{ fontSize: 'clamp(2.2rem, 4.5vw, 3.6rem)', color: i === 0 ? TERRA : INK }}>{f.n}</span>
+                <span className="mt-2 block text-[15px]" style={{ color: '#6b5d54' }}>{f.l}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Mission */}
       <section style={{ backgroundColor: '#fffdf9', borderTop: '1px solid #e8dfd2', borderBottom: '1px solid #e8dfd2' }}>
@@ -99,7 +150,12 @@ export default function About() {
                   border: terra || ink ? 'none' : '1px solid #e8dfd2',
                 }}
               >
-                <span className="font-serif font-black text-[3.4rem] leading-none" style={{ color: terra ? '#fff' : ink ? '#f0a37e' : TERRA }}>{i + 1}</span>
+                <div className="flex items-start justify-between">
+                  <span className="w-14 h-14 rounded-2xl flex items-center justify-center" style={{ backgroundColor: terra ? 'rgba(255,255,255,0.16)' : ink ? 'rgba(240,163,126,0.14)' : '#f6e6da', color: terra ? '#fff' : ink ? '#f0a37e' : TERRA }}>
+                    <v.Icon size={26} strokeWidth={1.8} />
+                  </span>
+                  <span className="font-serif font-black text-2xl leading-none" style={{ color: terra ? 'rgba(255,255,255,0.55)' : ink ? 'rgba(240,163,126,0.6)' : '#d9c6b4' }}>0{i + 1}</span>
+                </div>
                 <div>
                   <h3 className="text-xl font-bold mb-2">{v.title}</h3>
                   <p className="text-[15px] leading-relaxed" style={{ color: terra ? '#fbe3d6' : ink ? '#d8c9bf' : '#4a3f38' }}>{v.desc}</p>
@@ -110,7 +166,31 @@ export default function About() {
         </div>
       </section>
 
+      {/* A few tables */}
+      {tables.length >= 3 && (
+        <section style={{ backgroundColor: '#efe6d8' }}>
+          <div className="max-w-7xl mx-auto px-6 md:px-12 py-20 md:py-24">
+            <div className="flex flex-wrap items-end justify-between gap-4 mb-10" data-reveal>
+              <h2 className="font-serif font-black text-4xl md:text-[2.9rem] leading-[1.1]">{t('about_page.tables_heading')}</h2>
+              <Link to="/restaurants" className="font-bold underline underline-offset-4 decoration-2" style={{ color: TERRA }}>{t('about_page.tables_all')}</Link>
+            </div>
+            <div className="grid gap-5 grid-cols-2 lg:grid-cols-4">
+              {tables.map((r, i) => (
+                <Link key={r.id} to={`/restaurants/${r.id}`} className="group block" data-reveal data-delay={`${i * 0.07}s`}>
+                  <div className="aspect-[4/5] rounded-[24px] overflow-hidden">
+                    <img src={r.image_url ?? dish} alt={r.name} loading="lazy" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.04]" />
+                  </div>
+                  <p className="mt-3 text-lg font-bold leading-snug">{r.name}</p>
+                  <p className="text-sm" style={{ color: '#6b5d54' }}>{[r.cuisine_label || r.cuisine, r.location].filter(Boolean).join(' · ')}</p>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
       {/* Team */}
+      <div className="h-20 md:h-24" />
       <section className="max-w-7xl mx-auto px-6 md:px-12 pb-20 md:pb-24">
         <h2 className="font-serif font-black text-4xl md:text-[2.9rem] mb-10" data-reveal>{t('about_page.team_heading')}</h2>
         {teamLoading ? (

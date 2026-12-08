@@ -1,359 +1,246 @@
 import { useState } from 'react'
 import type React from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import {
-  Bike, AlertCircle, Mail, Eye, EyeOff, ArrowRight, Wallet, Clock, Zap,
-  MessageCircle, ShieldCheck, CheckCircle2, ChevronDown, MapPin,
-} from 'lucide-react'
+import { AlertCircle, Bike, Check, Eye, EyeOff, MapPin, Minus, Plus } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
 
-const VALUE_PROPS = [
-  { icon: Wallet,        title: 'Revenus attractifs', desc: 'Gagnez selon vos livraisons — vos gains sont visibles en temps réel dans votre espace livreur.' },
-  { icon: Clock,         title: 'Liberté totale',     desc: 'Connectez-vous quand vous voulez, sans horaires fixes ni engagement minimum.' },
-  { icon: Zap,           title: 'Démarrage rapide',   desc: 'Inscription en quelques minutes, profil validé sous 24 à 48h.' },
-  { icon: MessageCircle, title: 'Support dédié',      desc: 'Une équipe DiaTable disponible pour vous accompagner au quotidien.' },
-]
+const INK = '#1f1a17'
+const PAPER = '#f7f2ea'
+const TERRA = '#a8481c'
 
 const STEPS = [
-  { title: 'Inscription',            desc: 'Renseignez vos informations personnelles et celles de votre moto.' },
-  { title: 'Vérification',           desc: 'Notre équipe valide votre permis et vos documents sous 24 à 48h.' },
-  { title: 'Prise en main',          desc: 'Découvrez votre espace livreur et le fonctionnement des courses.' },
-  { title: 'Premières livraisons',   desc: 'Recevez vos commandes assignées et commencez à gagner.' },
+  { title: 'Créez votre compte', desc: 'Nom, téléphone et e-mail. Deux minutes.' },
+  { title: 'Envoyez vos documents', desc: 'Photos de votre CIN, de votre permis et de votre moto.' },
+  { title: 'Versez la caution', desc: 'Sur un des comptes indiqués, avec la photo du reçu. Elle vous est rendue quand vous arrêtez.' },
+  { title: 'Recevez des courses', desc: 'Après validation par l’équipe, en général sous 24 h.' },
 ]
 
-const REQUIREMENTS = [
-  'Permis de conduire valide',
-  'Moto en bon état, à votre nom ou mise à votre disposition',
-  'Smartphone avec connexion internet',
-  'Résider dans une ville couverte par DiaTable',
+const NEEDS = ['Une moto en état de rouler', 'Un permis de conduire valide', 'Votre carte d’identité (CIN)', 'Un smartphone avec internet']
+
+const FAQ = [
+  { q: 'Combien je gagne par course ?', a: 'Vous gardez le prix complet de la course, calculé selon la distance. Le montant s’affiche avant que vous acceptiez.' },
+  { q: 'Combien de courses à la fois ?', a: 'Trois au maximum. Vous les remettez dans l’ordre où vous les avez reçues.' },
+  { q: 'À quoi sert la caution ?', a: 'Elle garantit le bon déroulement des livraisons. Une partie peut être retenue en cas de faute, avec le motif. Le solde vous est remboursé quand vous arrêtez.' },
+  { q: 'Comment se passe le paiement en espèces ?', a: 'Vous encaissez le client, gardez le prix de votre course et reversez le reste à la table. L’application fait le calcul pour vous.' },
+  { q: 'Où peut-on livrer ?', a: 'À Casablanca pour l’instant. D’autres villes suivront.' },
+  { q: 'Que se passe-t-il si mon dossier est refusé ?', a: 'Vous recevez le motif et pouvez renvoyer les documents corrigés.' },
 ]
 
-const FAQ_ITEMS = [
-  { q: 'Dois-je posséder ma propre moto ?', a: 'Oui, vous devez avoir accès à une moto en état de marche, à votre nom ou mise à votre disposition.' },
-  { q: 'Quels sont mes horaires de travail ?', a: 'Vous êtes libre de vous connecter quand vous le souhaitez, sans horaires imposés ni nombre d\'heures minimum.' },
-  { q: 'Combien de temps prend la validation de mon profil ?', a: 'Notre équipe vérifie votre permis et vos documents sous 24 à 48h ouvrées.' },
-  { q: 'Dans quelles villes puis-je livrer ?', a: 'DiaTable est présent à Casablanca, Rabat, Marrakech et Tanger, avec de nouvelles villes à venir.' },
-  { q: 'Comment suis-je payé ?', a: 'Vos gains sont enregistrés à chaque livraison et consultables dans votre espace livreur. Notre équipe vous communique les modalités de retrait à la validation de votre profil.' },
-  { q: 'Que se passe-t-il si mon profil est refusé ?', a: 'Vous êtes informé du motif et pouvez corriger les documents manquants avant de soumettre à nouveau votre dossier.' },
-]
-
-function FaqItem({ q, a, open, onToggle }: { q: string; a: string; open: boolean; onToggle: () => void }) {
-  return (
-    <div className="border-b border-white/10 last:border-0">
-      <button type="button" onClick={onToggle}
-        className="w-full flex items-center justify-between gap-4 py-5 text-left">
-        <span className="font-medium text-white text-sm md:text-base">{q}</span>
-        <ChevronDown size={18} className={`flex-shrink-0 text-white/40 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
-      </button>
-      {open && (
-        <p className="text-white/50 text-sm leading-relaxed pb-5 pr-8">{a}</p>
-      )}
-    </div>
-  )
-}
-
+/**
+ * "Devenir livreur", in the site's layout (navbar, logo, footer) and its
+ * editorial look: what the job is, a preview of a run as the driver sees it,
+ * the four steps (account, documents, deposit, runs), what is needed, the
+ * sign-up form, the questions people actually ask.
+ */
 export default function DriverOnboarding() {
   const { user, signUp } = useAuth()
-  const navigate   = useNavigate()
-
-  // Already have an account (came from /inscription with role "Livreur", or
-  // redirected here from the driver dashboard/login) — only the delivery
-  // profile (phone, vehicle) is still missing, no need to sign up again.
+  const navigate = useNavigate()
+  // Already signed in: only the delivery profile (phone) is missing.
   const hasAccount = !!user
 
-  const [form, setForm] = useState({
-    full_name:     '',
-    phone:         '',
-    email:         '',
-    password:      '',
-    confirm:       '',
-    vehicle_type:  'moto',
-  })
-  const [showPwd,  setShowPwd]  = useState(false)
-  const [loading,  setLoading]  = useState(false)
-  const [error,    setError]    = useState('')
-  const [openFaq,  setOpenFaq]  = useState<number | null>(0)
-
-  function set(field: string, value: string) {
-    setForm(prev => ({ ...prev, [field]: value }))
-  }
+  const [form, setForm] = useState({ full_name: '', phone: '', email: '', password: '', confirm: '' })
+  const [showPwd, setShowPwd] = useState(false)
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
+  const [openFaq, setOpenFaq] = useState<number | null>(0)
+  const set = (field: keyof typeof form, value: string) => setForm(prev => ({ ...prev, [field]: value }))
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     setError('')
-
     if (!hasAccount) {
-      if (!form.full_name.trim())  return setError('Le nom complet est requis.')
-      if (!form.email.trim())      return setError('L\'adresse email est requise.')
+      if (!form.full_name.trim()) return setError('Indiquez votre nom complet.')
+      if (!form.email.trim()) return setError('Indiquez votre adresse e-mail.')
       if (form.password.length < 6) return setError('Le mot de passe doit contenir au moins 6 caractères.')
       if (form.password !== form.confirm) return setError('Les mots de passe ne correspondent pas.')
     }
-    if (!form.phone.trim()) return setError('Le numéro de téléphone est requis.')
+    if (!form.phone.trim()) return setError('Indiquez votre numéro de téléphone.')
 
     setLoading(true)
-
     let driverId: string
     let driverEmail: string
-
     if (hasAccount) {
-      driverId    = user!.id
+      driverId = user!.id
       driverEmail = user!.email || ''
     } else {
-      // 1. Créer le compte auth
       const { error: signUpErr } = await signUp(form.email.trim(), form.password, form.full_name.trim(), 'driver')
       if (signUpErr) { setLoading(false); return setError(signUpErr.message) }
-
-      // 2. Récupérer l'utilisateur créé
       const { data: { user: newUser } } = await supabase.auth.getUser()
-      if (!newUser) { setLoading(false); return setError('Erreur lors de la création du compte.') }
-      driverId    = newUser.id
+      if (!newUser) { setLoading(false); return setError('Le compte n’a pas pu être créé. Réessayez.') }
+      driverId = newUser.id
       driverEmail = newUser.email || form.email.trim()
     }
 
-    // 3. Créer le profil livreur
-    const { error: dbErr } = await (supabase.from('delivery_drivers') as any).insert({
-      profile_id:    driverId,
-      full_name:     (hasAccount ? user!.user_metadata?.full_name : form.full_name.trim()) || '',
-      phone:         form.phone.trim(),
-      email:         driverEmail,
-      vehicle_type:  form.vehicle_type,
-      type:          'external',
-      is_active:     false,
-      is_available:  true,
+    const { error: dbErr } = await (supabase.from('delivery_drivers') as any).insert({ // eslint-disable-line @typescript-eslint/no-explicit-any
+      profile_id: driverId,
+      full_name: (hasAccount ? user!.user_metadata?.full_name : form.full_name.trim()) || '',
+      phone: form.phone.trim(),
+      email: driverEmail,
+      vehicle_type: 'moto',
+      type: 'external',
+      is_active: false,
+      is_available: true,
     })
-
     if (dbErr) { setLoading(false); return setError(dbErr.message) }
-
-    // 4. Marquer le profil comme livreur
-    await (supabase.from('profiles') as any).update({ role: 'driver' }).eq('id', driverId)
-
+    await (supabase.from('profiles') as any).update({ role: 'driver' }).eq('id', driverId) // eslint-disable-line @typescript-eslint/no-explicit-any
     setLoading(false)
     navigate('/livreur', { replace: true })
   }
 
-  const inputCls = `w-full bg-white/[0.06] border border-white/10 rounded-xl px-4 py-3
-    text-white text-sm placeholder-white/30
-    focus:outline-none focus:border-[#c5611a] focus:bg-white/[0.08] transition-all`
+  const field = 'w-full rounded-2xl border-[1.5px] bg-white px-4 py-3.5 text-base outline-none transition-colors focus:border-[#1f1a17]'
+  const label = 'flex flex-col gap-2 text-sm font-bold'
 
   return (
-    <div className="min-h-screen bg-dark">
-      {/* Top bar */}
-      <div className="relative z-10 flex items-center justify-between px-6 py-6 max-w-6xl mx-auto">
-        <Link to="/" className="font-serif text-xl font-bold text-white flex items-center gap-1">
-          Dia<span className="text-[#f4a828]">Table</span>
-        </Link>
-        {!hasAccount && (
-          <Link to="/connexion-livreur" className="text-sm text-white/50 hover:text-white transition-colors">
-            Déjà livreur ? <span className="text-[#f4a828] font-semibold">Se connecter</span>
-          </Link>
-        )}
-      </div>
-
-      {/* Hero */}
-      <section className="relative overflow-hidden px-6 pt-10 pb-24">
-        <div className="absolute inset-0 zellige-pattern opacity-30 pointer-events-none" />
-        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-dark pointer-events-none" />
-        <div className="relative max-w-3xl mx-auto text-center">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/[0.06] border border-white/10 text-xs font-bold uppercase tracking-widest text-[#f4a828] mb-6">
-            <Bike size={13} /> Réseau de livraison DiaTable
-          </div>
-          <h1 className="font-serif text-4xl md:text-6xl font-black text-white leading-[1.08] mb-5">
-            Livrez avec DiaTable,<br /><span className="text-[#f4a828]">augmentez vos revenus</span>
+    <div style={{ backgroundColor: PAPER, color: INK }}>
+      {/* Intro + a run as the driver sees it */}
+      <section className="max-w-7xl mx-auto px-6 md:px-12 pt-36 md:pt-44 pb-20 grid gap-14 lg:grid-cols-2 items-center">
+        <div className="flex flex-col gap-6">
+          <span className="inline-flex items-center gap-2 self-start rounded-full px-4 py-2 text-sm font-bold" style={{ backgroundColor: '#efe4d6', color: TERRA }}>
+            <Bike size={16} /> Livreurs indépendants · Casablanca
+          </span>
+          <h1 className="font-serif font-black leading-[1.04] tracking-[-0.02em]" style={{ fontSize: 'clamp(2.6rem, 5vw, 4.4rem)' }}>
+            Livrez avec DiaTable, à votre rythme
           </h1>
-          <p className="text-white/60 text-base md:text-lg max-w-xl mx-auto mb-9">
-            Rejoignez notre réseau de livreurs indépendants et gagnez de l'argent selon votre propre emploi du temps, en moto, dans votre ville.
+          <p className="text-xl leading-relaxed max-w-xl" style={{ color: '#3a302a' }}>
+            Vous livrez à moto les commandes des restaurants et des cuisiniers à domicile de la diaspora. Vous choisissez quand vous travaillez et vous gardez le prix de chaque course.
           </p>
-          <a href="#inscription"
-            className="inline-flex items-center gap-2 bg-[#c5611a] hover:bg-[#d9722a] text-white font-semibold px-8 py-4 rounded-full transition-all hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(197,97,26,0.4)]">
-            Devenir livreur <ArrowRight size={18} />
-          </a>
+          <div className="flex flex-wrap gap-3">
+            <a href="#inscription" className="rounded-full px-6 py-3.5 font-bold text-white transition-transform hover:-translate-y-0.5" style={{ backgroundColor: TERRA }}>Commencer l’inscription</a>
+            {!hasAccount && <Link to="/connexion-livreur" className="rounded-full px-6 py-3.5 font-bold border-[1.5px] hover:bg-black/5" style={{ borderColor: INK }}>J’ai déjà un compte</Link>}
+          </div>
         </div>
-      </section>
 
-      {/* Value props */}
-      <section className="relative px-6 py-16" style={{ backgroundColor: '#1c1b2a' }}>
-        <div className="max-w-6xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {VALUE_PROPS.map(({ icon: Icon, title, desc }) => (
-            <div key={title} className="bg-white/[0.04] border border-white/10 rounded-2xl p-6">
-              <div className="w-11 h-11 rounded-xl bg-[#c5611a]/15 flex items-center justify-center mb-4">
-                <Icon size={20} className="text-[#f4a828]" />
-              </div>
-              <h3 className="font-serif font-bold text-white mb-2">{title}</h3>
-              <p className="text-white/50 text-sm leading-relaxed">{desc}</p>
+        <div className="relative mx-auto w-full max-w-[420px]" aria-hidden="true">
+          <div className="rounded-[32px] p-6 shadow-[0_30px_60px_-30px_rgba(31,26,23,0.55)]" style={{ backgroundColor: INK, color: '#fff' }}>
+            <div className="flex items-center justify-between">
+              <span className="text-sm font-bold" style={{ color: '#f0a37e' }}>Nouvelle course</span>
+              <span className="text-sm" style={{ color: '#d8c9bf' }}>Expire dans 0:42</span>
             </div>
-          ))}
-        </div>
-      </section>
-
-      {/* How it works */}
-      <section className="px-6 py-20">
-        <div className="max-w-5xl mx-auto">
-          <div className="text-center mb-14">
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#c5611a] mb-3">Simple &amp; rapide</p>
-            <h2 className="font-serif text-3xl md:text-4xl font-black text-white">Comment ça marche</h2>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-            {STEPS.map((s, i) => (
-              <div key={s.title}>
-                <div className="w-12 h-12 rounded-full flex items-center justify-center font-serif font-black text-lg text-[#f4a828] mb-4"
-                  style={{ backgroundColor: 'rgba(197,97,26,0.15)', border: '1px solid rgba(197,97,26,0.30)' }}>
-                  {i + 1}
-                </div>
-                <h3 className="font-serif font-bold text-white mb-2">{s.title}</h3>
-                <p className="text-white/50 text-sm leading-relaxed">{s.desc}</p>
+            <div className="mt-5 flex gap-4">
+              <div className="flex flex-col items-center pt-1.5">
+                <span className="w-3 h-3 rounded-full" style={{ backgroundColor: '#f0a37e' }} />
+                <span className="w-0.5 flex-1 my-1 bg-white/20" />
+                <MapPin size={16} color="#fff" />
               </div>
-            ))}
+              <div className="flex-1 flex flex-col gap-5">
+                <div><div className="font-bold">Chez Aminata</div><div className="text-sm" style={{ color: '#d8c9bf' }}>Maârif · récupération</div></div>
+                <div><div className="font-bold">Livraison · Gauthier</div><div className="text-sm" style={{ color: '#d8c9bf' }}>2,4 km · paiement en espèces</div></div>
+              </div>
+            </div>
+            <div className="mt-6 flex items-center justify-between rounded-2xl px-4 py-3 bg-white/[0.07]">
+              <span style={{ color: '#d8c9bf' }}>Vous gagnez</span>
+              <span className="font-serif text-2xl font-black">28 MAD</span>
+            </div>
+            <div className="mt-4 grid grid-cols-3 gap-2">
+              <span className="col-span-1 rounded-xl py-3 text-center font-bold border border-white/30">Refuser</span>
+              <span className="col-span-2 rounded-xl py-3 text-center font-bold" style={{ backgroundColor: '#f7f2ea', color: INK }}>Accepter</span>
+            </div>
           </div>
+          <p className="mt-3 text-center text-sm" style={{ color: '#6b5d54' }}>Aperçu d’une course dans l’application</p>
         </div>
       </section>
 
-      {/* Requirements */}
-      <section className="px-6 py-16" style={{ backgroundColor: '#1c1b2a' }}>
-        <div className="max-w-2xl mx-auto bg-white/[0.04] border border-white/10 rounded-2xl p-8">
-          <h3 className="font-serif text-xl font-bold text-white mb-5 flex items-center gap-2">
-            <ShieldCheck size={20} className="text-[#f4a828]" /> Conditions pour devenir livreur
-          </h3>
-          <ul className="space-y-3">
-            {REQUIREMENTS.map(r => (
-              <li key={r} className="flex items-start gap-3 text-white/70 text-sm">
-                <CheckCircle2 size={16} className="text-[#f4a828] flex-shrink-0 mt-0.5" /> {r}
+      {/* Steps */}
+      <section style={{ backgroundColor: '#fffdf9', borderTop: '1px solid #e8dfd2', borderBottom: '1px solid #e8dfd2' }}>
+        <div className="max-w-7xl mx-auto px-6 md:px-12 py-20">
+          <h2 className="font-serif font-black text-4xl md:text-[2.6rem] mb-10">Comment devenir livreur</h2>
+          <ol className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {STEPS.map((s, i) => (
+              <li key={s.title} className="rounded-[26px] p-6 border flex flex-col gap-4" style={{ borderColor: '#e8dfd2', backgroundColor: i === STEPS.length - 1 ? INK : PAPER, color: i === STEPS.length - 1 ? '#fff' : INK }}>
+                <span className="w-10 h-10 rounded-full flex items-center justify-center font-black" style={{ backgroundColor: i === STEPS.length - 1 ? '#f0a37e' : INK, color: i === STEPS.length - 1 ? INK : '#fff' }}>
+                  {i === STEPS.length - 1 ? <Check size={18} /> : i + 1}
+                </span>
+                <div>
+                  <h3 className="text-lg font-bold mb-1">{s.title}</h3>
+                  <p className="text-[15px] leading-relaxed" style={{ color: i === STEPS.length - 1 ? '#d8c9bf' : '#4a3f38' }}>{s.desc}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      {/* What you need + the form */}
+      <section id="inscription" className="max-w-7xl mx-auto px-6 md:px-12 py-20 flex flex-wrap gap-6 items-start scroll-mt-28">
+        <aside className="flex-[1_1_320px] rounded-[32px] p-7 md:p-8" style={{ backgroundColor: INK, color: '#fff' }}>
+          <h2 className="font-serif text-3xl font-black mb-5">Il vous faut</h2>
+          <ul className="flex flex-col gap-4">
+            {NEEDS.map(n => (
+              <li key={n} className="flex items-center gap-3 text-lg">
+                <span className="w-7 h-7 rounded-full flex items-center justify-center flex-none" style={{ backgroundColor: TERRA }}><Check size={15} /></span>
+                {n}
               </li>
             ))}
           </ul>
-        </div>
-      </section>
+          <p className="mt-7 text-[15px] leading-relaxed" style={{ color: '#d8c9bf' }}>
+            Les règles du livreur s’affichent dans l’application avant votre première course. Vous les acceptez une fois, puis à chaque mise à jour.
+          </p>
+        </aside>
 
-      {/* Sign-up form */}
-      <section id="inscription" className="relative px-4 py-24 scroll-mt-6">
-        <div className="absolute inset-0 zellige-pattern opacity-20 pointer-events-none" />
-        <div className="relative w-full max-w-md mx-auto">
-          <div className="bg-white/[0.04] border border-white/10 rounded-2xl p-8 backdrop-blur-sm">
-
-            <div className="flex justify-center mb-6">
-              <div className="w-14 h-14 rounded-2xl bg-[#c5611a]/15 flex items-center justify-center">
-                <Bike size={28} className="text-[#f4a828]" />
-              </div>
-            </div>
-            <h2 className="font-serif text-2xl font-bold text-white mb-1 text-center">
-              {hasAccount ? 'Complétez votre profil livreur' : 'Créez votre compte livreur'}
-            </h2>
-            <p className="text-white/45 text-sm mb-8 text-center">
-              {hasAccount
-                ? 'Encore quelques infos pour recevoir vos premières courses.'
-                : 'Quelques informations suffisent pour démarrer.'}
-            </p>
-
-            <form onSubmit={handleSubmit} className="space-y-4">
-
-              {!hasAccount && (
-                <>
-                  {/* Nom */}
-                  <div>
-                    <label className="block text-xs font-semibold text-white/60 mb-1.5 tracking-wide uppercase">Nom complet</label>
-                    <input type="text" value={form.full_name} onChange={e => set('full_name', e.target.value)}
-                      placeholder="Ex : Youssef Benali" className={inputCls} />
-                  </div>
-                </>
-              )}
-
-              {/* Téléphone */}
-              <div>
-                <label className="block text-xs font-semibold text-white/60 mb-1.5 tracking-wide uppercase">Téléphone</label>
-                <input type="tel" value={form.phone} onChange={e => set('phone', e.target.value)}
-                  placeholder="+212 6XX XXX XXX" className={inputCls} />
-              </div>
-
-              {!hasAccount && (
-                <>
-                  {/* Email */}
-                  <div>
-                    <label className="block text-xs font-semibold text-white/60 mb-1.5 tracking-wide uppercase">Email</label>
-                    <div className="relative">
-                      <Mail size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-white/30" />
-                      <input type="email" value={form.email} onChange={e => set('email', e.target.value)}
-                        placeholder="votre@email.com" className={`${inputCls} pl-10`} />
-                    </div>
-                  </div>
-
-                  {/* Mot de passe */}
-                  <div>
-                    <label className="block text-xs font-semibold text-white/60 mb-1.5 tracking-wide uppercase">Mot de passe</label>
-                    <div className="relative">
-                      <input type={showPwd ? 'text' : 'password'} value={form.password}
-                        onChange={e => set('password', e.target.value)}
-                        placeholder="••••••••" className={`${inputCls} pr-11`} />
-                      <button type="button" onClick={() => setShowPwd(v => !v)}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-white/30 hover:text-white/60 transition-colors">
-                        {showPwd ? <EyeOff size={16} /> : <Eye size={16} />}
+        <div className="flex-[2_1_480px] rounded-[32px] p-7 md:p-9" style={{ backgroundColor: '#fffdf9', border: '1px solid #e8dfd2' }}>
+          <h2 className="font-serif text-3xl font-black">{hasAccount ? 'Votre profil livreur' : 'Créer votre compte livreur'}</h2>
+          <p className="mt-2 mb-7" style={{ color: '#4a3f38' }}>
+            {hasAccount ? 'Ajoutez votre numéro de téléphone pour continuer.' : 'Vous ajouterez vos documents juste après.'}
+          </p>
+          <form onSubmit={handleSubmit} className="flex flex-col gap-5" noValidate>
+            {!hasAccount && (
+              <label className={label}>Nom complet
+                <input value={form.full_name} onChange={e => set('full_name', e.target.value)} placeholder="Youssef Benali" autoComplete="name" className={field} style={{ borderColor: '#d9cfc2' }} />
+              </label>
+            )}
+            <label className={label}>Téléphone
+              <input type="tel" value={form.phone} onChange={e => set('phone', e.target.value)} placeholder="06 12 34 56 78" autoComplete="tel" className={field} style={{ borderColor: '#d9cfc2' }} />
+            </label>
+            {!hasAccount && (
+              <>
+                <label className={label}>E-mail
+                  <input type="email" value={form.email} onChange={e => set('email', e.target.value)} placeholder="vous@exemple.com" autoComplete="email" className={field} style={{ borderColor: '#d9cfc2' }} />
+                </label>
+                <div className="grid gap-5 sm:grid-cols-2">
+                  <label className={label}>Mot de passe
+                    <span className="relative">
+                      <input type={showPwd ? 'text' : 'password'} value={form.password} onChange={e => set('password', e.target.value)} autoComplete="new-password" className={`${field} pr-12`} style={{ borderColor: '#d9cfc2' }} />
+                      <button type="button" onClick={() => setShowPwd(v => !v)} aria-label={showPwd ? 'Masquer le mot de passe' : 'Afficher le mot de passe'} className="absolute right-3 top-1/2 -translate-y-1/2 p-1" style={{ color: '#6b5d54' }}>
+                        {showPwd ? <EyeOff size={18} /> : <Eye size={18} />}
                       </button>
-                    </div>
-                  </div>
-
-                  {/* Confirmation mot de passe */}
-                  <div>
-                    <label className="block text-xs font-semibold text-white/60 mb-1.5 tracking-wide uppercase">Confirmer le mot de passe</label>
-                    <input type="password" value={form.confirm} onChange={e => set('confirm', e.target.value)}
-                      placeholder="••••••••" className={`${inputCls} ${
-                        form.confirm && form.confirm !== form.password ? 'border-red-500/50' : ''
-                      }`} />
-                    {form.confirm && form.confirm !== form.password && (
-                      <p className="text-xs text-red-400 mt-1">Les mots de passe ne correspondent pas</p>
-                    )}
-                  </div>
-                </>
-              )}
-
-              {/* Véhicule */}
-              <div>
-                <label className="block text-xs font-semibold text-white/60 mb-1.5 tracking-wide uppercase">Véhicule</label>
-                <div className="inline-flex items-center gap-2 py-2.5 px-3 rounded-xl text-sm font-medium border border-white/10 text-white/60">
-                  <Bike size={15} /> Moto
+                    </span>
+                  </label>
+                  <label className={label}>Confirmer le mot de passe
+                    <input type="password" value={form.confirm} onChange={e => set('confirm', e.target.value)} autoComplete="new-password" className={field} style={{ borderColor: form.confirm && form.confirm !== form.password ? '#dc2626' : '#d9cfc2' }} />
+                  </label>
                 </div>
+              </>
+            )}
+            <div className="flex items-center gap-2 text-sm font-bold" style={{ color: '#4a3f38' }}><Bike size={16} /> Véhicule : moto</div>
+            {error && (
+              <p className="flex items-center gap-2 rounded-2xl px-4 py-3 text-sm" style={{ backgroundColor: '#fdecea', color: '#b42318' }} role="alert">
+                <AlertCircle size={16} className="flex-none" /> {error}
+              </p>
+            )}
+            <button type="submit" disabled={loading} className="rounded-full px-7 py-4 text-base font-extrabold text-white disabled:opacity-60 transition-transform hover:-translate-y-0.5" style={{ backgroundColor: TERRA }}>
+              {loading ? (hasAccount ? 'Enregistrement…' : 'Création du compte…') : (hasAccount ? 'Continuer' : 'Créer mon compte')}
+            </button>
+          </form>
+        </div>
+      </section>
+
+      {/* Questions */}
+      <section className="max-w-4xl mx-auto px-6 pb-24">
+        <h2 className="font-serif font-black text-4xl mb-5">Questions fréquentes</h2>
+        <div className="rounded-[26px] px-7" style={{ backgroundColor: '#fffdf9', border: '1px solid #e8dfd2' }}>
+          {FAQ.map((f, i) => {
+            const open = openFaq === i
+            return (
+              <div key={f.q} className="border-b last:border-b-0" style={{ borderColor: '#ece3d6' }}>
+                <button type="button" onClick={() => setOpenFaq(open ? null : i)} aria-expanded={open} className="w-full flex items-start justify-between gap-6 py-5 text-left">
+                  <span className="text-lg font-bold leading-snug">{f.q}</span>
+                  <span className="mt-0.5 flex-none" style={{ color: TERRA }}>{open ? <Minus size={22} /> : <Plus size={22} />}</span>
+                </button>
+                {open && <p className="pb-6 -mt-1 text-base leading-[1.7]" style={{ color: '#4a3f38' }}>{f.a}</p>}
               </div>
-
-              {error && (
-                <div className="flex items-center gap-2 bg-red-500/10 border border-red-500/30 rounded-xl px-4 py-3 text-red-400 text-sm">
-                  <AlertCircle size={14} className="shrink-0" /> {error}
-                </div>
-              )}
-
-              <button type="submit" disabled={loading}
-                className="w-full bg-[#c5611a] hover:bg-[#d9722a] text-white font-semibold py-3.5 rounded-xl transition-all duration-200 disabled:opacity-60 text-sm mt-2">
-                {loading
-                  ? (hasAccount ? 'Enregistrement…' : 'Création du compte…')
-                  : (hasAccount ? 'Valider mon profil livreur' : 'Créer mon compte livreur')}
-              </button>
-            </form>
-          </div>
-        </div>
-      </section>
-
-      {/* FAQ */}
-      <section className="px-6 py-20" style={{ backgroundColor: '#1c1b2a' }}>
-        <div className="max-w-2xl mx-auto">
-          <div className="text-center mb-10">
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#c5611a] mb-3">Questions fréquentes</p>
-            <h2 className="font-serif text-3xl font-black text-white">Vous vous posez des questions ?</h2>
-          </div>
-          <div>
-            {FAQ_ITEMS.map((item, i) => (
-              <FaqItem key={item.q} q={item.q} a={item.a} open={openFaq === i} onToggle={() => setOpenFaq(openFaq === i ? null : i)} />
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Final CTA */}
-      <section className="px-6 py-20 text-center">
-        <div className="max-w-xl mx-auto">
-          <MapPin size={28} className="text-[#f4a828] mx-auto mb-4" />
-          <h2 className="font-serif text-2xl md:text-3xl font-black text-white mb-3">Prêt à prendre la route ?</h2>
-          <p className="text-white/50 text-sm mb-8">Rejoignez le réseau de livreurs DiaTable dès aujourd'hui.</p>
-          <a href="#inscription"
-            className="inline-flex items-center gap-2 bg-[#c5611a] hover:bg-[#d9722a] text-white font-semibold px-8 py-4 rounded-full transition-all hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(197,97,26,0.4)]">
-            Devenir livreur <ArrowRight size={18} />
-          </a>
+            )
+          })}
         </div>
       </section>
     </div>

@@ -143,9 +143,7 @@ export default function App() {
                 <Route path="/connexion-livreur" element={
                   <Suspense fallback={<PageLoader />}><DriverLogin /></Suspense>
                 } />
-                <Route path="/devenir-livreur" element={
-                  <Suspense fallback={<PageLoader />}><DriverOnboarding /></Suspense>
-                } />
+                <Route path="/devenir-livreur" element={<SuspenseLayout><DriverOnboarding /></SuspenseLayout>} />
                 <Route path="/livreur" element={
                   <ProtectedRoute redirectTo="/connexion-livreur">
                     <Suspense fallback={<PageLoader />}><DriverDashboard /></Suspense>
