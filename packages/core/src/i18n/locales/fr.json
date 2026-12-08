@@ -173,7 +173,12 @@
     "c3_desc": "Vous voyez où en est votre commande. Le livreur vous la remet contre un code à 4 chiffres.",
     "c4_title": "Des cuisiniers accompagnés",
     "c4_desc": "Avec DiaTable Home Chef, les cuisiniers à domicile vendent leurs plats sans ouvrir de restaurant.",
-    "closing_desc": "Ouvrez votre table sur DiaTable et recevez des commandes près de chez vous."
+    "closing_desc": "Ouvrez votre table sur DiaTable et recevez des commandes près de chez vous.",
+    "stat_tables": "tables ouvertes sur DiaTable",
+    "stat_cuisines": "cuisines différentes",
+    "stat_city": "ville pour commencer : Casablanca",
+    "tables_heading": "Quelques tables",
+    "tables_all": "Voir toutes les tables"
   },
   "login_page": {
     "title_new": "Compte créé !",

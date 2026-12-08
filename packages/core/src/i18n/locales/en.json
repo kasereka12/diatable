@@ -173,7 +173,12 @@
     "c3_desc": "You see where your order is. The driver hands it over against a 4-digit code.",
     "c4_title": "Home cooks supported",
     "c4_desc": "With DiaTable Home Chef, home cooks sell their dishes without opening a restaurant.",
-    "closing_desc": "Open your table on DiaTable and get orders near you."
+    "closing_desc": "Open your table on DiaTable and get orders near you.",
+    "stat_tables": "tables open on DiaTable",
+    "stat_cuisines": "different cuisines",
+    "stat_city": "city to start with: Casablanca",
+    "tables_heading": "A few tables",
+    "tables_all": "See all tables"
   },
   "login_page": {
     "title_new": "Account created!",

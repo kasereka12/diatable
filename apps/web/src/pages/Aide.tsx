@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Minus, Plus, Search } from 'lucide-react'
+import { CreditCard, Plus, Search, ShoppingBag, Store, UserRound, type LucideIcon } from 'lucide-react'
 import { useScrollReveal } from '../hooks/useScrollReveal'
 import { FAQ_CATEGORIES, FAQS, type FaqEntry } from '../data/faq'
 
@@ -8,6 +8,7 @@ const INK = '#1f1a17'
 const PAPER = '#f7f2ea'
 const TERRA = '#a8481c'
 const WHATSAPP = '+21276184141'
+const TOPIC_ICONS: Record<string, LucideIcon> = { commander: ShoppingBag, vendeurs: Store, paiement: CreditCard, compte: UserRound }
 
 /** One question, opened and closed in place. */
 function Question({ faq, open, onToggle }: { faq: FaqEntry; open: boolean; onToggle: () => void }) {
@@ -15,9 +16,13 @@ function Question({ faq, open, onToggle }: { faq: FaqEntry; open: boolean; onTog
     <div className="border-b last:border-b-0" style={{ borderColor: '#ece3d6' }}>
       <button type="button" onClick={onToggle} aria-expanded={open} className="w-full flex items-start justify-between gap-6 py-5 text-left">
         <span className="text-lg font-bold leading-snug">{faq.q}</span>
-        <span className="mt-0.5 flex-none" style={{ color: TERRA }}>{open ? <Minus size={22} /> : <Plus size={22} />}</span>
+        <span className="mt-0.5 flex-none w-8 h-8 rounded-full flex items-center justify-center transition-all duration-300" style={{ color: open ? '#fff' : TERRA, backgroundColor: open ? TERRA : '#f6e6da', transform: open ? 'rotate(45deg)' : 'none' }}><Plus size={18} /></span>
       </button>
-      {open && <p className="pb-6 -mt-1 text-base leading-[1.7] max-w-3xl" style={{ color: '#4a3f38' }}>{faq.a}</p>}
+      <div className="grid transition-[grid-template-rows] duration-300 ease-out" style={{ gridTemplateRows: open ? '1fr' : '0fr' }}>
+        <div className="overflow-hidden">
+          <p className="pb-6 -mt-1 pr-12 text-base leading-[1.7] max-w-3xl" style={{ color: '#4a3f38' }}>{faq.a}</p>
+        </div>
+      </div>
     </div>
   )
 }
@@ -66,6 +71,7 @@ export default function Aide() {
         {FAQ_CATEGORIES.map((c, i) => {
           const tone = tones[i % tones.length]
           const active = !q && topic === c.id
+          const Icon = TOPIC_ICONS[c.id] ?? ShoppingBag
           return (
             <button
               key={c.id}
@@ -73,11 +79,14 @@ export default function Aide() {
               onClick={() => pick(c.id)}
               aria-pressed={active}
               data-reveal data-delay={`${i * 0.06}s`}
-              className="text-left rounded-[26px] p-6 min-h-[150px] flex flex-col justify-between border transition-transform hover:-translate-y-1"
+              className="text-left rounded-[26px] p-6 min-h-[180px] flex flex-col justify-between gap-6 border transition-transform hover:-translate-y-1"
               style={{ backgroundColor: tone.bg, color: tone.fg, borderColor: tone.border, outline: active ? `3px solid ${TERRA}` : 'none', outlineOffset: 3 }}
             >
-              <span className="font-serif text-[26px] font-extrabold">{c.label}</span>
-              <span className="text-[15px]" style={{ color: tone.sub }}>{(FAQS[c.id] ?? []).length} questions</span>
+              <span className="w-12 h-12 rounded-2xl flex items-center justify-center" style={{ backgroundColor: tone.fg === '#fff' ? 'rgba(255,255,255,0.14)' : '#f6e6da', color: tone.fg === '#fff' ? '#fff' : TERRA }}><Icon size={22} strokeWidth={1.8} /></span>
+              <span>
+                <span className="block font-serif text-[26px] font-extrabold leading-tight">{c.label}</span>
+                <span className="text-[15px]" style={{ color: tone.sub }}>{(FAQS[c.id] ?? []).length} questions</span>
+              </span>
             </button>
           )
         })}
