@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from 'react'
-import { Alert, Linking, Pressable, ScrollView, View } from 'react-native'
+import { ActivityIndicator, Alert, Linking, Pressable, ScrollView, View } from 'react-native'
+import { Image } from 'expo-image'
 import Constants from 'expo-constants'
 import { router, useFocusEffect } from 'expo-router'
 import { setStatusBarStyle } from 'expo-status-bar'
@@ -15,6 +16,7 @@ import { useNotifications } from '@/features/notifications/useNotifications'
 import { useMyOrders } from '@/features/orders/useMyOrders'
 import { useReorder } from '@/features/orders/useReorder'
 import { useOrigin } from '@/features/origin/useOrigin'
+import { useAvatar } from '@/features/profile/useAvatar'
 import { RestaurantPhoto } from '@/features/restaurants/RestaurantPhoto'
 import { SITE_URL } from '@/lib/env'
 import { supabase } from '@/lib/supabase'
@@ -22,7 +24,7 @@ import { fonts, layout, makeStyles, radii, space, useTheme } from '@/theme'
 import { BrandLogo } from '@/ui/BrandLogo'
 import { Button } from '@/ui/Button'
 import { Icon } from '@/ui/Icon'
-import { Bell, Bike, CircleUserRound, Heart, LogIn, MapPin, Plus, UserRoundPen, UtensilsCrossed, type LucideIcon } from '@/ui/icons'
+import { Bell, Bike, Camera, CircleUserRound, Heart, LogIn, MapPin, Plus, UserRoundPen, UtensilsCrossed, type LucideIcon } from '@/ui/icons'
 import { ListDivider, ListRow, ListSection } from '@/ui/ListRow'
 import { Reveal } from '@/ui/Reveal'
 import { Text } from '@/ui/Text'
@@ -89,6 +91,7 @@ export default function ProfileScreen() {
   const addresses = useAddresses()
   const notifications = useNotifications()
   const reorder = useReorder()
+  const avatar = useAvatar()
   const [reordering, setReordering] = useState<string | null>(null)
 
   // Light status bar text over the dark header (signed in) or the orange band (signed out).
@@ -125,9 +128,16 @@ export default function ProfileScreen() {
       <View style={[styles.header, { paddingTop: insets.top + space[5] }]}>
         <View style={styles.overscroll} />
         <View style={styles.identity}>
-          <View style={styles.avatar} accessibilityElementsHidden importantForAccessibility="no">
-            {letters ? <Text style={styles.avatarText}>{letters}</Text> : <CircleUserRound size={32} color="#ffffff" />}
-          </View>
+          {/* Profile photo (tap to change); the initials until there is one. */}
+          <Pressable onPress={avatar.change} disabled={avatar.busy} accessibilityRole="button" accessibilityLabel={t('mobile.avatar.change_a11y')} style={styles.avatarWrap}>
+            <View style={styles.avatar}>
+              {avatar.url
+                ? <Image source={{ uri: avatar.url }} style={styles.avatarImage} contentFit="cover" transition={200} />
+                : letters ? <Text style={styles.avatarText}>{letters}</Text> : <CircleUserRound size={32} color="#ffffff" />}
+              {avatar.busy && <View style={styles.avatarBusy}><ActivityIndicator color="#ffffff" /></View>}
+            </View>
+            <View style={styles.avatarBadge}><Icon icon={Camera} size={14} color="ink" /></View>
+          </Pressable>
           <View style={styles.flex}>
             <Text variant="display" style={styles.white} numberOfLines={1} accessibilityRole="header">{name ?? t('mobile.profile.title')}</Text>
             {since ? <Text variant="meta" style={styles.soft}>{t('mobile.profile.member_since', { date: since })}</Text> : null}
@@ -309,8 +319,12 @@ const useStyles = makeStyles(colors => ({
   overscroll: { position: 'absolute', left: 0, right: 0, top: -1000, height: 1000, backgroundColor: HEADER },
   overscrollBrand: { backgroundColor: BRAND },
   identity: { flexDirection: 'row', alignItems: 'center', gap: space[3] },
-  avatar: { width: 64, height: 64, borderRadius: 32, backgroundColor: BRAND, borderWidth: 3, borderColor: 'rgba(255,255,255,0.9)', alignItems: 'center', justifyContent: 'center' },
+  avatar: { width: 64, height: 64, borderRadius: 32, backgroundColor: BRAND, borderWidth: 3, borderColor: 'rgba(255,255,255,0.9)', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   avatarText: { fontFamily: fonts.extrabold, fontSize: 24, lineHeight: 30, color: '#ffffff' },
+  avatarWrap: { width: 64, height: 64 },
+  avatarImage: { width: '100%', height: '100%' },
+  avatarBusy: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.4)', alignItems: 'center', justifyContent: 'center' },
+  avatarBadge: { position: 'absolute', right: -2, bottom: -2, width: 26, height: 26, borderRadius: 13, backgroundColor: '#ffffff', borderWidth: 2, borderColor: HEADER, alignItems: 'center', justifyContent: 'center' },
   edit: { width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(255,255,255,0.12)', alignItems: 'center', justifyContent: 'center' },
   editPressed: { backgroundColor: 'rgba(255,255,255,0.22)' },
 

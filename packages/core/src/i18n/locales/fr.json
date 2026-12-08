@@ -1851,6 +1851,14 @@
       "not_ready_driver": "Complétez votre dossier (identité, caution, règles) pour recevoir des courses.",
       "not_ready_homecook": "Complétez votre dossier (identité, caution, règles de qualité) pour ouvrir votre table.",
       "open_file": "Voir mon dossier"
+    },
+    "avatar": {
+      "title": "Photo de profil",
+      "change_a11y": "Changer la photo de profil",
+      "remove": "Retirer la photo",
+      "saved": "Photo de profil mise à jour",
+      "removed": "Photo retirée",
+      "error": "Impossible d’enregistrer la photo. Réessayez."
     }
   },
   "home_page": {

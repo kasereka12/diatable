@@ -1851,6 +1851,14 @@
       "not_ready_driver": "Complete your file (identity, deposit, rules) to get runs.",
       "not_ready_homecook": "Complete your file (identity, deposit, quality rules) to open your table.",
       "open_file": "See my file"
+    },
+    "avatar": {
+      "title": "Profile photo",
+      "change_a11y": "Change profile photo",
+      "remove": "Remove photo",
+      "saved": "Profile photo updated",
+      "removed": "Photo removed",
+      "error": "Could not save the photo. Try again."
     }
   },
   "home_page": {
