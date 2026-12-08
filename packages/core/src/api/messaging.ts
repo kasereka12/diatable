@@ -7,7 +7,7 @@ import { messageSchema } from '../validation/schemas'
 // trigger notifies the other side and updates last_message / last_message_at.
 
 export interface ConversationWithParties extends Conversation {
-  restaurant: { name: string; image_url: string | null } | null
+  restaurant: { id?: string; name: string; image_url: string | null; type?: 'restaurant' | 'homecook' | 'popup'; cuisine_label?: string | null } | null
   customer: { full_name: string | null } | null
 }
 
@@ -27,7 +27,7 @@ const writable = (client: DiaTableClient, table: 'conversations' | 'messages') =
 export async function fetchConversations(client: DiaTableClient, userId: string): Promise<ConversationWithParties[]> {
   const { data, error } = await client
     .from('conversations')
-    .select('*, restaurant:restaurants(name, image_url), customer:profiles!conversations_customer_id_fkey(full_name)')
+    .select('*, restaurant:restaurants(id, name, image_url, type, cuisine_label), customer:profiles!conversations_customer_id_fkey(full_name)')
     .or(`customer_id.eq.${userId},vendor_id.eq.${userId}`)
     .order('last_message_at', { ascending: false })
   if (error) throw error
@@ -38,7 +38,7 @@ export async function fetchConversations(client: DiaTableClient, userId: string)
 export async function fetchConversation(client: DiaTableClient, conversationId: string): Promise<ConversationWithParties | null> {
   const { data, error } = await client
     .from('conversations')
-    .select('*, restaurant:restaurants(name, image_url), customer:profiles!conversations_customer_id_fkey(full_name)')
+    .select('*, restaurant:restaurants(id, name, image_url, type, cuisine_label), customer:profiles!conversations_customer_id_fkey(full_name)')
     .eq('id', conversationId)
     .maybeSingle()
   if (error) throw error

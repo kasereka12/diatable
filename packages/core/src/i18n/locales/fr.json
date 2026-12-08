@@ -1236,7 +1236,15 @@
       "problem_absent": "Il est absent à l'adresse",
       "problem_address": "Adresse introuvable",
       "problem_done": "Course mise en fin de file",
-      "problem_error": "Le signalement n'a pas pu être envoyé."
+      "problem_error": "Le signalement n'a pas pu être envoyé.",
+      "cash_month": "30 jours",
+      "cash_earned_long": "Vous avez gagné",
+      "ratings_count_one": "1 note",
+      "ratings_count_other": "{{count}} notes",
+      "rating_none_short": "pas encore noté",
+      "runs_30d_one": "course (30 j)",
+      "runs_30d_other": "courses (30 j)",
+      "earned_30d": "MAD (30 j)"
     },
     "payment_return": {
       "title": "Retour du paiement",
@@ -1288,7 +1296,20 @@
       "sort_newest_hint": "Les dernières tables arrivées",
       "promo_filter": "Promotions",
       "top_rated_filter": "4,5 et +",
-      "badge_promo": "Promo"
+      "badge_promo": "Promo",
+      "again_title": "Encore faim ?",
+      "again_hint": "En 1 geste",
+      "greet_morning": "Bonjour, on mange quoi ?",
+      "greet_morning_name": "Bonjour {{name}}, on mange quoi ?",
+      "greet_day": "Bonjour, on mange quoi ?",
+      "greet_day_name": "Bonjour {{name}}, on mange quoi ?",
+      "greet_evening": "Bonsoir, on mange quoi ?",
+      "greet_evening_name": "Bonsoir {{name}}, on mange quoi ?",
+      "opens_at": "Ouvre à {{time}}",
+      "open_now_one": "Ouvert maintenant · 1 table",
+      "open_now_other": "Ouvert maintenant · {{count}} tables",
+      "closed_now_one": "Fermé pour l’instant · 1 table",
+      "closed_now_other": "Fermé pour l’instant · {{count}} tables"
     },
     "restaurant": {
       "back": "Retour",
@@ -1507,7 +1528,16 @@
       "contact_error": "Impossible d’ouvrir la conversation. Réessayez.",
       "unread_a11y": "{{count}} message(s) non lu(s)",
       "yesterday": "Hier",
-      "not_found": "Conversation introuvable."
+      "not_found": "Conversation introuvable.",
+      "search": "Rechercher une table",
+      "no_match": "Aucune conversation trouvée",
+      "home_chef": "Home Chef",
+      "see_menu": "Voir la carte",
+      "about_order": "Commande n° {{id}}",
+      "read": "Lu",
+      "quick_thanks": "Merci !",
+      "quick_eta": "C’est prêt dans combien de temps ?",
+      "quick_allergy": "Est-ce possible sans allergène ?"
     },
     "reviews": {
       "title": "Avis",
@@ -1655,7 +1685,17 @@
       "orders_error": "Impossible de charger les commandes.",
       "ago_min_one": "il y a {{count}} min",
       "ago_min_other": "il y a {{count}} min",
-      "ago_h": "il y a {{h}} h {{m}}"
+      "ago_h": "il y a {{h}} h {{m}}",
+      "open_live": "Ouvert · reçoit les commandes",
+      "kpi_orders_one": "commande",
+      "kpi_orders_other": "commandes",
+      "kpi_earned": "MAD aujourd’hui",
+      "kpi_active": "en cours",
+      "table_open": "Table ouverte",
+      "table_closed": "Table fermée",
+      "dashboard_short": "Tableau de bord",
+      "dashboard_sub": "Carte, statistiques",
+      "help_sub": "Questions fréquentes"
     },
     "driver_review": {
       "cta": "Noter la livraison",
@@ -1765,7 +1805,8 @@
       "country_CN": "Chine",
       "country_IT": "Italie",
       "country_FR": "France",
-      "country_BR": "Brésil"
+      "country_BR": "Brésil",
+      "rail_title": "Le goût de chez vous · {{country}}"
     },
     "rendezvous": {
       "title": "Le rendez-vous du {{day}}",
@@ -1781,7 +1822,9 @@
       "day_3": "mercredi",
       "day_4": "jeudi",
       "day_5": "vendredi",
-      "day_6": "samedi"
+      "day_6": "samedi",
+      "today_only": "Aujourd’hui seulement",
+      "hero_title": "{{dish}} du {{day}}"
     },
     "dish_story": {
       "kicker": "Pour les curieux",
@@ -1869,7 +1912,8 @@
       "not_ready_title": "Dossier incomplet",
       "not_ready_driver": "Complétez votre dossier (identité, caution, règles) pour recevoir des courses.",
       "not_ready_homecook": "Complétez votre dossier (identité, caution, règles de qualité) pour ouvrir votre table.",
-      "open_file": "Voir mon dossier"
+      "open_file": "Voir mon dossier",
+      "file_complete": "Complet"
     },
     "avatar": {
       "title": "Photo de profil",
@@ -1878,6 +1922,32 @@
       "saved": "Photo de profil mise à jour",
       "removed": "Photo retirée",
       "error": "Impossible d’enregistrer la photo. Réessayez."
+    },
+    "driver_intro": {
+      "title": "Livrez les saveurs de la diaspora",
+      "body": "Choisissez vos heures, recevez des courses près de chez vous et gardez le prix de chaque course.",
+      "perk_hours": "Libre",
+      "perk_hours_sub": "vos horaires",
+      "perk_runs": "3 max",
+      "perk_runs_sub": "courses à la fois",
+      "perk_price": "100 %",
+      "perk_price_sub": "du prix de la course",
+      "how": "Comment ça marche",
+      "step_profile": "Votre profil",
+      "step_profile_sub": "Nom et téléphone. 1 minute.",
+      "step_file": "Votre dossier",
+      "step_file_sub": "Photos de la CIN, du permis et de la moto.",
+      "step_deposit": "La caution",
+      "step_deposit_sub": "Remboursée quand vous arrêtez.",
+      "step_first": "Première course",
+      "step_first_sub": "Validation par l’équipe, en général sous 24 h.",
+      "needs": "Il vous faut",
+      "need_moto": "Une moto",
+      "need_licence": "Un permis valide",
+      "need_id": "Votre CIN",
+      "need_phone": "Un smartphone",
+      "start": "Commencer",
+      "later": "Vous pourrez compléter votre dossier plus tard."
     }
   },
   "home_page": {

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Pressable, RefreshControl, ScrollView, View } from 'react-native'
-import { SafeAreaView } from 'react-native-safe-area-context'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
 import { driverEarning } from '@diatable/core'
 import { useDriver } from '@/features/driver/useDriver'
@@ -10,9 +10,10 @@ import { Icon } from '@/ui/Icon'
 import { Wallet } from '@/ui/icons'
 import { Text } from '@/ui/Text'
 import { usePullRefresh } from '@/lib/usePullRefresh'
+import { Reveal } from '@/ui/Reveal'
 
 /**
- * The driver's cash for today or the last 7 days. Pilot rule: the driver
+ * The driver's cash for today, the last 7 or the last 30 days. Pilot rule: the driver
  * takes the whole cash total, hands the food price to each restaurant and
  * keeps the delivery fee. Shows earned, collected, owed to restaurants (with
  * the split per restaurant) and every delivered run.
@@ -20,6 +21,7 @@ import { usePullRefresh } from '@/lib/usePullRefresh'
 export default function DriverCashScreen() {
   const styles = useStyles()
   const colors = useColors()
+  const insets = useSafeAreaInsets()
   const { t, i18n } = useTranslation()
   const driver = useDriver()
   const [period, setPeriod] = useState<CashPeriod>('today')
@@ -30,25 +32,26 @@ export default function DriverCashScreen() {
   const time = (iso: string) => new Date(iso).toLocaleString(i18n.language === 'en' ? 'en-GB' : 'fr-FR', period === 'today' ? { hour: '2-digit', minute: '2-digit' } : { weekday: 'short', hour: '2-digit', minute: '2-digit' })
 
   return (
-    <SafeAreaView edges={['top']} style={styles.screen}>
+    <View style={styles.screen}>
       <ScrollView
         contentContainerStyle={styles.content}
         refreshControl={<RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} tintColor={colors.accent} colors={[colors.accent]} />}
       >
-        <Text variant="display" accessibilityRole="header">{t('mobile.driver.cash_title')}</Text>
-
-        <View style={styles.segment} accessibilityRole="tablist">
-          {(['today', 'week'] as const).map(p => (
-            <Pressable key={p} onPress={() => setPeriod(p)} accessibilityRole="tab" accessibilityState={{ selected: period === p }} style={[styles.segItem, period === p && styles.segOn]}>
-              <Text variant="bodyStrong" color={period === p ? 'ink' : 'inkMuted'}>{t(`mobile.driver.cash_${p}`)}</Text>
-            </Pressable>
-          ))}
-        </View>
-
-        <View style={styles.hero}>
-          <Text variant="meta" color="onAccent">{t('mobile.driver.cash_earned')}</Text>
-          <Text variant="display" color="onAccent" tabular>{mad(s.earned)}</Text>
-          <Text variant="meta" color="onAccent">{t('mobile.driver.cash_runs', { count: s.runs })}</Text>
+        <View style={[styles.band, { paddingTop: insets.top + space[4] }]}>
+          <View style={styles.overscroll} />
+          <Text variant="display" style={styles.white} accessibilityRole="header">{t('mobile.driver.cash_title')}</Text>
+          <View style={styles.segment} accessibilityRole="tablist">
+            {(['today', 'week', 'month'] as const).map(p => (
+              <Pressable key={p} onPress={() => setPeriod(p)} accessibilityRole="tab" accessibilityState={{ selected: period === p }} style={[styles.segItem, period === p && styles.segOn]}>
+                <Text variant="label" style={period === p ? styles.segTextOn : styles.soft}>{t(`mobile.driver.cash_${p}`)}</Text>
+              </Pressable>
+            ))}
+          </View>
+          <Reveal key={period}>
+            <Text variant="meta" style={styles.soft}>{t('mobile.driver.cash_earned_long')}</Text>
+            <Text variant="display" style={[styles.white, styles.big]} tabular>{mad(s.earned)}</Text>
+            <Text variant="meta" style={styles.peach}>{t('mobile.driver.cash_runs', { count: s.runs })}</Text>
+          </Reveal>
         </View>
 
         <View style={styles.row}>
@@ -56,8 +59,8 @@ export default function DriverCashScreen() {
             <Text variant="caption" color="inkMuted">{t('mobile.driver.cash_collected')}</Text>
             <Text variant="title" tabular>{mad(s.collected)}</Text>
           </View>
-          <View style={styles.stat}>
-            <Text variant="caption" color="inkMuted">{t('mobile.driver.cash_to_restaurants')}</Text>
+          <View style={[styles.stat, styles.statOwed]}>
+            <Text variant="caption" color="accent">{t('mobile.driver.cash_to_restaurants')}</Text>
             <Text variant="title" color="accent" tabular>{mad(s.toRestaurants)}</Text>
           </View>
         </View>
@@ -101,21 +104,30 @@ export default function DriverCashScreen() {
 
         <Text variant="caption" color="inkMuted">{t('mobile.driver.cash_rule')}</Text>
       </ScrollView>
-    </SafeAreaView>
+    </View>
   )
 }
 
+const HEADER = '#1d1410'
+
 const useStyles = makeStyles(colors => ({
   screen: { flex: 1, backgroundColor: colors.background },
-  content: { paddingHorizontal: layout.gutter, paddingTop: space[5], paddingBottom: space[10], gap: space[4] },
-  segment: { flexDirection: 'row', backgroundColor: colors.surface, borderRadius: radii.md, padding: 3 },
-  segItem: { flex: 1, alignItems: 'center', paddingVertical: space[2], borderRadius: radii.md - 2 },
-  segOn: { backgroundColor: colors.elevated },
-  hero: { borderRadius: radii.lg, backgroundColor: colors.accent, padding: space[4], gap: 2 },
+  content: { paddingHorizontal: layout.gutter, paddingBottom: space[10], gap: space[4] },
+  band: { marginHorizontal: -layout.gutter, backgroundColor: HEADER, paddingHorizontal: layout.gutter, paddingBottom: space[5], gap: space[4], borderBottomLeftRadius: radii.sheet, borderBottomRightRadius: radii.sheet },
+  overscroll: { position: 'absolute', left: 0, right: 0, top: -1000, height: 1000, backgroundColor: HEADER },
+  white: { color: '#ffffff' },
+  soft: { color: '#d8c9bf' },
+  peach: { color: '#f0a37e' },
+  big: { fontSize: 40, lineHeight: 46 },
+  segment: { flexDirection: 'row', backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: radii.md, padding: 4 },
+  segItem: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 38, borderRadius: radii.md - 3 },
+  segOn: { backgroundColor: '#ffffff' },
+  segTextOn: { color: '#121212' },
+  statOwed: { backgroundColor: colors.accentSoft },
   row: { flexDirection: 'row', gap: space[3] },
-  stat: { flex: 1, borderRadius: radii.md, backgroundColor: colors.surface, padding: space[3], gap: 2 },
-  block: { borderRadius: radii.lg, borderWidth: 1, borderColor: colors.line, padding: space[4], gap: space[3] },
-  line: { flexDirection: 'row', alignItems: 'center', gap: space[3] },
+  stat: { flex: 1, borderRadius: radii.lg + 2, backgroundColor: colors.surface, padding: space[3] + 2, gap: 4 },
+  block: { gap: space[3], paddingTop: space[2] },
+  line: { flexDirection: 'row', alignItems: 'center', gap: space[3], paddingVertical: space[3], borderBottomWidth: 1, borderBottomColor: colors.line },
   amounts: { alignItems: 'flex-end' },
   flex: { flex: 1 },
   empty: { alignItems: 'center', gap: space[2], paddingTop: space[6] },

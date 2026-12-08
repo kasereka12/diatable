@@ -2,7 +2,7 @@ import { memo } from 'react'
 import { Animated, Pressable, View } from 'react-native'
 import { router } from 'expo-router'
 import { useTranslation } from 'react-i18next'
-import { getEffectivelyOpen, prepWindow, type RestaurantWithPlan } from '@diatable/core'
+import { getClosedReason, getEffectivelyOpen, nextOpeningToday, prepWindow, type RestaurantWithPlan } from '@diatable/core'
 import { formatRating, originLabel } from '@/features/home/format'
 import { makeStyles, radii, shadowSoft, space } from '@/theme'
 import { Icon } from '@/ui/Icon'
@@ -34,6 +34,9 @@ export const RestaurantCard = memo(function RestaurantCard({ restaurant: r }: Re
   const { t, i18n } = useTranslation()
   const press = usePressFeedback()
   const closed = getEffectivelyOpen(r) === false
+  // Closed by its hours and opening later today: "Ouvre à 19:00".
+  const opensAt = closed && getClosedReason(r) === 'horaires' ? nextOpeningToday(r.hours) : null
+  const closedLabel = opensAt ? t('mobile.home.opens_at', { time: opensAt }) : t('mobile.home.closed')
   // Preparation window computed from the dishes; unknown: not shown.
   const prep = prepWindow(r.prep_time_min, r.prep_time_max)
   const minutes = prep ? t('mobile.restaurant.minutes', prep) : null
@@ -49,14 +52,14 @@ export const RestaurantCard = memo(function RestaurantCard({ restaurant: r }: Re
       accessibilityLabel={[r.name, originLabel(r), rating, minutes, r.has_promo ? t('mobile.home.badge_promo') : null, homecook ? t('mobile.home.badge_homecook') : null, closed ? t('mobile.home.closed') : null].filter(Boolean).join(', ')}
       accessibilityHint={t('mobile.home.open_a11y', { name: r.name })}
     >
-      <Animated.View style={press.style}>
+      <Animated.View style={[press.style, closed && styles.closedCard]}>
         <View>
           <RestaurantPhoto
             uri={r.image_url}
             name={r.name}
             style={styles.listPhoto}
             closed={closed}
-            closedLabel={t('mobile.home.closed')}
+            closedLabel={closedLabel}
             initialSize={56}
           />
           {(homecook || r.has_promo) && (
@@ -92,6 +95,7 @@ export const RestaurantCard = memo(function RestaurantCard({ restaurant: r }: Re
 })
 
 const useStyles = makeStyles(colors => ({
+  closedCard: { opacity: 0.6 },
   listPhoto: { width: '100%', aspectRatio: 16 / 9, borderRadius: radii.lg },
   pill: {
     backgroundColor: colors.elevated,
