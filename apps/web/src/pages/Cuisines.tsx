@@ -106,7 +106,7 @@ export default function Cuisines() {
                     <div className="absolute top-2.5 right-3 text-xl">{c.flag}</div>
                   </div>
                   <div className="p-4">
-                    <h3 className="font-serif font-bold text-dark text-base leading-tight">{c.label}</h3>
+                    <h3 className="t-h4 text-dark">{c.label}</h3>
                     <p className="text-muted text-xs mt-0.5">{meta.dish}</p>
                     <div className="flex items-center justify-between mt-3">
                       <span className="text-[0.7rem] bg-gold/10 text-gold-dark font-semibold px-2.5 py-0.5 rounded-full">
@@ -131,7 +131,7 @@ export default function Cuisines() {
       {/* CTA */}
       <div className="bg-dark2 py-16 text-center">
         <div className="max-w-xl mx-auto px-6" data-reveal>
-          <h2 className="font-serif text-2xl font-bold text-white mb-3">
+          <h2 className="t-h3 text-white mb-3">
             Votre cuisine n'est pas listée ?
           </h2>
           <p className="text-muted text-sm mb-6">

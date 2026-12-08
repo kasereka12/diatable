@@ -69,7 +69,7 @@ export default function Restaurants() {
         <p className="text-xs text-muted mb-2 flex items-center gap-1" data-reveal>
           <span className="text-gold font-semibold">Maroc</span> <ChevronRight size={11} /> {t('restaurants_page.title')}
         </p>
-        <h1 className="font-serif text-4xl md:text-5xl font-black text-dark mb-6" data-reveal data-delay="0.05s">
+        <h1 className="t-display text-dark mb-6" data-reveal data-delay="0.05s">
           {t('restaurants_page.title')}
         </h1>
 
@@ -143,7 +143,7 @@ export default function Restaurants() {
       <div className="max-w-6xl mx-auto px-6 py-10">
         {/* Section label */}
         <div className="flex items-center justify-between mb-5" data-reveal>
-          <h2 className="font-serif text-xl font-bold text-dark">{t('restaurants_page.title')}</h2>
+          <h2 className="t-h3 text-dark">{t('restaurants_page.title')}</h2>
           <p className="text-muted text-sm">
             <span className="text-dark font-semibold">{total}</span>{' '}
             {total === 1 ? t('restaurants_page.results_one') : t('restaurants_page.results_other')}
@@ -171,7 +171,7 @@ export default function Restaurants() {
             <div className="flex justify-center mb-4">
               <Utensils size={56} className="text-gold" />
             </div>
-            <h3 className="font-serif text-xl font-bold text-dark mb-2">{t('restaurants_page.no_results')}</h3>
+            <h3 className="t-h3 text-dark mb-2">{t('restaurants_page.no_results')}</h3>
             <p className="text-muted">{t('restaurants_page.no_results_sub')}</p>
           </div>
         ) : (

@@ -96,7 +96,7 @@ export default function Presse() {
                   <span className="ml-auto text-white/50 text-xs">{a.date}</span>
                 </div>
                 <div className="p-6 flex flex-col flex-1">
-                  <h3 className="font-serif font-bold text-dark text-base leading-snug mb-2">{a.title}</h3>
+                  <h3 className="t-h4 text-dark mb-2">{a.title}</h3>
                   <p className="text-muted text-sm leading-relaxed flex-1">{a.excerpt}</p>
                   <div className="flex items-center gap-1.5 mt-4 text-gold text-xs font-semibold group-hover:gap-2.5 transition-all">
                     Lire l'article <ExternalLink size={13} />
@@ -137,7 +137,7 @@ export default function Presse() {
             <div className="w-16 h-16 rounded-2xl bg-gold/10 flex items-center justify-center mx-auto mb-6">
               <Mail size={32} className="text-gold" />
             </div>
-            <h2 className="font-serif text-3xl font-bold text-dark mb-4">Contact presse</h2>
+            <h2 className="t-h2 text-dark mb-4">Contact presse</h2>
             <p className="text-dark/60 mb-6">
               Pour toute demande d'interview, de partenariat médias ou d'information complémentaire, contactez notre service de communication.
             </p>

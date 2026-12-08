@@ -72,7 +72,7 @@ export default function About() {
       {/* Hero */}
       <section className="max-w-7xl mx-auto px-6 md:px-12 pt-36 md:pt-44 pb-20 grid gap-14 lg:grid-cols-2 items-center">
         <div className="flex flex-col gap-7" data-reveal>
-          <h1 className="font-serif font-black leading-[1.02] tracking-[-0.02em]" style={{ fontSize: 'clamp(2.6rem, 5vw, 4.4rem)' }}>
+          <h1 className="t-display">
             {t('about_page.hero_title_before')}
           </h1>
           <p className="text-xl leading-relaxed max-w-xl" style={{ color: '#3a302a' }}>{t('about_page.hero_lead')}</p>
@@ -126,7 +126,7 @@ export default function About() {
       {/* Mission */}
       <section style={{ backgroundColor: '#fffdf9', borderTop: '1px solid #e8dfd2', borderBottom: '1px solid #e8dfd2' }}>
         <div className="max-w-7xl mx-auto px-6 md:px-12 py-20 md:py-24 grid gap-12 lg:grid-cols-3">
-          <h2 className="font-serif font-black text-4xl md:text-[2.6rem] leading-[1.1]" data-reveal>{t('about_page.why_title')}</h2>
+          <h2 className="t-h2" data-reveal>{t('about_page.why_title')}</h2>
           <p className="text-lg leading-[1.75]" style={{ color: '#4a3f38' }} data-reveal data-delay="0.05s">{t('about_page.why_p1')}</p>
           <p className="text-lg leading-[1.75]" style={{ color: '#4a3f38' }} data-reveal data-delay="0.1s">{t('about_page.why_p2')}</p>
         </div>
@@ -134,7 +134,7 @@ export default function About() {
 
       {/* Values */}
       <section className="max-w-7xl mx-auto px-6 md:px-12 py-20 md:py-24">
-        <h2 className="font-serif font-black text-4xl md:text-[2.9rem] mb-10" data-reveal>{t('about_page.values_heading')}</h2>
+        <h2 className="t-h2 mb-10" data-reveal>{t('about_page.values_heading')}</h2>
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {values.map((v, i) => {
             const terra = v.tone === 'terra'
@@ -157,7 +157,7 @@ export default function About() {
                   <span className="font-serif font-black text-2xl leading-none" style={{ color: terra ? 'rgba(255,255,255,0.55)' : ink ? 'rgba(240,163,126,0.6)' : '#d9c6b4' }}>0{i + 1}</span>
                 </div>
                 <div>
-                  <h3 className="text-xl font-bold mb-2">{v.title}</h3>
+                  <h3 className="t-h3 mb-2">{v.title}</h3>
                   <p className="text-[15px] leading-relaxed" style={{ color: terra ? '#fbe3d6' : ink ? '#d8c9bf' : '#4a3f38' }}>{v.desc}</p>
                 </div>
               </div>
@@ -171,7 +171,7 @@ export default function About() {
         <section style={{ backgroundColor: '#efe6d8' }}>
           <div className="max-w-7xl mx-auto px-6 md:px-12 py-20 md:py-24">
             <div className="flex flex-wrap items-end justify-between gap-4 mb-10" data-reveal>
-              <h2 className="font-serif font-black text-4xl md:text-[2.9rem] leading-[1.1]">{t('about_page.tables_heading')}</h2>
+              <h2 className="t-h2">{t('about_page.tables_heading')}</h2>
               <Link to="/restaurants" className="font-bold underline underline-offset-4 decoration-2" style={{ color: TERRA }}>{t('about_page.tables_all')}</Link>
             </div>
             <div className="grid gap-5 grid-cols-2 lg:grid-cols-4">
@@ -192,7 +192,7 @@ export default function About() {
       {/* Team */}
       <div className="h-20 md:h-24" />
       <section className="max-w-7xl mx-auto px-6 md:px-12 pb-20 md:pb-24">
-        <h2 className="font-serif font-black text-4xl md:text-[2.9rem] mb-10" data-reveal>{t('about_page.team_heading')}</h2>
+        <h2 className="t-h2 mb-10" data-reveal>{t('about_page.team_heading')}</h2>
         {teamLoading ? (
           <div className="grid gap-6 grid-cols-2 lg:grid-cols-4">
             {[0, 1, 2, 3].map(i => <div key={i} className="aspect-[4/5] rounded-3xl animate-pulse" style={{ backgroundColor: '#ece3d6' }} />)}
@@ -222,7 +222,7 @@ export default function About() {
       {/* Closing */}
       <section className="max-w-7xl mx-auto px-6 md:px-12 pb-24">
         <div className="rounded-[36px] px-8 py-12 md:px-14 md:py-16 grid gap-8 lg:grid-cols-2 items-center" style={{ backgroundColor: INK, color: '#fff' }} data-reveal>
-          <h2 className="font-serif font-black text-4xl md:text-[2.8rem] leading-[1.1]">{t('about_page.closing_before')}</h2>
+          <h2 className="t-h2">{t('about_page.closing_before')}</h2>
           <div className="flex flex-col gap-5">
             <p className="text-lg leading-relaxed" style={{ color: '#d8c9bf' }}>{t('about_page.closing_desc')}</p>
             <div className="flex flex-wrap gap-3">

@@ -60,8 +60,28 @@
     color: #d9722a;
     @apply text-xs font-bold tracking-[0.18em] uppercase;
   }
+  /* ── Type scale shared by every public page ── */
+  .t-display {
+    @apply font-serif font-black text-[clamp(2.6rem,5vw,4.4rem)] leading-[1.04] tracking-[-0.02em];
+    text-wrap: balance;
+  }
+  .t-h2 {
+    @apply font-serif font-black text-[clamp(1.9rem,3.6vw,2.75rem)] leading-[1.1] tracking-[-0.012em];
+    text-wrap: balance;
+  }
+  .t-h3 {
+    @apply font-serif font-bold text-[1.3rem] leading-snug;
+  }
+  .t-h4 {
+    @apply font-serif font-bold text-[1.0625rem] leading-snug;
+  }
+  .t-lead {
+    @apply text-lg md:text-xl leading-[1.6];
+  }
+  .t-display em, .t-h2 em, .t-h3 em { color: inherit; font-style: normal; }
+
   .section-title {
-    @apply font-serif text-[clamp(2.25rem,5vw,3.75rem)] font-black leading-[1.05] tracking-[-0.015em];
+    @apply font-serif font-black text-[clamp(1.9rem,3.6vw,2.75rem)] leading-[1.1] tracking-[-0.012em];
     color: #1f1a17;
     text-wrap: balance;
   }
