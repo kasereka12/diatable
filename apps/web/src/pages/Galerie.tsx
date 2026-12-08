@@ -83,7 +83,7 @@ function DishModal({ dish, onClose }: { dish: Dish | null; onClose: () => void }
               <span className="text-white/60 text-xs font-bold uppercase tracking-widest">{dish.country}</span>
               <span className="text-[0.65rem] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full bg-white/10 text-white/80">{dish.tag}</span>
             </div>
-            <h2 className="font-serif text-3xl font-black text-white">{dish.name}</h2>
+            <h2 className="t-h2 text-white">{dish.name}</h2>
           </div>
         </div>
         <div className="p-6">
@@ -235,7 +235,7 @@ export default function Galerie() {
         {/* CTA */}
         <div className="bg-dark2 py-16 text-center border-t border-white/[0.05]">
           <div className="max-w-xl mx-auto px-6" data-reveal>
-            <h2 className="font-serif text-2xl font-bold text-white mb-3">
+            <h2 className="t-h3 text-white mb-3">
               Vous cuisinez l'un de ces plats ?
             </h2>
             <p className="text-muted text-sm mb-6">

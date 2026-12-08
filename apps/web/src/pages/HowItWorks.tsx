@@ -79,7 +79,7 @@ export default function HowItWorks() {
                 <div className="w-12 h-12 rounded-xl bg-gold/10 flex items-center justify-center mb-5">
                   <s.Icon size={24} className="text-gold" />
                 </div>
-                <h3 className="font-serif font-bold text-dark text-lg mb-3">{s.title}</h3>
+                <h3 className="t-h3 text-dark mb-3">{s.title}</h3>
                 <p className="text-dark/60 text-sm leading-relaxed">{s.desc}</p>
               </div>
             ))}
@@ -102,7 +102,7 @@ export default function HowItWorks() {
                 <div className="w-12 h-12 rounded-xl bg-gold/10 flex items-center justify-center mb-5">
                   <s.Icon size={24} className="text-gold" />
                 </div>
-                <h3 className="font-serif font-bold text-white text-lg mb-3">{s.title}</h3>
+                <h3 className="t-h3 text-white mb-3">{s.title}</h3>
                 <p className="text-muted text-sm leading-relaxed">{s.desc}</p>
               </div>
             ))}
@@ -128,7 +128,7 @@ export default function HowItWorks() {
                 <div className="w-14 h-14 rounded-2xl bg-gold/10 flex items-center justify-center mx-auto mb-4">
                   <f.Icon size={28} className="text-gold" />
                 </div>
-                <h3 className="font-serif font-bold text-dark text-base mb-2">{f.title}</h3>
+                <h3 className="t-h4 text-dark mb-2">{f.title}</h3>
                 <p className="text-muted text-sm leading-relaxed">{f.desc}</p>
               </div>
             ))}
@@ -157,7 +157,7 @@ export default function HowItWorks() {
       {/* CTA */}
       <section className="bg-gold py-20 text-center" ref={useScrollReveal()}>
         <div className="max-w-2xl mx-auto px-6" data-reveal>
-          <h2 className="font-serif text-3xl font-bold text-dark mb-4">Prêt à commencer ?</h2>
+          <h2 className="t-h2 text-dark mb-4">Prêt à commencer ?</h2>
           <p className="text-dark/70 mb-8">Rejoignez des milliers d'expatriés et de vendeurs qui font confiance à DiaTable.</p>
           <div className="flex flex-wrap justify-center gap-4">
             <Link to="/restaurants" className="btn bg-dark text-white hover:bg-dark/90">Explorer les restaurants</Link>

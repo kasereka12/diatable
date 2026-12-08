@@ -62,7 +62,7 @@ export default function Contact() {
     <div ref={ref} style={{ backgroundColor: PAPER, color: INK }}>
       <section className="max-w-7xl mx-auto px-6 md:px-12 pt-36 md:pt-44 pb-8 flex items-end justify-between gap-10">
         <div data-reveal>
-          <h1 className="font-serif font-black leading-none tracking-[-0.02em]" style={{ fontSize: 'clamp(2.6rem, 5vw, 4.2rem)' }}>
+          <h1 className="t-display">
             {t('contact_page.big_title_before')}
           </h1>
           <p className="mt-4 max-w-xl text-lg md:text-xl leading-relaxed" style={{ color: '#4a3f38' }}>{t('contact_page.big_subtitle')}</p>
@@ -108,7 +108,7 @@ export default function Contact() {
           {submitted ? (
             <div className="py-10 text-center flex flex-col items-center gap-4">
               <CheckCircle size={56} style={{ color: '#1a8f4c' }} />
-              <h2 className="font-serif text-3xl font-black">{t('contact_page.success_title')}</h2>
+              <h2 className="t-h2">{t('contact_page.success_title')}</h2>
               <p style={{ color: '#4a3f38' }}>{t('contact_page.success_body')}</p>
               <button onClick={() => { setSubmitted(false); setForm(f => ({ ...f, order: '', message: '' })) }} className="rounded-full px-6 py-3 font-bold text-white" style={{ backgroundColor: TERRA }}>
                 {t('contact_page.send_another')}

@@ -22,15 +22,15 @@ export default function PageHero({ title, subtitle, variant = 'compact', childre
     <header className="ed-hero relative" style={{ backgroundColor: '#f7f2ea' }}>
       <div className={`relative max-w-7xl mx-auto px-6 md:px-12 ${variant === 'tall' ? 'pt-40 md:pt-48' : 'pt-16 md:pt-24'} pb-14 md:pb-20`}>
         <h1
-          className="font-serif font-black leading-[1.04] tracking-[-0.02em] max-w-4xl text-balance [&_em]:!text-inherit [&_em]:!not-italic"
-          style={{ fontSize: 'clamp(2.6rem, 5vw, 4.4rem)', color: '#1f1a17' }}
+          className="t-display max-w-4xl [&_em]:!text-inherit [&_em]:!not-italic"
+          style={{ color: '#1f1a17' }}
           data-reveal
         >
           {title}
         </h1>
         {subtitle && (
           <p
-            className="mt-5 max-w-2xl text-lg md:text-xl leading-[1.6] [&_em]:!text-inherit [&_em]:!not-italic"
+            className="t-lead mt-5 max-w-2xl [&_em]:!text-inherit [&_em]:!not-italic"
             style={{ color: '#4a3f38' }}
             data-reveal data-delay="0.1s"
           >

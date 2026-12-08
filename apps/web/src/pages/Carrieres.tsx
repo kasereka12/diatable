@@ -101,7 +101,7 @@ function JobCard({ job }: { job: Job }) {
               {job.type}
             </span>
           </div>
-          <h3 className="font-serif font-bold text-dark text-lg leading-snug">{job.title}</h3>
+          <h3 className="t-h3 text-dark">{job.title}</h3>
           <div className="flex flex-wrap gap-4 mt-2">
             <span className="flex items-center gap-1 text-muted text-xs"><MapPin size={12} />{job.location}</span>
             <span className="flex items-center gap-1 text-muted text-xs"><Clock size={12} />{job.remote}</span>
@@ -151,7 +151,7 @@ export default function Carrieres() {
                 <div className="w-12 h-12 rounded-xl bg-gold/10 flex items-center justify-center mb-4">
                   <p.Icon size={24} className="text-gold" />
                 </div>
-                <h3 className="font-serif font-bold text-dark text-base mb-2">{p.title}</h3>
+                <h3 className="t-h4 text-dark mb-2">{p.title}</h3>
                 <p className="text-muted text-sm leading-relaxed">{p.desc}</p>
               </div>
             ))}
@@ -180,7 +180,7 @@ export default function Carrieres() {
             <div className="w-16 h-16 rounded-2xl bg-gold/10 flex items-center justify-center mx-auto mb-6">
               <Briefcase size={32} className="text-gold" />
             </div>
-            <h2 className="font-serif text-3xl font-bold text-dark mb-4">Candidature spontanée</h2>
+            <h2 className="t-h2 text-dark mb-4">Candidature spontanée</h2>
             <p className="text-dark/60 mb-8 max-w-md mx-auto">
               Vous ne trouvez pas le poste qui vous correspond mais vous croyez en notre mission ? Envoyez-nous votre profil.
             </p>

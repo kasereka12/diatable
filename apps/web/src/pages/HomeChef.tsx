@@ -87,7 +87,7 @@ export default function HomeChef() {
         <p className="text-xs text-muted mb-2 flex items-center gap-1" data-reveal>
           <span style={{ color: '#c5611a', fontWeight: 600 }}>Maroc</span> <ChevronRight size={11} /> {t('home_chef_page.label')}
         </p>
-        <h1 className="font-serif text-4xl md:text-5xl font-black text-dark mb-6" data-reveal data-delay="0.05s">
+        <h1 className="t-display text-dark mb-6" data-reveal data-delay="0.05s">
           {t('home_chef_page.label')}
         </h1>
 
@@ -152,7 +152,7 @@ export default function HomeChef() {
 
         {/* Section label */}
         <div className="flex items-center justify-between mb-5" data-reveal>
-          <h2 className="font-serif text-xl font-bold text-dark">{t('home_chef_page.label')}</h2>
+          <h2 className="t-h3 text-dark">{t('home_chef_page.label')}</h2>
           <p className="text-muted text-sm">
             <span className="text-dark font-semibold">{total}</span>{' '}
             {total === 1 ? t('restaurants_page.results_one') : t('restaurants_page.results_other')}
@@ -166,7 +166,7 @@ export default function HomeChef() {
             <div className="flex justify-center mb-4">
               <ChefHat size={56} className="text-gold" />
             </div>
-            <h3 className="font-serif text-xl font-bold text-dark mb-2">{t('restaurants_page.no_results')}</h3>
+            <h3 className="t-h3 text-dark mb-2">{t('restaurants_page.no_results')}</h3>
             <p className="text-muted">{t('restaurants_page.no_results_sub')}</p>
           </div>
         ) : (
@@ -214,7 +214,7 @@ export default function HomeChef() {
                   <p className="text-[0.65rem] font-bold uppercase tracking-widest" style={{ color: '#c5611a' }}>
                     {t('home_chef_page.slogan', { name: r.name })}
                   </p>
-                  <h3 className="font-serif font-bold text-dark text-lg leading-snug mt-1">{r.name}</h3>
+                  <h3 className="t-h3 text-dark mt-1">{r.name}</h3>
 
                   <div className="flex flex-wrap items-center justify-center gap-1.5 mt-2 text-xs" style={{ color: '#80716a' }}>
                     <span>{r.flag} {r.cuisine_label}</span>

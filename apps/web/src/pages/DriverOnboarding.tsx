@@ -99,7 +99,7 @@ export default function DriverOnboarding() {
           <span className="inline-flex items-center gap-2 self-start rounded-full px-4 py-2 text-sm font-bold" style={{ backgroundColor: '#efe4d6', color: TERRA }}>
             <Bike size={16} /> Livreurs indépendants · Casablanca
           </span>
-          <h1 className="font-serif font-black leading-[1.04] tracking-[-0.02em]" style={{ fontSize: 'clamp(2.6rem, 5vw, 4.4rem)' }}>
+          <h1 className="t-display">
             Livrez avec DiaTable, à votre rythme
           </h1>
           <p className="text-xl leading-relaxed max-w-xl" style={{ color: '#3a302a' }}>
@@ -144,7 +144,7 @@ export default function DriverOnboarding() {
       {/* Steps */}
       <section style={{ backgroundColor: '#fffdf9', borderTop: '1px solid #e8dfd2', borderBottom: '1px solid #e8dfd2' }}>
         <div className="max-w-7xl mx-auto px-6 md:px-12 py-20">
-          <h2 className="font-serif font-black text-4xl md:text-[2.6rem] mb-10">Comment devenir livreur</h2>
+          <h2 className="t-h2 mb-10">Comment devenir livreur</h2>
           <ol className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {STEPS.map((s, i) => (
               <li key={s.title} className="rounded-[26px] p-6 border flex flex-col gap-4" style={{ borderColor: '#e8dfd2', backgroundColor: i === STEPS.length - 1 ? INK : PAPER, color: i === STEPS.length - 1 ? '#fff' : INK }}>
@@ -152,7 +152,7 @@ export default function DriverOnboarding() {
                   {i === STEPS.length - 1 ? <Check size={18} /> : i + 1}
                 </span>
                 <div>
-                  <h3 className="text-lg font-bold mb-1">{s.title}</h3>
+                  <h3 className="t-h3 mb-1">{s.title}</h3>
                   <p className="text-[15px] leading-relaxed" style={{ color: i === STEPS.length - 1 ? '#d8c9bf' : '#4a3f38' }}>{s.desc}</p>
                 </div>
               </li>
@@ -164,7 +164,7 @@ export default function DriverOnboarding() {
       {/* What you need + the form */}
       <section id="inscription" className="max-w-7xl mx-auto px-6 md:px-12 py-20 flex flex-wrap gap-6 items-start scroll-mt-28">
         <aside className="flex-[1_1_320px] rounded-[32px] p-7 md:p-8" style={{ backgroundColor: INK, color: '#fff' }}>
-          <h2 className="font-serif text-3xl font-black mb-5">Il vous faut</h2>
+          <h2 className="t-h2 mb-5">Il vous faut</h2>
           <ul className="flex flex-col gap-4">
             {NEEDS.map(n => (
               <li key={n} className="flex items-center gap-3 text-lg">
@@ -179,7 +179,7 @@ export default function DriverOnboarding() {
         </aside>
 
         <div className="flex-[2_1_480px] rounded-[32px] p-7 md:p-9" style={{ backgroundColor: '#fffdf9', border: '1px solid #e8dfd2' }}>
-          <h2 className="font-serif text-3xl font-black">{hasAccount ? 'Votre profil livreur' : 'Créer votre compte livreur'}</h2>
+          <h2 className="t-h2">{hasAccount ? 'Votre profil livreur' : 'Créer votre compte livreur'}</h2>
           <p className="mt-2 mb-7" style={{ color: '#4a3f38' }}>
             {hasAccount ? 'Ajoutez votre numéro de téléphone pour continuer.' : 'Vous ajouterez vos documents juste après.'}
           </p>
@@ -227,7 +227,7 @@ export default function DriverOnboarding() {
 
       {/* Questions */}
       <section className="max-w-4xl mx-auto px-6 pb-24">
-        <h2 className="font-serif font-black text-4xl mb-5">Questions fréquentes</h2>
+        <h2 className="t-h2 mb-5">Questions fréquentes</h2>
         <div className="rounded-[26px] px-7" style={{ backgroundColor: '#fffdf9', border: '1px solid #e8dfd2' }}>
           {FAQ.map((f, i) => {
             const open = openFaq === i

@@ -14,7 +14,7 @@ const CONTACT = 'contact@datable.ma'
 function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
   return (
     <section id={id} aria-labelledby={`${id}-t`} className="scroll-mt-28">
-      <h2 id={`${id}-t`} className="font-serif text-2xl font-bold text-dark mt-12 mb-4">{title}</h2>
+      <h2 id={`${id}-t`} className="t-h3 text-dark mt-12 mb-4">{title}</h2>
       <div className="space-y-3 text-[15px] leading-relaxed text-[#3f3f46]">{children}</div>
     </section>
   )

@@ -52,7 +52,7 @@ export default function Aide() {
   return (
     <div ref={ref} style={{ backgroundColor: PAPER, color: INK }}>
       <section className="max-w-4xl mx-auto px-6 pt-36 md:pt-44 pb-10 flex flex-col items-center gap-6 text-center" data-reveal>
-        <h1 className="font-serif font-black leading-none tracking-[-0.02em]" style={{ fontSize: 'clamp(2.6rem, 5vw, 4.2rem)' }}>Aide</h1>
+        <h1 className="t-display">Aide</h1>
         <p className="-mt-2 text-lg" style={{ color: '#4a3f38' }}>Trouvez une réponse ou contactez-nous.</p>
         <label className="w-full max-w-2xl flex items-center gap-3 rounded-full border-[1.5px] pl-6 pr-2 py-2 bg-[#fffdf9] focus-within:border-[#1f1a17]" style={{ borderColor: '#d9cfc2' }}>
           <Search size={20} style={{ color: '#6b5d54' }} aria-hidden="true" />
@@ -93,7 +93,7 @@ export default function Aide() {
       </section>
 
       <section id="questions" className="max-w-4xl mx-auto px-6 pb-16 scroll-mt-28">
-        <h2 className="font-serif font-black text-4xl mb-5">
+        <h2 className="t-h2 mb-5">
           {q ? `${items.length} résultat${items.length !== 1 ? 's' : ''} pour « ${search.trim()} »` : FAQ_CATEGORIES.find(c => c.id === topic)?.label}
         </h2>
         {items.length > 0 ? (

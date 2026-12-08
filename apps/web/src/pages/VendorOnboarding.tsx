@@ -203,7 +203,7 @@ export default function VendorOnboarding() {
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/[0.06] border border-white/10 text-xs font-bold uppercase tracking-widest text-gold mb-6">
             <Store size={13} /> Rejoindre DiaTable
           </div>
-          <h1 className="font-serif text-4xl md:text-6xl font-black text-white leading-[1.08] mb-5">
+          <h1 className="t-display text-white mb-5">
             Vous cuisinez les plats<br />de <span className="text-gold">votre pays au Maroc ?</span>
           </h1>
           <p className="text-white/60 text-base md:text-lg max-w-xl mx-auto mb-9">
@@ -224,7 +224,7 @@ export default function VendorOnboarding() {
               <div className="w-11 h-11 rounded-xl bg-gold/15 flex items-center justify-center mb-4">
                 <Icon size={20} className="text-gold" />
               </div>
-              <h3 className="font-serif font-bold text-white mb-2">{title}</h3>
+              <h3 className="t-h3 text-white mb-2">{title}</h3>
               <p className="text-white/50 text-sm leading-relaxed">{desc}</p>
             </div>
           ))}
@@ -236,7 +236,7 @@ export default function VendorOnboarding() {
         <div className="max-w-5xl mx-auto">
           <div className="text-center mb-14">
             <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold mb-3">Simple &amp; rapide</p>
-            <h2 className="font-serif text-3xl md:text-4xl font-black text-white">Comment ça marche</h2>
+            <h2 className="t-h2 text-white">Comment ça marche</h2>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
             {VENDOR_STEPS.map((s, i) => (
@@ -245,7 +245,7 @@ export default function VendorOnboarding() {
                   style={{ backgroundColor: 'rgba(244,168,40,0.15)', border: '1px solid rgba(244,168,40,0.30)' }}>
                   {i + 1}
                 </div>
-                <h3 className="font-serif font-bold text-white mb-2">{s.title}</h3>
+                <h3 className="t-h3 text-white mb-2">{s.title}</h3>
                 <p className="text-white/50 text-sm leading-relaxed">{s.desc}</p>
               </div>
             ))}
@@ -256,7 +256,7 @@ export default function VendorOnboarding() {
       {/* Who can join */}
       <section className="px-6 py-16" style={{ backgroundColor: '#1c1b2a' }}>
         <div className="max-w-2xl mx-auto bg-white/[0.04] border border-white/10 rounded-2xl p-8">
-          <h3 className="font-serif text-xl font-bold text-white mb-5">Qui peut rejoindre DiaTable ?</h3>
+          <h3 className="t-h3 text-white mb-5">Qui peut rejoindre DiaTable ?</h3>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             {TYPES.map(t => (
               <div key={t.id} className="flex flex-col items-center text-center gap-2 bg-white/[0.03] border border-white/10 rounded-xl p-4">
@@ -287,7 +287,7 @@ export default function VendorOnboarding() {
             {/* Step 0: Type & Nom */}
             {step === 0 && (
               <div>
-                <h2 className="font-serif text-2xl font-bold text-white mb-1">Votre établissement</h2>
+                <h2 className="t-h3 text-white mb-1">Votre établissement</h2>
                 <p className="text-muted text-sm mb-6">Comment souhaitez-vous vous présenter sur DiaTable ?</p>
 
                 <div className="grid grid-cols-3 gap-3 mb-6">
@@ -324,7 +324,7 @@ export default function VendorOnboarding() {
             {/* Step 1: Localisation */}
             {step === 1 && (
               <div>
-                <h2 className="font-serif text-2xl font-bold text-white mb-1">Où vous trouvez-vous ?</h2>
+                <h2 className="t-h3 text-white mb-1">Où vous trouvez-vous ?</h2>
                 <p className="text-muted text-sm mb-6">
                   {isHomecook
                     ? 'Indiquez votre ville — votre adresse exacte restera confidentielle.'
@@ -362,7 +362,7 @@ export default function VendorOnboarding() {
             {/* Step 2: Cuisine & Horaires */}
             {step === 2 && (
               <div>
-                <h2 className="font-serif text-2xl font-bold text-white mb-1">Cuisine & Horaires</h2>
+                <h2 className="t-h3 text-white mb-1">Cuisine & Horaires</h2>
                 <p className="text-muted text-sm mb-6">Quelle cuisine proposez-vous et quand êtes-vous disponible ?</p>
                 <div className="space-y-5">
                   <div>
@@ -419,7 +419,7 @@ export default function VendorOnboarding() {
             {/* Step 3: Contact */}
             {step === 3 && (
               <div>
-                <h2 className="font-serif text-2xl font-bold text-white mb-1">Coordonnées</h2>
+                <h2 className="t-h3 text-white mb-1">Coordonnées</h2>
                 <p className="text-muted text-sm mb-6">Comment les clients peuvent-ils vous contacter ?</p>
                 <div className="space-y-5">
                   {/* Phone */}
@@ -477,7 +477,7 @@ export default function VendorOnboarding() {
                 <div className="flex justify-center mb-5">
                   <Sparkles size={56} className="text-gold" />
                 </div>
-                <h2 className="font-serif text-2xl font-bold text-white mb-3">Vous êtes prêt !</h2>
+                <h2 className="t-h3 text-white mb-3">Vous êtes prêt !</h2>
                 <p className="text-muted text-sm mb-6 leading-relaxed">
                   Votre établissement <span className="text-white font-semibold">"{form.name || 'Mon Restaurant'}"</span> a
                   été soumis. Notre équipe le vérifiera sous 24h et vous notifiera par email.
@@ -535,7 +535,7 @@ export default function VendorOnboarding() {
         <div className="max-w-2xl mx-auto">
           <div className="text-center mb-10">
             <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold mb-3">Questions fréquentes</p>
-            <h2 className="font-serif text-3xl font-black text-white">Vous vous posez des questions ?</h2>
+            <h2 className="t-h2 text-white">Vous vous posez des questions ?</h2>
           </div>
           <div>
             {FAQ_ITEMS.map((item, i) => (
@@ -549,7 +549,7 @@ export default function VendorOnboarding() {
       <section className="px-6 py-20 text-center">
         <div className="max-w-xl mx-auto">
           <Sparkles size={28} className="text-gold mx-auto mb-4" />
-          <h2 className="font-serif text-2xl md:text-3xl font-black text-white mb-3">Prêt à faire découvrir votre cuisine ?</h2>
+          <h2 className="t-h2 text-white mb-3">Prêt à faire découvrir votre cuisine ?</h2>
           <p className="text-white/50 text-sm mb-8">Rejoignez les vendeurs DiaTable dès aujourd'hui.</p>
           <a href="#inscription"
             className="inline-flex items-center gap-2 bg-gold hover:bg-gold-light text-dark font-semibold px-8 py-4 rounded-full transition-all hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(244,168,40,0.4)]">
