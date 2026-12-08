@@ -85,6 +85,29 @@ export function parseSchedule(hoursStr: string | null | undefined): boolean | nu
   return parsedAny ? false : null
 }
 
+/**
+ * When a table closed by its hours opens again today ("19:00"), or null
+ * (no later opening today, or hours that cannot be read).
+ */
+export function nextOpeningToday(hoursStr: string | null | undefined, now: Date = new Date()): string | null {
+  if (!hoursStr || !hoursStr.trim()) return null
+  const today = now.getDay()
+  const nowMins = now.getHours() * 60 + now.getMinutes()
+  let best: number | null = null
+  for (const seg of hoursStr.split(/[/\n;]+/)) {
+    const m = seg.match(/(\d{1,2}h\d{0,2})\s*[–-]\s*(\d{1,2}h\d{0,2})/i)
+    if (!m) continue
+    const open = parseMinutes(m[1])
+    if (open === null) continue
+    const dayPart = seg.slice(0, m.index).replace(/[:·]/g, '').trim()
+    const days = (dayPart ? parseDays(dayPart) : null) ?? [0, 1, 2, 3, 4, 5, 6]
+    if (!days.includes(today) || open <= nowMins) continue
+    if (best === null || open < best) best = open
+  }
+  if (best === null) return null
+  return `${String(Math.floor(best / 60)).padStart(2, '0')}:${String(best % 60).padStart(2, '0')}`
+}
+
 interface HasSchedule {
   is_open?: boolean | null
   hours?: string | null

@@ -38,7 +38,7 @@ export default function Confidentialite() {
   return (
     <>
       <PageHero eyebrow="Légal" title="Politique de confidentialité" subtitle={`Dernière mise à jour : ${UPDATED}`} />
-      <main className="bg-white">
+      <main style={{ backgroundColor: '#f7f2ea' }}>
         <div className="mx-auto max-w-3xl px-5 py-12 md:py-16">
           <p className="text-[16px] leading-relaxed text-[#3f3f46]">
             Cette politique explique quelles données personnelles DiaTable utilise quand vous utilisez le site

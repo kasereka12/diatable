@@ -1,31 +1,27 @@
 import { Pressable, ScrollView, View } from 'react-native'
+import { LinearGradient } from 'expo-linear-gradient'
 import { router } from 'expo-router'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { dishPrice, fetchPortionsLeft, fetchRestaurantListings, fetchTodayRendezvous, queryKeys } from '@diatable/core'
+import { dishPrice, fetchPortionsLeft, fetchRestaurantListings, fetchTodayRendezvous, prepWindow, queryKeys } from '@diatable/core'
+import { formatRating } from '@/features/home/format'
 import { useOrigin } from '@/features/origin/useOrigin'
 import { RestaurantPhoto } from '@/features/restaurants/RestaurantPhoto'
 import { supabase } from '@/lib/supabase'
 import { layout, makeStyles, radii, space } from '@/theme'
+import { Reveal } from '@/ui/Reveal'
 import { Text } from '@/ui/Text'
-
-function dayPeriodKey(h: number) {
-  if (h >= 5 && h < 11) return 'morning'
-  if (h >= 11 && h < 15) return 'noon'
-  if (h >= 15 && h < 18) return 'afternoon'
-  if (h >= 18 && h < 23) return 'evening'
-  return 'night'
-}
 
 /**
  * Two home sections that set DiaTable apart:
- * - "Ce soir, comme à Dakar": tables of the customer's own cuisine first;
- * - "Le rendez-vous du vendredi": the dishes whose day is today, with the
- *   portions left when the cook limits them.
+ * - "Aujourd'hui seulement": the weekly dishes whose day is today (set by the
+ *   vendor on the dish, "rendez-vous" day). The first one is shown large,
+ *   with the portions left when the cook limits them; the others follow;
+ * - "Ce soir, comme à Dakar": tables of the customer's own cuisine.
  */
 export function TasteOfHome() {
   const styles = useStyles()
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { origin } = useOrigin()
   const now = new Date()
   const weekday = now.getDay()
@@ -54,26 +50,31 @@ export function TasteOfHome() {
 
   return (
     <View style={styles.wrap}>
-      {origin && tables.length > 0 && (
-        <View style={styles.section}>
-          <Text variant="title" style={styles.title}>{t(`mobile.origin.greeting_${dayPeriodKey(now.getHours())}`, { city: origin.city })}</Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.rail}>
-            {tables.map(r => (
-              <Pressable key={r.id} onPress={() => router.push(`/restaurant/${r.id}`)} style={styles.tile} accessibilityRole="button">
-                <RestaurantPhoto uri={r.image_url} name={r.name} style={styles.tilePhoto} initialSize={22} />
-                <Text variant="bodyStrong" numberOfLines={1}>{r.name.trim()}</Text>
-                <Text variant="meta" color="inkMuted" numberOfLines={1}>{r.location}</Text>
-              </Pressable>
-            ))}
-          </ScrollView>
-        </View>
-      )}
-
-      {dishes.length > 0 && (
+      {dishes[0] && (() => {
+        const d = dishes[0]
+        const left = portions.data?.[d.id]
+        const soldOut = left === 0
+        return (
+          <Reveal>
+            <Pressable onPress={() => d.restaurant && router.push(`/restaurant/${d.restaurant.id}`)} accessibilityRole="button" style={styles.hero}>
+              <RestaurantPhoto uri={d.image_url ?? d.restaurant?.image_url ?? null} name={d.name} style={styles.heroPhoto} initialSize={40} closed={soldOut} closedLabel={t('mobile.rendezvous.sold_out')} />
+              <LinearGradient colors={['rgba(10,8,6,0.05)', 'rgba(10,8,6,0.85)']} style={styles.heroShade} />
+              <View style={styles.heroText}>
+                <View style={styles.heroBadge}><Text variant="label" color="onAccent">{t('mobile.rendezvous.today_only')}</Text></View>
+                <Text variant="title" style={styles.heroTitle} numberOfLines={2}>{t('mobile.rendezvous.hero_title', { dish: d.name, day: t(`mobile.rendezvous.day_${weekday}`) })}</Text>
+                <Text variant="meta" style={styles.heroMeta} numberOfLines={1}>
+                  {d.restaurant?.name?.trim()} · {dishPrice(d)} MAD{left != null && !soldOut ? ` · ${t('mobile.rendezvous.left', { count: left })}` : ''}
+                </Text>
+              </View>
+            </Pressable>
+          </Reveal>
+        )
+      })()}
+      {dishes.length > 1 && (
         <View style={styles.section}>
           <Text variant="title" style={styles.title}>{t('mobile.rendezvous.title', { day: t(`mobile.rendezvous.day_${weekday}`) })}</Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.rail}>
-            {dishes.map(d => {
+            {dishes.slice(1).map(d => {
               const left = portions.data?.[d.id]
               const soldOut = left === 0
               return (
@@ -89,17 +90,45 @@ export function TasteOfHome() {
           </ScrollView>
         </View>
       )}
+      {origin && tables.length > 0 && (
+        <View style={styles.section}>
+          <View style={styles.titleRow}>
+            <Text variant="title" numberOfLines={1} style={styles.flex}>{t('mobile.origin.rail_title', { country: t(`mobile.origin.country_${origin.code}`) })}</Text>
+          </View>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.rail}>
+            {tables.map(r => (
+              <Pressable key={r.id} onPress={() => router.push(`/restaurant/${r.id}`)} style={styles.tile} accessibilityRole="button">
+                <RestaurantPhoto uri={r.image_url} name={r.name} style={styles.tilePhoto} initialSize={22} />
+                <Text variant="bodyStrong" numberOfLines={1}>{r.name.trim()}</Text>
+                <Text variant="meta" color="inkMuted" numberOfLines={1}>
+                  {[r.reviews > 0 && r.rating != null ? `${formatRating(r.rating, i18n.language)} ★` : null, prepWindow(r.prep_time_min, r.prep_time_max) ? t('mobile.restaurant.minutes', prepWindow(r.prep_time_min, r.prep_time_max) as { min: number; max: number }) : r.location].filter(Boolean).join(' · ')}
+                </Text>
+              </Pressable>
+            ))}
+          </ScrollView>
+        </View>
+      )}
+
     </View>
   )
 }
 
 const useStyles = makeStyles(colors => ({
-  wrap: { gap: space[5], marginTop: space[2] },
+  wrap: { gap: space[5], marginTop: space[5] },
+  hero: { marginHorizontal: layout.gutter, height: 210, borderRadius: radii.lg + 6, overflow: 'hidden' },
+  heroPhoto: { width: '100%', height: '100%', borderRadius: 0 },
+  heroShade: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
+  heroText: { position: 'absolute', left: space[4], right: space[4], bottom: space[4], gap: 6 },
+  heroBadge: { alignSelf: 'flex-start', backgroundColor: colors.accent, borderRadius: 6, paddingHorizontal: 8, paddingVertical: 3 },
+  heroTitle: { color: '#ffffff', fontSize: 22, lineHeight: 27 },
+  heroMeta: { color: '#e8e2dc' },
   section: { gap: space[3] },
   title: { paddingHorizontal: layout.gutter },
   rail: { gap: space[3], paddingHorizontal: layout.gutter },
-  tile: { width: 150, gap: 2 },
-  tilePhoto: { width: 150, height: 96, borderRadius: radii.md, marginBottom: 4 },
+  tile: { width: 160, gap: 2 },
+  tilePhoto: { width: 160, height: 110, borderRadius: radii.lg, marginBottom: 6 },
+  titleRow: { flexDirection: 'row', alignItems: 'baseline', paddingHorizontal: layout.gutter },
+  flex: { flex: 1 },
   dish: { width: 200, gap: 2 },
   dishPhoto: { width: 200, height: 120, borderRadius: radii.md, marginBottom: 4 },
   tag: { alignSelf: 'flex-start', borderRadius: radii.xs, backgroundColor: colors.surface, paddingHorizontal: 6, paddingVertical: 2 },

@@ -155,14 +155,14 @@ export default function Galerie() {
           title={<>Les Plats du <em style={{ color: '#f4a828', fontStyle: 'italic' }}>Monde</em></>}
           subtitle={`${loading ? '…' : `${dishes.length} plats emblématiques`} disponibles ici au Maroc.`}>
           <div className="relative max-w-sm">
-            <Search size={17} className="absolute left-4 top-1/2 -translate-y-1/2 text-white/70" aria-hidden="true" />
+            <Search size={17} className="absolute left-5 top-1/2 -translate-y-1/2 text-[#6b5d54]" aria-hidden="true" />
             <input
               value={search}
               onChange={e => setSearch(e.target.value)}
               placeholder="Rechercher un plat ou un pays…"
               aria-label="Rechercher un plat ou un pays"
-              className="w-full bg-white/15 border border-white/25 rounded-2xl pl-11 pr-4 py-3 text-white text-sm
-                         placeholder:text-white/70 focus:outline-none focus:border-white/60 transition-all"
+              className="w-full bg-[#fffdf9] border-[1.5px] border-[#d9cfc2] rounded-full pl-12 pr-5 py-3.5 text-[#1f1a17] text-[15px]
+                         placeholder:text-[#8a7b70] focus:outline-none focus:border-[#1f1a17] transition-all"
             />
           </div>
         </PageHero>

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native'
+import { useLocalSearchParams } from 'expo-router'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useMutation } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -23,10 +24,12 @@ export default function ContactScreen() {
   const styles = useStyles()
   const { t } = useTranslation()
   const { session, profile } = useSession()
+  // From an order ("A problem"): the subject and the order number are prefilled.
+  const { order } = useLocalSearchParams<{ order?: string }>()
   const [name, setName] = useState(profile?.full_name?.trim() ?? '')
   const [email, setEmail] = useState(session?.user.email ?? '')
-  const [reason, setReason] = useState<(typeof REASONS)[number] | null>(null)
-  const [message, setMessage] = useState('')
+  const [reason, setReason] = useState<(typeof REASONS)[number] | null>(order ? 'reason_issue' : null)
+  const [message, setMessage] = useState(order ? t('mobile.contact.order_prefix', { id: order }) : '')
   const [invalid, setInvalid] = useState(false)
 
   const send = useMutation({
