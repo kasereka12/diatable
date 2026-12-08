@@ -979,7 +979,29 @@
       "code_short": "Code for the driver",
       "past_title": "Already enjoyed",
       "reorder_short": "Order again",
-      "reorder_a11y": "Order again from {{name}}"
+      "reorder_a11y": "Order again from {{name}}",
+      "step_of": "Step {{step}} of {{total}}",
+      "arrive_at": "Arriving around {{time}}",
+      "ready_at": "Ready around {{time}}",
+      "planned_at": "Planned at {{time}}",
+      "your_driver": "Your driver",
+      "summary_line": "{{name}} · {{count}} dish(es)",
+      "show_detail": "Details",
+      "hide_detail": "Hide",
+      "write_table": "Message the table",
+      "problem": "A problem",
+      "code_hint": "Only when you get the bag",
+      "delivered_at": "Delivered at {{time}}",
+      "was_it_good": "Was it good?",
+      "rate_meal": "Rate your meal",
+      "rate_stars_one": "{{count}} star",
+      "rate_stars_other": "{{count}} stars",
+      "rate_driver_q": "And {{name}}’s delivery?",
+      "the_driver": "your driver",
+      "receipt_short": "Receipt",
+      "write_short": "Message",
+      "reorder_total": "Order again · {{total}}",
+      "number": "Order number"
     },
     "profile": {
       "title": "Profile",
@@ -1482,7 +1504,12 @@
       "empty_body": "Order updates and new messages will show up here.",
       "mark_all": "Mark all as read",
       "error": "Could not load notifications.",
-      "open_a11y": "Notifications, {{count}} unread"
+      "open_a11y": "Notifications, {{count}} unread",
+      "group_today": "Today",
+      "group_yesterday": "Yesterday",
+      "group_week": "This week",
+      "group_earlier": "Earlier",
+      "unread_a11y": "Unread"
     },
     "contact": {
       "title": "Contact us",
@@ -1498,7 +1525,8 @@
       "error": "The message could not be sent. Try again.",
       "invalid": "Check the fields: name (2 characters), valid email, subject, message (at least 10 characters).",
       "profile_row": "Contact us",
-      "profile_hint": "Question, problem, partnership"
+      "profile_hint": "Question, problem, partnership",
+      "order_prefix": "Order no. {{id}}: "
     },
     "tracking": {
       "map_a11y": "Delivery tracking map",

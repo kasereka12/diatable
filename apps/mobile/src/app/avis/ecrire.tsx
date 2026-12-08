@@ -17,12 +17,13 @@ import { goBack } from '@/lib/navigation'
 
 /** Write or edit the user's review of a table: 1–5 stars, optional comment. */
 export default function WriteReviewScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>()
+  // rating: the stars tapped on a delivered order (preselected for a new review).
+  const { id, rating } = useLocalSearchParams<{ id: string; rating?: string }>()
   const mine = useMyReview(id)
   if (!mine.signedIn) return <Redirect href="/connexion" />
   // Mount the form once the existing review (if any) is known, so it starts filled.
   if (mine.review.isPending) return <SafeAreaView style={{ flex: 1 }} />
-  return <ReviewForm restaurantId={id} initialRating={mine.review.data?.rating ?? 0} initialText={mine.review.data?.text ?? ''} editing={!!mine.review.data} />
+  return <ReviewForm restaurantId={id} initialRating={mine.review.data?.rating ?? Math.min(5, Math.max(0, Number(rating) || 0))} initialText={mine.review.data?.text ?? ''} editing={!!mine.review.data} />
 }
 
 function ReviewForm({ restaurantId, initialRating, initialText, editing }: { restaurantId: string; initialRating: number; initialText: string; editing: boolean }) {

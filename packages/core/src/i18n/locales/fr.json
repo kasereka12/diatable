@@ -979,7 +979,29 @@
       "code_short": "Code à donner au livreur",
       "past_title": "Déjà dégustées",
       "reorder_short": "Recommander",
-      "reorder_a11y": "Recommander chez {{name}}"
+      "reorder_a11y": "Recommander chez {{name}}",
+      "step_of": "Étape {{step}} sur {{total}}",
+      "arrive_at": "Arrivée vers {{time}}",
+      "ready_at": "Prête vers {{time}}",
+      "planned_at": "Prévue à {{time}}",
+      "your_driver": "Votre livreur",
+      "summary_line": "{{name}} · {{count}} plat(s)",
+      "show_detail": "Détail",
+      "hide_detail": "Masquer",
+      "write_table": "Écrire à la table",
+      "problem": "Un problème",
+      "code_hint": "Seulement à la remise du sac",
+      "delivered_at": "Livrée à {{time}}",
+      "was_it_good": "C’était bon ?",
+      "rate_meal": "Notez votre repas",
+      "rate_stars_one": "{{count}} étoile",
+      "rate_stars_other": "{{count}} étoiles",
+      "rate_driver_q": "Et la livraison de {{name}} ?",
+      "the_driver": "votre livreur",
+      "receipt_short": "Reçu",
+      "write_short": "Écrire",
+      "reorder_total": "Recommander · {{total}}",
+      "number": "N° de commande"
     },
     "profile": {
       "title": "Profil",
@@ -1482,7 +1504,12 @@
       "empty_body": "Le suivi de vos commandes et vos nouveaux messages apparaîtront ici.",
       "mark_all": "Tout marquer comme lu",
       "error": "Impossible de charger les notifications.",
-      "open_a11y": "Notifications, {{count}} non lue(s)"
+      "open_a11y": "Notifications, {{count}} non lue(s)",
+      "group_today": "Aujourd’hui",
+      "group_yesterday": "Hier",
+      "group_week": "Cette semaine",
+      "group_earlier": "Plus tôt",
+      "unread_a11y": "Non lue"
     },
     "contact": {
       "title": "Nous contacter",
@@ -1498,7 +1525,8 @@
       "error": "Le message n’a pas pu être envoyé. Réessayez.",
       "invalid": "Vérifiez les champs : nom (2 caractères), e-mail valide, objet, message (10 caractères minimum).",
       "profile_row": "Nous contacter",
-      "profile_hint": "Question, problème, partenariat"
+      "profile_hint": "Question, problème, partenariat",
+      "order_prefix": "Commande n° {{id}} : "
     },
     "tracking": {
       "map_a11y": "Carte de suivi de la livraison",

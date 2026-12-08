@@ -26,6 +26,8 @@ export const lightColors = {
   /** DiaTable accent: buttons, active tab, cart bar. 4.8:1 with onAccent (AA). */
   accent:         '#c8481a',
   accentPressed:  '#b5431a',
+  /** Soft accent tint behind an icon (unread notification, highlight). */
+  accentSoft:     '#fdf0e9',
   /** Text and icons on the accent. */
   onAccent:       '#ffffff',
   /** Text on photos and scrims (always light). */
@@ -56,6 +58,7 @@ export const darkColors: Palette = {
   // Brighter accent for dark backgrounds; dark text on it (6.1:1), white would only reach 3.1:1.
   accent:         '#ea6d38',
   accentPressed:  '#d95f2c',
+  accentSoft:     '#3a2116',
   onAccent:       '#111113',
   onPhoto:        '#ffffff',
 
