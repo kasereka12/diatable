@@ -5,7 +5,7 @@ export type OrderStatus = Order['status']
 
 /** A customer's order with what the list needs: the table and the dishes. */
 export interface MyOrder extends Order {
-  restaurants: { name: string; image_url: string | null } | null
+  restaurants: { id?: string; name: string; image_url: string | null; cuisine?: string | null; cuisine_label?: string | null; flag?: string | null } | null
   order_items: { name: string; quantity: number }[]
 }
 
@@ -20,7 +20,7 @@ export function isOrderActive(status: OrderStatus): boolean {
 export async function fetchMyOrders(client: DiaTableClient, userId: string): Promise<MyOrder[]> {
   const { data, error } = await client
     .from('orders')
-    .select('*, restaurants(name, image_url), order_items(name, quantity)')
+    .select('*, restaurants(id, name, image_url, cuisine, cuisine_label, flag), order_items(name, quantity)')
     .eq('customer_id', userId)
     .order('created_at', { ascending: false })
     .limit(50)
