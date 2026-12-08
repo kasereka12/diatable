@@ -153,7 +153,13 @@
     "cta_title_em": "DiaTable",
     "cta_desc": "Que vous cherchiez de la nourriture ou que vous cuisiniez, votre place est ici.",
     "explore_btn": "Explorer les cuisines",
-    "vendor_btn": "Devenir vendeur"
+    "vendor_btn": "Devenir vendeur",
+    "collage_caption": "Restaurants et cuisiniers à domicile, vérifiés par notre équipe",
+    "values_heading": "Ce qui nous guide",
+    "team_heading": "Les visages de DiaTable",
+    "closing_before": "Votre place est à",
+    "closing_em": "table",
+    "closing_cook": "Devenir Home Chef"
   },
   "login_page": {
     "title_new": "Compte créé !",
@@ -236,7 +242,20 @@
     "info_whatsapp": "WhatsApp",
     "info_office": "Bureau",
     "info_hours": "Horaires",
-    "hours_value": "Lun–Ven, 9h–18h"
+    "hours_value": "Lun–Ven, 9h–18h",
+    "big_title_before": "Parlons-",
+    "big_title_em": "nous",
+    "big_subtitle": "Une question, un souci avec une commande, une envie de cuisiner ou de livrer avec nous : on vous répond sous 24 h.",
+    "cook_title": "Vous cuisinez ?",
+    "cook_body": "Ouvrez votre table DiaTable Home Chef en quelques minutes.",
+    "cook_cta": "Devenir Home Chef",
+    "about_label": "C’est à propos de…",
+    "reason_order": "Une commande",
+    "order_label": "N° de commande",
+    "order_optional": "(si vous en avez un)",
+    "order_prefix": "Commande n° {{id}} :",
+    "message_placeholder_short": "Racontez-nous…",
+    "reply_time": "Réponse sous 24 h, du lundi au vendredi."
   },
   "how_page": {
     "hero_label": "Guide",

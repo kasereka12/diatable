@@ -62,11 +62,11 @@
   }
   .section-title {
     @apply font-serif text-[clamp(2.25rem,5vw,3.75rem)] font-black leading-[1.05] tracking-[-0.015em];
-    color: #1f1f1f;
+    color: #1f1a17;
     text-wrap: balance;
   }
   .section-title em {
-    color: #c5611a;
+    color: #a8481c;
     font-style: italic !important;
   }
 

@@ -153,7 +153,13 @@
     "cta_title_em": "DiaTable adventure",
     "cta_desc": "Whether you're looking for food or you cook, your place is here.",
     "explore_btn": "Explore cuisines",
-    "vendor_btn": "Become a vendor"
+    "vendor_btn": "Become a vendor",
+    "collage_caption": "Restaurants and home cooks, checked by our team",
+    "values_heading": "What guides us",
+    "team_heading": "The faces of DiaTable",
+    "closing_before": "Your seat is at the",
+    "closing_em": "table",
+    "closing_cook": "Become a Home Chef"
   },
   "login_page": {
     "title_new": "Account created!",
@@ -236,7 +242,20 @@
     "info_whatsapp": "WhatsApp",
     "info_office": "Office",
     "info_hours": "Hours",
-    "hours_value": "Mon–Fri, 9am–6pm"
+    "hours_value": "Mon–Fri, 9am–6pm",
+    "big_title_before": "Let’s ",
+    "big_title_em": "talk",
+    "big_subtitle": "A question, an issue with an order, a wish to cook or deliver with us: we reply within 24 hours.",
+    "cook_title": "Do you cook?",
+    "cook_body": "Open your DiaTable Home Chef table in a few minutes.",
+    "cook_cta": "Become a Home Chef",
+    "about_label": "It’s about…",
+    "reason_order": "An order",
+    "order_label": "Order number",
+    "order_optional": "(if you have one)",
+    "order_prefix": "Order no. {{id}}:",
+    "message_placeholder_short": "Tell us…",
+    "reply_time": "Reply within 24 hours, Monday to Friday."
   },
   "how_page": {
     "hero_label": "Guide",
