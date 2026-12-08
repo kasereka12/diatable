@@ -3,21 +3,14 @@ import { LinearGradient } from 'expo-linear-gradient'
 import { router } from 'expo-router'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { dishPrice, fetchPortionsLeft, fetchRestaurantListings, fetchTodayRendezvous, queryKeys } from '@diatable/core'
+import { dishPrice, fetchPortionsLeft, fetchRestaurantListings, fetchTodayRendezvous, prepWindow, queryKeys } from '@diatable/core'
+import { formatRating } from '@/features/home/format'
 import { useOrigin } from '@/features/origin/useOrigin'
 import { RestaurantPhoto } from '@/features/restaurants/RestaurantPhoto'
 import { supabase } from '@/lib/supabase'
 import { layout, makeStyles, radii, space } from '@/theme'
 import { Reveal } from '@/ui/Reveal'
 import { Text } from '@/ui/Text'
-
-function dayPeriodKey(h: number) {
-  if (h >= 5 && h < 11) return 'morning'
-  if (h >= 11 && h < 15) return 'noon'
-  if (h >= 15 && h < 18) return 'afternoon'
-  if (h >= 18 && h < 23) return 'evening'
-  return 'night'
-}
 
 /**
  * Two home sections that set DiaTable apart:
@@ -28,7 +21,7 @@ function dayPeriodKey(h: number) {
  */
 export function TasteOfHome() {
   const styles = useStyles()
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { origin } = useOrigin()
   const now = new Date()
   const weekday = now.getDay()
@@ -99,13 +92,17 @@ export function TasteOfHome() {
       )}
       {origin && tables.length > 0 && (
         <View style={styles.section}>
-          <Text variant="title" style={styles.title}>{t(`mobile.origin.greeting_${dayPeriodKey(now.getHours())}`, { city: origin.city })}</Text>
+          <View style={styles.titleRow}>
+            <Text variant="title" numberOfLines={1} style={styles.flex}>{t('mobile.origin.rail_title', { country: t(`mobile.origin.country_${origin.code}`) })}</Text>
+          </View>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.rail}>
             {tables.map(r => (
               <Pressable key={r.id} onPress={() => router.push(`/restaurant/${r.id}`)} style={styles.tile} accessibilityRole="button">
                 <RestaurantPhoto uri={r.image_url} name={r.name} style={styles.tilePhoto} initialSize={22} />
                 <Text variant="bodyStrong" numberOfLines={1}>{r.name.trim()}</Text>
-                <Text variant="meta" color="inkMuted" numberOfLines={1}>{r.location}</Text>
+                <Text variant="meta" color="inkMuted" numberOfLines={1}>
+                  {[r.reviews > 0 && r.rating != null ? `${formatRating(r.rating, i18n.language)} ★` : null, prepWindow(r.prep_time_min, r.prep_time_max) ? t('mobile.restaurant.minutes', prepWindow(r.prep_time_min, r.prep_time_max) as { min: number; max: number }) : r.location].filter(Boolean).join(' · ')}
+                </Text>
               </Pressable>
             ))}
           </ScrollView>
@@ -128,8 +125,10 @@ const useStyles = makeStyles(colors => ({
   section: { gap: space[3] },
   title: { paddingHorizontal: layout.gutter },
   rail: { gap: space[3], paddingHorizontal: layout.gutter },
-  tile: { width: 150, gap: 2 },
-  tilePhoto: { width: 150, height: 96, borderRadius: radii.md, marginBottom: 4 },
+  tile: { width: 160, gap: 2 },
+  tilePhoto: { width: 160, height: 110, borderRadius: radii.lg, marginBottom: 6 },
+  titleRow: { flexDirection: 'row', alignItems: 'baseline', paddingHorizontal: layout.gutter },
+  flex: { flex: 1 },
   dish: { width: 200, gap: 2 },
   dishPhoto: { width: 200, height: 120, borderRadius: radii.md, marginBottom: 4 },
   tag: { alignSelf: 'flex-start', borderRadius: radii.xs, backgroundColor: colors.surface, paddingHorizontal: 6, paddingVertical: 2 },

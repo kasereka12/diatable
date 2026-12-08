@@ -1768,7 +1768,8 @@
       "country_CN": "China",
       "country_IT": "Italy",
       "country_FR": "France",
-      "country_BR": "Brazil"
+      "country_BR": "Brazil",
+      "rail_title": "A taste of home · {{country}}"
     },
     "rendezvous": {
       "title": "{{day}} special",

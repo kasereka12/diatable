@@ -1768,7 +1768,8 @@
       "country_CN": "Chine",
       "country_IT": "Italie",
       "country_FR": "France",
-      "country_BR": "Brésil"
+      "country_BR": "Brésil",
+      "rail_title": "Le goût de chez vous · {{country}}"
     },
     "rendezvous": {
       "title": "Le rendez-vous du {{day}}",
