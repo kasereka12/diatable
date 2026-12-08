@@ -14,23 +14,23 @@ interface PageHeroProps {
   children?: ReactNode
 }
 
-// Shared page header, "editorial" direction: warm paper, a very large
-// Playfair title whose <em> word turns terracotta (callers' inline colours
-// are overridden), a calm lead paragraph. No wood, no dark band.
+// Shared page header: warm paper, a large plain Playfair title (an <em> in a
+// caller's title is shown as plain text, callers' inline colours overridden),
+// a short lead paragraph. No wood, no dark band.
 export default function PageHero({ title, subtitle, variant = 'compact', children }: PageHeroProps) {
   return (
     <header className="ed-hero relative" style={{ backgroundColor: '#f7f2ea' }}>
       <div className={`relative max-w-7xl mx-auto px-6 md:px-12 ${variant === 'tall' ? 'pt-40 md:pt-48' : 'pt-16 md:pt-24'} pb-14 md:pb-20`}>
         <h1
-          className="font-serif font-black leading-[1] tracking-[-0.02em] max-w-4xl text-balance [&_em]:!text-[#a8481c] [&_em]:italic [&_em]:font-extrabold"
-          style={{ fontSize: 'clamp(2.9rem, 6.5vw, 5.4rem)', color: '#1f1a17' }}
+          className="font-serif font-black leading-[1.04] tracking-[-0.02em] max-w-4xl text-balance [&_em]:!text-inherit [&_em]:!not-italic"
+          style={{ fontSize: 'clamp(2.6rem, 5vw, 4.4rem)', color: '#1f1a17' }}
           data-reveal
         >
           {title}
         </h1>
         {subtitle && (
           <p
-            className="mt-6 max-w-2xl text-lg md:text-xl leading-[1.6] [&_em]:!text-[#a8481c]"
+            className="mt-5 max-w-2xl text-lg md:text-xl leading-[1.6] [&_em]:!text-inherit [&_em]:!not-italic"
             style={{ color: '#4a3f38' }}
             data-reveal data-delay="0.1s"
           >

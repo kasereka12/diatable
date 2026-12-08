@@ -47,19 +47,18 @@ export default function Aide() {
   return (
     <div ref={ref} style={{ backgroundColor: PAPER, color: INK }}>
       <section className="max-w-4xl mx-auto px-6 pt-36 md:pt-44 pb-10 flex flex-col items-center gap-6 text-center" data-reveal>
-        <h1 className="font-serif font-black leading-none tracking-[-0.02em]" style={{ fontSize: 'clamp(2.8rem, 5.5vw, 4.6rem)' }}>
-          Comment pouvons-nous <em className="italic font-extrabold" style={{ color: TERRA }}>aider</em> ?
-        </h1>
+        <h1 className="font-serif font-black leading-none tracking-[-0.02em]" style={{ fontSize: 'clamp(2.6rem, 5vw, 4.2rem)' }}>Aide</h1>
+        <p className="-mt-2 text-lg" style={{ color: '#4a3f38' }}>Trouvez une réponse ou contactez-nous.</p>
         <label className="w-full max-w-2xl flex items-center gap-3 rounded-full border-[1.5px] pl-6 pr-2 py-2 bg-[#fffdf9] focus-within:border-[#1f1a17]" style={{ borderColor: '#d9cfc2' }}>
           <Search size={20} style={{ color: '#6b5d54' }} aria-hidden="true" />
           <input
             value={search}
             onChange={e => { setSearch(e.target.value); setOpen(0) }}
-            placeholder="Livraison, paiement, code de remise…"
-            aria-label="Chercher dans l'aide"
+            placeholder="Rechercher une question"
+            aria-label="Rechercher une question"
             className="flex-1 bg-transparent outline-none text-[17px] py-2.5"
           />
-          <button type="button" onClick={() => document.getElementById('questions')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} className="rounded-full px-5 py-3 font-extrabold text-white" style={{ backgroundColor: INK }}>Chercher</button>
+          <button type="button" onClick={() => document.getElementById('questions')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} className="rounded-full px-5 py-3 font-extrabold text-white" style={{ backgroundColor: INK }}>Rechercher</button>
         </label>
       </section>
 
@@ -78,7 +77,7 @@ export default function Aide() {
               style={{ backgroundColor: tone.bg, color: tone.fg, borderColor: tone.border, outline: active ? `3px solid ${TERRA}` : 'none', outlineOffset: 3 }}
             >
               <span className="font-serif text-[26px] font-extrabold">{c.label}</span>
-              <span className="text-[15px]" style={{ color: tone.sub }}>{(FAQS[c.id] ?? []).length} réponses</span>
+              <span className="text-[15px]" style={{ color: tone.sub }}>{(FAQS[c.id] ?? []).length} questions</span>
             </button>
           )
         })}
@@ -93,18 +92,18 @@ export default function Aide() {
             {items.map((f, i) => <Question key={f.q} faq={f} open={open === i} onToggle={() => setOpen(open === i ? null : i)} />)}
           </div>
         ) : (
-          <p className="text-lg" style={{ color: '#4a3f38' }}>Aucune réponse ne correspond. Écrivez-nous, on vous répond vite.</p>
+          <p className="text-lg" style={{ color: '#4a3f38' }}>Aucune question ne correspond à votre recherche.</p>
         )}
       </section>
 
       <section className="max-w-4xl mx-auto px-6 pb-24">
         <div className="rounded-[30px] px-8 py-8 flex flex-wrap items-center justify-between gap-5" style={{ backgroundColor: INK, color: '#fff' }} data-reveal>
           <div>
-            <span className="block font-serif text-[28px] font-extrabold">Pas trouvé votre réponse ?</span>
-            <span style={{ color: '#d8c9bf' }}>Notre équipe répond sous 24 h, du lundi au vendredi.</span>
+            <span className="block font-serif text-[26px] font-extrabold">Besoin d’aide supplémentaire ?</span>
+            <span style={{ color: '#d8c9bf' }}>Nous répondons en général sous 24 h, du lundi au vendredi.</span>
           </div>
           <div className="flex flex-wrap gap-2.5">
-            <Link to="/contact" className="rounded-full px-6 py-3.5 font-extrabold" style={{ backgroundColor: PAPER, color: INK }}>Nous écrire</Link>
+            <Link to="/contact" className="rounded-full px-6 py-3.5 font-extrabold" style={{ backgroundColor: PAPER, color: INK }}>Écrire au support</Link>
             <a href={`https://wa.me/${WHATSAPP.replace(/\D/g, '')}`} target="_blank" rel="noreferrer" className="rounded-full px-6 py-3.5 font-extrabold border-[1.5px] border-white/50 text-white hover:bg-white/10">WhatsApp</a>
           </div>
         </div>

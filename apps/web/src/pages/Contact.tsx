@@ -60,8 +60,8 @@ export default function Contact() {
   return (
     <div ref={ref} style={{ backgroundColor: PAPER, color: INK }}>
       <section className="max-w-7xl mx-auto px-6 md:px-12 pt-36 md:pt-44 pb-8" data-reveal>
-        <h1 className="font-serif font-black leading-none tracking-[-0.02em]" style={{ fontSize: 'clamp(3rem, 6vw, 5rem)' }}>
-          {t('contact_page.big_title_before')}<em className="italic font-extrabold" style={{ color: TERRA }}>{t('contact_page.big_title_em')}</em>.
+        <h1 className="font-serif font-black leading-none tracking-[-0.02em]" style={{ fontSize: 'clamp(2.6rem, 5vw, 4.2rem)' }}>
+          {t('contact_page.big_title_before')}
         </h1>
         <p className="mt-4 max-w-xl text-lg md:text-xl leading-relaxed" style={{ color: '#4a3f38' }}>{t('contact_page.big_subtitle')}</p>
       </section>
@@ -157,7 +157,7 @@ export default function Contact() {
 
               {submitError && <p className="text-red-600 text-sm">{submitError}</p>}
               <div className="flex flex-wrap items-center justify-between gap-4">
-                <span className="text-sm" style={{ color: '#6b5d54' }}>{t('contact_page.reply_time')}</span>
+                <span />
                 <button type="submit" disabled={loading} className="rounded-full px-7 py-4 text-base font-extrabold text-white disabled:opacity-60 transition-transform hover:-translate-y-0.5" style={{ backgroundColor: TERRA }}>
                   {loading ? t('contact_page.sending') : t('contact_page.send')}
                 </button>

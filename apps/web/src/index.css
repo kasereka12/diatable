@@ -66,8 +66,8 @@
     text-wrap: balance;
   }
   .section-title em {
-    color: #a8481c;
-    font-style: italic !important;
+    color: inherit;
+    font-style: normal !important;
   }
 
   .card-hover {
