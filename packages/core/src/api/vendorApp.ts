@@ -9,6 +9,9 @@ export interface VendorRestaurant {
   id: string
   name: string
   type: 'restaurant' | 'homecook' | 'popup'
+  rating?: number | null
+  reviews?: number
+  location?: string | null
   is_open: boolean
   image_url: string | null
   hours: string | null
@@ -20,6 +23,9 @@ export interface VendorOrder {
   delivery_mode: 'delivery' | 'pickup'
   payment_method: 'cash_on_delivery' | 'card' | 'mobile_payment'
   total: number
+  subtotal?: number
+  /** The vendor's own prices (migration 20261220); older orders: subtotal. */
+  vendor_subtotal?: number | null
   customer_name: string | null
   delivery_phone: string | null
   delivery_notes: string | null
@@ -46,7 +52,7 @@ const writes = (client: DiaTableClient, t: 'orders' | 'menu_items' | 'restaurant
 export async function fetchMyRestaurants(client: DiaTableClient, userId: string): Promise<VendorRestaurant[]> {
   const { data, error } = await client
     .from('restaurants')
-    .select('id, name, type, is_open, image_url, hours')
+    .select('id, name, type, is_open, image_url, hours, rating, reviews, location')
     .eq('owner_id', userId)
     .order('created_at')
   if (error) throw error

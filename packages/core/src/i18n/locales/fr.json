@@ -1217,7 +1217,15 @@
       "problem_absent": "Il est absent à l'adresse",
       "problem_address": "Adresse introuvable",
       "problem_done": "Course mise en fin de file",
-      "problem_error": "Le signalement n'a pas pu être envoyé."
+      "problem_error": "Le signalement n'a pas pu être envoyé.",
+      "cash_month": "30 jours",
+      "cash_earned_long": "Vous avez gagné",
+      "ratings_count_one": "1 note",
+      "ratings_count_other": "{{count}} notes",
+      "rating_none_short": "pas encore noté",
+      "runs_30d_one": "course (30 j)",
+      "runs_30d_other": "courses (30 j)",
+      "earned_30d": "MAD (30 j)"
     },
     "payment_return": {
       "title": "Retour du paiement",
@@ -1658,7 +1666,17 @@
       "orders_error": "Impossible de charger les commandes.",
       "ago_min_one": "il y a {{count}} min",
       "ago_min_other": "il y a {{count}} min",
-      "ago_h": "il y a {{h}} h {{m}}"
+      "ago_h": "il y a {{h}} h {{m}}",
+      "open_live": "Ouvert · reçoit les commandes",
+      "kpi_orders_one": "commande",
+      "kpi_orders_other": "commandes",
+      "kpi_earned": "MAD aujourd’hui",
+      "kpi_active": "en cours",
+      "table_open": "Table ouverte",
+      "table_closed": "Table fermée",
+      "dashboard_short": "Tableau de bord",
+      "dashboard_sub": "Carte, statistiques",
+      "help_sub": "Questions fréquentes"
     },
     "driver_review": {
       "cta": "Noter la livraison",
@@ -1875,7 +1893,8 @@
       "not_ready_title": "Dossier incomplet",
       "not_ready_driver": "Complétez votre dossier (identité, caution, règles) pour recevoir des courses.",
       "not_ready_homecook": "Complétez votre dossier (identité, caution, règles de qualité) pour ouvrir votre table.",
-      "open_file": "Voir mon dossier"
+      "open_file": "Voir mon dossier",
+      "file_complete": "Complet"
     },
     "avatar": {
       "title": "Photo de profil",

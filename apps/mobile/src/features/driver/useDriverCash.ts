@@ -2,13 +2,14 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { confirmDelivery, fetchDeliveryCode, fetchDriverCash, queryKeys, summarizeCash } from '@diatable/core'
 import { supabase } from '@/lib/supabase'
 
-export type CashPeriod = 'today' | 'week'
+export type CashPeriod = 'today' | 'week' | 'month'
 
-/** Start of today, or of the last 7 days, as ISO. */
+/** Start of today, of the last 7 days or of the last 30 days, as ISO. */
 function since(period: CashPeriod): string {
   const d = new Date()
   d.setHours(0, 0, 0, 0)
   if (period === 'week') d.setDate(d.getDate() - 6)
+  if (period === 'month') d.setDate(d.getDate() - 29)
   return d.toISOString()
 }
 

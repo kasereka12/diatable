@@ -1217,7 +1217,15 @@
       "problem_absent": "Not at the address",
       "problem_address": "Address not found",
       "problem_done": "Run moved to the end of the queue",
-      "problem_error": "The report could not be sent."
+      "problem_error": "The report could not be sent.",
+      "cash_month": "30 days",
+      "cash_earned_long": "You earned",
+      "ratings_count_one": "1 rating",
+      "ratings_count_other": "{{count}} ratings",
+      "rating_none_short": "not rated yet",
+      "runs_30d_one": "run (30 d)",
+      "runs_30d_other": "runs (30 d)",
+      "earned_30d": "MAD (30 d)"
     },
     "payment_return": {
       "title": "Payment return",
@@ -1658,7 +1666,17 @@
       "orders_error": "Could not load the orders.",
       "ago_min_one": "{{count}} min ago",
       "ago_min_other": "{{count}} min ago",
-      "ago_h": "{{h}} h {{m}} ago"
+      "ago_h": "{{h}} h {{m}} ago",
+      "open_live": "Open · taking orders",
+      "kpi_orders_one": "order",
+      "kpi_orders_other": "orders",
+      "kpi_earned": "MAD today",
+      "kpi_active": "in progress",
+      "table_open": "Table open",
+      "table_closed": "Table closed",
+      "dashboard_short": "Dashboard",
+      "dashboard_sub": "Menu, statistics",
+      "help_sub": "Frequent questions"
     },
     "driver_review": {
       "cta": "Rate the delivery",
@@ -1875,7 +1893,8 @@
       "not_ready_title": "File incomplete",
       "not_ready_driver": "Complete your file (identity, deposit, rules) to get runs.",
       "not_ready_homecook": "Complete your file (identity, deposit, quality rules) to open your table.",
-      "open_file": "See my file"
+      "open_file": "See my file",
+      "file_complete": "Complete"
     },
     "avatar": {
       "title": "Profile photo",
