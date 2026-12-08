@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
 import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import type { RestaurantWithPlan } from '@diatable/core'
+import { useTranslation } from 'react-i18next'
+import { getEffectivelyOpen, type RestaurantWithPlan } from '@diatable/core'
+import { Text } from '@/ui/Text'
 import { CartBar } from '@/cart/CartBar'
 import { CuisineBubbles, type BubbleSelection } from '@/features/home/CuisineBubbles'
 import { BubblesSkeleton, EmptyState, ErrorState, ListCardSkeleton, LoadMoreError, StaleBanner } from '@/features/home/FeedStates'
@@ -16,11 +18,12 @@ import { useDelayedFlag } from '@/ui/Skeleton'
 import { LiveOrderBar } from '@/features/orders/LiveOrderBar'
 import { useCart } from '@/cart/CartProvider'
 import { TasteOfHome } from '@/features/home/TasteOfHome'
+import { ReorderStrip } from '@/features/home/ReorderStrip'
 import { usePullRefresh } from '@/lib/usePullRefresh'
 
 const SEARCH_DEBOUNCE_MS = 300
 
-type Row = { kind: 'filters' } | { kind: 'state' } | { kind: 'table'; restaurant: RestaurantWithPlan }
+type Row = { kind: 'filters' } | { kind: 'state' } | { kind: 'heading'; open: boolean; count: number } | { kind: 'table'; restaurant: RestaurantWithPlan }
 
 /**
  * Home (Net direction): place + search, then one list of tables under a
@@ -33,6 +36,8 @@ export default function HomeScreen() {
   const styles = useStyles()
   const colors = useColors()
   const online = useOnline()
+
+  const { t } = useTranslation()
 
   const [selection, setSelection] = useState<BubbleSelection>({ type: 'all', cuisine: null })
   const [listFilters, setListFilters] = useState<ListFilters>(DEFAULT_LIST_FILTERS)
@@ -59,12 +64,29 @@ export default function HomeScreen() {
   // Row 0 is the list header (place + search); row 1, the filter bar, is
   // the sticky one. States (skeleton, empty, error) take the place of the
   // tables so the filter bar stays usable.
+  // Open tables first, then the closed ones (each group keeps the feed's order).
+  const openTables = feed.items.filter(r => getEffectivelyOpen(r) !== false)
+  const closedTables = feed.items.filter(r => getEffectivelyOpen(r) === false)
   const rows: Row[] = [
     { kind: 'filters' },
-    ...(feed.items.length > 0 ? feed.items.map(r => ({ kind: 'table' as const, restaurant: r })) : [{ kind: 'state' as const }]),
+    ...(feed.items.length > 0
+      ? [
+          ...(openTables.length ? [{ kind: 'heading' as const, open: true, count: openTables.length }] : []),
+          ...openTables.map(r => ({ kind: 'table' as const, restaurant: r })),
+          ...(closedTables.length ? [{ kind: 'heading' as const, open: false, count: closedTables.length }] : []),
+          ...closedTables.map(r => ({ kind: 'table' as const, restaurant: r })),
+        ]
+      : [{ kind: 'state' as const }]),
   ]
 
   const renderRow = ({ item }: { item: Row }) => {
+    if (item.kind === 'heading') {
+      return (
+        <Text variant="title" style={styles.heading}>
+          {item.open ? t('mobile.home.open_now', { count: item.count }) : t('mobile.home.closed_now', { count: item.count })}
+        </Text>
+      )
+    }
     if (item.kind === 'filters') {
       return (
         <View style={styles.filterBar}>
@@ -93,13 +115,14 @@ export default function HomeScreen() {
     <SafeAreaView edges={['top']} style={styles.screen}>
       <FlatList<Row>
         data={rows}
-        keyExtractor={row => (row.kind === 'table' ? row.restaurant.id : row.kind)}
+        keyExtractor={row => (row.kind === 'table' ? row.restaurant.id : row.kind === 'heading' ? `heading-${row.open}` : row.kind)}
         renderItem={renderRow}
         stickyHeaderIndices={[1]}
         ListHeaderComponent={
           <View style={styles.header}>
             <HomeTop search={searchInput} onSearchChange={setSearchInput} />
             <LocationCard />
+            {!searchInput.trim() && <ReorderStrip />}
             {!searchInput.trim() && <TasteOfHome />}
             {feed.isStale && <StaleBanner />}
           </View>
@@ -127,6 +150,7 @@ export default function HomeScreen() {
 }
 
 const useStyles = makeStyles(colors => ({
+  heading: { paddingHorizontal: layout.gutter, paddingTop: space[5], paddingBottom: space[1] },
   screen: { flex: 1, backgroundColor: colors.background },
   // Room at the bottom so the floating cart never hides the last card.
   content: { paddingTop: space[3], paddingBottom: 96 },

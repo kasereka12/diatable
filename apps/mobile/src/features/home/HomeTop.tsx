@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Pressable, TextInput, View } from 'react-native'
+import { Image } from 'expo-image'
 import { router } from 'expo-router'
 import { useTranslation } from 'react-i18next'
 import { DEFAULT_CITY } from '@diatable/core'
@@ -25,6 +26,8 @@ export function HomeTop({ search, onSearchChange }: { search: string; onSearchCh
   const [focused, setFocused] = useState(false)
   const notifications = useNotifications()
   const initial = profile?.full_name?.trim().charAt(0).toUpperCase()
+  const firstName = profile?.full_name?.trim().split(/\s+/)[0]
+  const period = greetingPeriod(new Date().getHours())
 
   return (
     <View style={styles.wrap}>
@@ -55,13 +58,19 @@ export function HomeTop({ search, onSearchChange }: { search: string; onSearchCh
           hitSlop={8}
           style={[styles.avatar, session && initial ? styles.avatarFilled : null]}
         >
-          {session && initial ? (
+          {session && profile?.avatar_url ? (
+            <Image source={{ uri: profile.avatar_url }} style={styles.avatarPhoto} contentFit="cover" />
+          ) : session && initial ? (
             <Text variant="bodyStrong" color="onAccent">{initial}</Text>
           ) : (
             <Icon icon={CircleUserRound} size="md" color="ink" />
           )}
         </Pressable>
       </View>
+
+      <Text variant="display" accessibilityRole="header" style={styles.greeting}>
+        {firstName ? t(`mobile.home.greet_${period}_name`, { name: firstName }) : t(`mobile.home.greet_${period}`)}
+      </Text>
 
       <View style={[styles.search, focused && styles.searchFocused]}>
         <Icon icon={Search} size="md" color="inkMuted" />
@@ -89,7 +98,16 @@ export function HomeTop({ search, onSearchChange }: { search: string; onSearchCh
   )
 }
 
+/** Part of the day for the greeting. */
+function greetingPeriod(h: number): 'morning' | 'day' | 'evening' {
+  if (h >= 5 && h < 12) return 'morning'
+  if (h >= 12 && h < 18) return 'day'
+  return 'evening'
+}
+
 const useStyles = makeStyles(colors => ({
+  greeting: { fontSize: 26, lineHeight: 31 },
+  avatarPhoto: { width: '100%', height: '100%' },
   wrap: { paddingHorizontal: layout.gutter, gap: space[4] },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   place: { gap: 2, flex: 1, marginEnd: space[3] },

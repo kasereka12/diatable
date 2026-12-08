@@ -1269,7 +1269,20 @@
       "sort_newest_hint": "The latest tables",
       "promo_filter": "Promotions",
       "top_rated_filter": "4.5+",
-      "badge_promo": "Promo"
+      "badge_promo": "Promo",
+      "again_title": "Still hungry?",
+      "again_hint": "In one tap",
+      "greet_morning": "Good morning, what shall we eat?",
+      "greet_morning_name": "Good morning {{name}}, what shall we eat?",
+      "greet_day": "Hello, what shall we eat?",
+      "greet_day_name": "Hello {{name}}, what shall we eat?",
+      "greet_evening": "Good evening, what shall we eat?",
+      "greet_evening_name": "Good evening {{name}}, what shall we eat?",
+      "opens_at": "Opens at {{time}}",
+      "open_now_one": "Open now · 1 table",
+      "open_now_other": "Open now · {{count}} tables",
+      "closed_now_one": "Closed for now · 1 table",
+      "closed_now_other": "Closed for now · {{count}} tables"
     },
     "restaurant": {
       "back": "Back",
@@ -1488,7 +1501,16 @@
       "contact_error": "Could not open the conversation. Try again.",
       "unread_a11y": "{{count}} unread message(s)",
       "yesterday": "Yesterday",
-      "not_found": "Conversation not found."
+      "not_found": "Conversation not found.",
+      "search": "Search a table",
+      "no_match": "No conversation found",
+      "home_chef": "Home Chef",
+      "see_menu": "See the menu",
+      "about_order": "Order no. {{id}}",
+      "read": "Read",
+      "quick_thanks": "Thank you!",
+      "quick_eta": "How long until it’s ready?",
+      "quick_allergy": "Is it possible without allergens?"
     },
     "reviews": {
       "title": "Reviews",
@@ -1762,7 +1784,9 @@
       "day_3": "Wednesday",
       "day_4": "Thursday",
       "day_5": "Friday",
-      "day_6": "Saturday"
+      "day_6": "Saturday",
+      "today_only": "Today only",
+      "hero_title": "{{day}} {{dish}}"
     },
     "dish_story": {
       "kicker": "For the curious",
@@ -1859,6 +1883,32 @@
       "saved": "Profile photo updated",
       "removed": "Photo removed",
       "error": "Could not save the photo. Try again."
+    },
+    "driver_intro": {
+      "title": "Deliver the flavours of the diaspora",
+      "body": "Choose your hours, get runs near you and keep the price of each run.",
+      "perk_hours": "Free",
+      "perk_hours_sub": "your hours",
+      "perk_runs": "3 max",
+      "perk_runs_sub": "runs at once",
+      "perk_price": "100%",
+      "perk_price_sub": "of the run price",
+      "how": "How it works",
+      "step_profile": "Your profile",
+      "step_profile_sub": "Name and phone. 1 minute.",
+      "step_file": "Your file",
+      "step_file_sub": "Photos of your ID, licence and motorbike.",
+      "step_deposit": "The deposit",
+      "step_deposit_sub": "Refunded when you stop.",
+      "step_first": "First run",
+      "step_first_sub": "Checked by the team, usually within 24 hours.",
+      "needs": "You need",
+      "need_moto": "A motorbike",
+      "need_licence": "A valid licence",
+      "need_id": "Your ID card",
+      "need_phone": "A smartphone",
+      "start": "Start",
+      "later": "You can complete your file later."
     }
   },
   "home_page": {
