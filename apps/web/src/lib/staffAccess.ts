@@ -18,7 +18,7 @@ const SECTION_TEAMS: Record<string, StaffTeam[] | null> = {
   messages:      ['marketing', 'quality', 'sales'],
   subscriptions: ['finance', 'sales'],
   wallets:       ['finance'],
-  team:          ['marketing'],
+  team:          null,
   drivers:       ['quality'],
   trust:         ['quality', 'finance'],
   delivery:      null,
