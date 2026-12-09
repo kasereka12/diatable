@@ -1,7 +1,10 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ChevronDown } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { ArrowRight, ChevronDown } from 'lucide-react'
 import { useListings } from './home/useListings'
+import { useFeatured } from './home/HomeTables'
+import type { FeaturedTable } from './home/FeaturedTables'
 import heroBg from '../assets/top-view-shakh-plov-delicious.jpg'
 import { plainCuisineLabel } from '../lib/cuisineLabel'
 
@@ -14,6 +17,34 @@ const WORD_MS = 3000
 const HERO_VIDEO: string | undefined = import.meta.env.VITE_HERO_VIDEO_URL
   || 'https://bdkvaytsxqjfowqsvvbn.supabase.co/storage/v1/object/public/menuimages/3209243-hd_1280_720_25fps.mp4'
 const MAX_CUISINES = 6
+/** How long each carousel slide stays: the video a bit longer than a photo. */
+const VIDEO_MS = 9000
+const TABLE_MS = 5500
+
+type Slide = { key: string; kind: 'video' } | { key: string; kind: 'table'; table: FeaturedTable }
+
+/** Fisher–Yates: a fresh random order on every visit. */
+function shuffle<T>(list: T[]): T[] {
+  const a = [...list]
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]]
+  }
+  return a
+}
+
+/** md breakpoint: one media layer is mounted at a time (no second video download). */
+function useIsDesktop() {
+  const query = '(min-width: 768px)'
+  const [desktop, setDesktop] = useState(() => typeof window !== 'undefined' && window.matchMedia(query).matches)
+  useEffect(() => {
+    const mq = window.matchMedia(query)
+    const on = () => setDesktop(mq.matches)
+    mq.addEventListener('change', on)
+    return () => mq.removeEventListener('change', on)
+  }, [])
+  return desktop
+}
 
 type HeroCuisine = { value: string; label: string; image: string }
 
@@ -87,6 +118,72 @@ export default function Hero({ onPickCuisine, onFind }: { onPickCuisine: (cuisin
   const word = current ? (i18n.language.startsWith('fr') ? current.label.toLocaleLowerCase('fr') : current.label) : ''
   const [withVideo] = useState(videoAllowed)
   const photos = cuisines.length ? cuisines : [{ value: 'house', label: '', image: heroBg }]
+  const isDesktop = useIsDesktop()
+
+  // Carousel: the video and the tables the admin put forward ("À la une"),
+  // in a random order drawn once per visit (and again if the list changes).
+  const featured = useFeatured()
+  const featuredKey = (featured.data ?? []).filter(r => r.image_url).map(r => r.id).join(',')
+  const slides = useMemo<Slide[]>(() => {
+    const tables: Slide[] = (featured.data ?? []).filter(r => r.image_url).map(r => ({ key: r.id, kind: 'table', table: r }))
+    return shuffle(withVideo ? [{ key: 'video', kind: 'video' } as Slide, ...tables] : tables)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [featuredKey, withVideo])
+  const [slideIdx, setSlideIdx] = useState(0)
+  const slide = slides.length ? slides[slideIdx % slides.length] : null
+
+  useEffect(() => {
+    if (slides.length < 2 || reducedMotion()) return
+    const ms = slides[slideIdx % slides.length].kind === 'video' ? VIDEO_MS : TABLE_MS
+    const id = setTimeout(() => setSlideIdx(i => (i + 1) % slides.length), ms)
+    return () => clearTimeout(id)
+  }, [slideIdx, slides])
+
+  // The video only plays while it is on screen.
+  const videoRef = useRef<HTMLVideoElement>(null)
+  useEffect(() => {
+    const v = videoRef.current
+    if (!v) return
+    if (slide?.kind === 'video') v.play().catch(() => {})
+    else v.pause()
+  }, [slide, isDesktop])
+
+  const media = (rounded: boolean) => slides.length === 0 ? null : (
+    <>
+      {slides.map((sl, i) => {
+        const on = i === slideIdx % slides.length
+        const cls = `absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ${on ? 'opacity-100' : 'opacity-0'}`
+        return sl.kind === 'video'
+          ? <video key={sl.key} ref={videoRef} className={cls} src={HERO_VIDEO} poster={photos[0].image} muted loop playsInline preload="metadata" autoPlay={on} />
+          : <img key={sl.key} src={sl.table.image_url!} alt="" loading={i === 0 ? 'eager' : 'lazy'} className={`${cls} ${rounded ? '' : 'hero-drift'}`} />
+      })}
+    </>
+  )
+
+  const dots = slides.length > 1 && (
+    <div className="flex gap-1.5">
+      {slides.map((sl, i) => (
+        <button
+          key={sl.key}
+          type="button"
+          onClick={() => setSlideIdx(i)}
+          aria-label={t('hero.slide', { n: i + 1 })}
+          className={`h-1.5 rounded-full transition-all ${i === slideIdx % slides.length ? 'w-5 bg-white' : 'w-1.5 bg-white/50 hover:bg-white/80'}`}
+        />
+      ))}
+    </div>
+  )
+
+  const tableLink = slide?.kind === 'table' && (
+    <Link
+      to={`/restaurants/${slide.table.id}`}
+      className="inline-flex max-w-full items-center gap-2 rounded-full bg-black/45 py-1.5 pl-3 pr-3.5 text-sm text-white backdrop-blur-sm transition-colors hover:bg-black/60"
+    >
+      <span className="text-[0.7rem] font-bold uppercase tracking-widest text-[#ffd28a]">{t('hero.featured')}</span>
+      <span className="truncate font-semibold">{slide.table.name}</span>
+      <ArrowRight size={14} className="shrink-0" />
+    </Link>
+  )
   const titleStyle = { fontSize: 'clamp(2.2rem, 5vw, 4rem)', textShadow: '0 4px 24px rgba(0,0,0,0.25)' }
 
   return (
@@ -97,9 +194,7 @@ export default function Hero({ onPickCuisine, onFind }: { onPickCuisine: (cuisin
     >
       {/* Phones: full-bleed moving background (video, or the dish photos drifting) under a dark veil. */}
       <div className="absolute inset-0 md:hidden" aria-hidden="true">
-        {withVideo ? (
-          <video className="h-full w-full object-cover" src={HERO_VIDEO} poster={photos[0].image} autoPlay muted loop playsInline preload="metadata" />
-        ) : photos.map((c, i) => (
+        {slides.length > 0 ? (!isDesktop && media(false)) : photos.map((c, i) => (
           <img
             key={c.value}
             src={c.image}
@@ -115,6 +210,12 @@ export default function Hero({ onPickCuisine, onFind }: { onPickCuisine: (cuisin
 
       <div className="relative mx-auto grid min-h-[600px] max-w-7xl grid-cols-1 content-end items-center gap-8 px-4 pb-14 pt-28 sm:px-6 md:min-h-0 md:content-center md:grid-cols-2 md:gap-12 md:px-12 md:pb-20 md:pt-36">
         <div className="relative z-10 text-white">
+          {!isDesktop && (tableLink || dots) && (
+            <div className="mb-5 flex flex-col items-start gap-3">
+              {tableLink}
+              {dots}
+            </div>
+          )}
           {current ? (
             <h1 className="font-serif font-black leading-[1.04] tracking-tight" style={titleStyle}>
               {t(`hero.period_${period}`)}{' '}
@@ -147,7 +248,16 @@ export default function Hero({ onPickCuisine, onFind }: { onPickCuisine: (cuisin
         {/* Wider screens: the dish photo as a rounded card beside the text (the round shape stays the logo's). Photos crossfade with the word. */}
         <div className="relative mx-auto hidden aspect-[4/5] w-full max-w-[420px] md:block">
           <div className="absolute inset-0 overflow-hidden rounded-3xl bg-[#f1eee8] shadow-[0_18px_40px_-18px_rgba(0,0,0,0.55)]">
-            {cuisines.length === 0 ? (
+            {slides.length > 0 ? (
+              <>
+                {isDesktop && media(true)}
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/55 to-transparent" />
+                <div className="absolute inset-x-4 bottom-4 flex items-end justify-between gap-3">
+                  <div className="min-w-0">{tableLink}</div>
+                  {dots}
+                </div>
+              </>
+            ) : cuisines.length === 0 ? (
               <img src={heroBg} alt="" className="h-full w-full object-cover" />
             ) : cuisines.map((c, i) => (
               <img

@@ -317,7 +317,10 @@
     "period_noon": "Ce midi, cuisine",
     "period_afternoon": "Cet après-midi, cuisine",
     "period_evening": "Ce soir, cuisine",
-    "period_night": "Cette nuit, cuisine"
+    "period_night": "Cette nuit, cuisine",
+    "featured": "À la une",
+    "see_table": "Voir la table",
+    "slide": "Image {{n}}"
   },
   "common": {
     "page_of": "Page {{page}} sur {{total}}",
@@ -3653,6 +3656,25 @@
       "ga_time": "13 mois maximum",
       "third": "Quand vous vous connectez avec Google, payez par carte (YouCan Pay) ou utilisez la carte (Google Maps), ces services peuvent déposer leurs propres cookies sur leurs domaines, selon leurs politiques.",
       "change": "Vous pouvez modifier votre choix à tout moment :"
+    },
+    "validation": {
+      "title": "Validation",
+      "quality": "Qualité",
+      "sales": "Commercial",
+      "approved": "Validé",
+      "refused": "Refusé",
+      "waiting": "En attente",
+      "approve": "Valider pour mon équipe",
+      "refuse": "Refuser",
+      "note_ph": "Commentaire (obligatoire pour refuser)",
+      "note_required": "Indiquez la raison du refus.",
+      "rule": "Le restaurant passe en ligne quand les équipes Qualité et Commercial l’ont toutes les deux validé.",
+      "super_rule": "Le super admin ne valide pas à la place des équipes : il peut seulement retirer une validation.",
+      "withdraw": "Retirer la validation",
+      "withdraw_confirm": "Retirer la validation ? Les deux équipes devront valider à nouveau et le restaurant sera hors ligne.",
+      "activate_locked": "Activable seulement après la validation des deux équipes.",
+      "failed": "Action impossible :",
+      "done": "Décision enregistrée"
     }
   },
   "consent": {

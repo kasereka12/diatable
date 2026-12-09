@@ -22,7 +22,7 @@ import { useDriverDocumentUrls } from '../hooks/useDriverDocumentUrls'
 import PaginationControls from '../components/ui/PaginationControls'
 import PromoCodesSection from '../components/admin/PromoCodesSection'
 import PartnerTrustSection from '../components/admin/PartnerTrustSection'
-import { canOpenSection, canEditOrders, canTrustIdentity, canTrustMoney, STAFF_TEAMS, type AdminAccess, type StaffTeam } from '../lib/staffAccess'
+import { canOpenSection, canEditOrders, canManageDriverFleet, restaurantReviewTeam, canTrustIdentity, canTrustMoney, STAFF_TEAMS, type AdminAccess, type StaffTeam } from '../lib/staffAccess'
 import { Tag as PromoIcon, AlertTriangle as IncidentIcon, Landmark, Briefcase, LineChart, History, Activity } from 'lucide-react'
 import { SectionIncidents, SectionFinance, SectionPipeline, SectionGrowth, SectionAudit, SectionAudience } from '../components/admin/InsightsSections'
 
@@ -872,9 +872,13 @@ function profileScore(r: Record<string, unknown>, menuCount = 0): number {
 
 // ─── Restaurant detail panel ───────────────────────────────────────────────────
 
-function RestaurantDetailPanel({ r, onClose, onUpdate }: { r: any; onClose: () => void; onUpdate: () => void }) {
+function RestaurantDetailPanel({ r, access, onClose, onUpdate }: { r: any; access: AdminAccess; onClose: () => void; onUpdate: () => void }) {
   const { t } = useTranslation()
   const confirm = useConfirm()
+  const toast = useToast()
+  const myTeam = restaurantReviewTeam(access)
+  const [note, setNote] = useState('')
+  const [noteError, setNoteError] = useState(false)
   const [menuItems, setMenuItems] = useState<any[]>([])
   const [loadingMenu, setLoadingMenu] = useState(true)
   const [updating, setUpdating] = useState(false)
@@ -907,18 +911,16 @@ function RestaurantDetailPanel({ r, onClose, onUpdate }: { r: any; onClose: () =
     onUpdate()
   }
 
-  async function handleVerify() {
+  // Both the quality and the sales team must approve; the database derives
+  // is_verified from the two approvals (migration 20261227).
+  async function review(decision: 'approve' | 'refuse' | 'withdraw') {
+    if (decision === 'refuse' && !note.trim()) { setNoteError(true); return }
+    if (decision === 'withdraw' && !(await confirm(t('w.validation.withdraw_confirm')))) return
     setUpdating(true)
-    await (supabase.from('restaurants') as any).update({ is_verified: true, is_active: true }).eq('id', r.id)
+    const { error } = await (supabase.rpc as any)('review_restaurant', { p_restaurant: r.id, p_decision: decision, p_note: note.trim() || null })
     setUpdating(false)
-    onUpdate()
-  }
-
-  async function handleReject() {
-    if (!(await confirm(t('w.adminDashboard.k57')))) return
-    setUpdating(true)
-    await (supabase.from('restaurants') as any).update({ is_verified: false, is_active: false }).eq('id', r.id)
-    setUpdating(false)
+    if (error) { toast.error(`${t('w.validation.failed')} ${error.message}`); return }
+    toast.success(t('w.validation.done'))
     onUpdate()
   }
 
@@ -1036,42 +1038,112 @@ function RestaurantDetailPanel({ r, onClose, onUpdate }: { r: any; onClose: () =
         </div>
 
         {/* Action footer */}
-        <div className="sticky bottom-0 bg-white border-t border-black/[0.05] px-6 py-4 space-y-2">
-          {!r.is_verified && (
-            <button
-              onClick={handleVerify}
-              disabled={updating}
-              className="w-full flex items-center justify-center gap-2 bg-green-600 hover:bg-green-500 text-white font-semibold py-3 rounded-xl transition-colors disabled:opacity-60 text-sm"
-            >
-              <CheckCircle size={16} /> {t('w.adminDashboard.k66')}
-            </button>
+        <div className="sticky bottom-0 bg-white border-t border-black/[0.05] px-6 py-4 space-y-3">
+          <ValidationStatus r={r} />
+          <p className="text-xs text-muted leading-relaxed">{access.isSuperAdmin ? t('w.validation.super_rule') : t('w.validation.rule')}</p>
+
+          {myTeam && (
+            <div className="space-y-2">
+              <textarea
+                value={note}
+                onChange={e => { setNote(e.target.value); setNoteError(false) }}
+                rows={2}
+                placeholder={t('w.validation.note_ph')}
+                className={`w-full bg-cream border rounded-xl px-3 py-2 text-sm text-dark outline-none resize-none ${noteError ? 'border-red-400' : 'border-black/[0.08] focus:border-[#a8481c]'}`}
+              />
+              {noteError && <p className="text-xs text-red-600">{t('w.validation.note_required')}</p>}
+              <div className="flex gap-2">
+                <button
+                  onClick={() => review('approve')}
+                  disabled={updating}
+                  className="flex-1 flex items-center justify-center gap-2 bg-green-600 hover:bg-green-500 text-white font-semibold py-2.5 rounded-xl transition-colors disabled:opacity-60 text-sm"
+                >
+                  <CheckCircle size={16} /> {t('w.validation.approve')}
+                </button>
+                <button
+                  onClick={() => review('refuse')}
+                  disabled={updating}
+                  className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-medium border border-red-200 text-red-600 hover:bg-red-50 transition-colors disabled:opacity-60"
+                >
+                  <XCircle size={16} /> {t('w.validation.refuse')}
+                </button>
+              </div>
+            </div>
           )}
-          {r.is_verified && (
-            <button
-              onClick={() => toggle('is_verified')}
-              disabled={updating}
-              className="w-full flex items-center justify-center gap-2 bg-amber-50 hover:bg-amber-100 text-amber-700 font-semibold py-3 rounded-xl transition-colors disabled:opacity-60 text-sm border border-amber-200"
-            >
-              <XCircle size={16} /> {t('w.adminDashboard.k67')}
-            </button>
-          )}
+
           <div className="flex gap-2">
             <button
               onClick={() => toggle('is_active')}
-              disabled={updating}
-              className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-medium transition-colors disabled:opacity-60 border ${r.is_active ? 'border-red-200 text-red-600 hover:bg-red-50' : 'border-green-200 text-green-700 hover:bg-green-50'}`}
+              disabled={updating || (!r.is_active && !r.is_verified)}
+              title={!r.is_active && !r.is_verified ? t('w.validation.activate_locked') : undefined}
+              className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-medium transition-colors disabled:opacity-50 border ${r.is_active ? 'border-red-200 text-red-600 hover:bg-red-50' : 'border-green-200 text-green-700 hover:bg-green-50'}`}
             >
               {r.is_active ? t('w.adminDashboard.k68') : t('w.adminDashboard.k69')}
             </button>
-            <button
-              onClick={handleReject}
-              disabled={updating}
-              className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-medium border border-red-200 text-red-600 hover:bg-red-50 transition-colors disabled:opacity-60"
-            >
-              <Trash2 size={14} /> {t('w.adminDashboard.k70')}
-            </button>
+            {access.isSuperAdmin && (r.quality_approved_at || r.sales_approved_at) && (
+              <button
+                onClick={() => review('withdraw')}
+                disabled={updating}
+                className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-medium border border-amber-200 text-amber-700 hover:bg-amber-50 transition-colors disabled:opacity-60"
+              >
+                <XCircle size={14} /> {t('w.validation.withdraw')}
+              </button>
+            )}
           </div>
         </div>
+      </div>
+    </div>
+  )
+}
+
+/** Where each team stands on a restaurant: approved, refused (with reason) or pending. */
+function teamState(r: any, team: 'quality' | 'sales'): 'approved' | 'refused' | 'waiting' {
+  if (r[`${team}_approved_at`]) return 'approved'
+  return r[`${team}_note`] ? 'refused' : 'waiting'
+}
+const STATE_STYLE = {
+  approved: 'bg-green-100 text-green-700',
+  refused: 'bg-red-100 text-red-700',
+  waiting: 'bg-amber-100 text-amber-700',
+} as const
+
+function ValidationChips({ r }: { r: any }) {
+  const { t } = useTranslation()
+  return (
+    <div className="flex gap-1">
+      {(['quality', 'sales'] as const).map(team => {
+        const st = teamState(r, team)
+        return (
+          <span key={team} title={t(`w.validation.${st}`)} className={`text-[0.65rem] font-semibold px-2 py-0.5 rounded-full ${STATE_STYLE[st]}`}>
+            {st === 'approved' ? '✓' : st === 'refused' ? '✕' : '…'} {t(`w.validation.${team}`)}
+          </span>
+        )
+      })}
+    </div>
+  )
+}
+
+function ValidationStatus({ r }: { r: any }) {
+  const { t } = useTranslation()
+  return (
+    <div>
+      <p className="text-xs font-bold uppercase tracking-widest text-[#a8481c] mb-2">{t('w.validation.title')}</p>
+      <div className="grid grid-cols-2 gap-2">
+        {(['quality', 'sales'] as const).map(team => {
+          const st = teamState(r, team)
+          const at = r[`${team}_approved_at`]
+          const note = r[`${team}_note`]
+          return (
+            <div key={team} className="bg-cream rounded-xl px-3 py-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-sm font-semibold text-dark">{t(`w.validation.${team}`)}</span>
+                <span className={`text-[0.65rem] font-semibold px-2 py-0.5 rounded-full ${STATE_STYLE[st]}`}>{t(`w.validation.${st}`)}</span>
+              </div>
+              {at && <p className="text-[0.7rem] text-muted mt-1">{formatDate(at)}</p>}
+              {note && <p className="text-xs text-dark mt-1 leading-snug">{note}</p>}
+            </div>
+          )
+        })}
       </div>
     </div>
   )
@@ -1081,7 +1153,7 @@ function RestaurantDetailPanel({ r, onClose, onUpdate }: { r: any; onClose: () =
 
 const RESTAURANTS_PAGE_SIZE = 20
 
-function SectionRestaurants() {
+function SectionRestaurants({ access }: { access: AdminAccess }) {
   const { t } = useTranslation()
   const [restaurants, setRestaurants] = useState<any[]>([])
   const [total, setTotal] = useState(0)
@@ -1194,7 +1266,7 @@ function SectionRestaurants() {
               <div className="flex-shrink-0 flex flex-col items-end gap-1">
                 {r.is_verified
                   ? <span className="text-[0.65rem] font-semibold text-green-700 bg-green-100 px-2 py-0.5 rounded-full">{t('w.adminDashboard.k12')}</span>
-                  : <span className="text-[0.65rem] font-semibold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-full">{t('w.adminDashboard.k13')}</span>
+                  : <ValidationChips r={r} />
                 }
                 {!r.is_active && <span className="text-[0.65rem] text-red-600 bg-red-100 px-2 py-0.5 rounded-full">{t('w.adminDashboard.k75')}</span>}
               </div>
@@ -1210,6 +1282,7 @@ function SectionRestaurants() {
       {selectedRestaurant && (
         <RestaurantDetailPanel
           r={selectedRestaurant}
+          access={access}
           onClose={() => setSelectedRestaurant(null)}
           onUpdate={async () => { await fetchRestaurants(); setSelectedRestaurant(null) }}
         />
@@ -1367,7 +1440,7 @@ function SectionOrders({ canEdit = true }: { canEdit?: boolean }) {
                 <th className="px-4 py-3 font-medium">{t('w.adminDashboard.k84')}</th>
                 <th className="px-4 py-3 font-medium">{t('w.adminDashboard.k85')}</th>
                 <th className="px-4 py-3 font-medium">{t('w.adminDashboard.k86')}</th>
-                <th className="px-4 py-3 font-medium">{t('w.adminDashboard.k40')}</th>
+                {canEdit && <th className="px-4 py-3 font-medium">{t('w.adminDashboard.k40')}</th>}
               </tr>
             </thead>
             <tbody className="divide-y divide-black/[0.05]">
@@ -1375,16 +1448,14 @@ function SectionOrders({ canEdit = true }: { canEdit?: boolean }) {
                 <tr key={o.id} className="bg-white hover:bg-cream/50 transition-colors">
                   <td className="px-4 py-3 text-dark font-medium">{o.restaurant?.flag} {o.restaurant?.name || '—'}</td>
                   <td className="px-4 py-3 text-muted">{o.customer?.full_name || o.customer?.email || '—'}</td>
-                  <td className="px-4 py-3 text-dark font-semibold">{o.total_price} MAD</td>
+                  <td className="px-4 py-3 text-dark font-semibold whitespace-nowrap">{Number(o.total ?? 0).toFixed(2)} MAD</td>
                   <td className="px-4 py-3">
                     <span className={`text-xs px-2.5 py-1 rounded-full font-semibold ${statusBadge(o.status)}`}>{o.status}</span>
                   </td>
                   <td className="px-4 py-3 text-muted">{formatDate(o.created_at)}</td>
-                  <td className="px-4 py-3">
+                  {canEdit && <td className="px-4 py-3">
                     <select
                       value={o.status}
-                      disabled={!canEdit}
-                      title={canEdit ? undefined : t('w.staff.read_only')}
                       onChange={(e) => updateStatus(o.id, e.target.value)}
                       className="text-xs bg-cream border border-black/[0.08] rounded-lg px-2 py-1.5 text-dark outline-none focus:border-[#1f1a17]"
                     >
@@ -1395,7 +1466,7 @@ function SectionOrders({ canEdit = true }: { canEdit?: boolean }) {
                       <option value="delivered">{t('w.adminDashboard.k89')}</option>
                       <option value="cancelled">{t('w.adminDashboard.k90')}</option>
                     </select>
-                  </td>
+                  </td>}
                 </tr>
               ))}
             </tbody>
@@ -2596,7 +2667,7 @@ function DriverDocThumbs({ driver: d }: { driver: { license_photo_url: string | 
   )
 }
 
-function SectionDrivers() {
+function SectionDrivers({ canManageFleet }: { canManageFleet: boolean }) {
   const { t } = useTranslation()
   const [drivers, setDrivers] = useState<any[]>([])
   const [total, setTotal] = useState(0)
@@ -2661,13 +2732,13 @@ function SectionDrivers() {
           <span className="text-sm font-semibold text-[#a8481c] bg-[#a8481c]/10 px-3 py-1.5 rounded-full">
             {active.length} {t('w.adminDashboard.k205')}
           </span>
-          <a
+          {canManageFleet && <a
             href="/devenir-livreur"
             target="_blank"
             className="flex items-center gap-1.5 bg-[#a8481c] text-white text-sm font-semibold px-4 py-2 rounded-xl hover:bg-[#d9722a] transition-colors"
           >
             <Plus size={14} /> {t('w.adminDashboard.k206')}
-          </a>
+          </a>}
         </div>
       </div>
 
@@ -2756,7 +2827,8 @@ function SectionDrivers() {
                         <p className="text-[0.6rem] font-semibold text-muted mb-1">{t('w.adminDashboard.k216')}</p>
                         <button
                           onClick={() => toggleAvailable(d.id, d.is_available)}
-                          disabled={toggling === d.id + '_avail' || !d.is_active}
+                          disabled={!canManageFleet || toggling === d.id + '_avail' || !d.is_active}
+                          title={canManageFleet ? undefined : t('w.staff.read_only')}
                           aria-label={d.is_available ? 'Marquer occupé' : 'Marquer disponible'}
                           className={`relative w-9 h-5 rounded-full transition-colors disabled:opacity-40 ${
                             d.is_available ? 'bg-green-500' : 'bg-black/15'
@@ -3146,7 +3218,7 @@ export default function AdminDashboard() {
     switch (activeSection) {
       case 'overview': return <SectionOverview access={access} />
       case 'users': return <SectionUsers />
-      case 'restaurants': return <SectionRestaurants />
+      case 'restaurants': return <SectionRestaurants access={access} />
       case 'vitrine': return <SectionVitrineAccueil />
       case 'orders': return <SectionOrders canEdit={canEditOrders(access)} />
       case 'reviews': return <SectionReviews />
@@ -3154,7 +3226,7 @@ export default function AdminDashboard() {
       case 'subscriptions': return <SectionSubscriptions />
       case 'wallets': return <SectionWallets />
       case 'team': return <SectionTeam />
-      case 'drivers': return <SectionDrivers />
+      case 'drivers': return <SectionDrivers canManageFleet={canManageDriverFleet(access)} />
       case 'trust': return <PartnerTrustSection identity={canTrustIdentity(access)} money={canTrustMoney(access)} settings={access.isSuperAdmin} />
       case 'delivery': return <SectionDeliverySettings />
       case 'promos': return <PromoCodesSection />

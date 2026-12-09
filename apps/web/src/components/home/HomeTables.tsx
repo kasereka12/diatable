@@ -16,7 +16,7 @@ const SORTS: ListingSort[] = ['recommended', 'rating', 'fastest', 'newest']
 const PREPS = [20, 40, 0] as const
 type TypeFilter = 'all' | 'restaurant' | 'homecook'
 
-function useFeatured() {
+export function useFeatured() {
   return useQuery({
     queryKey: ['home-featured-tables'],
     queryFn: async () => {
