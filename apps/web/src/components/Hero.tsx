@@ -179,7 +179,6 @@ export default function Hero({ onPickCuisine, onFind }: { onPickCuisine: (cuisin
       to={`/restaurants/${slide.table.id}`}
       className="inline-flex max-w-full items-center gap-2 rounded-full bg-black/45 py-1.5 pl-3 pr-3.5 text-sm text-white backdrop-blur-sm transition-colors hover:bg-black/60"
     >
-      <span className="text-[0.7rem] font-bold uppercase tracking-widest text-[#ffd28a]">{t('hero.featured')}</span>
       <span className="truncate font-semibold">{slide.table.name}</span>
       <ArrowRight size={14} className="shrink-0" />
     </Link>
