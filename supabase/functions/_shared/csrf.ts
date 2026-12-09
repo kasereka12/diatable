@@ -1,4 +1,6 @@
 const ALLOWED_ORIGINS = [
+  'https://diatable.com',
+  'https://www.diatable.com',
   'https://diatable.vercel.app',
   'http://localhost:5173',
 ]
