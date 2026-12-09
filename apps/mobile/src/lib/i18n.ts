@@ -3,7 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage'
 import { createInstance } from 'i18next'
 import { initReactI18next } from 'react-i18next'
 import { getLocales } from 'expo-localization'
-import { i18nResources } from '@diatable/core'
+import { i18nResources, PHONE_OTP_CHANNEL_LABEL } from '@diatable/core'
 
 export type AppLanguage = keyof typeof i18nResources
 
@@ -29,7 +29,7 @@ void i18n.use(initReactI18next).init({
   lng: deviceLanguage(),
   fallbackLng: FALLBACK,
   supportedLngs: SUPPORTED,
-  interpolation: { escapeValue: false }, // React already escapes
+  interpolation: { escapeValue: false, defaultVariables: { otpChannel: PHONE_OTP_CHANNEL_LABEL } }, // React already escapes
   returnNull: false,
 })
 
