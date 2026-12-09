@@ -15,7 +15,7 @@ import LogoDark from '../assets/Logo.png'
 
 export default function Navbar() {
   const { t, i18n } = useTranslation()
-  const { user, profile, signOut, isAdmin } = useAuth()
+  const { user, profile, signOut, canAccessAdmin } = useAuth()
   const { itemCount, setIsCartOpen } = useCart()
   const { unreadCount } = useNotifications()
   const { unreadMessages } = useMessages()
@@ -255,7 +255,7 @@ export default function Navbar() {
                             <Icon size={15} /> {label}
                           </Link>
                         ))}
-                        {isAdmin && (
+                        {canAccessAdmin && (
                           <Link to="/admin" onClick={() => setUserMenu(false)}
                             className="flex items-center gap-2 px-4 py-2.5 text-sm transition-all"
                             style={{ color: '#c5611a' }}

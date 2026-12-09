@@ -1,9 +1,9 @@
 import { dateLocale } from '../../lib/locale'
 import i18n from 'i18next'
 import { useTranslation } from 'react-i18next'
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { supabase } from '../../lib/supabase'
-import { Package, CheckCircle, XCircle, Phone, MapPin, MessageCircle, Bike, ChevronDown, RotateCcw, Store } from 'lucide-react'
+import { Package, CheckCircle, XCircle, Phone, MapPin, MessageCircle, Bike, ChevronDown, Store, SlidersHorizontal, Check, X } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import AssignDriverModal from '../AssignDriverModal'
 import PaginationControls from '../ui/PaginationControls'
@@ -86,18 +86,32 @@ const ORDER_SELECT = '*, order_items(*), customer:profiles!orders_customer_id_fk
 const ACTIVE_STATUSES = ['pending', 'confirmed', 'preparing', 'ready']
 const PAST_STATUSES = ['delivered', 'cancelled']
 
-/** A filter pill: ink when selected, outlined otherwise. */
-function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
+/** One choice in the filter menu: a check mark on the selected one. */
+function Option({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
     <button
       type="button"
+      role="menuitemradio"
+      aria-checked={on}
       onClick={onClick}
-      aria-pressed={on}
-      className="whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold border-[1.5px] transition-colors"
-      style={on ? { backgroundColor: INK, borderColor: INK, color: '#fff' } : { borderColor: '#d9cfc2', color: INK, backgroundColor: 'transparent' }}
+      className="w-full flex items-center justify-between gap-3 rounded-xl px-3 py-2 text-sm text-left transition-colors hover:bg-black/[0.04]"
+      style={{ color: INK, fontWeight: on ? 700 : 500 }}
     >
       {children}
+      {on && <Check size={16} style={{ color: TERRA }} />}
     </button>
+  )
+}
+
+/** A filter currently applied, removable with its ×. */
+function ActiveFilter({ label, onRemove }: { label: string; onRemove: () => void }) {
+  return (
+    <span className="inline-flex items-center gap-1.5 rounded-full pl-3 pr-1.5 py-1 text-[13px] font-semibold" style={{ backgroundColor: '#efe6d8', color: INK }}>
+      {label}
+      <button type="button" onClick={onRemove} aria-label={label} className="w-5 h-5 rounded-full flex items-center justify-center hover:bg-black/10">
+        <X size={12} />
+      </button>
+    </span>
   )
 }
 
@@ -117,6 +131,18 @@ export default function VendorOrders({ restaurantId }: { restaurantId: string })
   const [modeFilter, setModeFilter] = useState('all') // 'all' | 'delivery' | 'pickup'
   const [expandedOrder, setExpandedOrder] = useState<string | null>(null)
   const [assignModal, setAssignModal] = useState<string | null>(null) // order id
+  const [filtersOpen, setFiltersOpen] = useState(false)
+  const filtersRef = useRef<HTMLDivElement | null>(null)
+
+  // Close the filter menu on an outside click or Escape.
+  useEffect(() => {
+    if (!filtersOpen) return
+    const onDown = (e: MouseEvent) => { if (filtersRef.current && !filtersRef.current.contains(e.target as Node)) setFiltersOpen(false) }
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setFiltersOpen(false) }
+    document.addEventListener('mousedown', onDown)
+    document.addEventListener('keydown', onKey)
+    return () => { document.removeEventListener('mousedown', onDown); document.removeEventListener('keydown', onKey) }
+  }, [filtersOpen])
 
   const loadActive = useCallback(async () => {
     if (!restaurantId) return
@@ -204,6 +230,8 @@ export default function VendorOrders({ restaurantId }: { restaurantId: string })
   const setStatusFilter = isActive ? setActiveStatusFilter : setPastStatusFilter
   const statuses = isActive ? ACTIVE_STATUSES : PAST_STATUSES
   const filtered = statusFilter !== 'all' || modeFilter !== 'all'
+  const filterCount = (statusFilter !== 'all' ? 1 : 0) + (modeFilter !== 'all' ? 1 : 0)
+  const modeLabel = (m: string) => m === 'pickup' ? t('w.vendorOrders.mode_pickup') : t('w.vendorOrders.mode_delivery')
   const displayedOrders = isActive ? activeOrders : pastOrders
   const displayedLoading = isActive ? loading : pastLoading
   const money = (n: number | string) => `${Number(n).toFixed(2)} MAD`
@@ -223,49 +251,75 @@ export default function VendorOrders({ restaurantId }: { restaurantId: string })
         )}
       </div>
 
-      {/* Tabs */}
-      <div className="flex gap-7" style={{ borderBottom: `1px solid ${LINE}` }} role="tablist">
-        {([['active', t('w.vendorOrders.tab_active'), activeTotal], ['past', t('w.vendorOrders.tab_past'), pastTotal]] as const).map(([id, label, count]) => {
-          const on = activeTab === id
-          return (
-            <button key={id} role="tab" aria-selected={on} onClick={() => setActiveTab(id)}
-              className="-mb-px border-b-2 pb-3 text-[15px] font-bold transition-colors flex items-center gap-2"
-              style={{ borderColor: on ? TERRA : 'transparent', color: on ? INK : MUTED }}>
-              {label}
-              <span className="rounded-full px-2 py-0.5 text-xs" style={{ backgroundColor: on ? '#f6e6da' : '#efe6d8', color: on ? TERRA : MUTED }}>{count}</span>
-            </button>
-          )
-        })}
+      {/* Tabs + filter button */}
+      <div className="flex items-end justify-between gap-4" style={{ borderBottom: `1px solid ${LINE}` }}>
+        <div className="flex gap-7" role="tablist">
+          {([['active', t('w.vendorOrders.tab_active'), activeTotal], ['past', t('w.vendorOrders.tab_past'), pastTotal]] as const).map(([id, label, count]) => {
+            const on = activeTab === id
+            return (
+              <button key={id} role="tab" aria-selected={on} onClick={() => setActiveTab(id)}
+                className="-mb-px border-b-2 pb-3 text-[15px] font-bold transition-colors flex items-center gap-2"
+                style={{ borderColor: on ? TERRA : 'transparent', color: on ? INK : MUTED }}>
+                {label}
+                <span className="rounded-full px-2 py-0.5 text-xs" style={{ backgroundColor: on ? '#f6e6da' : '#efe6d8', color: on ? TERRA : MUTED }}>{count}</span>
+              </button>
+            )
+          })}
+        </div>
+
+        <div ref={filtersRef} className="relative pb-2">
+          <button
+            type="button"
+            onClick={() => setFiltersOpen(v => !v)}
+            aria-haspopup="menu"
+            aria-expanded={filtersOpen}
+            aria-label={t('w.vendorOrders.filters')}
+            className="relative flex items-center gap-2 rounded-full border-[1.5px] px-3.5 py-2 text-sm font-bold transition-colors hover:bg-black/[0.03]"
+            style={{ borderColor: filterCount ? INK : '#d9cfc2', color: INK }}
+          >
+            <SlidersHorizontal size={16} />
+            <span className="hidden sm:inline">{t('w.vendorOrders.filters')}</span>
+            {filterCount > 0 && (
+              <span className="min-w-5 h-5 px-1 rounded-full text-[11px] font-bold text-white flex items-center justify-center" style={{ backgroundColor: TERRA }}>{filterCount}</span>
+            )}
+          </button>
+
+          {filtersOpen && (
+            <div role="menu" className="absolute right-0 top-full mt-2 z-30 w-64 rounded-2xl p-2 animate-[fadeIn_.15s_ease-out]"
+              style={{ backgroundColor: CARD, border: `1px solid ${LINE}`, boxShadow: '0 18px 40px -18px rgba(31,26,23,0.35)' }}>
+              <p className="px-3 pt-2 pb-1 text-xs font-bold" style={{ color: MUTED }}>{t('w.vendorOrders.filter_status')}</p>
+              <Option on={statusFilter === 'all'} onClick={() => setStatusFilter('all')}>{t('w.vendorOrders.k17')}</Option>
+              {statuses.map(st => (
+                <Option key={st} on={statusFilter === st} onClick={() => setStatusFilter(st)}>
+                  <span className="flex items-center gap-2"><span className="w-2 h-2 rounded-full" style={{ backgroundColor: STATUS[st].color }} />{t(STATUS[st].key)}</span>
+                </Option>
+              ))}
+              <div className="my-2 h-px" style={{ backgroundColor: LINE }} />
+              <p className="px-3 pt-1 pb-1 text-xs font-bold" style={{ color: MUTED }}>{t('w.vendorOrders.filter_mode')}</p>
+              <Option on={modeFilter === 'all'} onClick={() => setModeFilter('all')}>{t('w.vendorOrders.k18')}</Option>
+              <Option on={modeFilter === 'delivery'} onClick={() => setModeFilter('delivery')}>{t('w.vendorOrders.mode_delivery')}</Option>
+              <Option on={modeFilter === 'pickup'} onClick={() => setModeFilter('pickup')}>{t('w.vendorOrders.mode_pickup')}</Option>
+              {filtered && (
+                <>
+                  <div className="my-2 h-px" style={{ backgroundColor: LINE }} />
+                  <button type="button" onClick={() => { setStatusFilter('all'); setModeFilter('all'); setFiltersOpen(false) }}
+                    className="w-full rounded-xl px-3 py-2 text-sm font-bold text-left hover:bg-black/[0.04]" style={{ color: TERRA }}>
+                    {t('w.vendorOrders.reset')}
+                  </button>
+                </>
+              )}
+            </div>
+          )}
+        </div>
       </div>
 
-      {/* Filters */}
-      <div className="rounded-[22px] p-4 md:p-5 flex flex-col gap-4 md:flex-row md:items-center md:justify-between" style={{ backgroundColor: CARD, border: `1px solid ${LINE}` }}>
-        <div className="flex flex-col gap-4 md:flex-row md:items-center md:gap-8 min-w-0">
-          <div className="min-w-0">
-            <p className="text-[13px] font-semibold mb-2" style={{ color: MUTED }}>{t('w.vendorOrders.filter_status')}</p>
-            <div className="flex gap-2 overflow-x-auto scrollbar-hide -mx-1 px-1">
-              <Chip on={statusFilter === 'all'} onClick={() => setStatusFilter('all')}>{t('w.vendorOrders.k17')}</Chip>
-              {statuses.map(s => (
-                <Chip key={s} on={statusFilter === s} onClick={() => setStatusFilter(s)}>{t(STATUS[s].key)}</Chip>
-              ))}
-            </div>
-          </div>
-          <div className="min-w-0">
-            <p className="text-[13px] font-semibold mb-2" style={{ color: MUTED }}>{t('w.vendorOrders.filter_mode')}</p>
-            <div className="flex gap-2 overflow-x-auto scrollbar-hide -mx-1 px-1">
-              <Chip on={modeFilter === 'all'} onClick={() => setModeFilter('all')}>{t('w.vendorOrders.k18')}</Chip>
-              <Chip on={modeFilter === 'delivery'} onClick={() => setModeFilter('delivery')}>{t('w.vendorOrders.mode_delivery')}</Chip>
-              <Chip on={modeFilter === 'pickup'} onClick={() => setModeFilter('pickup')}>{t('w.vendorOrders.mode_pickup')}</Chip>
-            </div>
-          </div>
+      {/* Filters in use, removable one by one */}
+      {filtered && (
+        <div className="-mt-2 flex flex-wrap items-center gap-2">
+          {statusFilter !== 'all' && <ActiveFilter label={t(STATUS[statusFilter].key)} onRemove={() => setStatusFilter('all')} />}
+          {modeFilter !== 'all' && <ActiveFilter label={modeLabel(modeFilter)} onRemove={() => setModeFilter('all')} />}
         </div>
-        {filtered && (
-          <button type="button" onClick={() => { setStatusFilter('all'); setModeFilter('all') }}
-            className="self-start md:self-end flex items-center gap-1.5 text-sm font-bold" style={{ color: TERRA }}>
-            <RotateCcw size={15} /> {t('w.vendorOrders.reset')}
-          </button>
-        )}
-      </div>
+      )}
 
       {/* List */}
       {displayedLoading ? (
