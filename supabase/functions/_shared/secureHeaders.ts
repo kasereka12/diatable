@@ -16,7 +16,8 @@
 const PROD_ORIGIN = 'https://diatable.vercel.app'
 const DEV_ORIGIN  = 'http://localhost:5173'
 
-const ALLOWED_ORIGINS = new Set<string>([PROD_ORIGIN, DEV_ORIGIN])
+// diatable.com is the production site (CORS must answer it, not only the .vercel.app domain).
+const ALLOWED_ORIGINS = new Set<string>(['https://diatable.com', 'https://www.diatable.com', PROD_ORIGIN, DEV_ORIGIN])
 
 const SECURITY_HEADERS: Record<string, string> = {
   'Content-Security-Policy':
