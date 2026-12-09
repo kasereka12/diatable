@@ -4,6 +4,7 @@ import React, { useState, useEffect, useMemo, useRef } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import Logo from '../assets/LogoBlanc.png'
+import LogoDark from '../assets/Logo.png'
 import {
   LayoutDashboard, Store, Utensils, Star, BarChart2, Bell,
   Eye, LogOut, TrendingUp, TrendingDown, Minus, Phone,
@@ -26,18 +27,21 @@ import { openPaymentWindow } from '../lib/paymentWindow'
 import PaginationControls from '../components/ui/PaginationControls'
 
 const REVIEWS_PAGE_SIZE = 10
+const DISHES_PAGE_SIZE = 8
+const WALLET_PAGE_SIZE = 8
 
 // ─── Palette DiaTable ─────────────────────────────────────────────────────────
+// Same palette as the public site (paper, ink, terracotta).
 const C = {
-  terra:      '#c5611a',
-  terraLight: '#d9722a',
-  terraDark:  '#a04d12',
+  terra:      '#a8481c',
+  terraLight: '#b9562a',
+  terraDark:  '#8f3d17',
   bronze:     '#bd9f87',
-  cream:      '#eae5d9',
-  creamLight: '#f8f8f8',
-  dark:       '#1f1f1f',
-  dark2:      '#504640',
-  muted:      '#80716a',
+  cream:      '#f7f2ea',
+  creamLight: '#fffdf9',
+  dark:       '#1f1a17',
+  dark2:      '#4a3f38',
+  muted:      '#6b5d54',
 }
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
@@ -106,7 +110,7 @@ function Stars({ count, size = 16 }: { count: number; size?: number }) {
   return (
     <span className="flex gap-0.5">
       {[1, 2, 3, 4, 5].map(i => (
-        <Star key={i} size={size} className={i <= count ? "text-yellow-400 fill-yellow-400" : "text-gray-300"} />
+        <Star key={i} size={size} style={i <= count ? { color: '#a8481c', fill: '#a8481c' } : { color: '#d9cfc2' }} />
       ))}
     </span>
   )
@@ -115,11 +119,11 @@ function Stars({ count, size = 16 }: { count: number; size?: number }) {
 function StatCard({ icon: Icon, value, label, trend, up }: { icon: React.ElementType; value: React.ReactNode; label: string; trend?: string; up?: boolean | null }) {
   const { t } = useTranslation()
   return (
-    <div className="rounded-xl p-5 shadow-sm flex flex-col gap-3"
-      style={{ backgroundColor: C.creamLight, border: `1px solid rgba(80,70,64,0.10)` }}>
+    <div className="rounded-[22px] p-5 flex flex-col gap-4"
+      style={{ backgroundColor: C.creamLight, border: '1px solid #e8dfd2' }}>
       <div className="flex items-center justify-between">
         <div className="w-10 h-10 rounded-lg flex items-center justify-center"
-          style={{ backgroundColor: `rgba(197,97,26,0.10)` }}>
+          style={{ backgroundColor: `rgba(168,72,28,0.10)` }}>
           <Icon size={20} style={{ color: C.terra }} />
         </div>
         {up === true && (
@@ -140,7 +144,7 @@ function StatCard({ icon: Icon, value, label, trend, up }: { icon: React.Element
         )}
       </div>
       <div>
-        <p className="text-2xl font-bold font-serif" style={{ color: C.dark }}>{value}</p>
+        <p className="font-serif font-black text-[2rem] leading-none" style={{ color: C.dark }}>{value}</p>
         <p className="text-sm mt-0.5" style={{ color: C.muted }}>{label}</p>
       </div>
     </div>
@@ -152,7 +156,7 @@ function NavItem({ icon: Icon, label, active, badge, onClick, collapsed }: { ico
     <button
       onClick={onClick}
       title={collapsed ? label : undefined}
-      className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all
+      className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all
         ${collapsed ? 'justify-center px-0' : ''}`}
       style={active ? {
         backgroundColor: C.terra,
@@ -174,7 +178,7 @@ function NavItem({ icon: Icon, label, active, badge, onClick, collapsed }: { ico
 }
 
 // ─── Input style helpers ──────────────────────────────────────────────────────
-const inputCls = "w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2"
+const inputCls = "w-full border-[1.5px] border-[#d9cfc2] rounded-xl bg-white px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-[#1f1a17]"
 const inputStyle = { color: C.dark }
 
 // ─── Main component ───────────────────────────────────────────────────────────
@@ -192,6 +196,11 @@ export default function VendorDashboard() {
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [collapsed, setCollapsed] = useState(false)
   const [menuCategory, setMenuCategory] = useState("Plats Principaux")
+  const [dishPage, setDishPage] = useState(0)
+  const [withdrawalPage, setWithdrawalPage] = useState(0)
+  const [txPage, setTxPage] = useState(0)
+  // A new category starts on its first page.
+  useEffect(() => { setDishPage(0) }, [menuCategory])
   const [showAddForm, setShowAddForm] = useState(false)
   const [editingDish, setEditingDish] = useState<any | null>(null)
   const [newDish, setNewDish] = useState({ nom: '', prix: '', description: '', categorie: 'Plats Principaux', populaire: false, prepMin: '', prepMax: '', promoPrice: '' })
@@ -493,7 +502,7 @@ export default function VendorDashboard() {
   async function createRestaurant() {
     if (!createForm.nom.trim() || !createForm.cuisine.trim() || !createForm.ville.trim()) return
     setCreatingRest(true)
-    const { data, error } = await (supabase.from('restaurants') as any).insert({ owner_id: user!.id, name: createForm.nom, cuisine: createForm.cuisine.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ''), cuisine_label: createForm.cuisine, flag: createForm.flag, emoji: createForm.flag, gradient: 'linear-gradient(135deg,#c5611a,#a04d12)', location: createForm.ville, description: createForm.description, is_active: false }).select().single()
+    const { data, error } = await (supabase.from('restaurants') as any).insert({ owner_id: user!.id, name: createForm.nom, cuisine: createForm.cuisine.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ''), cuisine_label: createForm.cuisine, flag: createForm.flag, emoji: createForm.flag, gradient: 'linear-gradient(135deg,#a8481c,#8f3d17)', location: createForm.ville, description: createForm.description, is_active: false }).select().single()
     setCreatingRest(false)
     if (!error && data) { setRestaurant(data); setRestaurantForm({ nom: data.name || '', cuisine: data.cuisine_label || '', ville: data.location || '', adresse: data.address || '', telephone: data.phone || '', whatsapp: data.whatsapp || '', instagram: data.instagram || '', description: data.description || '', horaires: data.hours || '' }); setActiveSection('restaurant') }
   }
@@ -723,12 +732,9 @@ export default function VendorDashboard() {
       <div className={`${collapsed ? 'px-2 py-5 justify-center' : 'px-6 py-5'} flex items-center`}
         style={{ borderBottom: '1px solid rgba(248,248,248,0.10)' }}>
         {!collapsed ? (
-          <div className="flex items-center gap-2.5">
-            <img src={Logo} alt="DiaTable" className="w-9 h-9 object-contain flex-shrink-0" />
-            <div>
-              <span className="font-serif text-2xl font-bold" style={{ color: C.terra }}>DiaTable</span>
-              <p className="text-xs mt-0.5" style={{ color: 'rgba(248,248,248,0.35)' }}>{t('vd.vendor_space')}</p>
-            </div>
+          <div className="flex flex-col gap-1.5">
+            <img src={Logo} alt="DiaTable" className="h-9 w-auto object-contain self-start" />
+            <p className="text-xs font-semibold" style={{ color: 'rgba(248,248,248,0.5)' }}>{t('vd.vendor_space')}</p>
           </div>
         ) : (
           <img src={Logo} alt="DiaTable" className="w-8 h-8 object-contain" />
@@ -744,7 +750,7 @@ export default function VendorDashboard() {
         {!collapsed && (
           <div className="min-w-0">
             <p className="text-sm font-medium truncate" style={{ color: C.creamLight }}>{vendorName}</p>
-            <span className="text-xs px-2 py-0.5 rounded-full" style={{ backgroundColor: `rgba(197,97,26,0.25)`, color: C.terra }}>{t('vd.vendor_badge')}</span>
+            <span className="text-xs px-2 py-0.5 rounded-full" style={{ backgroundColor: `rgba(168,72,28,0.25)`, color: C.terra }}>{t('vd.vendor_badge')}</span>
           </div>
         )}
       </div>
@@ -768,7 +774,7 @@ export default function VendorDashboard() {
 
       <div className="px-3 py-4 space-y-1" style={{ borderTop: '1px solid rgba(248,248,248,0.10)' }}>
         <Link to={restaurant?.id ? `/restaurants/${restaurant.id}` : '/restaurants'} title={collapsed ? t('vd.view_page') : undefined}
-          className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all ${collapsed ? 'justify-center px-0' : ''}`}
+          className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all ${collapsed ? 'justify-center px-0' : ''}`}
           style={{ color: 'rgba(248,248,248,0.65)' }}
           onMouseEnter={e => { e.currentTarget.style.backgroundColor = 'rgba(248,248,248,0.08)'; e.currentTarget.style.color = C.creamLight }}
           onMouseLeave={e => { e.currentTarget.style.backgroundColor = 'transparent'; e.currentTarget.style.color = 'rgba(248,248,248,0.65)' }}>
@@ -776,7 +782,7 @@ export default function VendorDashboard() {
           {!collapsed && <span>{t('vd.view_page')}</span>}
         </Link>
         <button onClick={handleSignOut} title={collapsed ? t('vd.sign_out') : undefined}
-          className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all ${collapsed ? 'justify-center px-0' : ''}`}
+          className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all ${collapsed ? 'justify-center px-0' : ''}`}
           style={{ color: 'rgba(248,248,248,0.65)' }}
           onMouseEnter={e => { e.currentTarget.style.backgroundColor = 'rgba(239,68,68,0.15)'; e.currentTarget.style.color = '#fca5a5' }}
           onMouseLeave={e => { e.currentTarget.style.backgroundColor = 'transparent'; e.currentTarget.style.color = 'rgba(248,248,248,0.65)' }}>
@@ -803,7 +809,7 @@ export default function VendorDashboard() {
     return (
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-serif font-bold" style={{ color: C.dark }}>{t('vd.hello', { name: vendorName.split(' ')[0] })}</h1>
+          <h1 className="t-h2" style={{ color: C.dark }}>{t('vd.hello', { name: vendorName.split(' ')[0] })}</h1>
           <p className="text-sm mt-1 capitalize" style={{ color: C.muted }}>{today}</p>
         </div>
 
@@ -814,8 +820,8 @@ export default function VendorDashboard() {
           const scheduleResult = parseSchedule(restaurant.hours)
           const autoClosedBySchedule = manuallyOpen && scheduleResult === false
           return (
-            <div className="rounded-xl p-5 shadow-sm"
-              style={{ backgroundColor: C.creamLight, border: `1px solid rgba(80,70,64,0.10)` }}>
+            <div className="rounded-[22px] p-5"
+              style={{ backgroundColor: C.creamLight, border: `1px solid #e8dfd2` }}>
               <div className="flex items-center justify-between gap-4 flex-wrap">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0"
@@ -837,7 +843,7 @@ export default function VendorDashboard() {
                 <div className="flex flex-col items-end gap-1.5">
                   <button
                     onClick={toggleOpen}
-                    className="flex-shrink-0 px-4 py-2 rounded-xl text-sm font-semibold transition-all"
+                    className="flex-shrink-0 px-4 py-2 rounded-full text-sm font-semibold transition-all"
                     style={manuallyOpen ? {
                       backgroundColor: 'rgba(239,68,68,0.10)',
                       color: '#dc2626',
@@ -866,7 +872,7 @@ export default function VendorDashboard() {
           <StatCard icon={Heart}        value={likesCount}     label={t('vd.likes')}         trend={likesCount > 0 ? 'favoris' : 'aucun like'} up={likesCount > 0 ? true : null} />
         </div>
 
-        <div className="rounded-xl p-5 shadow-sm" style={{ backgroundColor: C.creamLight, border: `1px solid rgba(80,70,64,0.10)` }}>
+        <div className="rounded-[22px] p-5" style={{ backgroundColor: C.creamLight, border: `1px solid #e8dfd2` }}>
           <h3 className="text-sm font-semibold mb-1" style={{ color: C.dark }}>{t('vd.reviews_by_day')}</h3>
           <p className="text-xs mb-4" style={{ color: C.muted }}>{t('vd.last_30_days')}</p>
           {reviewStats.length === 0 ? (
@@ -885,7 +891,7 @@ export default function VendorDashboard() {
           )}
         </div>
 
-        <div className="rounded-xl p-5 shadow-sm" style={{ backgroundColor: C.creamLight, border: `1px solid rgba(80,70,64,0.10)` }}>
+        <div className="rounded-[22px] p-5" style={{ backgroundColor: C.creamLight, border: `1px solid #e8dfd2` }}>
           <h3 className="text-sm font-semibold mb-4" style={{ color: C.dark }}>{t('vd.recent_activity')}</h3>
           {reviewStats.length === 0 ? (
             <p className="text-sm text-center py-4" style={{ color: C.muted }}>{t('vd.no_activity')}</p>
@@ -894,7 +900,7 @@ export default function VendorDashboard() {
               {reviews.slice(0, 5).map((r, i) => (
                 <div key={r.id || i} className="flex items-start gap-3">
                   <div className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0"
-                    style={{ backgroundColor: `rgba(197,97,26,0.10)` }}>
+                    style={{ backgroundColor: `rgba(168,72,28,0.10)` }}>
                     <Star size={15} style={{ color: C.terra }} />
                   </div>
                   <div className="flex-1 min-w-0">
@@ -942,7 +948,7 @@ export default function VendorDashboard() {
         {/* ── En-tête ──────────────────────────────────────────── */}
         <div className="flex items-start justify-between gap-4 flex-wrap">
           <div>
-            <h1 className="text-2xl font-serif font-bold" style={{ color: C.dark }}>{t('vd.rest_title')}</h1>
+            <h1 className="t-h2" style={{ color: C.dark }}>{t('vd.rest_title')}</h1>
             <p className="text-sm mt-0.5" style={{ color: C.muted }}>{t('vd.rest_subtitle')}</p>
           </div>
           <div className="flex items-center gap-2 flex-wrap">
@@ -964,14 +970,14 @@ export default function VendorDashboard() {
         </div>
 
         {/* ── Carte preview (style fiche publique) ─────────────── */}
-        <div className="rounded-2xl overflow-hidden shadow-sm" style={{ border: '1px solid rgba(80,70,64,0.10)' }}>
+        <div className="rounded-2xl overflow-hidden" style={{ border: '1px solid #e8dfd2' }}>
 
           {/* Hero image */}
           <div className="relative h-52"
-            style={!restImagePreview ? { background: 'linear-gradient(135deg,#1f1f1f 0%,#2a2520 55%,rgba(197,97,26,0.55) 100%)' } : {}}>
+            style={!restImagePreview ? { background: 'linear-gradient(135deg,#1f1a17 0%,#2a2520 55%,rgba(168,72,28,0.55) 100%)' } : {}}>
             {restImagePreview
               ? <img src={restImagePreview} alt={restaurant?.name} className="w-full h-full object-cover" />
-              : <div className="absolute inset-0 flex items-center justify-center"><Store size={56} style={{ color: 'rgba(197,97,26,0.30)' }} /></div>
+              : <div className="absolute inset-0 flex items-center justify-center"><Store size={56} style={{ color: 'rgba(168,72,28,0.30)' }} /></div>
             }
             <div className="absolute inset-0"
               style={{ background: 'linear-gradient(to top, rgba(0,0,0,0.82) 0%, rgba(0,0,0,0.12) 55%, transparent 100%)' }} />
@@ -986,7 +992,7 @@ export default function VendorDashboard() {
 
             {/* Bouton photo */}
             <div className="absolute top-3 right-3">
-              <label className="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-xl cursor-pointer transition-all"
+              <label className="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full cursor-pointer transition-all"
                 style={{ backgroundColor: 'rgba(0,0,0,0.45)', backdropFilter: 'blur(8px)', color: '#f8f8f8', border: '1px solid rgba(255,255,255,0.18)' }}
                 onMouseEnter={e => e.currentTarget.style.backgroundColor = 'rgba(0,0,0,0.65)'}
                 onMouseLeave={e => e.currentTarget.style.backgroundColor = 'rgba(0,0,0,0.45)'}>
@@ -1016,10 +1022,10 @@ export default function VendorDashboard() {
           {/* Barre upload photo */}
           {restImageFile && (
             <div className="px-5 py-3 flex items-center justify-between"
-              style={{ backgroundColor: 'rgba(197,97,26,0.07)', borderBottom: '1px solid rgba(197,97,26,0.15)' }}>
+              style={{ backgroundColor: 'rgba(168,72,28,0.07)', borderBottom: '1px solid rgba(168,72,28,0.15)' }}>
               <p className="text-xs font-medium" style={{ color: C.terra }}>{t('vd.new_photo_selected')}</p>
               <button onClick={uploadRestaurantImage} disabled={uploadingRestImage}
-                className="text-xs font-bold px-4 py-1.5 rounded-lg transition-all disabled:opacity-50"
+                className="text-xs font-bold px-4 py-1.5 rounded-full transition-all disabled:opacity-50"
                 style={{ backgroundColor: C.terra, color: '#fff' }}
                 onMouseEnter={e => { if (!uploadingRestImage) e.currentTarget.style.backgroundColor = C.terraLight }}
                 onMouseLeave={e => { if (!uploadingRestImage) e.currentTarget.style.backgroundColor = C.terra }}>
@@ -1039,7 +1045,7 @@ export default function VendorDashboard() {
             ].map(({ icon: Icon, label, value }) => (
               <div key={label} className="flex items-center gap-3">
                 <div className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0"
-                  style={{ backgroundColor: 'rgba(197,97,26,0.09)' }}>
+                  style={{ backgroundColor: 'rgba(168,72,28,0.09)' }}>
                   <Icon size={14} style={{ color: C.terra }} />
                 </div>
                 <div className="flex-1 min-w-0">
@@ -1066,8 +1072,8 @@ export default function VendorDashboard() {
               className="w-full flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-semibold border transition-all"
               style={editingRestInfo
                 ? { backgroundColor: C.terra, color: '#fff', borderColor: C.terra }
-                : { backgroundColor: 'transparent', color: C.terra, borderColor: 'rgba(197,97,26,0.30)' }}
-              onMouseEnter={e => { if (!editingRestInfo) e.currentTarget.style.backgroundColor = 'rgba(197,97,26,0.05)' }}
+                : { backgroundColor: 'transparent', color: C.terra, borderColor: 'rgba(168,72,28,0.30)' }}
+              onMouseEnter={e => { if (!editingRestInfo) e.currentTarget.style.backgroundColor = 'rgba(168,72,28,0.05)' }}
               onMouseLeave={e => { if (!editingRestInfo) e.currentTarget.style.backgroundColor = 'transparent' }}>
               <Edit2 size={14} />
               {editingRestInfo ? t('vd.hide_form') : t('vd.edit_info')}
@@ -1077,8 +1083,8 @@ export default function VendorDashboard() {
 
         {/* ── Formulaire d'édition ─────────────────────────────── */}
         {editingRestInfo && (
-          <div className="rounded-2xl overflow-hidden shadow-sm" style={{ border: `1.5px solid ${C.terra}` }}>
-            <div className="px-6 py-5" style={{ background: 'linear-gradient(135deg,#1f1f1f 0%,#2a2520 100%)' }}>
+          <div className="rounded-2xl overflow-hidden" style={{ border: `1.5px solid ${C.terra}` }}>
+            <div className="px-6 py-5" style={{ background: 'linear-gradient(135deg,#1f1a17 0%,#2a2520 100%)' }}>
               <h2 className="font-serif text-base font-bold" style={{ color: '#f8f8f8' }}>{t('vd.edit_info_title')}</h2>
               <p className="text-xs mt-1" style={{ color: 'rgba(248,248,248,0.38)' }}>
                 {t('vd.edit_info_subtitle')}
@@ -1129,7 +1135,7 @@ export default function VendorDashboard() {
                   )}
                   {/* Aperçu */}
                   <div className="flex items-center gap-2 rounded-xl px-4 py-2.5"
-                    style={{ backgroundColor: 'rgba(197,97,26,0.08)', border: '1px solid rgba(197,97,26,0.18)' }}>
+                    style={{ backgroundColor: 'rgba(168,72,28,0.08)', border: '1px solid rgba(168,72,28,0.18)' }}>
                     <Clock size={13} style={{ color: C.terra }} />
                     <span className="text-sm font-medium" style={{ color: C.terra }}>
                       {hoursForm.jours === 'Sur commande uniquement'
@@ -1215,7 +1221,7 @@ export default function VendorDashboard() {
               {/* Actions */}
               <div className="flex items-center gap-3 flex-wrap pt-1">
                 <button onClick={saveRestaurant} disabled={savingRest}
-                  className="flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-bold transition-all disabled:opacity-50"
+                  className="flex items-center gap-2 px-6 py-2.5 rounded-full text-sm font-bold transition-all disabled:opacity-50"
                   style={{ backgroundColor: C.terra, color: '#fff' }}
                   onMouseEnter={e => { if (!savingRest) e.currentTarget.style.backgroundColor = C.terraLight }}
                   onMouseLeave={e => { if (!savingRest) e.currentTarget.style.backgroundColor = C.terra }}>
@@ -1223,7 +1229,7 @@ export default function VendorDashboard() {
                   {savingRest ? t('vd.saving') : t('vd.save')}
                 </button>
                 <button onClick={() => setEditingRestInfo(false)}
-                  className="px-4 py-2.5 rounded-xl text-sm font-medium border transition-all"
+                  className="px-4 py-2.5 rounded-full text-sm font-medium border transition-all"
                   style={{ color: C.muted, borderColor: 'rgba(80,70,64,0.18)' }}
                   onMouseEnter={e => e.currentTarget.style.borderColor = C.muted}
                   onMouseLeave={e => e.currentTarget.style.borderColor = 'rgba(80,70,64,0.18)'}>
@@ -1238,8 +1244,8 @@ export default function VendorDashboard() {
         )}
 
         {/* ── Informations bancaires ──────────────────────────── */}
-        <div className="rounded-2xl overflow-hidden shadow-sm" style={{ border: '1px solid rgba(80,70,64,0.10)' }}>
-          <div className="px-6 py-5" style={{ background: 'linear-gradient(135deg,#1f1f1f 0%,#2a2520 100%)' }}>
+        <div className="rounded-2xl overflow-hidden" style={{ border: '1px solid #e8dfd2' }}>
+          <div className="px-6 py-5" style={{ background: 'linear-gradient(135deg,#1f1a17 0%,#2a2520 100%)' }}>
             <h2 className="font-serif text-base font-bold" style={{ color: '#f8f8f8' }}>{t('vd.bank_title')}</h2>
             <p className="text-xs mt-1" style={{ color: 'rgba(248,248,248,0.38)' }}>{t('vd.bank_subtitle')}</p>
           </div>
@@ -1275,7 +1281,7 @@ export default function VendorDashboard() {
             </div>
             <div className="flex items-center gap-3 pt-1">
               <button onClick={saveBank} disabled={savingBank}
-                className="flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-bold transition-all disabled:opacity-50"
+                className="flex items-center gap-2 px-6 py-2.5 rounded-full text-sm font-bold transition-all disabled:opacity-50"
                 style={{ backgroundColor: C.terra, color: '#fff' }}
                 onMouseEnter={e => { if (!savingBank) e.currentTarget.style.backgroundColor = C.terraLight }}
                 onMouseLeave={e => { if (!savingBank) e.currentTarget.style.backgroundColor = C.terra }}>
@@ -1290,7 +1296,7 @@ export default function VendorDashboard() {
         </div>
 
         {/* ── Zone de danger ────────────────────────────────── */}
-        <div className="rounded-2xl overflow-hidden shadow-sm" style={{ border: '1px solid rgba(239,68,68,0.18)' }}>
+        <div className="rounded-2xl overflow-hidden" style={{ border: '1px solid rgba(239,68,68,0.18)' }}>
           <div className="px-6 py-5" style={{ backgroundColor: 'rgba(239,68,68,0.04)' }}>
             <h2 className="font-serif text-base font-bold text-red-600">{t('vd.danger_zone')}</h2>
             <p className="text-xs mt-1" style={{ color: C.muted }}>
@@ -1299,7 +1305,7 @@ export default function VendorDashboard() {
           </div>
           <div className="px-6 py-5" style={{ backgroundColor: C.creamLight }}>
             <button onClick={toggleActive}
-              className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold border transition-all"
+              className="flex items-center gap-2 px-4 py-2.5 rounded-full text-sm font-semibold border transition-all"
               style={{ color: '#dc2626', borderColor: 'rgba(239,68,68,0.35)' }}
               onMouseEnter={e => e.currentTarget.style.backgroundColor = 'rgba(239,68,68,0.06)'}
               onMouseLeave={e => e.currentTarget.style.backgroundColor = 'transparent'}>
@@ -1320,22 +1326,22 @@ export default function VendorDashboard() {
     return (
       <div className="space-y-6">
         <div className="flex items-center justify-between flex-wrap gap-3">
-          <h1 className="text-2xl font-serif font-bold" style={{ color: C.dark }}>{t('vd.menu_title')}</h1>
+          <h1 className="t-h2" style={{ color: C.dark }}>{t('vd.menu_title')}</h1>
           {atMenuLimit ? (
             <div className="flex items-center gap-2 flex-wrap">
               <span className="text-xs px-3 py-1.5 rounded-full font-semibold"
-                style={{ backgroundColor: 'rgba(197,97,26,0.10)', color: C.terra, border: '1px solid rgba(197,97,26,0.25)' }}>
+                style={{ backgroundColor: 'rgba(168,72,28,0.10)', color: C.terra, border: '1px solid rgba(168,72,28,0.25)' }}>
                 {t('vd.plan_limit')}
               </span>
               <button onClick={() => setActiveSection('abonnement')}
-                className="font-semibold px-4 py-2 rounded-lg text-sm flex items-center gap-2"
+                className="font-semibold px-4 py-2 rounded-full text-sm flex items-center gap-2"
                 style={{ backgroundColor: '#7c3aed', color: '#fff' }}>
                 <Sparkles size={14} /> {t('vd.upgrade_pro')}
               </button>
             </div>
           ) : (
             <button onClick={() => { setShowAddForm(v => !v); setEditingDish(null); setOptionDrafts([]); setNewDish({ nom: '', prix: '', description: '', categorie: menuCategory, populaire: false, prepMin: '', prepMax: '', promoPrice: '' }); setDishTags([]); setDishAllergens([]); setDishStory({ explanation: '', eatenWith: '', weeklyDay: '', portions: '' }) }}
-              className="font-semibold px-4 py-2 rounded-lg text-sm transition-colors flex items-center gap-2"
+              className="font-semibold px-4 py-2 rounded-full text-sm transition-colors flex items-center gap-2"
               style={{ backgroundColor: C.terra, color: C.creamLight }}
               onMouseEnter={e => e.currentTarget.style.backgroundColor = C.terraLight}
               onMouseLeave={e => e.currentTarget.style.backgroundColor = C.terra}>
@@ -1347,7 +1353,7 @@ export default function VendorDashboard() {
         {/* Bandeau de limite plan Gratuit */}
         {isFreeMenu && menuItems.length > 0 && (
           <div className="rounded-lg px-4 py-3 flex items-center gap-3 flex-wrap"
-            style={{ backgroundColor: 'rgba(197,97,26,0.07)', border: '1px solid rgba(197,97,26,0.18)' }}>
+            style={{ backgroundColor: 'rgba(168,72,28,0.07)', border: '1px solid rgba(168,72,28,0.18)' }}>
             <Zap size={14} style={{ color: C.terra }} />
             <p className="text-sm flex-1" style={{ color: C.terra }}>
               {t('vd.plan_free_label')} : <strong>{menuItems.length}/3 {t('vd.dishes_count').toLowerCase()}</strong>.{' '}
@@ -1376,7 +1382,7 @@ export default function VendorDashboard() {
 
         {menuCategories.length === 0 ? (
           <div className="text-center py-12 border-2 border-dashed rounded-2xl"
-            style={{ backgroundColor: `rgba(197,97,26,0.04)`, borderColor: `rgba(197,97,26,0.25)` }}>
+            style={{ backgroundColor: `rgba(168,72,28,0.04)`, borderColor: `rgba(168,72,28,0.25)` }}>
             <Utensils size={40} className="mx-auto mb-3" style={{ color: C.terra }} />
             <h3 className="font-serif font-bold mb-2" style={{ color: C.dark }}>{t('vd.empty_menu_title')}</h3>
             <p className="text-sm mb-4" style={{ color: C.muted }}>{t('vd.empty_menu_sub')}</p>
@@ -1386,7 +1392,7 @@ export default function VendorDashboard() {
           <div className="flex gap-2 flex-wrap">
             {menuCategories.map(cat => (
               <button key={cat} onClick={() => { setMenuCategory(cat); setShowAddForm(false) }}
-                className="px-4 py-2 rounded-lg text-sm font-medium transition-all border"
+                className="px-4 py-2 rounded-full text-sm font-medium transition-all border"
                 style={menuCategory === cat ? { backgroundColor: C.dark, color: C.terra, borderColor: C.dark } : { backgroundColor: C.creamLight, color: C.muted, borderColor: 'rgba(80,70,64,0.15)' }}
                 onMouseEnter={e => { if (menuCategory !== cat) { e.currentTarget.style.borderColor = C.terra; e.currentTarget.style.color = C.dark } }}
                 onMouseLeave={e => { if (menuCategory !== cat) { e.currentTarget.style.borderColor = 'rgba(80,70,64,0.15)'; e.currentTarget.style.color = C.muted } }}>
@@ -1397,7 +1403,7 @@ export default function VendorDashboard() {
         )}
 
         {showAddForm && (
-          <div className="rounded-xl p-5 shadow-sm" style={{ backgroundColor: C.creamLight, border: `2px solid ${C.terra}` }}>
+          <div className="rounded-[22px] p-5" style={{ backgroundColor: C.creamLight, border: `2px solid ${C.terra}` }}>
             <h3 className="text-sm font-semibold mb-4" style={{ color: C.dark }}>{editingDish ? t('vd.edit_dish') : t('vd.new_dish')}</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {[
@@ -1407,18 +1413,18 @@ export default function VendorDashboard() {
                 <div key={key}>
                   <label className="block text-xs font-medium mb-1" style={{ color: C.muted }}>{label}</label>
                   <input type={type} value={(newDish as Record<string, string | boolean>)[key] as string} onChange={e => setNewDish(p => ({ ...p, [key]: e.target.value }))} placeholder={placeholder}
-                    className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#c5611a]/40" style={{ color: C.dark }} />
+                    className="w-full border-[1.5px] border-[#d9cfc2] rounded-xl bg-white px-3 py-2.5 text-sm outline-none focus:border-[#1f1a17]" style={{ color: C.dark }} />
                 </div>
               ))}
               <div className="md:col-span-2">
                 <label className="block text-xs font-medium mb-1" style={{ color: C.muted }}>{t('vd.dish_description')}</label>
                 <input value={newDish.description} onChange={e => setNewDish(p => ({ ...p, description: e.target.value }))} placeholder={t('w.vendorDashboard.k52')}
-                  className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#c5611a]/40" style={{ color: C.dark }} />
+                  className="w-full border-[1.5px] border-[#d9cfc2] rounded-xl bg-white px-3 py-2.5 text-sm outline-none focus:border-[#1f1a17]" style={{ color: C.dark }} />
               </div>
               <div>
                 <label className="block text-xs font-medium mb-1" style={{ color: C.muted }}>{t('vd.dish_category')}</label>
                 <select value={newDish.categorie} onChange={e => setNewDish(p => ({ ...p, categorie: e.target.value }))}
-                  className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#c5611a]/40" style={{ color: C.dark }}>
+                  className="w-full border-[1.5px] border-[#d9cfc2] rounded-xl bg-white px-3 py-2.5 text-sm outline-none focus:border-[#1f1a17]" style={{ color: C.dark }}>
                   {menuCategories.length > 0 ? menuCategories.map(c => <option key={c}>{c}</option>) : <option>Plats Principaux</option>}
                 </select>
               </div>
@@ -1427,11 +1433,11 @@ export default function VendorDashboard() {
                 <div className="flex items-center gap-2">
                   <input type="number" min="1" max="300" required aria-label={t('vd.prep_min')} value={newDish.prepMin}
                     onChange={e => { setNewDish(p => ({ ...p, prepMin: e.target.value })); setDishError('') }} placeholder={t('vd.prep_min')}
-                    className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#c5611a]/40" style={{ color: C.dark }} />
+                    className="w-full border-[1.5px] border-[#d9cfc2] rounded-xl bg-white px-3 py-2.5 text-sm outline-none focus:border-[#1f1a17]" style={{ color: C.dark }} />
                   <span className="text-sm" style={{ color: C.muted }}>–</span>
                   <input type="number" min="1" max="300" required aria-label={t('vd.prep_max')} value={newDish.prepMax}
                     onChange={e => { setNewDish(p => ({ ...p, prepMax: e.target.value })); setDishError('') }} placeholder={t('vd.prep_max')}
-                    className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#c5611a]/40" style={{ color: C.dark }} />
+                    className="w-full border-[1.5px] border-[#d9cfc2] rounded-xl bg-white px-3 py-2.5 text-sm outline-none focus:border-[#1f1a17]" style={{ color: C.dark }} />
                   <span className="text-sm" style={{ color: C.muted }}>{t('w.vendorDashboard.k53')}</span>
                 </div>
                 {dishError
@@ -1442,11 +1448,11 @@ export default function VendorDashboard() {
                 <label className="block text-xs font-medium mb-1" style={{ color: C.muted }}>{t('vd.promo_price')}</label>
                 <input type="number" min="0" step="0.5" value={newDish.promoPrice}
                   onChange={e => { setNewDish(p => ({ ...p, promoPrice: e.target.value })); setDishError('') }} placeholder="—"
-                  className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#c5611a]/40" style={{ color: C.dark }} />
+                  className="w-full border-[1.5px] border-[#d9cfc2] rounded-xl bg-white px-3 py-2.5 text-sm outline-none focus:border-[#1f1a17]" style={{ color: C.dark }} />
                 <p className="text-xs mt-1" style={{ color: C.muted }}>{t('vd.promo_price_hint')}</p>
               </div>
               <div className="flex items-center gap-2 mt-5">
-                <input type="checkbox" id="populaire" checked={newDish.populaire} onChange={e => setNewDish(p => ({ ...p, populaire: e.target.checked }))} className="w-4 h-4 accent-[#c5611a]" />
+                <input type="checkbox" id="populaire" checked={newDish.populaire} onChange={e => setNewDish(p => ({ ...p, populaire: e.target.checked }))} className="w-4 h-4 accent-[#a8481c]" />
                 <label htmlFor="populaire" className="text-sm" style={{ color: C.dark }}>{t('vd.popular_label')}</label>
               </div>
             </div>
@@ -1457,20 +1463,20 @@ export default function VendorDashboard() {
                 <textarea id="dish-explanation" rows={2} maxLength={300} value={dishStory.explanation}
                   onChange={e => setDishStory(d => ({ ...d, explanation: e.target.value }))}
                   placeholder={t('vd.dish_explanation_placeholder')}
-                  className="mt-1 w-full rounded-xl border border-black/10 px-3 py-2 text-sm outline-none focus:border-[#c5611a]" />
+                  className="mt-1 w-full rounded-xl border border-black/10 px-3 py-2 text-sm outline-none focus:border-[#a8481c]" />
               </div>
               <div>
                 <label htmlFor="dish-eaten-with" className="text-sm font-semibold" style={{ color: C.dark }}>{t('vd.dish_eaten_with')}</label>
                 <input id="dish-eaten-with" maxLength={120} value={dishStory.eatenWith}
                   onChange={e => setDishStory(d => ({ ...d, eatenWith: e.target.value }))}
                   placeholder={t('vd.dish_eaten_with_placeholder')}
-                  className="mt-1 w-full rounded-xl border border-black/10 px-3 py-2 text-sm outline-none focus:border-[#c5611a]" />
+                  className="mt-1 w-full rounded-xl border border-black/10 px-3 py-2 text-sm outline-none focus:border-[#a8481c]" />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label htmlFor="dish-weekly" className="text-sm font-semibold" style={{ color: C.dark }}>{t('vd.dish_weekly')}</label>
                   <select id="dish-weekly" value={dishStory.weeklyDay} onChange={e => setDishStory(d => ({ ...d, weeklyDay: e.target.value }))}
-                    className="mt-1 w-full rounded-xl border border-black/10 bg-white px-3 py-2 text-sm outline-none focus:border-[#c5611a]">
+                    className="mt-1 w-full rounded-xl border border-black/10 bg-white px-3 py-2 text-sm outline-none focus:border-[#a8481c]">
                     <option value="">{t('vd.dish_weekly_none')}</option>
                     {[1, 2, 3, 4, 5, 6, 0].map(d => <option key={d} value={d}>{t(`mobile.rendezvous.day_${d}`)}</option>)}
                   </select>
@@ -1480,7 +1486,7 @@ export default function VendorDashboard() {
                   <input id="dish-portions" type="number" min={1} max={500} inputMode="numeric" value={dishStory.portions}
                     onChange={e => setDishStory(d => ({ ...d, portions: e.target.value }))}
                     placeholder={t('vd.dish_portions_placeholder')}
-                    className="mt-1 w-full rounded-xl border border-black/10 px-3 py-2 text-sm outline-none focus:border-[#c5611a]" />
+                    className="mt-1 w-full rounded-xl border border-black/10 px-3 py-2 text-sm outline-none focus:border-[#a8481c]" />
                 </div>
               </div>
               <p className="text-xs sm:col-span-2" style={{ color: C.muted }}>{t('vd.dish_weekly_hint')}</p>
@@ -1490,7 +1496,7 @@ export default function VendorDashboard() {
               <div className="mt-2 flex flex-wrap gap-x-4 gap-y-2">
                 {DIETARY_TAGS.map(tag => (
                   <label key={tag} className="flex items-center gap-2 text-sm" style={{ color: C.dark }}>
-                    <input type="checkbox" className="w-4 h-4 accent-[#c5611a]" checked={dishTags.includes(tag)}
+                    <input type="checkbox" className="w-4 h-4 accent-[#a8481c]" checked={dishTags.includes(tag)}
                       onChange={e => setDishTags(ts => e.target.checked ? [...ts, tag] : ts.filter(x => x !== tag))} />
                     {t(`mobile.dish_info.tag_${tag}`)}
                   </label>
@@ -1503,7 +1509,7 @@ export default function VendorDashboard() {
               <div className="mt-2 flex flex-wrap gap-x-4 gap-y-2">
                 {ALLERGENS.map(a => (
                   <label key={a} className="flex items-center gap-2 text-sm" style={{ color: C.dark }}>
-                    <input type="checkbox" className="w-4 h-4 accent-[#c5611a]" checked={dishAllergens.includes(a)}
+                    <input type="checkbox" className="w-4 h-4 accent-[#a8481c]" checked={dishAllergens.includes(a)}
                       onChange={e => setDishAllergens(xs => e.target.checked ? [...xs, a] : xs.filter(x => x !== a))} />
                     {t(`mobile.dish_info.allergen_${a}`)}
                   </label>
@@ -1523,10 +1529,10 @@ export default function VendorDashboard() {
                 </div>
               ) : (
                 <label className="flex flex-col items-center justify-center w-full h-28 border-2 border-dashed rounded-xl cursor-pointer transition-all group"
-                  style={{ borderColor: 'rgba(197,97,26,0.25)' }}
+                  style={{ borderColor: 'rgba(168,72,28,0.25)' }}
                   onMouseEnter={e => e.currentTarget.style.borderColor = C.terra}
-                  onMouseLeave={e => e.currentTarget.style.borderColor = 'rgba(197,97,26,0.25)'}>
-                  <ImageIcon size={24} className="mb-1 transition-colors" style={{ color: 'rgba(197,97,26,0.40)' }} />
+                  onMouseLeave={e => e.currentTarget.style.borderColor = 'rgba(168,72,28,0.25)'}>
+                  <ImageIcon size={24} className="mb-1 transition-colors" style={{ color: 'rgba(168,72,28,0.40)' }} />
                   <span className="text-xs" style={{ color: C.muted }}>{t('vd.click_add_photo')}</span>
                   <span className="text-xs mt-0.5" style={{ color: 'rgba(80,70,64,0.40)' }}>{t('vd.photo_formats')}</span>
                   <input type="file" accept="image/*" className="hidden" onChange={handleDishImageSelect} />
@@ -1535,7 +1541,7 @@ export default function VendorDashboard() {
             </div>
             <div className="flex gap-3 mt-4">
               <button onClick={saveDish} disabled={uploadingImage}
-                className="font-semibold px-4 py-2 rounded-lg text-sm transition-colors disabled:opacity-60"
+                className="font-semibold px-4 py-2 rounded-full text-sm transition-colors disabled:opacity-60"
                 style={{ backgroundColor: C.terra, color: C.creamLight }}
                 onMouseEnter={e => e.currentTarget.style.backgroundColor = C.terraLight}
                 onMouseLeave={e => e.currentTarget.style.backgroundColor = C.terra}>
@@ -1553,11 +1559,11 @@ export default function VendorDashboard() {
 
         {menuCategories.length > 0 && (
           <div className="space-y-3">
-            {currentDishes.map((dish: any) => (
-              <div key={dish.id} className="rounded-xl p-4 shadow-sm flex items-start gap-4"
-                style={{ backgroundColor: C.creamLight, border: `1px solid rgba(80,70,64,0.10)` }}>
+            {currentDishes.slice(dishPage * DISHES_PAGE_SIZE, (dishPage + 1) * DISHES_PAGE_SIZE).map((dish: any) => (
+              <div key={dish.id} className="rounded-[22px] p-4 flex items-start gap-4"
+                style={{ backgroundColor: C.creamLight, border: `1px solid #e8dfd2` }}>
                 <div className="w-14 h-14 rounded-xl flex items-center justify-center flex-shrink-0 overflow-hidden border border-gray-100"
-                  style={{ backgroundColor: `rgba(197,97,26,0.08)` }}>
+                  style={{ backgroundColor: `rgba(168,72,28,0.08)` }}>
                   {dish.image_url
                     ? <img src={dish.image_url} alt={dish.name} className="w-full h-full object-cover" loading="lazy" />
                     : <Utensils size={20} style={{ color: C.terra }} />}
@@ -1567,7 +1573,7 @@ export default function VendorDashboard() {
                     <p className="text-sm font-semibold" style={{ color: C.dark }}>{dish.name}</p>
                     {dish.is_popular && (
                       <span className="text-xs px-2 py-0.5 rounded-full font-medium"
-                        style={{ backgroundColor: `rgba(197,97,26,0.12)`, color: C.terraDark }}>{t('vd.popular_badge')}</span>
+                        style={{ backgroundColor: `rgba(168,72,28,0.12)`, color: C.terraDark }}>{t('vd.popular_badge')}</span>
                     )}
                   </div>
                   <p className="text-xs mt-0.5" style={{ color: C.muted }}>{dish.description}</p>
@@ -1591,6 +1597,7 @@ export default function VendorDashboard() {
               </div>
             ))}
             {currentDishes.length === 0 && <div className="text-center py-10 text-sm" style={{ color: C.muted }}>{t('vd.no_dishes_category')}</div>}
+            <PaginationControls page={dishPage} totalPages={Math.max(1, Math.ceil(currentDishes.length / DISHES_PAGE_SIZE))} onPageChange={setDishPage} className="pt-3" />
           </div>
         )}
       </div>
@@ -1600,9 +1607,9 @@ export default function VendorDashboard() {
   function renderAvis() {
     return (
       <div className="space-y-6">
-        <h1 className="text-2xl font-serif font-bold" style={{ color: C.dark }}>{t('vd.reviews_title')}</h1>
-        <div className="rounded-xl p-6 shadow-sm flex flex-col md:flex-row gap-8 items-start md:items-center"
-          style={{ backgroundColor: C.creamLight, border: `1px solid rgba(80,70,64,0.10)` }}>
+        <h1 className="t-h2" style={{ color: C.dark }}>{t('vd.reviews_title')}</h1>
+        <div className="rounded-[22px] p-6 flex flex-col md:flex-row gap-8 items-start md:items-center"
+          style={{ backgroundColor: C.creamLight, border: `1px solid #e8dfd2` }}>
           <div className="text-center">
             <p className="text-6xl font-serif font-bold" style={{ color: C.dark }}>{avgRating ?? '—'}</p>
             <Stars count={5} size={20} />
@@ -1612,7 +1619,7 @@ export default function VendorDashboard() {
             {starDist.map(({ stars, pct }) => (
               <div key={stars} className="flex items-center gap-3">
                 <span className="text-xs w-4 text-right" style={{ color: C.muted }}>{stars}</span>
-                <Star size={12} className="text-yellow-400 fill-yellow-400 flex-shrink-0" />
+                <Star size={12} className="text-[#a8481c] fill-[#a8481c] flex-shrink-0" />
                 <div className="flex-1 h-2 rounded-full" style={{ backgroundColor: 'rgba(80,70,64,0.12)' }}>
                   <div className="h-2 rounded-full" style={{ width: `${pct}%`, backgroundColor: C.terra }} />
                 </div>
@@ -1622,7 +1629,7 @@ export default function VendorDashboard() {
           </div>
         </div>
         {reviewStats.length === 0 ? (
-          <div className="text-center py-12 rounded-xl shadow-sm" style={{ backgroundColor: C.creamLight, border: `1px solid rgba(80,70,64,0.10)` }}>
+          <div className="text-center py-12 rounded-xl" style={{ backgroundColor: C.creamLight, border: `1px solid #e8dfd2` }}>
             <Star size={36} className="mx-auto mb-3" style={{ color: 'rgba(80,70,64,0.20)' }} />
             <p className="text-sm font-semibold mb-1" style={{ color: C.dark }}>{t('vd.no_reviews_title')}</p>
             <p className="text-xs" style={{ color: C.muted }}>{t('vd.no_reviews_sub')}</p>
@@ -1630,8 +1637,8 @@ export default function VendorDashboard() {
         ) : (
           <div className="space-y-4">
             {reviews.map((r, i) => (
-              <div key={r.id || i} className="rounded-xl p-5 shadow-sm"
-                style={{ backgroundColor: C.creamLight, border: `1px solid rgba(80,70,64,0.10)` }}>
+              <div key={r.id || i} className="rounded-[22px] p-5"
+                style={{ backgroundColor: C.creamLight, border: `1px solid #e8dfd2` }}>
                 <div className="flex items-start gap-3">
                   <div className="w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm flex-shrink-0"
                     style={{ backgroundColor: C.dark, color: C.terra }}>
@@ -1732,8 +1739,8 @@ export default function VendorDashboard() {
 
     // ── Helpers locaux ───────────────────────────────────────────────────────────
     const kpiCard = (title: any, value: any, sub: any, accent = false) => (
-      <div className="rounded-xl p-5 shadow-sm" style={{ backgroundColor: C.creamLight, border: `1px solid rgba(80,70,64,0.10)` }}>
-        <p className="text-2xl font-serif font-bold" style={{ color: accent ? C.terra : C.dark }}>{value}</p>
+      <div className="rounded-[22px] p-5" style={{ backgroundColor: C.creamLight, border: `1px solid #e8dfd2` }}>
+        <p className="t-h2" style={{ color: accent ? C.terra : C.dark }}>{value}</p>
         <p className="text-xs font-medium mt-0.5" style={{ color: C.dark }}>{title}</p>
         {sub && <p className="text-xs mt-0.5" style={{ color: C.muted }}>{sub}</p>}
       </div>
@@ -1745,7 +1752,7 @@ export default function VendorDashboard() {
       if (!isLocked) return children
       const planName = plan === 'pro' ? 'Pro' : 'Premium'
       const PlanIcon = plan === 'pro' ? Sparkles : Crown
-      const iconBg   = plan === 'pro' ? 'rgba(139,92,246,0.12)' : `rgba(197,97,26,0.12)`
+      const iconBg   = plan === 'pro' ? 'rgba(139,92,246,0.12)' : `rgba(168,72,28,0.12)`
       const iconCol  = plan === 'pro' ? '#7c3aed' : C.terra
       const btnStyle = plan === 'pro'
         ? { backgroundColor: '#7c3aed', color: '#fff' }
@@ -1766,7 +1773,7 @@ export default function VendorDashboard() {
               {t('vd.stats_locked_sub', { plan: planName })}
             </p>
             <button onClick={() => setActiveSection('abonnement')}
-              className="px-5 py-2 rounded-xl text-sm font-semibold transition-all"
+              className="px-5 py-2 rounded-full text-sm font-semibold transition-all"
               style={btnStyle}>
               {t('vd.see_offers_btn')}
             </button>
@@ -1799,10 +1806,10 @@ export default function VendorDashboard() {
 
         {/* Header + badge plan */}
         <div className="flex items-start justify-between flex-wrap gap-3">
-          <h1 className="text-2xl font-serif font-bold" style={{ color: C.dark }}>{t('vd.stats_title')}</h1>
+          <h1 className="t-h2" style={{ color: C.dark }}>{t('vd.stats_title')}</h1>
           <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold"
             style={isPremium
-              ? { backgroundColor: 'rgba(197,97,26,0.12)', color: C.terra,  border: `1px solid rgba(197,97,26,0.25)` }
+              ? { backgroundColor: 'rgba(168,72,28,0.12)', color: C.terra,  border: `1px solid rgba(168,72,28,0.25)` }
               : isPro
               ? { backgroundColor: 'rgba(139,92,246,0.10)', color: '#7c3aed', border: '1px solid rgba(139,92,246,0.20)' }
               : { backgroundColor: 'rgba(80,70,64,0.08)',   color: C.muted,  border: '1px solid rgba(80,70,64,0.15)' }}>
@@ -1829,7 +1836,7 @@ export default function VendorDashboard() {
           {kpiCard(t('vd.photos_pct'),   menuItems.length > 0 ? `${menuImgPct}%` : '—', t('w.tpl.with_image', { done: menuWithImage, total: menuItems.length }))}
           {kpiCard(t('vd.prep_time_avg'), prepTimeLabel ?? '—', prepTimeLabel ? `${prepWindows.length}/${menuItems.length} plats` : t('w.vendorDashboard.k69'))}</div>
 
-        <div className="rounded-xl p-5 shadow-sm" style={{ backgroundColor: C.creamLight, border: `1px solid rgba(80,70,64,0.10)` }}>
+        <div className="rounded-[22px] p-5" style={{ backgroundColor: C.creamLight, border: `1px solid #e8dfd2` }}>
           <h3 className="text-sm font-semibold mb-1" style={{ color: C.dark }}>{t('vd.reviews_by_day_stat')}</h3>
           <p className="text-xs mb-4" style={{ color: C.muted }}>{t('vd.last_30_days')}</p>
           {reviewStats.length === 0 ? (
@@ -1859,7 +1866,7 @@ export default function VendorDashboard() {
           )}
         </div>
 
-        <div className="rounded-xl p-5 shadow-sm" style={{ backgroundColor: C.creamLight, border: `1px solid rgba(80,70,64,0.10)` }}>
+        <div className="rounded-[22px] p-5" style={{ backgroundColor: C.creamLight, border: `1px solid #e8dfd2` }}>
           <h3 className="text-sm font-semibold mb-4" style={{ color: C.dark }}>{t('vd.notes_distribution')}</h3>
           {reviewStats.length === 0 ? (
             <p className="text-sm text-center py-4" style={{ color: C.muted }}>{t('vd.no_reviews_yet')}</p>
@@ -1880,16 +1887,16 @@ export default function VendorDashboard() {
 
         {/* Sentiment breakdown */}
         {reviewStats.length > 0 && (
-          <div className="rounded-xl p-5 shadow-sm" style={{ backgroundColor: C.creamLight, border: `1px solid rgba(80,70,64,0.10)` }}>
+          <div className="rounded-[22px] p-5" style={{ backgroundColor: C.creamLight, border: `1px solid #e8dfd2` }}>
             <h3 className="text-sm font-semibold mb-4" style={{ color: C.dark }}>{t('vd.sentiment')}</h3>
             <div className="flex gap-2 mb-3">
               {[
                 { label: t('vd.positive'), pct: pctPositive, color: '#16a34a', bg: 'rgba(34,197,94,0.10)' },
-                { label: t('vd.neutral'),  pct: pctNeutral,  color: C.terra,   bg: 'rgba(197,97,26,0.10)' },
+                { label: t('vd.neutral'),  pct: pctNeutral,  color: C.terra,   bg: 'rgba(168,72,28,0.10)' },
                 { label: t('vd.negative'), pct: pctNegative, color: '#dc2626', bg: 'rgba(239,68,68,0.10)' },
               ].map(({ label, pct, color, bg }) => (
                 <div key={label} className="flex-1 rounded-xl p-3 text-center" style={{ backgroundColor: bg }}>
-                  <p className="text-xl font-serif font-bold" style={{ color }}>{pct}%</p>
+                  <p className="t-h3" style={{ color }}>{pct}%</p>
                   <p className="text-xs mt-0.5" style={{ color }}>{label}</p>
                 </div>
               ))}
@@ -1907,23 +1914,23 @@ export default function VendorDashboard() {
 
         {/* Tendance récente */}
         {recentAvg && (
-          <div className="rounded-xl p-5 shadow-sm" style={{ backgroundColor: C.creamLight, border: `1px solid rgba(80,70,64,0.10)` }}>
+          <div className="rounded-[22px] p-5" style={{ backgroundColor: C.creamLight, border: `1px solid #e8dfd2` }}>
             <h3 className="text-sm font-semibold mb-3" style={{ color: C.dark }}>{t('vd.recent_trend')}</h3>
             <div className="flex items-center gap-5">
               <div className="text-center">
-                <p className="text-2xl font-serif font-bold" style={{ color: C.dark }}>{recentAvg}★</p>
+                <p className="t-h2" style={{ color: C.dark }}>{recentAvg}★</p>
                 <p className="text-xs mt-0.5" style={{ color: C.muted }}>{t('vd.last_5_reviews')}</p>
               </div>
               <div className="flex-1 h-px" style={{ backgroundColor: 'rgba(80,70,64,0.12)' }} />
               <div className="text-center">
-                <p className="text-2xl font-serif font-bold" style={{ color: C.muted }}>{avgRating}★</p>
+                <p className="t-h2" style={{ color: C.muted }}>{avgRating}★</p>
                 <p className="text-xs mt-0.5" style={{ color: C.muted }}>{t('vd.global_avg')}</p>
               </div>
               {recentVsGlobal !== null && (
                 <>
                   <div className="flex-1 h-px" style={{ backgroundColor: 'rgba(80,70,64,0.12)' }} />
                   <div className="text-center">
-                    <p className="text-xl font-serif font-bold" style={{ color: recentVsGlobal >= 0 ? '#16a34a' : '#dc2626' }}>
+                    <p className="t-h3" style={{ color: recentVsGlobal >= 0 ? '#16a34a' : '#dc2626' }}>
                       {recentVsGlobal >= 0 ? '+' : ''}{recentVsGlobal}
                     </p>
                     <p className="text-xs mt-0.5" style={{ color: C.muted }}>{t('vd.evolution')}</p>
@@ -1941,8 +1948,8 @@ export default function VendorDashboard() {
           <div className="space-y-4">
             {/* Vues — 4 KPIs */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-              <div className="rounded-xl p-5 shadow-sm" style={{ backgroundColor: C.creamLight, border: `1px solid rgba(80,70,64,0.10)` }}>
-                <p className="text-2xl font-serif font-bold" style={{ color: C.dark }}>{viewsThisMonth}</p>
+              <div className="rounded-[22px] p-5" style={{ backgroundColor: C.creamLight, border: `1px solid #e8dfd2` }}>
+                <p className="t-h2" style={{ color: C.dark }}>{viewsThisMonth}</p>
                 <p className="text-xs font-medium mt-0.5" style={{ color: C.dark }}>{t('vd.views_this_month_stat')}</p>
                 {viewsMoMPct !== null && (
                   <p className="text-xs mt-0.5 font-semibold" style={{ color: viewsMoMPct >= 0 ? '#16a34a' : '#dc2626' }}>
@@ -1950,17 +1957,17 @@ export default function VendorDashboard() {
                   </p>
                 )}
               </div>
-              <div className="rounded-xl p-5 shadow-sm" style={{ backgroundColor: C.creamLight, border: `1px solid rgba(80,70,64,0.10)` }}>
-                <p className="text-2xl font-serif font-bold" style={{ color: C.dark }}>{viewsLastMonth}</p>
+              <div className="rounded-[22px] p-5" style={{ backgroundColor: C.creamLight, border: `1px solid #e8dfd2` }}>
+                <p className="t-h2" style={{ color: C.dark }}>{viewsLastMonth}</p>
                 <p className="text-xs font-medium mt-0.5" style={{ color: C.dark }}>{t('vd.views_last_month')}</p>
               </div>
-              <div className="rounded-xl p-5 shadow-sm" style={{ backgroundColor: C.creamLight, border: `1px solid rgba(80,70,64,0.10)` }}>
-                <p className="text-2xl font-serif font-bold" style={{ color: C.dark }}>{viewsAllTime}</p>
+              <div className="rounded-[22px] p-5" style={{ backgroundColor: C.creamLight, border: `1px solid #e8dfd2` }}>
+                <p className="t-h2" style={{ color: C.dark }}>{viewsAllTime}</p>
                 <p className="text-xs font-medium mt-0.5" style={{ color: C.dark }}>{t('vd.views_all_time')}</p>
                 <p className="text-xs mt-0.5" style={{ color: C.muted }}>{t('vd.since_start')}</p>
               </div>
-              <div className="rounded-xl p-5 shadow-sm" style={{ backgroundColor: C.creamLight, border: `1px solid rgba(80,70,64,0.10)` }}>
-                <p className="text-2xl font-serif font-bold" style={{ color: C.dark }}>{likesCount}</p>
+              <div className="rounded-[22px] p-5" style={{ backgroundColor: C.creamLight, border: `1px solid #e8dfd2` }}>
+                <p className="t-h2" style={{ color: C.dark }}>{likesCount}</p>
                 <p className="text-xs font-medium mt-0.5" style={{ color: C.dark }}>{t('vd.favorites')}</p>
                 {loyaltyRate && <p className="text-xs mt-0.5" style={{ color: C.muted }}>{loyaltyRate}{t('w.vendorDashboard.k72')}</p>}
               </div>
@@ -1968,7 +1975,7 @@ export default function VendorDashboard() {
 
             {/* Engagement + Satisfaction */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="rounded-xl p-5 shadow-sm" style={{ backgroundColor: C.creamLight, border: `1px solid rgba(80,70,64,0.10)` }}>
+              <div className="rounded-[22px] p-5" style={{ backgroundColor: C.creamLight, border: `1px solid #e8dfd2` }}>
                 <h3 className="text-sm font-semibold mb-4 flex items-center gap-2" style={{ color: C.dark }}>
                   <Eye size={14} style={{ color: C.terra }} /> {t('vd.engagement')}
                 </h3>
@@ -1989,7 +1996,7 @@ export default function VendorDashboard() {
                 </div>
               </div>
 
-              <div className="rounded-xl p-5 shadow-sm" style={{ backgroundColor: C.creamLight, border: `1px solid rgba(80,70,64,0.10)` }}>
+              <div className="rounded-[22px] p-5" style={{ backgroundColor: C.creamLight, border: `1px solid #e8dfd2` }}>
                 <h3 className="text-sm font-semibold mb-4 flex items-center gap-2" style={{ color: C.dark }}>
                   <Star size={14} style={{ color: C.terra }} /> {t('vd.satisfaction')}
                 </h3>
@@ -2000,9 +2007,9 @@ export default function VendorDashboard() {
                     <div className="flex items-center gap-4">
                       <div className="w-16 h-16 rounded-full flex items-center justify-center flex-shrink-0 font-serif font-bold text-lg"
                         style={{
-                          backgroundColor: (satisfactionRate ?? 0) >= 80 ? 'rgba(34,197,94,0.12)' : 'rgba(197,97,26,0.12)',
+                          backgroundColor: (satisfactionRate ?? 0) >= 80 ? 'rgba(34,197,94,0.12)' : 'rgba(168,72,28,0.12)',
                           color: (satisfactionRate ?? 0) >= 80 ? '#16a34a' : C.terra,
-                          border: `2px solid ${(satisfactionRate ?? 0) >= 80 ? 'rgba(34,197,94,0.30)' : 'rgba(197,97,26,0.30)'}`,
+                          border: `2px solid ${(satisfactionRate ?? 0) >= 80 ? 'rgba(34,197,94,0.30)' : 'rgba(168,72,28,0.30)'}`,
                         }}>
                         {satisfactionRate ?? 0}%
                       </div>
@@ -2014,7 +2021,7 @@ export default function VendorDashboard() {
                         </p>
                       </div>
                     </div>
-                    <div className="pt-3 border-t space-y-1.5" style={{ borderColor: 'rgba(80,70,64,0.10)' }}>
+                    <div className="pt-3 border-t space-y-1.5" style={{ borderColor: '#e8dfd2' }}>
                       <div className="flex justify-between text-xs">
                         <span style={{ color: C.muted }}>{t('vd.best_day')}</span>
                         <span className="font-semibold" style={{ color: C.dark }}>
@@ -2039,7 +2046,7 @@ export default function VendorDashboard() {
             </div>
 
             {/* Top plats */}
-            <div className="rounded-xl p-5 shadow-sm" style={{ backgroundColor: C.creamLight, border: `1px solid rgba(80,70,64,0.10)` }}>
+            <div className="rounded-[22px] p-5" style={{ backgroundColor: C.creamLight, border: `1px solid #e8dfd2` }}>
               <h3 className="text-sm font-semibold mb-4 flex items-center gap-2" style={{ color: C.dark }}>
                 <Utensils size={14} style={{ color: C.terra }} />
                 {popularDishes.length > 0 ? t('vd.popular_dishes_title') : t('vd.top5_title')}
@@ -2051,7 +2058,7 @@ export default function VendorDashboard() {
                   {topDishes.slice(0, 5).map((p, i) => (
                     <div key={p.id} className="flex items-center gap-3">
                       <span className="w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center flex-shrink-0"
-                        style={{ backgroundColor: i === 0 ? C.terra : 'rgba(80,70,64,0.10)', color: i === 0 ? C.creamLight : C.muted }}>
+                        style={{ backgroundColor: i === 0 ? C.terra : '#e8dfd2', color: i === 0 ? C.creamLight : C.muted }}>
                         {i + 1}
                       </span>
                       <div className="flex-1 min-w-0">
@@ -2077,18 +2084,18 @@ export default function VendorDashboard() {
 
             {/* Revenus + Commandes */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="rounded-xl p-5 shadow-sm" style={{ backgroundColor: C.creamLight, border: `1px solid rgba(80,70,64,0.10)` }}>
+              <div className="rounded-[22px] p-5" style={{ backgroundColor: C.creamLight, border: `1px solid #e8dfd2` }}>
                 <h3 className="text-sm font-semibold mb-4 flex items-center gap-2" style={{ color: C.dark }}>
                   <TrendingUp size={14} style={{ color: C.terra }} /> {t('vd.revenue_orders')}
                 </h3>
                 <div className="space-y-3">
                   <div>
-                    <p className="text-2xl font-serif font-bold" style={{ color: C.dark }}>
+                    <p className="t-h2" style={{ color: C.dark }}>
                       {revenueEstimate ? `${revenueEstimate} MAD` : '—'}
                     </p>
                     <p className="text-xs mt-0.5" style={{ color: C.muted }}>{t('vd.total_revenue_est')}</p>
                   </div>
-                  <div className="pt-3 border-t space-y-2" style={{ borderColor: 'rgba(80,70,64,0.10)' }}>
+                  <div className="pt-3 border-t space-y-2" style={{ borderColor: '#e8dfd2' }}>
                     {[
                       { label: t('w.vendorDashboard.k79'), value: ordersCount },
                       { label: t('w.vendorDashboard.k80'),     value: avgMenuPrice ? `${avgMenuPrice} MAD` : '—' },
@@ -2108,7 +2115,7 @@ export default function VendorDashboard() {
               </div>
 
               {/* Répartition catégories */}
-              <div className="rounded-xl p-5 shadow-sm" style={{ backgroundColor: C.creamLight, border: `1px solid rgba(80,70,64,0.10)` }}>
+              <div className="rounded-[22px] p-5" style={{ backgroundColor: C.creamLight, border: `1px solid #e8dfd2` }}>
                 <h3 className="text-sm font-semibold mb-4 flex items-center gap-2" style={{ color: C.dark }}>
                   <BarChart2 size={14} style={{ color: C.terra }} /> {t('vd.category_breakdown')}
                 </h3>
@@ -2133,7 +2140,7 @@ export default function VendorDashboard() {
             </div>
 
             {/* Graphe vues 6 mois */}
-            <div className="rounded-xl p-5 shadow-sm" style={{ backgroundColor: C.creamLight, border: `1px solid rgba(80,70,64,0.10)` }}>
+            <div className="rounded-[22px] p-5" style={{ backgroundColor: C.creamLight, border: `1px solid #e8dfd2` }}>
               <h3 className="text-sm font-semibold mb-1" style={{ color: C.dark }}>{t('vd.views_6months')}</h3>
               <p className="text-xs mb-4" style={{ color: C.muted }}>{t('vd.views_by_month')}</p>
               {viewsAllTime === 0 ? (
@@ -2155,7 +2162,7 @@ export default function VendorDashboard() {
             {/* Distribution prix + Tunnel */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {priceBrackets.length > 0 && (
-                <div className="rounded-xl p-5 shadow-sm" style={{ backgroundColor: C.creamLight, border: `1px solid rgba(80,70,64,0.10)` }}>
+                <div className="rounded-[22px] p-5" style={{ backgroundColor: C.creamLight, border: `1px solid #e8dfd2` }}>
                   <h3 className="text-sm font-semibold mb-4 flex items-center gap-2" style={{ color: C.dark }}>
                     <BarChart2 size={14} style={{ color: C.terra }} /> {t('vd.price_dist')}
                   </h3>
@@ -2175,7 +2182,7 @@ export default function VendorDashboard() {
                 </div>
               )}
 
-              <div className="rounded-xl p-5 shadow-sm" style={{ backgroundColor: C.creamLight, border: `1px solid rgba(80,70,64,0.10)` }}>
+              <div className="rounded-[22px] p-5" style={{ backgroundColor: C.creamLight, border: `1px solid #e8dfd2` }}>
                 <h3 className="text-sm font-semibold mb-4 flex items-center gap-2" style={{ color: C.dark }}>
                   <TrendingUp size={14} style={{ color: C.terra }} /> {t('vd.conversion')}
                 </h3>
@@ -2212,7 +2219,7 @@ export default function VendorDashboard() {
       case 'message': return { icon: MessageCircle, color: 'text-green-500' }
       case 'review': return { icon: Star, color: 'text-yellow-500' }
       case 'order_status': return { icon: CheckCircle, color: 'text-purple-500' }
-      default: return { icon: Bell, color: 'text-[#c5611a]' }
+      default: return { icon: Bell, color: 'text-[#a8481c]' }
     }
   }
 
@@ -2220,7 +2227,7 @@ export default function VendorDashboard() {
     return (
       <div className="space-y-6">
         <div className="flex items-center justify-between flex-wrap gap-3">
-          <h1 className="text-2xl font-serif font-bold" style={{ color: C.dark }}>{t('vd.notifs_title')}</h1>
+          <h1 className="t-h2" style={{ color: C.dark }}>{t('vd.notifs_title')}</h1>
           <div className="flex items-center gap-4">
             {unreadCount > 0 && (
               <button onClick={markAllNotifsRead}
@@ -2240,7 +2247,7 @@ export default function VendorDashboard() {
         {notifsLoading ? (
           <div className="space-y-3">
             {[0, 1, 2, 3, 4].map(i => (
-              <div key={i} className="rounded-xl p-4 flex items-start gap-3 shadow-sm animate-pulse" style={{ backgroundColor: C.creamLight, border: `1px solid rgba(80,70,64,0.10)` }}>
+              <div key={i} className="rounded-[22px] p-4 flex items-start gap-3 animate-pulse" style={{ backgroundColor: C.creamLight, border: `1px solid #e8dfd2` }}>
                 <div className="w-9 h-9 rounded-full flex-shrink-0" style={{ backgroundColor: 'rgba(80,70,64,0.09)' }} />
                 <div className="flex-1 space-y-2">
                   <div className="w-2/3 h-4 rounded" style={{ backgroundColor: 'rgba(80,70,64,0.09)' }} />
@@ -2250,7 +2257,7 @@ export default function VendorDashboard() {
             ))}
           </div>
         ) : vendorNotifs.length === 0 ? (
-          <div className="rounded-xl p-8 shadow-sm text-center" style={{ backgroundColor: C.creamLight, border: '1px solid rgba(80,70,64,0.10)' }}>
+          <div className="rounded-[22px] p-8 text-center" style={{ backgroundColor: C.creamLight, border: '1px solid #e8dfd2' }}>
             <Bell size={40} className="mx-auto mb-3" style={{ color: 'rgba(80,70,64,0.20)' }} />
             <p className="text-sm" style={{ color: C.muted }}>{t('vd.no_notifs')}</p>
             <p className="text-xs mt-1" style={{ color: C.muted }}>{t('vd.no_notifs_sub')}</p>
@@ -2260,14 +2267,14 @@ export default function VendorDashboard() {
             {vendorNotifs.map(n => {
               const { icon: NIcon, color } = getNotifIcon(n.type)
               return (
-                <div key={n.id} className="rounded-xl p-4 shadow-sm flex items-start gap-3 transition-all"
+                <div key={n.id} className="rounded-[22px] p-4 flex items-start gap-3 transition-all"
                   style={{
                     backgroundColor: C.creamLight,
-                    border: `1px solid ${n.is_read ? 'rgba(80,70,64,0.10)' : 'rgba(197,97,26,0.30)'}`,
+                    border: `1px solid ${n.is_read ? '#e8dfd2' : 'rgba(168,72,28,0.30)'}`,
                     opacity: n.is_read ? 0.7 : 1,
                   }}>
                   <div className="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0"
-                    style={{ backgroundColor: n.is_read ? 'rgba(80,70,64,0.08)' : 'rgba(197,97,26,0.10)' }}>
+                    style={{ backgroundColor: n.is_read ? 'rgba(80,70,64,0.08)' : 'rgba(168,72,28,0.10)' }}>
                     <NIcon size={16} className={color} />
                   </div>
                   <div className="flex-1 min-w-0">
@@ -2290,8 +2297,8 @@ export default function VendorDashboard() {
         {!notifsLoading && notifsHasMore && (
           <div className="text-center">
             <button onClick={loadMoreNotifs} disabled={notifsLoadingMore}
-              className="text-sm font-semibold px-4 py-2 rounded-lg disabled:opacity-50 transition-colors"
-              style={{ color: C.terra, border: `1px solid rgba(197,97,26,0.30)` }}>
+              className="text-sm font-semibold px-4 py-2 rounded-full disabled:opacity-50 transition-colors"
+              style={{ color: C.terra, border: `1px solid rgba(168,72,28,0.30)` }}>
               {notifsLoadingMore ? t('common.loading') : t('vd.load_more_notifs')}
             </button>
           </div>
@@ -2305,10 +2312,10 @@ export default function VendorDashboard() {
     if (isFreeMsg) {
       return (
         <div className="space-y-6">
-          <h1 className="text-2xl font-serif font-bold flex items-center gap-2" style={{ color: C.dark }}>
+          <h1 className="t-h2 flex items-center gap-2" style={{ color: C.dark }}>
             <MessageCircle size={24} style={{ color: C.terra }} /> {t('vd.messages_title')}
           </h1>
-          <div className="rounded-2xl p-10 shadow-sm text-center"
+          <div className="rounded-2xl p-10 text-center"
             style={{ backgroundColor: C.creamLight, border: '2px solid rgba(124,58,237,0.18)' }}>
             <div className="w-14 h-14 rounded-full flex items-center justify-center mx-auto mb-4"
               style={{ backgroundColor: 'rgba(124,58,237,0.10)' }}>
@@ -2319,7 +2326,7 @@ export default function VendorDashboard() {
               {t('vd.messages_pro_desc')}
             </p>
             <button onClick={() => setActiveSection('abonnement')}
-              className="px-6 py-2.5 rounded-xl text-sm font-semibold inline-flex items-center gap-2"
+              className="px-6 py-2.5 rounded-full text-sm font-semibold inline-flex items-center gap-2"
               style={{ backgroundColor: '#7c3aed', color: '#fff' }}>
               <Sparkles size={14} /> {t('vd.discover_pro')}
             </button>
@@ -2329,7 +2336,7 @@ export default function VendorDashboard() {
     }
     return (
       <div className="space-y-6">
-        <h1 className="text-2xl font-serif font-bold flex items-center gap-2" style={{ color: C.dark }}>
+        <h1 className="t-h2 flex items-center gap-2" style={{ color: C.dark }}>
           <MessageCircle size={24} style={{ color: C.terra }} /> {t('vd.messages_title')}
         </h1>
         <MessagingPanel heightClass="h-[calc(100vh-260px)] min-h-[500px]" />
@@ -2400,7 +2407,7 @@ export default function VendorDashboard() {
         period: 'MAD/mois',
         icon: Crown,
         accentColor: C.terra,
-        accentBg: `rgba(197,97,26,0.10)`,
+        accentBg: `rgba(168,72,28,0.10)`,
         tagline: t('vd.plan_premium_tagline'),
         features: [
           t('vd.premium_feat_1'),
@@ -2421,15 +2428,15 @@ export default function VendorDashboard() {
     return (
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-serif font-bold flex items-center gap-2" style={{ color: C.dark }}>
+          <h1 className="t-h2 flex items-center gap-2" style={{ color: C.dark }}>
             <Crown size={24} style={{ color: C.terra }} /> {t('vd.sub_title')}
           </h1>
           <p className="text-sm mt-1" style={{ color: C.muted }}>{t('vd.sub_subtitle')}</p>
         </div>
 
         {/* Plan actuel */}
-        <div className="rounded-xl p-5 shadow-sm flex items-center justify-between flex-wrap gap-3"
-          style={{ backgroundColor: C.creamLight, border: `1px solid rgba(80,70,64,0.10)` }}>
+        <div className="rounded-[22px] p-5 flex items-center justify-between flex-wrap gap-3"
+          style={{ backgroundColor: C.creamLight, border: `1px solid #e8dfd2` }}>
           <div>
             <p className="text-sm" style={{ color: C.muted }}>{t('vd.current_plan')}</p>
             <p className="text-lg font-bold" style={{ color: C.dark }}>
@@ -2447,7 +2454,7 @@ export default function VendorDashboard() {
             const PlanIcon = plan.icon
             const isCurrent = currentPlan === plan.id
             return (
-              <div key={plan.id} className="relative rounded-2xl shadow-sm overflow-hidden flex flex-col transition-all"
+              <div key={plan.id} className="relative rounded-2xl overflow-hidden flex flex-col transition-all"
                 style={{
                   backgroundColor: C.creamLight,
                   border: isCurrent
@@ -2540,14 +2547,14 @@ export default function VendorDashboard() {
         </div>
 
         {paymentMsg && !upgradingPlan && (
-          <div className="bg-green-50 border border-green-200 rounded-xl p-4 flex items-start gap-3">
+          <div className="bg-green-50 border border-green-200 rounded-[22px] p-4 flex items-start gap-3">
             <CheckCircle size={18} className="text-green-500 mt-0.5 flex-shrink-0" />
             <p className="text-sm text-green-800 font-medium">{paymentMsg}</p>
           </div>
         )}
 
         {upgradingPlan && (
-          <div className="rounded-xl p-6 shadow-sm" style={{ backgroundColor: C.creamLight, border: `2px solid ${C.terra}` }}>
+          <div className="rounded-[22px] p-6" style={{ backgroundColor: C.creamLight, border: `2px solid ${C.terra}` }}>
             <h3 className="font-serif font-bold text-lg mb-1" style={{ color: C.dark }}>
               {t('vd.upgrade_form_title', { name: upgradingPlan.charAt(0).toUpperCase() + upgradingPlan.slice(1) })}
             </h3>
@@ -2560,14 +2567,14 @@ export default function VendorDashboard() {
             <div className="flex gap-3">
               {preparingSubPayment || !subPaymentUrl ? (
                 <button disabled
-                  className="font-semibold px-6 py-2.5 rounded-lg text-sm flex items-center gap-2 opacity-60"
+                  className="font-semibold px-6 py-2.5 rounded-full text-sm flex items-center gap-2 opacity-60"
                   style={{ backgroundColor: C.terra, color: C.creamLight }}>
                   <div className="w-3.5 h-3.5 border-2 border-white/40 border-t-white rounded-full animate-spin" />
                   {t('vd.sending')}
                 </button>
               ) : (
                 <button onClick={openSubPaymentPopup}
-                  className="font-semibold px-6 py-2.5 rounded-lg text-sm transition-colors flex items-center gap-2"
+                  className="font-semibold px-6 py-2.5 rounded-full text-sm transition-colors flex items-center gap-2"
                   style={{ backgroundColor: C.terra, color: C.creamLight }}
                   onMouseEnter={e => e.currentTarget.style.backgroundColor = C.terraLight}
                   onMouseLeave={e => e.currentTarget.style.backgroundColor = C.terra}>
@@ -2590,7 +2597,7 @@ export default function VendorDashboard() {
     const bg = { backgroundColor: 'rgba(80,70,64,0.09)' }
     const sk = (cls: string) => <div className={`${cls} animate-pulse`} style={bg} />
     const card = (children: React.ReactNode) => (
-      <div className="rounded-xl p-5 shadow-sm space-y-3" style={{ backgroundColor: C.creamLight, border: `1px solid rgba(80,70,64,0.10)` }}>
+      <div className="rounded-[22px] p-5 space-y-3" style={{ backgroundColor: C.creamLight, border: `1px solid #e8dfd2` }}>
         {children}
       </div>
     )
@@ -2600,7 +2607,7 @@ export default function VendorDashboard() {
         return (
           <div className="space-y-6">
             {sk('w-52 h-7 rounded-lg')}
-            <div className="rounded-2xl overflow-hidden shadow-sm" style={{ border: `1px solid rgba(80,70,64,0.10)` }}>
+            <div className="rounded-2xl overflow-hidden" style={{ border: `1px solid #e8dfd2` }}>
               {sk('w-full h-52 rounded-none')}
               <div className="p-5 space-y-4" style={{ backgroundColor: C.creamLight }}>
                 {['w-2/3', 'w-1/2', 'w-3/4', 'w-2/5'].map((w, i) => (
@@ -2612,7 +2619,7 @@ export default function VendorDashboard() {
               </div>
             </div>
             {[0, 1, 2].map(i => (
-              <div key={i} className="rounded-xl overflow-hidden shadow-sm" style={{ border: `1px solid rgba(80,70,64,0.10)` }}>
+              <div key={i} className="rounded-xl overflow-hidden" style={{ border: `1px solid #e8dfd2` }}>
                 {sk('w-full h-11 rounded-none')}
                 <div className="p-5 space-y-3" style={{ backgroundColor: C.creamLight }}>
                   {sk('w-3/4 h-4 rounded')}
@@ -2635,7 +2642,7 @@ export default function VendorDashboard() {
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {[0, 1, 2, 3, 4, 5].map(i => (
-                <div key={i} className="rounded-xl overflow-hidden flex shadow-sm" style={{ backgroundColor: C.creamLight, border: `1px solid rgba(80,70,64,0.10)` }}>
+                <div key={i} className="rounded-xl overflow-hidden flex" style={{ backgroundColor: C.creamLight, border: `1px solid #e8dfd2` }}>
                   {sk('w-24 h-24 rounded-none flex-shrink-0')}
                   <div className="flex-1 p-4 space-y-2">
                     {sk('w-3/4 h-4 rounded')}
@@ -2653,7 +2660,7 @@ export default function VendorDashboard() {
           <div className="space-y-5">
             {sk('w-32 h-7 rounded-lg')}
             {[0, 1, 2, 3, 4].map(i => (
-              <div key={i} className="rounded-xl p-5 space-y-3 shadow-sm" style={{ backgroundColor: C.creamLight, border: `1px solid rgba(80,70,64,0.10)` }}>
+              <div key={i} className="rounded-[22px] p-5 space-y-3" style={{ backgroundColor: C.creamLight, border: `1px solid #e8dfd2` }}>
                 <div className="flex items-center gap-3">
                   {sk('w-10 h-10 rounded-full')}
                   <div className="flex-1 space-y-1.5">
@@ -2680,7 +2687,7 @@ export default function VendorDashboard() {
             </>)}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
               {[0, 1, 2, 3].map(i => (
-                <div key={i} className="rounded-xl p-5 space-y-4" style={{ backgroundColor: C.creamLight, border: `1px solid rgba(80,70,64,0.10)` }}>
+                <div key={i} className="rounded-[22px] p-5 space-y-4" style={{ backgroundColor: C.creamLight, border: `1px solid #e8dfd2` }}>
                   {sk('w-10 h-10 rounded-lg')}
                   <div className="space-y-1.5">
                     {sk('w-16 h-6 rounded')}
@@ -2697,7 +2704,7 @@ export default function VendorDashboard() {
           <div className="space-y-4">
             {sk('w-36 h-7 rounded-lg')}
             {[0, 1, 2, 3, 4].map(i => (
-              <div key={i} className="rounded-xl p-4 flex items-start gap-3 shadow-sm" style={{ backgroundColor: C.creamLight, border: `1px solid rgba(80,70,64,0.10)` }}>
+              <div key={i} className="rounded-[22px] p-4 flex items-start gap-3" style={{ backgroundColor: C.creamLight, border: `1px solid #e8dfd2` }}>
                 {sk('w-9 h-9 rounded-full')}
                 <div className="flex-1 space-y-1.5">
                   {sk('w-2/3 h-4 rounded')}
@@ -2714,7 +2721,7 @@ export default function VendorDashboard() {
             {sk('w-40 h-7 rounded-lg')}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
               {[0, 1, 2].map(i => (
-                <div key={i} className="rounded-2xl p-6 space-y-4 shadow-sm" style={{ backgroundColor: C.creamLight, border: `1px solid rgba(80,70,64,0.10)` }}>
+                <div key={i} className="rounded-2xl p-6 space-y-4" style={{ backgroundColor: C.creamLight, border: `1px solid #e8dfd2` }}>
                   {sk('w-24 h-5 rounded')}
                   {sk('w-16 h-8 rounded')}
                   {[0, 1, 2, 3].map(j => (
@@ -2736,7 +2743,7 @@ export default function VendorDashboard() {
           <div className="space-y-4">
             {sk('w-40 h-7 rounded-lg')}
             {[0, 1, 2, 3].map(i => (
-              <div key={i} className="rounded-xl p-4 space-y-3 shadow-sm" style={{ backgroundColor: C.creamLight, border: `1px solid rgba(80,70,64,0.10)` }}>
+              <div key={i} className="rounded-[22px] p-4 space-y-3" style={{ backgroundColor: C.creamLight, border: `1px solid #e8dfd2` }}>
                 <div className="flex items-center justify-between">
                   {sk('w-1/3 h-4 rounded')}
                   {sk('w-20 h-6 rounded-full')}
@@ -2766,7 +2773,7 @@ export default function VendorDashboard() {
             )}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
               {[0, 1, 2, 3].map(i => (
-                <div key={i} className="rounded-xl p-5 space-y-4" style={{ backgroundColor: C.creamLight, border: `1px solid rgba(80,70,64,0.10)` }}>
+                <div key={i} className="rounded-[22px] p-5 space-y-4" style={{ backgroundColor: C.creamLight, border: `1px solid #e8dfd2` }}>
                   {sk('w-10 h-10 rounded-lg')}
                   <div className="space-y-1.5">
                     {sk('w-16 h-6 rounded')}
@@ -2837,7 +2844,7 @@ export default function VendorDashboard() {
       <div className="space-y-6">
         <div className="flex items-start justify-between gap-3 flex-wrap">
           <div>
-            <h1 className="text-2xl font-serif font-bold" style={{ color: C.dark }}>{t('vd.wallet.title')}</h1>
+            <h1 className="t-h2" style={{ color: C.dark }}>{t('vd.wallet.title')}</h1>
             <p className="text-sm mt-0.5" style={{ color: C.muted }}>{t('vd.wallet.subtitle')}</p>
           </div>
           <button onClick={reloadWallet}
@@ -2851,7 +2858,7 @@ export default function VendorDashboard() {
 
         {/* ── Solde ─────────────────────────────────────────── */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="rounded-2xl p-5 shadow-sm" style={{ background: 'linear-gradient(135deg,#c5611a 0%,#a04d12 100%)' }}>
+          <div className="rounded-2xl p-5" style={{ background: 'linear-gradient(135deg,#a8481c 0%,#8f3d17 100%)' }}>
             <div className="flex items-center gap-2 mb-3">
               <Wallet size={18} className="text-white/90" />
               <p className="text-xs font-semibold uppercase tracking-wide text-white/80">{t('vd.wallet.available')}</p>
@@ -2864,8 +2871,8 @@ export default function VendorDashboard() {
         </div>
 
         {/* ── Demander un retrait ───────────────────────────── */}
-        <div className="rounded-2xl overflow-hidden shadow-sm" style={{ border: '1px solid rgba(80,70,64,0.10)' }}>
-          <div className="px-6 py-5" style={{ background: 'linear-gradient(135deg,#1f1f1f 0%,#2a2520 100%)' }}>
+        <div className="rounded-2xl overflow-hidden" style={{ border: '1px solid #e8dfd2' }}>
+          <div className="px-6 py-5" style={{ background: 'linear-gradient(135deg,#1f1a17 0%,#2a2520 100%)' }}>
             <h2 className="font-serif text-base font-bold flex items-center gap-2" style={{ color: '#f8f8f8' }}>
               <Banknote size={16} style={{ color: C.terra }} /> {t('vd.wallet.request_title')}
             </h2>
@@ -2901,12 +2908,12 @@ export default function VendorDashboard() {
                   </div>
                 </div>
                 <button onClick={() => setWithdrawAmount(String(available))}
-                  className="px-4 py-3 rounded-xl text-sm font-medium border transition-all"
-                  style={{ color: C.terra, borderColor: 'rgba(197,97,26,0.30)' }}>
+                  className="px-4 py-3 rounded-full text-sm font-medium border transition-all"
+                  style={{ color: C.terra, borderColor: 'rgba(168,72,28,0.30)' }}>
                   {t('vd.wallet.max')}
                 </button>
                 <button onClick={requestWithdrawal} disabled={requestingWithdraw || available <= 0}
-                  className="flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-bold transition-all disabled:opacity-50"
+                  className="flex items-center gap-2 px-6 py-3 rounded-full text-sm font-bold transition-all disabled:opacity-50"
                   style={{ backgroundColor: C.terra, color: '#fff' }}
                   onMouseEnter={e => { if (!requestingWithdraw) e.currentTarget.style.backgroundColor = C.terraLight }}
                   onMouseLeave={e => { if (!requestingWithdraw) e.currentTarget.style.backgroundColor = C.terra }}>
@@ -2926,19 +2933,19 @@ export default function VendorDashboard() {
         <div>
           <h3 className="text-sm font-semibold mb-3" style={{ color: C.dark }}>{t('vd.wallet.withdrawals_title')}</h3>
           {withdrawals.length === 0 ? (
-            <div className="rounded-xl p-8 text-center" style={{ backgroundColor: C.creamLight, border: '1px solid rgba(80,70,64,0.10)' }}>
+            <div className="rounded-[22px] p-8 text-center" style={{ backgroundColor: C.creamLight, border: '1px solid #e8dfd2' }}>
               <Banknote size={32} className="mx-auto mb-2" style={{ color: 'rgba(80,70,64,0.25)' }} />
               <p className="text-sm" style={{ color: C.muted }}>{t('vd.wallet.no_withdrawals')}</p>
             </div>
           ) : (
             <div className="space-y-2">
-              {withdrawals.map(w => {
+              {withdrawals.slice(withdrawalPage * WALLET_PAGE_SIZE, (withdrawalPage + 1) * WALLET_PAGE_SIZE).map(w => {
                 const conf = statusConf[w.status] || statusConf.pending
                 return (
-                  <div key={w.id} className="rounded-xl p-4 flex items-center gap-4 flex-wrap"
-                    style={{ backgroundColor: C.creamLight, border: '1px solid rgba(80,70,64,0.10)' }}>
+                  <div key={w.id} className="rounded-[22px] p-4 flex items-center gap-4 flex-wrap"
+                    style={{ backgroundColor: C.creamLight, border: '1px solid #e8dfd2' }}>
                     <div className="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0"
-                      style={{ backgroundColor: 'rgba(197,97,26,0.10)' }}>
+                      style={{ backgroundColor: 'rgba(168,72,28,0.10)' }}>
                       <ArrowUpRight size={16} style={{ color: C.terra }} />
                     </div>
                     <div className="flex-1 min-w-0">
@@ -2950,6 +2957,7 @@ export default function VendorDashboard() {
                   </div>
                 )
               })}
+              <PaginationControls page={withdrawalPage} totalPages={Math.max(1, Math.ceil(withdrawals.length / WALLET_PAGE_SIZE))} onPageChange={setWithdrawalPage} className="pt-3" />
             </div>
           )}
         </div>
@@ -2958,15 +2966,15 @@ export default function VendorDashboard() {
         <div>
           <h3 className="text-sm font-semibold mb-3" style={{ color: C.dark }}>{t('vd.wallet.movements_title')}</h3>
           {walletTx.length === 0 ? (
-            <div className="rounded-xl p-8 text-center" style={{ backgroundColor: C.creamLight, border: '1px solid rgba(80,70,64,0.10)' }}>
+            <div className="rounded-[22px] p-8 text-center" style={{ backgroundColor: C.creamLight, border: '1px solid #e8dfd2' }}>
               <Wallet size={32} className="mx-auto mb-2" style={{ color: 'rgba(80,70,64,0.25)' }} />
               <p className="text-sm" style={{ color: C.muted }}>{t('vd.wallet.no_movements')}</p>
             </div>
           ) : (
             <div className="space-y-2">
-              {walletTx.map(tx => (
-                <div key={tx.id} className="rounded-xl p-4 flex items-center gap-4 flex-wrap"
-                  style={{ backgroundColor: C.creamLight, border: '1px solid rgba(80,70,64,0.10)' }}>
+              {walletTx.slice(txPage * WALLET_PAGE_SIZE, (txPage + 1) * WALLET_PAGE_SIZE).map(tx => (
+                <div key={tx.id} className="rounded-[22px] p-4 flex items-center gap-4 flex-wrap"
+                  style={{ backgroundColor: C.creamLight, border: '1px solid #e8dfd2' }}>
                   <div className="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0"
                     style={{ backgroundColor: 'rgba(34,197,94,0.10)' }}>
                     <ArrowDownLeft size={16} style={{ color: '#16a34a' }} />
@@ -2981,6 +2989,7 @@ export default function VendorDashboard() {
                   <span className="text-sm font-bold flex-shrink-0" style={{ color: '#16a34a' }}>+{money(tx.amount)}</span>
                 </div>
               ))}
+              <PaginationControls page={txPage} totalPages={Math.max(1, Math.ceil(walletTx.length / WALLET_PAGE_SIZE))} onPageChange={setTxPage} className="pt-3" />
             </div>
           )}
         </div>
@@ -2995,7 +3004,7 @@ export default function VendorDashboard() {
       return (
         <div className="max-w-xl mx-auto text-center py-16 px-4">
           <div className="w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6"
-            style={{ backgroundColor: `rgba(197,97,26,0.10)` }}>
+            style={{ backgroundColor: `rgba(168,72,28,0.10)` }}>
             <Store size={40} style={{ color: C.terra }} />
           </div>
           <h2 className="font-serif text-2xl font-bold mb-3" style={{ color: C.dark }}>{t('vd.no_restaurant_title')}</h2>
@@ -3014,7 +3023,7 @@ export default function VendorDashboard() {
               { icon: Utensils, label: t('vd.step_menu'), done: false, idx: 1 },
               { icon: Star, label: t('vd.step_reviews'), done: false, idx: 2 },
             ].map(({ icon: Icon, label, done, idx }) => (
-              <div key={label} className="rounded-xl p-4"
+              <div key={label} className="rounded-[22px] p-4"
                 style={{ backgroundColor: done ? '#f0fdf4' : idx === 0 ? '#fffbeb' : C.cream }}>
                 <Icon size={24} className="mx-auto mb-2" style={{ color: done ? '#22c55e' : idx === 0 ? '#f59e0b' : C.muted }} />
                 <p className="text-xs font-medium" style={{ color: C.muted }}>{label}</p>
@@ -3064,9 +3073,9 @@ export default function VendorDashboard() {
 
         <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
           <div className="lg:hidden flex items-center justify-between px-4 py-3 border-b flex-shrink-0"
-            style={{ backgroundColor: C.creamLight, borderColor: 'rgba(80,70,64,0.10)' }}>
+            style={{ backgroundColor: C.creamLight, borderColor: '#e8dfd2' }}>
             <button onClick={() => setSidebarOpen(true)} style={{ color: C.dark }}><Menu size={22} /></button>
-            <span className="font-serif font-bold" style={{ color: C.dark }}>DiaTable</span>
+            <img src={LogoDark} alt="DiaTable" className="h-8 w-auto" />
             <div className="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold"
               style={{ backgroundColor: C.terra, color: C.creamLight }}>
               {vendorName.charAt(0).toUpperCase()}
@@ -3090,7 +3099,7 @@ export default function VendorDashboard() {
               </div>
             )}
             <div className="p-5 lg:p-8">
-              <div className="max-w-5xl mx-auto">{renderSection()}</div>
+              <div className="max-w-6xl mx-auto">{renderSection()}</div>
             </div>
           </main>
         </div>

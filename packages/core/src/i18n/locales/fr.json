@@ -2738,7 +2738,19 @@
       "k4": "Prête",
       "k3": "En préparation",
       "k2": "Confirmée",
-      "k1": "En attente"
+      "k1": "En attente",
+      "subtitle": "Les nouvelles commandes arrivent ici en direct, avec un son.",
+      "tab_active": "En cours",
+      "tab_past": "Historique",
+      "filter_status": "Statut",
+      "filter_mode": "Mode",
+      "mode_delivery": "Livraison",
+      "mode_pickup": "Retrait",
+      "reset": "Réinitialiser",
+      "items_one": "{{count}} article",
+      "items_other": "{{count}} articles",
+      "new_title": "Nouvelle commande",
+      "new_body": "Une nouvelle commande vient d’arriver sur DiaTable."
     },
     "vendorDrivers": {
       "k46": "Supprimer",

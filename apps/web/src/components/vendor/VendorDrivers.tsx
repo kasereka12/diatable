@@ -5,6 +5,7 @@ import { supabase, callEdgeFunction } from '../../lib/supabase'
 import { Bike, Plus, Phone, CheckCircle, Clock, X, AlertCircle, Camera, FileText, PauseCircle, PlayCircle, Trash2, Mail, Lock, Eye, EyeOff } from 'lucide-react'
 import { VEHICLE_LABEL } from '../../hooks/useDeliveryDrivers'
 import { useConfirm } from '../../context/ConfirmContext'
+import PaginationControls from '../ui/PaginationControls'
 
 type DocKey = 'license' | 'front' | 'back' | 'left' | 'right'
 
@@ -36,7 +37,7 @@ function PhotoPicker({ label, preview, onChange, compact }: {
         <label className="block text-xs font-semibold text-dark/60 mb-1.5 uppercase tracking-wide">{label}</label>
       )}
       <label htmlFor={inputId}
-        className="relative flex flex-col items-center justify-center rounded-xl border border-dashed cursor-pointer overflow-hidden transition-all hover:border-[#c5611a]/50 border-black/15 bg-black/[0.02]"
+        className="relative flex flex-col items-center justify-center rounded-xl border border-dashed cursor-pointer overflow-hidden transition-all hover:border-[#a8481c]/50 border-black/15 bg-black/[0.02]"
         style={{ height: compact ? 80 : 100 }}>
         {preview ? (
           <img src={preview} alt={label} className="absolute inset-0 w-full h-full object-cover" />
@@ -57,6 +58,7 @@ export default function VendorDrivers({ restaurantId }: { restaurantId: string }
   const { t } = useTranslation()
   const confirm = useConfirm()
   const [drivers, setDrivers]   = useState<Driver[]>([])
+  const [driverPage, setDriverPage] = useState(0)
   const [loading, setLoading]   = useState(true)
   const [showForm, setShowForm] = useState(false)
   const [saving, setSaving]     = useState(false)
@@ -190,7 +192,7 @@ export default function VendorDrivers({ restaurantId }: { restaurantId: string }
     }
   }
 
-  const inputCls = 'w-full border border-black/[0.10] rounded-xl px-4 py-2.5 text-sm bg-white focus:outline-none focus:border-[#c5611a]/60 transition-all'
+  const inputCls = 'w-full border border-black/[0.10] rounded-xl px-4 py-2.5 text-sm bg-white focus:outline-none focus:border-[#a8481c]/60 transition-all'
   const photoSlots: { key: DocKey; label: string }[] = [
     { key: 'front', label: t('w.vendorDrivers.k10') },
     { key: 'back',  label: t('w.vendorDrivers.k11') },
@@ -201,12 +203,12 @@ export default function VendorDrivers({ restaurantId }: { restaurantId: string }
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between flex-wrap gap-3">
-        <h1 className="text-2xl font-serif font-bold text-dark flex items-center gap-2">
-          <Bike size={24} className="text-[#c5611a]" /> {t('w.vendorDrivers.k14')}
+        <h1 className="t-h2 text-[#1f1a17] flex items-center gap-2">
+          <Bike size={24} className="text-[#a8481c]" /> {t('w.vendorDrivers.k14')}
         </h1>
         <button
           onClick={() => setShowForm(v => !v)}
-          className="flex items-center gap-1.5 bg-[#c5611a] text-white text-sm font-semibold px-4 py-2 rounded-xl hover:bg-[#d9722a] transition-colors"
+          className="flex items-center gap-1.5 bg-[#a8481c] text-white text-sm font-semibold px-4 py-2 rounded-full hover:bg-[#b9562a] transition-colors"
         >
           {showForm ? <X size={14} /> : <Plus size={14} />}
           {showForm ? t('w.vendorDrivers.k15') : t('w.vendorDrivers.k16')}
@@ -215,8 +217,8 @@ export default function VendorDrivers({ restaurantId }: { restaurantId: string }
 
       {/* Add form */}
       {showForm && (
-        <form onSubmit={addDriver} className="bg-white rounded-xl border border-black/[0.06] p-5 space-y-4 shadow-sm">
-          <h3 className="font-semibold text-dark text-sm">{t('w.vendorDrivers.k17')}</h3>
+        <form onSubmit={addDriver} className="bg-white rounded-[22px] border border-black/[0.06] p-5 space-y-4">
+          <h3 className="font-semibold text-[#1f1a17] text-sm">{t('w.vendorDrivers.k17')}</h3>
 
           {error && (
             <div className="flex items-center gap-2 bg-red-50 border border-red-200 text-red-600 text-sm rounded-xl px-3 py-2.5">
@@ -286,7 +288,7 @@ export default function VendorDrivers({ restaurantId }: { restaurantId: string }
 
           <div>
             <label className="block text-xs font-semibold text-dark/60 mb-2 uppercase tracking-wide">{t('w.vendorDrivers.k26')}</label>
-            <div className="inline-flex items-center gap-2 py-2 px-3 rounded-lg text-sm font-medium border border-black/10 bg-black/[0.02] text-dark/60">
+            <div className="inline-flex items-center gap-2 py-2 px-3 rounded-full text-sm font-medium border border-black/10 bg-black/[0.02] text-dark/60">
               <Bike size={15} /> {t('w.vendorDrivers.k27')}
             </div>
           </div>
@@ -350,7 +352,7 @@ export default function VendorDrivers({ restaurantId }: { restaurantId: string }
           <button
             type="submit"
             disabled={saving}
-            className="bg-[#c5611a] text-white font-semibold px-5 py-2.5 rounded-xl text-sm hover:bg-[#d9722a] transition-colors disabled:opacity-60"
+            className="bg-[#a8481c] text-white font-semibold px-5 py-2.5 rounded-full text-sm hover:bg-[#b9562a] transition-colors disabled:opacity-60"
           >
             {saving ? t('w.vendorDrivers.k37') : t('w.vendorDrivers.k38')}
           </button>
@@ -365,14 +367,14 @@ export default function VendorDrivers({ restaurantId }: { restaurantId: string }
           ))}
         </div>
       ) : drivers.length === 0 ? (
-        <div className="bg-white rounded-xl p-12 text-center shadow-sm border border-black/[0.06]">
+        <div className="bg-white rounded-[22px] p-12 text-center border border-black/[0.06]">
           <Bike size={36} className="text-gray-200 mx-auto mb-3" />
-          <p className="font-semibold text-dark mb-1">{t('w.vendorDrivers.k39')}</p>
+          <p className="font-semibold text-[#1f1a17] mb-1">{t('w.vendorDrivers.k39')}</p>
           <p className="text-sm text-gray-400">{t('w.vendorDrivers.k40')}</p>
         </div>
       ) : (
         <div className="space-y-2">
-          {drivers.map(d => (
+          {drivers.slice(driverPage * 8, driverPage * 8 + 8).map(d => (
             <div key={d.id} className={`bg-white rounded-xl border p-4 flex items-center gap-3 ${
               d.is_active && !d.is_suspended ? 'border-black/[0.06]' : 'border-black/[0.04] opacity-60'
             }`}>
@@ -383,7 +385,7 @@ export default function VendorDrivers({ restaurantId }: { restaurantId: string }
               </div>
 
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-semibold text-dark truncate">{d.full_name}</p>
+                <p className="text-sm font-semibold text-[#1f1a17] truncate">{d.full_name}</p>
                 <div className="flex items-center gap-2 flex-wrap mt-0.5">
                   {d.phone && (
                     <span className="text-xs text-gray-400 flex items-center gap-0.5">
@@ -451,6 +453,7 @@ export default function VendorDrivers({ restaurantId }: { restaurantId: string }
               </div>
             </div>
           ))}
+          <PaginationControls page={driverPage} totalPages={Math.max(1, Math.ceil(drivers.length / 8))} onPageChange={setDriverPage} className="pt-2" />
         </div>
       )}
     </div>

@@ -8,31 +8,44 @@ interface PaginationControlsProps {
   className?: string
 }
 
+const INK = '#1f1a17'
+const LINE = '#e8dfd2'
+const MUTED = '#6b5d54'
+
+/** "‹ 1 2 3 … 9 ›": numbered pages, the current one filled (same look as the public site). */
 export default function PaginationControls({ page, totalPages, onPageChange, className = '' }: PaginationControlsProps) {
   const { t } = useTranslation()
   if (totalPages <= 1) return null
 
+  const pages: (number | '…')[] = []
+  for (let i = 0; i < totalPages; i++) {
+    if (i === 0 || i === totalPages - 1 || Math.abs(i - page) <= 1) pages.push(i)
+    else if (pages[pages.length - 1] !== '…') pages.push('…')
+  }
+  const arrow = 'w-10 h-10 rounded-full flex items-center justify-center border transition-colors disabled:opacity-30 disabled:pointer-events-none hover:bg-black/[0.04]'
+
   return (
-    <div className={`flex items-center justify-center gap-4 ${className}`}>
-      <button
-        onClick={() => onPageChange(Math.max(0, page - 1))}
-        disabled={page === 0}
-        aria-label="Previous page"
-        className="w-10 h-10 flex items-center justify-center rounded-xl border border-black/10 text-dark hover:border-gold hover:text-gold transition-all disabled:opacity-30 disabled:pointer-events-none"
-      >
+    <nav className={`flex items-center justify-center gap-1.5 ${className}`} aria-label={t('common.page_of', { page: page + 1, total: totalPages })}>
+      <button type="button" className={arrow} style={{ borderColor: LINE, color: INK }} disabled={page === 0} onClick={() => onPageChange(page - 1)} aria-label={t('rd.prev_page')}>
         <ChevronLeft size={18} />
       </button>
-      <span className="text-sm text-muted">
-        {t('common.page_of', { page: page + 1, total: totalPages })}
-      </span>
-      <button
-        onClick={() => onPageChange(Math.min(totalPages - 1, page + 1))}
-        disabled={page >= totalPages - 1}
-        aria-label="Next page"
-        className="w-10 h-10 flex items-center justify-center rounded-xl border border-black/10 text-dark hover:border-gold hover:text-gold transition-all disabled:opacity-30 disabled:pointer-events-none"
-      >
+      {pages.map((p, i) => p === '…' ? (
+        <span key={`gap-${i}`} className="w-8 text-center" style={{ color: MUTED }}>…</span>
+      ) : (
+        <button
+          key={p}
+          type="button"
+          onClick={() => onPageChange(p)}
+          aria-current={p === page ? 'page' : undefined}
+          className="min-w-10 h-10 px-2 rounded-full text-sm font-bold transition-colors"
+          style={p === page ? { backgroundColor: INK, color: '#fff' } : { color: INK }}
+        >
+          {p + 1}
+        </button>
+      ))}
+      <button type="button" className={arrow} style={{ borderColor: LINE, color: INK }} disabled={page >= totalPages - 1} onClick={() => onPageChange(page + 1)} aria-label={t('rd.next_page')}>
         <ChevronRight size={18} />
       </button>
-    </div>
+    </nav>
   )
 }
