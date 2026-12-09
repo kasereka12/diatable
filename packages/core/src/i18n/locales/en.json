@@ -2738,7 +2738,19 @@
       "k4": "Ready",
       "k3": "Preparing",
       "k2": "Confirmed",
-      "k1": "Pending"
+      "k1": "Pending",
+      "subtitle": "New orders show up here live, with a sound.",
+      "tab_active": "In progress",
+      "tab_past": "History",
+      "filter_status": "Status",
+      "filter_mode": "Mode",
+      "mode_delivery": "Delivery",
+      "mode_pickup": "Pickup",
+      "reset": "Reset",
+      "items_one": "{{count}} item",
+      "items_other": "{{count}} items",
+      "new_title": "New order",
+      "new_body": "A new order just arrived on DiaTable."
     },
     "vendorDrivers": {
       "k46": "Delete",

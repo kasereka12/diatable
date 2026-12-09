@@ -31,8 +31,8 @@ export function toOptionGroups(drafts: OptionGroupDraft[]): { groups: OptionGrou
   return { groups }
 }
 
-const C = { dark: '#1f1f1f', muted: '#80716a', terra: '#c5611a' }
-const input = 'w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#c5611a]/40'
+const C = { dark: '#1f1a17', muted: '#6b5d54', terra: '#a8481c' }
+const input = 'w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#a8481c]/40'
 
 /**
  * Vendor editor for a dish's options: groups (Taille, Accompagnement,
@@ -61,7 +61,7 @@ export default function DishOptionsEditor({ value, onChange }: { value: OptionGr
           </div>
           <div className="flex flex-wrap items-center gap-4 text-xs" style={{ color: C.dark }}>
             <label className="flex items-center gap-1.5">
-              <input type="checkbox" checked={g.required} onChange={e => setGroup(i, { required: e.target.checked })} className="accent-[#c5611a]" />
+              <input type="checkbox" checked={g.required} onChange={e => setGroup(i, { required: e.target.checked })} className="accent-[#a8481c]" />
               {t('vd.options_required')}
             </label>
             <label className="flex items-center gap-1.5">
@@ -81,7 +81,7 @@ export default function DishOptionsEditor({ value, onChange }: { value: OptionGr
                 <span className="absolute right-2 top-1/2 -translate-y-1/2 text-xs" style={{ color: C.muted }}>MAD</span>
               </div>
               <label className="flex items-center gap-1 text-xs flex-shrink-0" title={t('vd.options_available')} style={{ color: C.muted }}>
-                <input type="checkbox" checked={o.is_available} onChange={e => setOption(i, k, { is_available: e.target.checked })} className="accent-[#c5611a]" />
+                <input type="checkbox" checked={o.is_available} onChange={e => setOption(i, k, { is_available: e.target.checked })} className="accent-[#a8481c]" />
                 {t('vd.options_available_short')}
               </label>
               <button type="button" onClick={() => setGroup(i, { options: g.options.filter((_, j) => j !== k) })}
@@ -95,7 +95,7 @@ export default function DishOptionsEditor({ value, onChange }: { value: OptionGr
         </div>
       ))}
       <button type="button" onClick={() => onChange([...value, emptyGroup()])}
-        className="text-xs font-semibold flex items-center gap-1 px-3 py-2 rounded-lg border border-dashed" style={{ color: C.terra, borderColor: 'rgba(197,97,26,0.35)' }}>
+        className="text-xs font-semibold flex items-center gap-1 px-3 py-2 rounded-full border border-dashed" style={{ color: C.terra, borderColor: 'rgba(168,72,28,0.35)' }}>
         <Plus size={13} /> {t('vd.options_add_group')}
       </button>
     </div>

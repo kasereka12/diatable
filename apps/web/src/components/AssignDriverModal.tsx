@@ -94,11 +94,11 @@ export default function AssignDriverModal({ orderId, restaurantId, currentDriver
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-black/[0.06]">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-[#c5611a]/10 flex items-center justify-center">
-              <Bike size={16} className="text-[#c5611a]" />
+            <div className="w-8 h-8 rounded-lg bg-[#a8481c]/10 flex items-center justify-center">
+              <Bike size={16} className="text-[#a8481c]" />
             </div>
             <div>
-              <h3 className="font-serif font-bold text-dark text-base">{t('w.assignDriverModal.k1')}</h3>
+              <h3 className="font-serif font-bold text-[#1f1a17] text-base">{t('w.assignDriverModal.k1')}</h3>
               <p className="text-xs text-muted">{t('w.assignDriverModal.k2')}{orderId.slice(0, 8)}</p>
             </div>
           </div>
@@ -122,7 +122,7 @@ export default function AssignDriverModal({ orderId, restaurantId, currentDriver
               <button
                 onClick={runAutoAssign}
                 disabled={autoLoading || loading}
-                className="w-full flex items-center justify-center gap-2 bg-[#c5611a] hover:bg-[#d9722a] text-white text-sm font-bold py-3 rounded-xl transition-all disabled:opacity-60"
+                className="w-full flex items-center justify-center gap-2 bg-[#a8481c] hover:bg-[#b9562a] text-white text-sm font-bold py-3 rounded-xl transition-all disabled:opacity-60"
               >
                 <Zap size={16} />
                 {autoLoading ? t('w.assignDriverModal.k3') : t('w.assignDriverModal.k4')}
@@ -169,7 +169,7 @@ export default function AssignDriverModal({ orderId, restaurantId, currentDriver
           ) : drivers.length === 0 ? (
             <div className="text-center py-8">
               <Bike size={36} className="text-black/20 mx-auto mb-2" />
-              <p className="text-sm font-semibold text-dark mb-1">{t('w.assignDriverModal.k13')}</p>
+              <p className="text-sm font-semibold text-[#1f1a17] mb-1">{t('w.assignDriverModal.k13')}</p>
               <p className="text-xs text-muted">{t('w.assignDriverModal.k14')}</p>
             </div>
           ) : (
@@ -245,7 +245,7 @@ function DriverRow({ driver, isCurrent, assigning, onAssign }: {
   return (
     <div className={`flex items-center gap-3 p-3 rounded-xl border transition-all ${
       isCurrent
-        ? 'border-[#c5611a]/40 bg-[#c5611a]/[0.04]'
+        ? 'border-[#a8481c]/40 bg-[#a8481c]/[0.04]'
         : 'border-black/[0.06] hover:border-black/15 hover:bg-black/[0.02]'
     }`}>
       {/* Avatar */}
@@ -257,9 +257,9 @@ function DriverRow({ driver, isCurrent, assigning, onAssign }: {
 
       {/* Info */}
       <div className="flex-1 min-w-0">
-        <p className="text-sm font-semibold text-dark truncate">
+        <p className="text-sm font-semibold text-[#1f1a17] truncate">
           {driver.full_name}
-          {isCurrent && <span className="ml-1.5 text-[0.6rem] font-bold text-[#c5611a] bg-[#c5611a]/10 px-1.5 py-0.5 rounded-full">{t('w.assignDriverModal.k19')}</span>}
+          {isCurrent && <span className="ml-1.5 text-[0.6rem] font-bold text-[#a8481c] bg-[#a8481c]/10 px-1.5 py-0.5 rounded-full">{t('w.assignDriverModal.k19')}</span>}
         </p>
         <div className="flex items-center gap-2 mt-0.5">
           {driver.vehicle_type && (
@@ -289,8 +289,8 @@ function DriverRow({ driver, isCurrent, assigning, onAssign }: {
         title={full && !isCurrent ? 'Ce livreur a déjà 3 courses en cours' : undefined}
         className={`shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all disabled:opacity-50 ${
           isCurrent
-            ? 'bg-[#c5611a] text-white'
-            : 'bg-dark text-white hover:bg-[#c5611a]'
+            ? 'bg-[#a8481c] text-white'
+            : 'bg-dark text-white hover:bg-[#a8481c]'
         }`}
       >
         {isLoading ? '…' : isCurrent ? t('w.assignDriverModal.k25') : t('w.assignDriverModal.k26')}
