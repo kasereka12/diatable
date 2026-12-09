@@ -1,6 +1,13 @@
 import { lazy, Suspense, type ReactNode } from 'react'
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import ScrollToTop from './components/ScrollToTop'
+import { useLiveCatalog } from './hooks/useLiveCatalog'
+
+/** Refreshes the public catalogue when a restaurant changes something (Realtime). */
+function LiveCatalog() {
+  useLiveCatalog()
+  return null
+}
 import { AuthProvider } from './context/AuthContext'
 import { CartProvider } from './context/CartContext'
 import { NotificationProvider } from './context/NotificationContext'
@@ -68,6 +75,7 @@ export default function App() {
   return (
     <BrowserRouter>
       <ScrollToTop />
+      <LiveCatalog />
       <AuthProvider>
         <CartProvider>
           <NotificationProvider>
