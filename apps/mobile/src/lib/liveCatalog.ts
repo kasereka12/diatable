@@ -17,9 +17,16 @@ import { supabase } from '@/lib/supabase'
 const SEEN_KEY = 'diatable-data-version'
 const LIST_ROOTS = ['restaurant-listings', 'showcase-photo']
 
-type VersionRow = { changed_at: string; scope: string | null; restaurant_id: string | null }
+type VersionRow = { changed_at: string; scope: string | null; restaurant_id: string | null; driver_id?: string | null }
 
 function refresh(qc: QueryClient, row: Partial<VersionRow> | null) {
+  // A driver rating: the driver's rating card (and the rating screens), nothing else.
+  if (row?.scope === 'driver_reviews') {
+    void qc.invalidateQueries({ queryKey: row.driver_id ? ['driver-rating', row.driver_id] : ['driver-rating'] })
+    void qc.invalidateQueries({ queryKey: ['driver-review'] })
+    return
+  }
+  if (!row) void qc.invalidateQueries({ queryKey: ['driver-rating'] })
   for (const root of LIST_ROOTS) void qc.invalidateQueries({ queryKey: [root] })
   if (!row || row.scope === 'platform_settings' || row.scope === 'delivery_time_slots') {
     void qc.invalidateQueries({ queryKey: ['delivery-pricing'] })
