@@ -969,7 +969,9 @@
       "forgot_sent": "Si un compte existe pour cet e-mail, un lien vient de vous être envoyé. Ouvrez-le sur ce téléphone.",
       "remembered": "Vous vous en souvenez ?",
       "hero_title": "Le goût de chez vous, livré à Casablanca.",
-      "or": "ou"
+      "or": "ou",
+      "continue_google": "Continuer avec Google",
+      "social_error": "La connexion n’a pas abouti. Réessayez ou utilisez votre numéro."
     },
     "orders": {
       "title": "Vos commandes",
