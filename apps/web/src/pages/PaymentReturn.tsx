@@ -84,7 +84,7 @@ export default function PaymentReturn() {
             <p className="text-muted text-sm mb-6">
               {isSubscription
                 ? 'Ça peut prendre quelques instants. Votre plan passera automatiquement une fois confirmé.'
-                : 'Ça peut prendre quelques instants. Vous pouvez suivre votre commande depuis "Mes commandes" — elle passera automatiquement en payée dès confirmation.'}
+                : 'Ça peut prendre quelques instants. Vous pouvez suivre votre commande depuis "Mes commandes" : elle passera automatiquement en payée dès confirmation.'}
             </p>
           </>
         )}

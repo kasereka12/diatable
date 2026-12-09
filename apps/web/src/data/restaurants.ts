@@ -2,7 +2,7 @@
 export const RESTAURANTS = [
   {
     id: 1,
-    name: 'Chez Fatou — Saveurs du Sénégal',
+    name: 'Chez Fatou · Saveurs du Sénégal',
     cuisine: 'senegalaise',
     cuisine_label: 'Sénégalaise',
     flag: '🇸🇳',
@@ -14,7 +14,7 @@ export const RESTAURANTS = [
   },
   {
     id: 2,
-    name: 'Dragon Palace — Chef Wei',
+    name: 'Dragon Palace · Chef Wei',
     cuisine: 'chinoise',
     cuisine_label: 'Chinoise',
     flag: '🇨🇳',
@@ -26,7 +26,7 @@ export const RESTAURANTS = [
   },
   {
     id: 3,
-    name: 'Beit Beirut — Mezze & Grills',
+    name: 'Beit Beirut · Mezze & Grills',
     cuisine: 'libanaise',
     cuisine_label: 'Libanaise',
     flag: '🇱🇧',
@@ -38,7 +38,7 @@ export const RESTAURANTS = [
   },
   {
     id: 4,
-    name: 'Damas Kitchen — Shawarma & Plus',
+    name: 'Damas Kitchen · Shawarma & Plus',
     cuisine: 'syrienne',
     cuisine_label: 'Syrienne',
     flag: '🇸🇾',
@@ -50,7 +50,7 @@ export const RESTAURANTS = [
   },
   {
     id: 5,
-    name: 'Maison Dupont — Boulangerie & Bistro',
+    name: 'Maison Dupont · Boulangerie & Bistro',
     cuisine: 'francaise',
     cuisine_label: 'Française',
     flag: '🇫🇷',
@@ -62,7 +62,7 @@ export const RESTAURANTS = [
   },
   {
     id: 6,
-    name: "Mama Chidi's — Jollof & Soul Food",
+    name: "Mama Chidi's · Jollof & Soul Food",
     cuisine: 'nigeriane',
     cuisine_label: 'Nigériane',
     flag: '🇳🇬',
@@ -74,7 +74,7 @@ export const RESTAURANTS = [
   },
   {
     id: 7,
-    name: 'Spice Route — Chef Priya',
+    name: 'Spice Route · Chef Priya',
     cuisine: 'indienne',
     cuisine_label: 'Indienne',
     flag: '🇮🇳',
@@ -86,7 +86,7 @@ export const RESTAURANTS = [
   },
   {
     id: 8,
-    name: 'Trattoria Romano — Pasta & Vino',
+    name: 'Trattoria Romano · Pasta & Vino',
     cuisine: 'italienne',
     cuisine_label: 'Italienne',
     flag: '🇮🇹',
@@ -98,7 +98,7 @@ export const RESTAURANTS = [
   },
   {
     id: 9,
-    name: 'Rio Sabor — Feijoada & Caipirinhas',
+    name: 'Rio Sabor · Feijoada & Caipirinhas',
     cuisine: 'bresilienne',
     cuisine_label: 'Brésilienne',
     flag: '🇧🇷',
@@ -129,7 +129,7 @@ export const TESTIMONIALS = [
     initials: 'AS',
     name: 'Aminata S.',
     origin: 'Dakar 🇸🇳 · Vit à Casablanca',
-    text: '"J\'ai enfin trouvé du vrai Thiéboudienne à Casablanca ! DiaTable m\'a sauvé l\'âme. J\'ai pleuré à la première bouchée — c\'était exactement comme chez ma grand-mère."',
+    text: '"J\'ai enfin trouvé du vrai Thiéboudienne à Casablanca ! DiaTable m\'a sauvé l\'âme. J\'ai pleuré à la première bouchée. C\'était exactement comme chez ma grand-mère."',
     rating: 5,
   },
   {
@@ -156,7 +156,7 @@ export const FEATURED = [
     country: 'Sénégal',
     flag: '🇸🇳',
     dish: 'Thiéboudienne',
-    desc: 'Riz à la tomate et au poisson — l\'âme de la cuisine sénégalaise, mijotée avec amour.',
+    desc: 'Riz à la tomate et au poisson. L\'âme de la cuisine sénégalaise, mijotée avec amour.',
     emoji: '🍚',
     bg: 'feat-senegal',
   },
@@ -165,7 +165,7 @@ export const FEATURED = [
     country: 'Liban',
     flag: '🇱🇧',
     dish: 'Mezze',
-    desc: 'Un festin de houmous, falafels, taboulé et bien plus — l\'art libanais du partage.',
+    desc: 'Un festin de houmous, falafels, taboulé et bien plus. L\'art libanais du partage.',
     emoji: '🧆',
     bg: 'feat-liban',
   },
@@ -174,7 +174,7 @@ export const FEATURED = [
     country: 'Chine',
     flag: '🇨🇳',
     dish: 'Dim Sum',
-    desc: 'Raviolis délicats et petites bouchées cuits à la vapeur à la perfection — un rituel du dimanche matin.',
+    desc: 'Raviolis délicats et petites bouchées cuits à la vapeur à la perfection. Un rituel du dimanche matin.',
     emoji: '🥟',
     bg: 'feat-chine',
   },
@@ -183,7 +183,7 @@ export const FEATURED = [
     country: 'Syrie',
     flag: '🇸🇾',
     dish: 'Shawarma',
-    desc: 'Viande rôtie lentement avec sauce à l\'ail et légumes frais — une icône du Moyen-Orient.',
+    desc: 'Viande rôtie lentement avec sauce à l\'ail et légumes frais. Une icône du Moyen-Orient.',
     emoji: '🌯',
     bg: 'feat-syrie',
   },

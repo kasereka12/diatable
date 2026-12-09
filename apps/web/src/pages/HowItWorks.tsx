@@ -11,13 +11,13 @@ const STEPS_BUYER = [
     n: '01',
     Icon: Search,
     title: 'Choisissez votre cuisine',
-    desc: "Parcourez plus de 30 cuisines du monde entier — d'Afrique de l'Ouest à l'Asie, du Moyen-Orient à l'Europe. Filtrez par pays, ville ou plat.",
+    desc: "Parcourez plus de 30 cuisines du monde entier, de l'Afrique de l'Ouest à l'Asie, du Moyen-Orient à l'Europe. Filtrez par pays, ville ou plat.",
   },
   {
     n: '02',
     Icon: MapPin,
     title: 'Trouvez un vendeur près de vous',
-    desc: 'Restaurants, cuisiniers à domicile et pop-ups — localisez les vendeurs vérifiés dans votre ville au Maroc : Casablanca, Rabat, Marrakech, Tanger…',
+    desc: 'Restaurants, cuisiniers à domicile et pop-ups : localisez les vendeurs vérifiés dans votre ville au Maroc : Casablanca, Rabat, Marrakech, Tanger…',
   },
   {
     n: '03',
@@ -63,7 +63,7 @@ export default function HowItWorks() {
     <div ref={ref}>
       <PageHero variant="tall" icon={Compass} eyebrow="Guide"
         title={<>Comment ça <em style={{ color: '#f4a828', fontStyle: 'italic' }}>marche ?</em></>}
-        subtitle="Trouver de la nourriture de chez vous ou vendre votre cuisine — DiaTable simplifie tout." />
+        subtitle="Commander un plat de chez vous ou vendre votre cuisine au Maroc." />
 
       <HowItWorksHighlights />
 

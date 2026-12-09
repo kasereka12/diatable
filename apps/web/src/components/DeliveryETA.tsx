@@ -7,7 +7,7 @@ const STATUS_LABEL: Record<string, string> = {
   pending:    'En attente',
   confirmed:  'Confirmée',
   preparing:  'En préparation',
-  ready:      'Prête — en route',
+  ready:      'Prête, en route',
   delivered:  'Livrée',
   cancelled:  'Annulée',
 }

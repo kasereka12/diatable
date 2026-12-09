@@ -35,7 +35,7 @@ const JOBS = [
   },
   {
     id: 3,
-    title: 'Community Manager – Diaspora',
+    title: 'Community Manager Diaspora',
     type: 'CDI',
     location: 'Casablanca / Rabat',
     dept: 'Communauté',

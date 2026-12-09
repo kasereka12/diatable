@@ -131,7 +131,7 @@ export default function AssignDriverModal({ orderId, restaurantId, currentDriver
                 <div className="flex items-center gap-2 bg-green-50 border border-green-200 text-green-700 text-sm rounded-xl px-3 py-2.5 mt-3">
                   <CheckCircle size={15} className="shrink-0" />
                   <span><strong>{autoResult.driver.full_name}</strong> (rattaché) a été assigné automatiquement
-                    {autoResult.distanceKm != null && <> — {autoResult.distanceKm.toFixed(1)} km du restaurant</>}.
+                    {autoResult.distanceKm != null && <>, à {autoResult.distanceKm.toFixed(1)} km du restaurant</>}.
                   </span>
                 </div>
               )}

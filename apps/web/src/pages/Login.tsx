@@ -64,7 +64,7 @@ export default function Login() {
       <div className="relative flex-1 flex flex-col items-center justify-center px-4 py-20">
     {/* Logo */}
     <div className="flex justify-center mb-8">
-      <Link to="/" aria-label="DiaTable - Accueil">
+      <Link to="/" aria-label="Accueil DiaTable">
         <img
           src={Logo}
           alt="DiaTable"

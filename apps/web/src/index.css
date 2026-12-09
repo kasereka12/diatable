@@ -121,6 +121,17 @@
 .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
 
 /* Hero ambient animations */
+@keyframes sheetIn {
+  from { transform: translateX(100%); }
+  to   { transform: translateX(0); }
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [class*="animate-[sheetIn"], [class*="animate-[fadeIn"] { animation: none !important; }
+}
 @keyframes heroZoom {
   0%, 100% { transform: scale(1.06) translate(0, 0); }
   50%      { transform: scale(1.18) translate(-2%, -2%); }

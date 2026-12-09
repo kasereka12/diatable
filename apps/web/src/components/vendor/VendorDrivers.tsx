@@ -104,7 +104,7 @@ export default function VendorDrivers({ restaurantId }: { restaurantId: string }
     e.preventDefault()
     setError('')
     if (!form.full_name.trim())      return setError('Le nom est requis.')
-    if (!form.email.trim())          return setError('L\'adresse email est requise — elle servira à la connexion du livreur.')
+    if (!form.email.trim())          return setError('L\'adresse e-mail est requise : elle sert à la connexion du livreur.')
     if (form.password.length < 6)    return setError('Le mot de passe doit contenir au moins 6 caractères.')
     if (!form.vehicle_brand.trim())  return setError('La marque du véhicule est requise.')
     if (!form.vehicle_plate.trim())  return setError("La plaque d'immatriculation est requise.")
@@ -342,7 +342,7 @@ export default function VendorDrivers({ restaurantId }: { restaurantId: string }
 
           <div className="flex items-start gap-2 bg-amber-50 border border-amber-200 text-amber-800 text-xs rounded-xl px-3 py-2.5">
             <AlertCircle size={13} className="shrink-0 mt-0.5" />
-            <span>Ce livreur sera créé inactif — il ne recevra des courses qu'une fois validé par l'équipe DiaTable.</span>
+            <span>Ce livreur sera créé inactif. Il recevra des courses une fois validé par l'équipe DiaTable.</span>
           </div>
 
           <button

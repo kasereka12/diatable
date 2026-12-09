@@ -15,7 +15,7 @@ import {
 const VALUE_PROPS = [
   { icon: Users,       title: 'Une audience prête à acheter', desc: 'Touchez des milliers d\'expatriés et de locaux qui recherchent activement votre cuisine.' },
   { icon: Percent,     title: 'Aucune commission les 3 premiers mois', desc: 'Démarrez sans risque : zéro frais sur vos premières ventes.' },
-  { icon: ShieldCheck, title: 'Vérifié, donc crédible', desc: 'Chaque profil est validé par notre équipe — les clients commandent en confiance.' },
+  { icon: ShieldCheck, title: 'Vérifié, donc crédible', desc: 'Chaque profil est validé par notre équipe, les clients commandent en confiance.' },
   { icon: LayoutDashboard, title: 'Un tableau de bord complet', desc: 'Gérez commandes, menu, avis et statistiques depuis un seul endroit.' },
 ]
 
@@ -27,7 +27,7 @@ const VENDOR_STEPS = [
 ]
 
 const FAQ_ITEMS = [
-  { q: 'Dois-je avoir un restaurant physique ?', a: 'Non — DiaTable accueille aussi les cuisiniers à domicile et les pop-up/traiteurs, en plus des restaurants classiques.' },
+  { q: 'Dois-je avoir un restaurant physique ?', a: 'Non. DiaTable accueille aussi les cuisiniers à domicile et les pop-up/traiteurs, en plus des restaurants classiques.' },
   { q: 'Combien coûte l\'inscription ?', a: 'L\'inscription est gratuite, sans commission pendant vos 3 premiers mois.' },
   { q: 'Combien de temps avant d\'être visible ?', a: 'Votre profil est vérifié par notre équipe sous 24h après soumission.' },
   { q: 'Comment les clients me contactent-ils ?', a: 'Directement par téléphone, WhatsApp ou message via DiaTable, selon les coordonnées que vous renseignez.' },
@@ -207,7 +207,7 @@ export default function VendorOnboarding() {
             Vous cuisinez les plats<br />de <span className="text-gold">votre pays au Maroc ?</span>
           </h1>
           <p className="text-white/60 text-base md:text-lg max-w-xl mx-auto mb-9">
-            Rejoignez DiaTable et touchez des milliers d'expatriés qui cherchent votre cuisine — restaurant, cuisine à domicile ou pop-up.
+            Rejoignez DiaTable et touchez des milliers d'expatriés qui cherchent votre cuisine : restaurant, cuisine à domicile ou pop-up.
           </p>
           <a href="#inscription"
             className="inline-flex items-center gap-2 bg-gold hover:bg-gold-light text-dark font-semibold px-8 py-4 rounded-full transition-all hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(244,168,40,0.4)]">
@@ -307,7 +307,7 @@ export default function VendorOnboarding() {
                   <div>
                     <label className="block text-xs font-bold uppercase tracking-widest text-light/60 mb-1.5">Nom de l'établissement *</label>
                     <input value={form.name} onChange={e => set('name', e.target.value)}
-                      placeholder="Ex: Chez Fatou — Saveurs du Sénégal"
+                      placeholder="Ex : Chez Fatou"
                       className="w-full bg-white/[0.06] border border-white/10 rounded-xl px-4 py-3 text-white text-sm placeholder-muted focus:outline-none focus:border-gold transition-all" />
                     {stepErrors.name && <p className="text-red-400 text-xs mt-1">{stepErrors.name}</p>}
                   </div>
@@ -327,7 +327,7 @@ export default function VendorOnboarding() {
                 <h2 className="t-h3 text-white mb-1">Où vous trouvez-vous ?</h2>
                 <p className="text-muted text-sm mb-6">
                   {isHomecook
-                    ? 'Indiquez votre ville — votre adresse exacte restera confidentielle.'
+                    ? 'Indiquez votre ville. Votre adresse exacte restera confidentielle.'
                     : 'Indiquez votre ville et adresse pour que les clients vous trouvent.'}
                 </p>
                 <div className="space-y-4">

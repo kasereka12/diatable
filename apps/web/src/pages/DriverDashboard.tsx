@@ -511,7 +511,7 @@ export default function DriverDashboard() {
             <div>
               <p className="text-xs font-medium mb-0.5" style={{ color: C.muted }}>Votre statut</p>
               <p className="text-sm font-bold" style={{ color: driver.is_available ? '#16a34a' : '#dc2626' }}>
-                {driver.is_available ? 'Disponible — vous recevez des commandes' : 'Occupé — aucune nouvelle commande'}
+                {driver.is_available ? 'Disponible, vous recevez des commandes' : 'Occupé, aucune nouvelle commande'}
               </p>
             </div>
           </div>
@@ -1170,7 +1170,7 @@ function DriverPendingApproval({ firstName, onSignOut, children }: { firstName: 
         </h1>
         <p className="text-sm mb-6 leading-relaxed" style={{ color: C.muted }}>
           Merci{firstName ? ` ${firstName}` : ''} ! Vos informations et documents ont bien été envoyés.
-          Notre équipe les vérifie et activera votre compte sous peu — vous pourrez alors recevoir des courses.
+          Notre équipe les vérifie et activera votre compte sous peu. Vous pourrez alors recevoir des courses.
         </p>
         <button onClick={onSignOut} className="text-sm font-semibold" style={{ color: C.terra }}>
           Déconnexion
