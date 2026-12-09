@@ -1,11 +1,11 @@
 import i18n from 'i18next'
-import { useState, useEffect } from 'react'
+import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useScrollReveal } from '../hooks/useScrollReveal'
 import SectionHeader from './ui/SectionHeader'
 import { getCuisineIcon } from '../lib/cuisineIcons'
-import { supabase } from '../lib/supabase'
 import { ArrowRight } from 'lucide-react'
+import { usePublicRestaurants } from '../hooks/usePublicRestaurants'
 
 // UI-only metadata — not stored in DB
 const CUISINE_META = {
@@ -82,37 +82,27 @@ function FeaturedCard({ f, delay = '0s' }: FeaturedCardProps) {
 export default function FeaturedCuisines() {
   const { t } = useTranslation()
   const ref = useScrollReveal()
-  const [featured, setFeatured] = useState<FeaturedCuisine[]>([])
-  const [loading, setLoading]   = useState(true)
+  const { data: rows = [], isLoading: loading } = usePublicRestaurants()
+  const featured: FeaturedCuisine[] = useMemo(() => {
+    if (!rows.length) return []
+    const map: Record<string, { cuisine: string; cuisine_label: string; flag: string; total: number; count: number }> = {}
+    rows.forEach(r => {
+      const key = r.cuisine
+      if (!key) return
+      if (!map[key]) {
+        map[key] = { cuisine: key, cuisine_label: r.cuisine_label ?? key, flag: r.flag ?? '', total: 0, count: 0 }
+      }
+      map[key].total += parseFloat(String(r.rating)) || 0
+      map[key].count++
+    })
 
-  useEffect(() => {
-    supabase
-      .from('restaurants')
-      .select('cuisine, cuisine_label, flag, rating')
-      .eq('is_active', true)
-      .then(({ data, error }) => {
-        if (error || !data?.length) { setLoading(false); return }
-        type Row = { cuisine: string; cuisine_label: string; flag: string; rating: number | null }
-        const rows = data as Row[]
+    const sorted = Object.values(map)
+      .map(c => ({ ...c, avg_rating: c.total / c.count }))
+      .sort((a, b) => b.avg_rating - a.avg_rating)
+      .slice(0, 4)
 
-        const map: Record<string, { cuisine: string; cuisine_label: string; flag: string; total: number; count: number }> = {}
-        rows.forEach(r => {
-          if (!map[r.cuisine]) {
-            map[r.cuisine] = { cuisine: r.cuisine, cuisine_label: r.cuisine_label, flag: r.flag, total: 0, count: 0 }
-          }
-          map[r.cuisine].total += parseFloat(String(r.rating)) || 0
-          map[r.cuisine].count++
-        })
-
-        const sorted = Object.values(map)
-          .map(c => ({ ...c, avg_rating: c.total / c.count }))
-          .sort((a, b) => b.avg_rating - a.avg_rating)
-          .slice(0, 4)
-
-        setFeatured(sorted)
-        setLoading(false)
-      })
-  }, [])
+    return sorted
+  }, [rows])
 
   return (
     <section id="cuisines" className="py-24" style={{ backgroundColor: '#eae5d9' }} ref={ref}>
