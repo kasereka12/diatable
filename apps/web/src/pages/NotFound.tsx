@@ -1,7 +1,9 @@
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { Utensils } from 'lucide-react'
 
 export default function NotFound() {
+  const { t } = useTranslation()
   return (
     <div className="min-h-screen bg-dark flex flex-col items-center justify-center px-6 text-center relative overflow-hidden">
       <div className="absolute inset-0 zellige-pattern opacity-30" />
@@ -11,14 +13,14 @@ export default function NotFound() {
           <Utensils size={56} className="text-gold" />
         </div>
         <h1 className="font-serif text-3xl font-bold text-white mb-3">
-          Ce plat n'est pas au menu…
+          {t('w.notFound.k1')}
         </h1>
         <p className="text-muted text-base mb-8 max-w-sm">
-          La page que vous cherchez n'existe pas ou a été déplacée. Revenez à l'accueil pour continuer à explorer.
+          {t('w.notFound.k2')}
         </p>
         <div className="flex flex-wrap justify-center gap-4">
-          <Link to="/" className="btn btn-gold">Retour à l'accueil</Link>
-          <Link to="/restaurants" className="btn btn-outline">Explorer les restaurants</Link>
+          <Link to="/" className="btn btn-gold">{t('w.notFound.k3')}</Link>
+          <Link to="/restaurants" className="btn btn-outline">{t('w.notFound.k4')}</Link>
         </div>
       </div>
     </div>

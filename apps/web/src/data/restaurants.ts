@@ -1,3 +1,4 @@
+import i18n from 'i18next'
 // Seed / fallback data — mirrors the Supabase `restaurants` table schema
 export const RESTAURANTS = [
   {
@@ -111,16 +112,16 @@ export const RESTAURANTS = [
 ]
 
 export const TABS = [
-  { id: 'all',         label: '🌍 Toutes' },
-  { id: 'senegalaise', label: '🇸🇳 Sénégalaise' },
-  { id: 'chinoise',    label: '🇨🇳 Chinoise' },
-  { id: 'libanaise',   label: '🇱🇧 Libanaise' },
-  { id: 'syrienne',    label: '🇸🇾 Syrienne' },
-  { id: 'francaise',   label: '🇫🇷 Française' },
-  { id: 'italienne',   label: '🇮🇹 Italienne' },
-  { id: 'nigeriane',   label: '🇳🇬 Nigériane' },
-  { id: 'indienne',    label: '🇮🇳 Indienne' },
-  { id: 'bresilienne', label: '🇧🇷 Brésilienne' },
+  { id: 'all',         get label() { return i18n.t('w.restaurants.k23') } },
+  { id: 'senegalaise', get label() { return i18n.t('w.restaurants.k24') } },
+  { id: 'chinoise',    get label() { return i18n.t('w.restaurants.k25') } },
+  { id: 'libanaise',   get label() { return i18n.t('w.restaurants.k26') } },
+  { id: 'syrienne',    get label() { return i18n.t('w.restaurants.k27') } },
+  { id: 'francaise',   get label() { return i18n.t('w.restaurants.k28') } },
+  { id: 'italienne',   get label() { return i18n.t('w.restaurants.k29') } },
+  { id: 'nigeriane',   get label() { return i18n.t('w.restaurants.k30') } },
+  { id: 'indienne',    get label() { return i18n.t('w.restaurants.k31') } },
+  { id: 'bresilienne', get label() { return i18n.t('w.restaurants.k32') } },
 ]
 
 export const TESTIMONIALS = [
@@ -128,24 +129,24 @@ export const TESTIMONIALS = [
     id: 1,
     initials: 'AS',
     name: 'Aminata S.',
-    origin: 'Dakar 🇸🇳 · Vit à Casablanca',
-    text: '"J\'ai enfin trouvé du vrai Thiéboudienne à Casablanca ! DiaTable m\'a sauvé l\'âme. J\'ai pleuré à la première bouchée. C\'était exactement comme chez ma grand-mère."',
+    get origin() { return i18n.t('w.restaurants.k34') },
+    get text() { return i18n.t('w.restaurants.k35') },
     rating: 5,
   },
   {
     id: 2,
     initials: 'KM',
     name: 'Karim M.',
-    origin: 'Beyrouth 🇱🇧 · Vit à Rabat',
-    text: '"En tant qu\'expatrié libanais, j\'avais envie de vrais mezze depuis des mois. DiaTable m\'a mis en contact avec une cuisinière extraordinaire à Rabat. Un vrai tournant."',
+    get origin() { return i18n.t('w.restaurants.k37') },
+    get text() { return i18n.t('w.restaurants.k38') },
     rating: 5,
   },
   {
     id: 3,
     initials: 'ZW',
     name: 'Zhang Wei',
-    origin: 'Chef & Vendeur 🇨🇳 · Marrakech',
-    text: '"Mon restaurant est passé de l\'invisibilité au complet en 3 semaines après avoir rejoint DiaTable. La communauté expatriée n\'attendait que ça. Merci !"',
+    get origin() { return i18n.t('w.restaurants.k40') },
+    get text() { return i18n.t('w.restaurants.k41') },
     rating: 5,
   },
 ]
@@ -153,37 +154,37 @@ export const TESTIMONIALS = [
 export const FEATURED = [
   {
     id: 1,
-    country: 'Sénégal',
+    get country() { return i18n.t('w.restaurants.k42') },
     flag: '🇸🇳',
     dish: 'Thiéboudienne',
-    desc: 'Riz à la tomate et au poisson. L\'âme de la cuisine sénégalaise, mijotée avec amour.',
+    get desc() { return i18n.t('w.restaurants.k44') },
     emoji: '🍚',
     bg: 'feat-senegal',
   },
   {
     id: 2,
-    country: 'Liban',
+    get country() { return i18n.t('w.restaurants.k45') },
     flag: '🇱🇧',
     dish: 'Mezze',
-    desc: 'Un festin de houmous, falafels, taboulé et bien plus. L\'art libanais du partage.',
+    get desc() { return i18n.t('w.restaurants.k47') },
     emoji: '🧆',
     bg: 'feat-liban',
   },
   {
     id: 3,
-    country: 'Chine',
+    get country() { return i18n.t('w.restaurants.k48') },
     flag: '🇨🇳',
     dish: 'Dim Sum',
-    desc: 'Raviolis délicats et petites bouchées cuits à la vapeur à la perfection. Un rituel du dimanche matin.',
+    get desc() { return i18n.t('w.restaurants.k50') },
     emoji: '🥟',
     bg: 'feat-chine',
   },
   {
     id: 4,
-    country: 'Syrie',
+    get country() { return i18n.t('w.restaurants.k51') },
     flag: '🇸🇾',
     dish: 'Shawarma',
-    desc: 'Viande rôtie lentement avec sauce à l\'ail et légumes frais. Une icône du Moyen-Orient.',
+    get desc() { return i18n.t('w.restaurants.k53') },
     emoji: '🌯',
     bg: 'feat-syrie',
   },

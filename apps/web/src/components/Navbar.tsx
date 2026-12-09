@@ -226,7 +226,7 @@ export default function Navbar() {
                 {/* User menu */}
                 <div className="relative" onMouseDown={e => e.stopPropagation()}>
                   <button onClick={() => setUserMenu(v => !v)}
-                    aria-label="Menu utilisateur" aria-expanded={userMenu}
+                    aria-label={t('w.navbar.k2')} aria-expanded={userMenu}
                     className="flex items-center gap-2 rounded-full pl-2 pr-3 py-1.5 transition-all border"
                     style={{ backgroundColor: 'rgba(248,248,248,0.06)', borderColor: 'rgba(248,248,248,0.10)' }}>
                     <div className="w-7 h-7 rounded-full flex items-center justify-center text-xs font-black"

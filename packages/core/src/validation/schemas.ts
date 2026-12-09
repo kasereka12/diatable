@@ -1,11 +1,35 @@
 import { z, type ZodError } from 'zod'
 
+// The messages below are written in French. Each app tells core its current
+// language (setValidationLanguage), and flattenErrors returns the English
+// version when the interface is in English.
+let validationLang = 'fr'
+export function setValidationLanguage(lang: string | null | undefined) {
+  validationLang = lang?.startsWith('en') ? 'en' : 'fr'
+}
+
+const EN_MESSAGES: Record<string, string> = {
+  'Format invalide, ex : 0612345678 ou +212612345678': 'Invalid format, e.g. 0612345678 or +212612345678',
+  'Email invalide': 'Invalid email',
+  'Minimum 6 caractères': 'At least 6 characters',
+  'Minimum 2 caractères': 'At least 2 characters',
+  'Minimum 10 caractères': 'At least 10 characters',
+  'Les mots de passe ne correspondent pas': 'The passwords do not match',
+  'Veuillez sélectionner un sujet': 'Please pick a subject',
+  'Champ requis': 'Required field',
+  'Adresse requise pour la livraison': 'An address is required for delivery',
+  'Veuillez sélectionner une ville': 'Please pick a city',
+  'Veuillez sélectionner un type de cuisine': 'Please pick a cuisine',
+  '9 chiffres requis après +212': '9 digits required after +212',
+  'Le message ne peut pas être vide': 'The message cannot be empty',
+}
+
 // Helper: extracts first error per field from a ZodError (v3 + v4 compatible)
 export function flattenErrors(zodError: ZodError): Record<string, string> {
   const out: Record<string, string> = {}
   for (const issue of zodError.issues) {
     const key = String(issue.path[0] ?? '_form')
-    if (!out[key]) out[key] = issue.message
+    if (!out[key]) out[key] = validationLang === 'en' ? EN_MESSAGES[issue.message] ?? issue.message : issue.message
   }
   return out
 }
@@ -15,7 +39,7 @@ const moroccanPhone = z
   .string()
   .regex(
     /^(\+212|0)(5|6|7)\d{8}$/,
-    'Format invalide — ex: 0612345678 ou +212612345678'
+    'Format invalide, ex : 0612345678 ou +212612345678'
   )
 
 // ─── Auth ──────────────────────────────────────────────────────────────────

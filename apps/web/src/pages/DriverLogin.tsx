@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useState } from 'react'
 import type React from 'react'
 import { Link, useNavigate } from 'react-router-dom'
@@ -6,6 +7,7 @@ import { useAuth } from '../context/AuthContext'
 import { supabase } from '../lib/supabase'
 
 export default function DriverLogin() {
+  const { t } = useTranslation()
   const { signIn } = useAuth()
   const navigate   = useNavigate()
 
@@ -18,8 +20,8 @@ export default function DriverLogin() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     setError('')
-    if (!email.trim())    return setError('Entrez votre adresse email.')
-    if (!password.trim()) return setError('Entrez votre mot de passe.')
+    if (!email.trim())    return setError(t('w.driverLogin.k1'))
+    if (!password.trim()) return setError(t('w.driverLogin.k2'))
 
     setLoading(true)
     const { error: authErr } = await signIn(email.trim(), password)
@@ -61,13 +63,13 @@ export default function DriverLogin() {
               </div>
             </div>
 
-            <h1 className="font-serif text-2xl font-bold text-white mb-1 text-center">Espace livreur</h1>
-            <p className="text-white/45 text-sm mb-8 text-center">Connectez-vous à votre compte</p>
+            <h1 className="font-serif text-2xl font-bold text-white mb-1 text-center">{t('w.driverLogin.k5')}</h1>
+            <p className="text-white/45 text-sm mb-8 text-center">{t('w.driverLogin.k6')}</p>
 
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
                 <label className="block text-xs font-semibold text-white/60 mb-1.5 tracking-wide uppercase">
-                  Email
+                  {t('w.driverLogin.k7')}
                 </label>
                 <div className="relative">
                   <Mail size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-white/30" />
@@ -84,7 +86,7 @@ export default function DriverLogin() {
 
               <div>
                 <label className="block text-xs font-semibold text-white/60 mb-1.5 tracking-wide uppercase">
-                  Mot de passe
+                  {t('w.driverLogin.k8')}
                 </label>
                 <div className="relative">
                   <input
@@ -115,15 +117,15 @@ export default function DriverLogin() {
                 disabled={loading}
                 className="w-full bg-[#c5611a] hover:bg-[#d9722a] text-white font-semibold py-3.5 rounded-xl transition-all duration-200 disabled:opacity-60 text-sm"
               >
-                {loading ? 'Connexion…' : 'Se connecter'}
+                {loading ? t('w.driverLogin.k9') : t('w.driverLogin.k10')}
               </button>
             </form>
           </div>
 
           <p className="text-center text-sm mt-6 text-white/40">
-            Pas encore livreur ?{' '}
+            {t('w.driverLogin.k11')}{' '}
             <Link to="/devenir-livreur" className="text-[#c5611a] hover:text-[#d9722a] font-semibold transition-colors">
-              Créer mon profil
+              {t('w.driverLogin.k12')}
             </Link>
           </p>
         </div>

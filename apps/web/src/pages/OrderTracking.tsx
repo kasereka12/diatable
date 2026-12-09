@@ -1,3 +1,6 @@
+import { dateLocale } from '../lib/locale'
+import i18n from 'i18next'
+import { useTranslation } from 'react-i18next'
 import { useState, useEffect, useCallback } from 'react'
 import { Link } from 'react-router-dom'
 import type { LucideIcon } from 'lucide-react'
@@ -34,12 +37,12 @@ interface TrackOrder {
 interface StatusCfg { label: string; color: string; bg: string; border: string; icon: LucideIcon; step: number }
 
 const STATUS_CONFIG: Record<string, StatusCfg> = {
-  pending:    { label: 'En attente',      color: 'text-amber-600',  bg: 'bg-amber-50',   border: 'border-amber-200',  icon: Clock,        step: 0 },
-  confirmed:  { label: 'Confirmée',       color: 'text-blue-600',   bg: 'bg-blue-50',    border: 'border-blue-200',   icon: CheckCircle,  step: 1 },
-  preparing:  { label: 'En préparation',  color: 'text-orange-600', bg: 'bg-orange-50',  border: 'border-orange-200', icon: ChefHat,      step: 2 },
-  ready:      { label: 'Prête',           color: 'text-purple-600', bg: 'bg-purple-50',  border: 'border-purple-200', icon: Utensils,     step: 3 },
-  delivered:  { label: 'Livrée',          color: 'text-green-600',  bg: 'bg-green-50',   border: 'border-green-200',  icon: Truck,        step: 4 },
-  cancelled:  { label: 'Annulée',         color: 'text-red-600',    bg: 'bg-red-50',     border: 'border-red-200',    icon: XCircle,      step: -1 },
+  pending:    { get label() { return i18n.t('w.orderTracking.k1') },      color: 'text-amber-600',  bg: 'bg-amber-50',   border: 'border-amber-200',  icon: Clock,        step: 0 },
+  confirmed:  { get label() { return i18n.t('w.orderTracking.k2') },       color: 'text-blue-600',   bg: 'bg-blue-50',    border: 'border-blue-200',   icon: CheckCircle,  step: 1 },
+  preparing:  { get label() { return i18n.t('w.orderTracking.k3') },  color: 'text-orange-600', bg: 'bg-orange-50',  border: 'border-orange-200', icon: ChefHat,      step: 2 },
+  ready:      { get label() { return i18n.t('w.orderTracking.k4') },           color: 'text-purple-600', bg: 'bg-purple-50',  border: 'border-purple-200', icon: Utensils,     step: 3 },
+  delivered:  { get label() { return i18n.t('w.orderTracking.k5') },          color: 'text-green-600',  bg: 'bg-green-50',   border: 'border-green-200',  icon: Truck,        step: 4 },
+  cancelled:  { get label() { return i18n.t('w.orderTracking.k6') },         color: 'text-red-600',    bg: 'bg-red-50',     border: 'border-red-200',    icon: XCircle,      step: -1 },
 }
 
 const STEPS = ['pending', 'confirmed', 'preparing', 'ready', 'delivered']
@@ -47,11 +50,12 @@ const STEPS = ['pending', 'confirmed', 'preparing', 'ready', 'delivered']
 /** Label of the step: a ready delivery waits for the driver, then is on its way. */
 function stepLabel(order: TrackOrder, cfg: StatusCfg): string {
   if (order.status !== 'ready' || order.delivery_mode === 'pickup') return cfg.label
-  return order.picked_up_at ? 'En route' : 'En attente de récupération'
+  return order.picked_up_at ? i18n.t('w.orderTracking.k7') : i18n.t('w.orderTracking.k8')
 }
 
 /** The 4-digit code the customer gives the driver at the door, once a driver has the order. */
 function HandOverCode({ orderId }: { orderId: string }) {
+  const { t } = useTranslation()
   const [code, setCode] = useState<string | null>(null)
   useEffect(() => {
     let alive = true
@@ -61,14 +65,15 @@ function HandOverCode({ orderId }: { orderId: string }) {
   if (!code) return null
   return (
     <div className="mb-4 rounded-xl border-2 p-4" style={{ borderColor: '#1f1f1f', backgroundColor: '#fff' }}>
-      <p className="text-xs font-semibold" style={{ color: '#80716a' }}>Code de remise</p>
+      <p className="text-xs font-semibold" style={{ color: '#80716a' }}>{t('w.orderTracking.k9')}</p>
       <p className="text-3xl font-bold tabular-nums tracking-[0.4em]" style={{ color: '#1f1f1f' }}>{code}</p>
-      <p className="text-sm mt-1" style={{ color: '#504640' }}>Donnez ce code au livreur quand il vous remet la commande, pas avant.</p>
+      <p className="text-sm mt-1" style={{ color: '#504640' }}>{t('w.orderTracking.k10')}</p>
     </div>
   )
 }
 
 function OrderCard({ order, onSelect }: { order: TrackOrder; onSelect: (o: TrackOrder) => void }) {
+  const { t } = useTranslation()
   const status = STATUS_CONFIG[order.status] || STATUS_CONFIG.pending
   const StatusIcon = status.icon
 
@@ -83,10 +88,10 @@ function OrderCard({ order, onSelect }: { order: TrackOrder; onSelect: (o: Track
       <div className="flex items-start justify-between gap-3 mb-3">
         <div>
           <p className="font-serif font-bold text-base" style={{ color: '#1f1f1f' }}>
-            {order.restaurant?.name || 'Restaurant'}
+            {order.restaurant?.name || t('w.orderTracking.k11')}
           </p>
           <p className="text-xs mt-0.5" style={{ color: '#80716a' }}>
-            #{order.id.slice(0, 8)} · {new Date(order.created_at).toLocaleDateString('fr-FR', {
+            #{order.id.slice(0, 8)} · {new Date(order.created_at).toLocaleDateString(dateLocale(), {
               day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit'
             })}
           </p>
@@ -97,7 +102,7 @@ function OrderCard({ order, onSelect }: { order: TrackOrder; onSelect: (o: Track
       </div>
       <div className="flex items-center justify-between">
         <p className="text-sm" style={{ color: '#80716a' }}>
-          {order.order_items?.length || 0} article{(order.order_items?.length || 0) !== 1 ? 's' : ''}
+          {order.order_items?.length || 0} {t('w.orderTracking.k12')}{(order.order_items?.length || 0) !== 1 ? 's' : ''}
         </p>
         <p className="font-bold" style={{ color: '#1f1f1f' }}>{Number(order.total).toFixed(2)} MAD</p>
       </div>
@@ -106,6 +111,7 @@ function OrderCard({ order, onSelect }: { order: TrackOrder; onSelect: (o: Track
 }
 
 function OrderDetail({ order, onBack, onCancel }: { order: TrackOrder; onBack: () => void; onCancel: (id: string) => void }) {
+  const { t } = useTranslation()
   const status = STATUS_CONFIG[order.status] || STATUS_CONFIG.pending
   const currentStep = status.step
   const canCancel = order.status === 'pending' || order.status === 'confirmed'
@@ -117,7 +123,7 @@ function OrderDetail({ order, onBack, onCancel }: { order: TrackOrder; onBack: (
         style={{ color: '#80716a' }}
         onMouseEnter={e => e.currentTarget.style.color = '#1f1f1f'}
         onMouseLeave={e => e.currentTarget.style.color = '#80716a'}>
-        <ArrowLeft size={16} /> Toutes les commandes
+        <ArrowLeft size={16} /> {t('w.orderTracking.k13')}
       </button>
 
       {/* Header */}
@@ -126,7 +132,7 @@ function OrderDetail({ order, onBack, onCancel }: { order: TrackOrder; onBack: (
         <div className="flex items-start justify-between gap-3 mb-4">
           <div>
             <h2 className="font-serif text-xl font-bold" style={{ color: '#1f1f1f' }}>{order.restaurant?.name}</h2>
-            <p className="text-sm mt-0.5" style={{ color: '#80716a' }}>Commande #{order.id.slice(0, 8)}</p>
+            <p className="text-sm mt-0.5" style={{ color: '#80716a' }}>{t('w.orderTracking.k14')}{order.id.slice(0, 8)}</p>
           </div>
           <span className={`inline-flex items-center gap-1 text-xs font-bold px-3 py-1.5 rounded-full ${status.bg} ${status.color} ${status.border} border`}>
             <status.icon size={14} /> {stepLabel(order, status)}
@@ -152,10 +158,10 @@ function OrderDetail({ order, onBack, onCancel }: { order: TrackOrder; onBack: (
 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
           {[
-            { label: 'Date', value: new Date(order.created_at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }) },
-            { label: 'Paiement', value: 'À la livraison' },
-            { label: 'Adresse', value: order.delivery_address || '—', truncate: true },
-            { label: 'Téléphone', value: order.delivery_phone || '—' },
+            { label: t('w.orderTracking.k15'), value: new Date(order.created_at).toLocaleDateString(dateLocale(), { day: 'numeric', month: 'short', year: 'numeric' }) },
+            { label: t('w.orderTracking.k16'), value: 'À la livraison' },
+            { label: t('w.orderTracking.k17'), value: order.delivery_address || '—', truncate: true },
+            { label: t('w.orderTracking.k18'), value: order.delivery_phone || '—' },
           ].map(({ label, value, truncate }) => (
             <div key={label}>
               <p className="text-xs mb-0.5" style={{ color: '#80716a' }}>{label}</p>
@@ -168,7 +174,7 @@ function OrderDetail({ order, onBack, onCancel }: { order: TrackOrder; onBack: (
       {/* Items */}
       <div className="rounded-2xl p-6 shadow-sm"
         style={{ backgroundColor: '#f8f8f8', border: '1px solid rgba(80,70,64,0.07)' }}>
-        <h3 className="font-serif font-bold mb-4" style={{ color: '#1f1f1f' }}>Articles commandés</h3>
+        <h3 className="font-serif font-bold mb-4" style={{ color: '#1f1f1f' }}>{t('w.orderTracking.k19')}</h3>
         <div className="space-y-3">
           {(order.order_items || []).map(item => (
             <div key={item.id} className="flex justify-between items-center py-2 last:border-0"
@@ -186,9 +192,9 @@ function OrderDetail({ order, onBack, onCancel }: { order: TrackOrder; onBack: (
 
         <div className="mt-4 pt-4 space-y-1.5" style={{ borderTop: '1px solid rgba(80,70,64,0.08)' }}>
           {[
-            { label: 'Sous-total', value: `${Number(order.subtotal).toFixed(2)} MAD` },
-            { label: 'Livraison',  value: `${Number(order.delivery_fee).toFixed(2)} MAD` },
-            ...(Number(order.service_fee) > 0 ? [{ label: 'Frais de service', value: `${Number(order.service_fee).toFixed(2)} MAD` }] : []),
+            { label: t('w.orderTracking.k20'), value: `${Number(order.subtotal).toFixed(2)} MAD` },
+            { label: t('w.orderTracking.k21'),  value: `${Number(order.delivery_fee).toFixed(2)} MAD` },
+            ...(Number(order.service_fee) > 0 ? [{ label: t('w.orderTracking.k22'), value: `${Number(order.service_fee).toFixed(2)} MAD` }] : []),
           ].map(({ label, value }) => (
             <div key={label} className="flex justify-between text-sm">
               <span style={{ color: '#80716a' }}>{label}</span>
@@ -197,7 +203,7 @@ function OrderDetail({ order, onBack, onCancel }: { order: TrackOrder; onBack: (
           ))}
           <div className="flex justify-between text-base font-bold pt-2"
             style={{ borderTop: '1px solid rgba(80,70,64,0.08)' }}>
-            <span style={{ color: '#1f1f1f' }}>Total</span>
+            <span style={{ color: '#1f1f1f' }}>{t('w.orderTracking.k23')}</span>
             <span style={{ color: '#c5611a' }}>{Number(order.total).toFixed(2)} MAD</span>
           </div>
         </div>
@@ -206,7 +212,7 @@ function OrderDetail({ order, onBack, onCancel }: { order: TrackOrder; onBack: (
       {/* Actions */}
       <div className="flex gap-3">
         <Link to="/messages" className="btn btn-gold text-sm flex items-center gap-2">
-          <MessageCircle size={16} /> Contacter le vendeur
+          <MessageCircle size={16} /> {t('w.orderTracking.k24')}
         </Link>
         {canCancel && (
           <button
@@ -216,7 +222,7 @@ function OrderDetail({ order, onBack, onCancel }: { order: TrackOrder; onBack: (
             onMouseEnter={e => e.currentTarget.style.backgroundColor = 'rgba(220,38,38,0.06)'}
             onMouseLeave={e => e.currentTarget.style.backgroundColor = 'transparent'}
           >
-            <XCircle size={16} /> Annuler la commande
+            <XCircle size={16} /> {t('w.orderTracking.k25')}
           </button>
         )}
       </div>
@@ -228,6 +234,7 @@ const ORDER_SELECT = '*, order_items(*), restaurant:restaurants(name, cuisine_la
 const PAST_ORDERS_PAGE_SIZE = 10
 
 export default function OrderTracking() {
+  const { t } = useTranslation()
   const { user } = useAuth()
   const toast = useToast()
   const confirm = useConfirm()
@@ -323,7 +330,7 @@ export default function OrderTracking() {
   const displayedLoading = activeTab === 'active' ? loading : pastLoading
 
   async function cancelOrder(orderId: string) {
-    if (!(await confirm('Annuler cette commande ? Cette action est irréversible.'))) return
+    if (!(await confirm(t('w.orderTracking.k27')))) return
     const { error } = await (supabase.from('orders') as any)
       .update({ status: 'cancelled' })
       .eq('id', orderId)
@@ -351,11 +358,11 @@ export default function OrderTracking() {
             style={{ color: '#80716a' }}
             onMouseEnter={e => e.currentTarget.style.color = '#1f1f1f'}
             onMouseLeave={e => e.currentTarget.style.color = '#80716a'}>
-            <ArrowLeft size={16} /> Mon profil
+            <ArrowLeft size={16} /> {t('w.orderTracking.k28')}
           </Link>
           <h1 className="font-serif text-3xl font-bold flex items-center gap-3" style={{ color: '#1f1f1f' }}>
             <Package size={28} style={{ color: '#c5611a' }} />
-            Mes commandes
+            {t('w.orderTracking.k29')}
           </h1>
         </div>
 
@@ -384,19 +391,19 @@ export default function OrderTracking() {
         </div>
 
         {displayedLoading ? (
-          <div className="text-center py-12" style={{ color: '#80716a' }}>Chargement...</div>
+          <div className="text-center py-12" style={{ color: '#80716a' }}>{t('w.orderTracking.k30')}</div>
         ) : displayedOrders.length === 0 ? (
           <div className="rounded-2xl p-12 text-center shadow-sm"
             style={{ backgroundColor: '#f8f8f8', border: '1px solid rgba(80,70,64,0.07)' }}>
             <Package size={48} className="mx-auto mb-4" style={{ color: 'rgba(80,70,64,0.20)' }} />
             <p className="font-serif font-bold text-lg mb-2" style={{ color: '#1f1f1f' }}>
-              {activeTab === 'active' ? 'Aucune commande en cours' : 'Aucune commande passée'}
+              {activeTab === 'active' ? t('w.orderTracking.k31') : t('w.orderTracking.k32')}
             </p>
             <p className="text-sm mb-6" style={{ color: '#80716a' }}>
-              {activeTab === 'active' ? 'Commandez votre prochain repas !' : 'Votre historique apparaîtra ici'}
+              {activeTab === 'active' ? t('w.orderTracking.k33') : t('w.orderTracking.k34')}
             </p>
             <Link to="/restaurants" className="btn btn-gold text-sm">
-              Explorer les restaurants
+              {t('w.orderTracking.k35')}
             </Link>
           </div>
         ) : (

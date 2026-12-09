@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useEffect, useState } from 'react'
 import type React from 'react'
 import { Link, useNavigate } from 'react-router-dom'
@@ -12,6 +13,7 @@ import { useAuth } from '../context/AuthContext'
  * client), then the new password is saved on that session.
  */
 export default function ResetPassword() {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const { updatePassword } = useAuth()
   const [ready,       setReady]       = useState<'checking' | 'ok' | 'invalid'>('checking')
@@ -47,7 +49,7 @@ export default function ResetPassword() {
     setLoading(true)
     const { error: err } = await updatePassword(password)
     setLoading(false)
-    if (err) { setError(err.message || 'Une erreur est survenue.'); return }
+    if (err) { setError(err.message || t('w.resetPassword.k1')); return }
     setDone(true)
     window.setTimeout(() => navigate('/', { replace: true }), 2500)
   }
@@ -76,20 +78,20 @@ export default function ResetPassword() {
                     <CheckCircle size={36} className="text-green-400" />
                   </div>
                 </div>
-                <h2 className="font-serif text-xl font-bold text-white mb-3">Mot de passe modifié</h2>
-                <p className="text-muted text-sm leading-relaxed">Vous êtes connecté. Redirection…</p>
+                <h2 className="font-serif text-xl font-bold text-white mb-3">{t('w.resetPassword.k4')}</h2>
+                <p className="text-muted text-sm leading-relaxed">{t('w.resetPassword.k5')}</p>
               </div>
             ) : ready === 'checking' ? (
-              <p className="text-muted text-sm text-center py-6">Vérification du lien…</p>
+              <p className="text-muted text-sm text-center py-6">{t('w.resetPassword.k6')}</p>
             ) : ready === 'invalid' ? (
               <div className="text-center py-4">
-                <h2 className="font-serif text-xl font-bold text-white mb-3">Lien invalide ou expiré</h2>
+                <h2 className="font-serif text-xl font-bold text-white mb-3">{t('w.resetPassword.k7')}</h2>
                 <p className="text-muted text-sm leading-relaxed mb-6">
-                  Ce lien de réinitialisation n'est plus valable. Demandez-en un nouveau.
+                  {t('w.resetPassword.k8')}
                 </p>
                 <Link to="/mot-de-passe-oublie"
                   className="inline-flex items-center gap-2 text-gold text-sm font-semibold hover:text-gold-light transition-colors">
-                  Recevoir un nouveau lien
+                  {t('w.resetPassword.k9')}
                 </Link>
               </div>
             ) : (
@@ -99,13 +101,13 @@ export default function ResetPassword() {
                     <KeyRound size={28} className="text-gold" />
                   </div>
                 </div>
-                <h1 className="font-serif text-2xl font-bold text-white mb-1 text-center">Nouveau mot de passe</h1>
-                <p className="text-muted text-sm mb-8 text-center">Choisissez votre nouveau mot de passe.</p>
+                <h1 className="font-serif text-2xl font-bold text-white mb-1 text-center">{t('w.resetPassword.k10')}</h1>
+                <p className="text-muted text-sm mb-8 text-center">{t('w.resetPassword.k11')}</p>
 
                 <form onSubmit={handleSubmit} className="space-y-4">
                   <div>
                     <label className="block text-xs font-semibold text-light/70 mb-1.5 tracking-wide uppercase">
-                      Nouveau mot de passe
+                      {t('w.resetPassword.k10')}
                     </label>
                     <input type="password" autoComplete="new-password" value={password}
                       onChange={e => setPassword(e.target.value)} className={inputCls} />
@@ -113,7 +115,7 @@ export default function ResetPassword() {
                   </div>
                   <div>
                     <label className="block text-xs font-semibold text-light/70 mb-1.5 tracking-wide uppercase">
-                      Confirmer
+                      {t('w.resetPassword.k12')}
                     </label>
                     <input type="password" autoComplete="new-password" value={confirm}
                       onChange={e => setConfirm(e.target.value)} className={inputCls} />
@@ -130,7 +132,7 @@ export default function ResetPassword() {
                     className="w-full bg-gold hover:bg-gold-light text-dark font-semibold py-3.5 rounded-xl
                                transition-all duration-200 hover:shadow-[0_8px_24px_rgba(244,168,40,0.4)]
                                disabled:opacity-60 disabled:cursor-not-allowed text-sm">
-                    {loading ? 'Enregistrement…' : 'Enregistrer'}
+                    {loading ? t('w.resetPassword.k13') : t('w.resetPassword.k14')}
                   </button>
                 </form>
               </>
@@ -139,7 +141,7 @@ export default function ResetPassword() {
 
           <p className="text-center text-muted text-sm mt-6">
             <Link to="/connexion" className="inline-flex items-center gap-1.5 text-muted hover:text-gold transition-colors">
-              <ArrowLeft size={14} /> Retour à la connexion
+              <ArrowLeft size={14} /> {t('w.resetPassword.k15')}
             </Link>
           </p>
         </div>

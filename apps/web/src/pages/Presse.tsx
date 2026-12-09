@@ -1,3 +1,5 @@
+import i18n from 'i18next'
+import { useTranslation } from 'react-i18next'
 import { useScrollReveal } from '../hooks/useScrollReveal'
 import SectionHeader from '../components/ui/SectionHeader'
 import { Link } from 'react-router-dom'
@@ -7,36 +9,36 @@ import PageHero from '../components/ui/PageHero'
 const PRESS_ARTICLES = [
   {
     source: 'TelQuel',
-    date: 'Mars 2026',
-    title: 'DiaTable, la startup qui connecte la diaspora africaine au Maroc via la nourriture',
-    excerpt: 'La plateforme casablancaise a réuni plus de 200 vendeurs de 30 nationalités différentes en moins d\'un an d\'existence.',
+    get date() { return i18n.t('w.presse.k2') },
+    get title() { return i18n.t('w.presse.k3') },
+    get excerpt() { return i18n.t('w.presse.k4') },
     url: '#',
     logo: 'TQ',
     color: 'linear-gradient(135deg, #1a1a2e, #2d2d4e)',
   },
   {
     source: 'Médias24',
-    date: 'Février 2026',
-    title: 'Les startups de la foodtech marocaine à suivre en 2026',
-    excerpt: 'DiaTable figure parmi les 10 startups marocaines les plus prometteuses de l\'année dans le secteur de la restauration.',
+    get date() { return i18n.t('w.presse.k6') },
+    get title() { return i18n.t('w.presse.k7') },
+    get excerpt() { return i18n.t('w.presse.k8') },
     url: '#',
     logo: 'M24',
     color: 'linear-gradient(135deg, #b71c1c, #e53935)',
   },
   {
     source: 'Jeune Afrique',
-    date: 'Janvier 2026',
-    title: 'Au Maroc, la diaspora réinvente la restauration',
-    excerpt: 'Entre cuisine sénégalaise, libanaise et nigériane, DiaTable cartographie les saveurs du monde entier à Casablanca.',
+    get date() { return i18n.t('w.presse.k10') },
+    get title() { return i18n.t('w.presse.k11') },
+    get excerpt() { return i18n.t('w.presse.k12') },
     url: '#',
     logo: 'JA',
     color: 'linear-gradient(135deg, #e65100, #f4a828)',
   },
   {
     source: 'L\'Économiste',
-    date: 'Décembre 2025',
-    title: 'DiaTable lève des fonds pour accélérer son déploiement national',
-    excerpt: 'La startup a bouclé un premier tour de table pour financer son expansion dans 5 nouvelles villes marocaines.',
+    get date() { return i18n.t('w.presse.k14') },
+    get title() { return i18n.t('w.presse.k15') },
+    get excerpt() { return i18n.t('w.presse.k16') },
     url: '#',
     logo: 'ÉCO',
     color: 'linear-gradient(135deg, #0d47a1, #1565c0)',
@@ -44,28 +46,29 @@ const PRESS_ARTICLES = [
 ]
 
 const ASSETS = [
-  { label: 'Logo DiaTable (SVG + PNG)', size: '2.4 MB' },
-  { label: "Photos de l'équipe fondatrice", size: '8.1 MB' },
-  { label: "Captures d'écran de la plateforme", size: '5.6 MB' },
-  { label: 'Dossier de presse complet (PDF)', size: '3.2 MB' },
-  { label: 'Kit presse tout-en-un (.zip)', size: '18 MB' },
+  { get label() { return i18n.t('w.presse.k18') }, size: '2.4 MB' },
+  { get label() { return i18n.t('w.presse.k20') }, size: '8.1 MB' },
+  { get label() { return i18n.t('w.presse.k22') }, size: '5.6 MB' },
+  { get label() { return i18n.t('w.presse.k24') }, size: '3.2 MB' },
+  { get label() { return i18n.t('w.presse.k26') }, size: '18 MB' },
 ]
 
 const KEY_FIGURES = [
-  { n: '200+', l: 'Vendeurs actifs' },
-  { n: '30+', l: 'Cuisines représentées' },
-  { n: '8', l: 'Villes couvertes' },
-  { n: '5K+', l: 'Utilisateurs satisfaits' },
+  { n: '200+', get l() { return i18n.t('w.presse.k28') } },
+  { n: '30+', get l() { return i18n.t('w.presse.k29') } },
+  { n: '8', get l() { return i18n.t('w.presse.k30') } },
+  { n: '5K+', get l() { return i18n.t('w.presse.k31') } },
 ]
 
 export default function Presse() {
+  const { t } = useTranslation()
   const ref = useScrollReveal()
 
   return (
     <div ref={ref}>
-      <PageHero variant="tall" icon={Newspaper} eyebrow="Médias"
-        title={<>Espace <em style={{ color: '#f4a828', fontStyle: 'italic' }}>Presse</em></>}
-        subtitle="Ressources, articles et contacts pour les journalistes et partenaires médias." />
+      <PageHero variant="tall" icon={Newspaper} eyebrow={t('w.presse.k32')}
+        title={<>{t('w.presse.k33')} <em style={{ color: '#f4a828', fontStyle: 'italic' }}>{t('w.presse.k34')}</em></>}
+        subtitle={t('w.presse.k35')} />
 
       {/* Key figures */}
       <section className="bg-gold py-14">
@@ -84,7 +87,7 @@ export default function Presse() {
       {/* Articles */}
       <section className="bg-cream py-24">
         <div className="max-w-5xl mx-auto px-6">
-          <SectionHeader label="Ils parlent de nous" title="DiaTable dans les <em>médias</em>" />
+          <SectionHeader label={t('w.presse.k36')} title={t('w.presse.k37')} />
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {PRESS_ARTICLES.map((a, i) => (
               <a key={a.source} href={a.url}
@@ -99,7 +102,7 @@ export default function Presse() {
                   <h3 className="t-h4 text-dark mb-2">{a.title}</h3>
                   <p className="text-muted text-sm leading-relaxed flex-1">{a.excerpt}</p>
                   <div className="flex items-center gap-1.5 mt-4 text-gold text-xs font-semibold group-hover:gap-2.5 transition-all">
-                    Lire l'article <ExternalLink size={13} />
+                    {t('w.presse.k38')} <ExternalLink size={13} />
                   </div>
                 </div>
               </a>
@@ -111,7 +114,7 @@ export default function Presse() {
       {/* Press kit */}
       <section className="bg-dark2 py-24">
         <div className="max-w-4xl mx-auto px-6" ref={useScrollReveal()}>
-          <SectionHeader label="Ressources" title="Kit <em>presse</em>" light />
+          <SectionHeader label={t('w.presse.k39')} title={t('w.presse.k40')} light />
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {ASSETS.map((a, i) => (
               <div key={a.label} data-reveal data-delay={`${i * 0.08}s`}
@@ -137,12 +140,12 @@ export default function Presse() {
             <div className="w-16 h-16 rounded-2xl bg-gold/10 flex items-center justify-center mx-auto mb-6">
               <Mail size={32} className="text-gold" />
             </div>
-            <h2 className="t-h2 text-dark mb-4">Contact presse</h2>
+            <h2 className="t-h2 text-dark mb-4">{t('w.presse.k41')}</h2>
             <p className="text-dark/60 mb-6">
-              Pour toute demande d'interview, de partenariat médias ou d'information complémentaire, contactez notre service de communication.
+              {t('w.presse.k42')}
             </p>
             <div className="bg-white rounded-2xl p-8 shadow-sm border border-black/[0.05] inline-block text-left min-w-[280px]">
-              <div className="text-sm text-muted mb-1">Responsable communication</div>
+              <div className="text-sm text-muted mb-1">{t('w.presse.k43')}</div>
               <div className="font-serif font-bold text-dark text-lg mb-3">Aminata Sow</div>
               <a href="mailto:presse@datable.ma" className="text-gold font-semibold text-sm hover:underline flex items-center gap-1.5">
                 <Mail size={14} /> presse@datable.ma
@@ -150,7 +153,7 @@ export default function Presse() {
             </div>
             <div className="mt-8">
               <Link to="/contact" className="btn btn-gold">
-                Envoyer un message <ArrowRight size={16} />
+                {t('w.presse.k46')} <ArrowRight size={16} />
               </Link>
             </div>
           </div>

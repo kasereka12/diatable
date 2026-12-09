@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { CheckCircle, Clock, XCircle } from 'lucide-react'
@@ -23,6 +24,7 @@ import { supabase } from '../lib/supabase'
 // for, and leaving the customer on an infinite spinner is worse than
 // trusting "this specific attempt didn't go through".
 export default function PaymentReturn() {
+  const { t } = useTranslation()
   const [searchParams] = useSearchParams()
   const orderId = searchParams.get('order')
   const isSubscription = searchParams.get('type') === 'subscription'
@@ -72,7 +74,7 @@ export default function PaymentReturn() {
         {status === 'checking' && (
           <>
             <div className="w-10 h-10 mx-auto mb-4 border-3 border-gold/30 border-t-gold rounded-full animate-spin" />
-            <p className="text-dark font-semibold">Vérification du paiement…</p>
+            <p className="text-dark font-semibold">{t('w.paymentReturn.k1')}</p>
           </>
         )}
         {status === 'pending' && (
@@ -80,11 +82,11 @@ export default function PaymentReturn() {
             <div className="w-16 h-16 rounded-full bg-amber-50 flex items-center justify-center mx-auto mb-4">
               <Clock size={32} className="text-amber-500" />
             </div>
-            <h1 className="font-serif text-xl font-bold text-dark mb-2">Paiement en attente de confirmation</h1>
+            <h1 className="font-serif text-xl font-bold text-dark mb-2">{t('w.paymentReturn.k2')}</h1>
             <p className="text-muted text-sm mb-6">
               {isSubscription
-                ? 'Ça peut prendre quelques instants. Votre plan passera automatiquement une fois confirmé.'
-                : 'Ça peut prendre quelques instants. Vous pouvez suivre votre commande depuis "Mes commandes" : elle passera automatiquement en payée dès confirmation.'}
+                ? t('w.paymentReturn.k3')
+                : t('w.paymentReturn.k4')}
             </p>
           </>
         )}
@@ -93,9 +95,9 @@ export default function PaymentReturn() {
             <div className="w-16 h-16 rounded-full bg-green-50 flex items-center justify-center mx-auto mb-4">
               <CheckCircle size={32} className="text-green-500" />
             </div>
-            <h1 className="font-serif text-xl font-bold text-dark mb-2">Paiement confirmé !</h1>
+            <h1 className="font-serif text-xl font-bold text-dark mb-2">{t('w.paymentReturn.k5')}</h1>
             <p className="text-muted text-sm mb-6">
-              {isSubscription ? 'Votre abonnement a été mis à jour.' : 'Votre commande a bien été prise en compte.'}
+              {isSubscription ? t('w.paymentReturn.k6') : t('w.paymentReturn.k7')}
             </p>
           </>
         )}
@@ -104,9 +106,9 @@ export default function PaymentReturn() {
             <div className="w-16 h-16 rounded-full bg-red-50 flex items-center justify-center mx-auto mb-4">
               <XCircle size={32} className="text-red-500" />
             </div>
-            <h1 className="font-serif text-xl font-bold text-dark mb-2">Paiement refusé</h1>
+            <h1 className="font-serif text-xl font-bold text-dark mb-2">{t('w.paymentReturn.k8')}</h1>
             <p className="text-muted text-sm mb-6">
-              {failureMessage || 'Le paiement n\'a pas pu être traité. Vérifiez vos informations de carte et réessayez.'}
+              {failureMessage || t('w.paymentReturn.k9')}
             </p>
           </>
         )}
@@ -115,7 +117,7 @@ export default function PaymentReturn() {
             <div className="w-16 h-16 rounded-full bg-red-50 flex items-center justify-center mx-auto mb-4">
               <XCircle size={32} className="text-red-500" />
             </div>
-            <p className="text-dark font-semibold">Paiement introuvable</p>
+            <p className="text-dark font-semibold">{t('w.paymentReturn.k10')}</p>
           </>
         )}
 
@@ -125,15 +127,15 @@ export default function PaymentReturn() {
             onClick={() => window.close()}
             className="btn btn-gold text-sm w-full justify-center"
           >
-            Fermer cette fenêtre
+            {t('w.paymentReturn.k11')}
           </button>
         ) : isSubscription ? (
           <Link to="/tableau-de-bord" className="btn btn-gold text-sm w-full justify-center">
-            Retour au tableau de bord
+            {t('w.paymentReturn.k12')}
           </Link>
         ) : (
           <Link to="/mes-commandes" className="btn btn-gold text-sm w-full justify-center">
-            Voir mes commandes
+            {t('w.paymentReturn.k13')}
           </Link>
         )}
       </div>

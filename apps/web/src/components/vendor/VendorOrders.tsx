@@ -1,3 +1,6 @@
+import { dateLocale } from '../../lib/locale'
+import i18n from 'i18next'
+import { useTranslation } from 'react-i18next'
 import { useState, useEffect, useCallback } from 'react'
 import type { LucideIcon } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
@@ -57,20 +60,20 @@ function playNewOrderChime() {
 
 function scheduledLabel(iso: string): string {
   const d = new Date(iso)
-  const time = d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
+  const time = d.toLocaleTimeString(dateLocale(), { hour: '2-digit', minute: '2-digit' })
   const today = new Date().toDateString() === d.toDateString()
-  return today ? `Programmée aujourd'hui à ${time}` : `Programmée ${d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'short' })} à ${time}`
+  return today ? i18n.t('w.tpl.scheduled_today', { time }) : i18n.t('w.tpl.scheduled_day', { day: d.toLocaleDateString(dateLocale(), { weekday: 'long', day: 'numeric', month: 'short' }), time })
 }
 
 interface StatusConfig { label: string; color: string; bg: string; border: string; icon: LucideIcon }
 
 const STATUS_CONFIG: Record<string, StatusConfig> = {
-  pending:    { label: 'En attente',      color: 'text-amber-600',  bg: 'bg-amber-50',   border: 'border-amber-200', icon: Clock },
-  confirmed:  { label: 'Confirmée',      color: 'text-blue-600',   bg: 'bg-blue-50',    border: 'border-blue-200',  icon: CheckCircle },
-  preparing:  { label: 'En préparation',  color: 'text-orange-600', bg: 'bg-orange-50',  border: 'border-orange-200', icon: ChefHat },
-  ready:      { label: 'Prête',           color: 'text-purple-600', bg: 'bg-purple-50',  border: 'border-purple-200', icon: Utensils },
-  delivered:  { label: 'Livrée',          color: 'text-green-600',  bg: 'bg-green-50',   border: 'border-green-200',  icon: Truck },
-  cancelled:  { label: 'Annulée',         color: 'text-red-600',    bg: 'bg-red-50',     border: 'border-red-200',    icon: XCircle },
+  pending:    { get label() { return i18n.t('w.vendorOrders.k1') },      color: 'text-amber-600',  bg: 'bg-amber-50',   border: 'border-amber-200', icon: Clock },
+  confirmed:  { get label() { return i18n.t('w.vendorOrders.k2') },      color: 'text-blue-600',   bg: 'bg-blue-50',    border: 'border-blue-200',  icon: CheckCircle },
+  preparing:  { get label() { return i18n.t('w.vendorOrders.k3') },  color: 'text-orange-600', bg: 'bg-orange-50',  border: 'border-orange-200', icon: ChefHat },
+  ready:      { get label() { return i18n.t('w.vendorOrders.k4') },           color: 'text-purple-600', bg: 'bg-purple-50',  border: 'border-purple-200', icon: Utensils },
+  delivered:  { get label() { return i18n.t('w.vendorOrders.k5') },          color: 'text-green-600',  bg: 'bg-green-50',   border: 'border-green-200',  icon: Truck },
+  cancelled:  { get label() { return i18n.t('w.vendorOrders.k6') },         color: 'text-red-600',    bg: 'bg-red-50',     border: 'border-red-200',    icon: XCircle },
 }
 
 const NEXT_STATUS: Record<string, string> = {
@@ -81,10 +84,10 @@ const NEXT_STATUS: Record<string, string> = {
 }
 
 const NEXT_LABEL: Record<string, string> = {
-  pending:   'Confirmer',
-  confirmed: 'Commencer la préparation',
-  preparing: 'Marquer comme prête',
-  ready:     'Marquer comme livrée',
+  get pending() { return i18n.t('w.vendorOrders.k7') },
+  get confirmed() { return i18n.t('w.vendorOrders.k8') },
+  get preparing() { return i18n.t('w.vendorOrders.k9') },
+  get ready() { return i18n.t('w.vendorOrders.k10') },
 }
 
 const ORDERS_PAGE_SIZE = 15
@@ -97,6 +100,7 @@ const ACTIVE_STATUS_FILTERS = ['all', ...ACTIVE_STATUSES]
 const PAST_STATUS_FILTERS = ['all', ...PAST_STATUSES]
 
 export default function VendorOrders({ restaurantId }: { restaurantId: string }) {
+  const { t } = useTranslation()
   // Both tabs are now paginated and filterable server-side — a busy
   // restaurant can easily have dozens of orders sitting "en cours" at once,
   // not just a handful.
@@ -156,7 +160,7 @@ export default function VendorOrders({ restaurantId }: { restaurantId: string })
     // Ask once, on the vendor's first click, to show a browser notification
     // for new orders when this tab is in the background.
     const askNotifications = () => {
-      if ('Notification' in window && Notification.permission === 'default') void Notification.requestPermission()
+      if (t('w.vendorOrders.k12') in window && Notification.permission === 'default') void Notification.requestPermission()
     }
     document.addEventListener('click', askNotifications, { once: true })
 
@@ -173,7 +177,7 @@ export default function VendorOrders({ restaurantId }: { restaurantId: string })
         (payload: { eventType?: string; new?: { status?: string } }) => {
           if (payload.eventType === 'INSERT' && payload.new?.status === 'pending') {
             playNewOrderChime()
-            if ('Notification' in window && Notification.permission === 'granted' && document.hidden) {
+            if (t('w.vendorOrders.k12') in window && Notification.permission === 'granted' && document.hidden) {
               try { new Notification('Nouvelle commande', { body: 'Une nouvelle commande vient d\'arriver sur DiaTable.' }) } catch { /* ignore */ }
             }
           }
@@ -223,12 +227,12 @@ export default function VendorOrders({ restaurantId }: { restaurantId: string })
     <div className="space-y-6">
       <div className="flex items-center justify-between flex-wrap gap-3">
         <h1 className="text-2xl font-serif font-bold text-dark flex items-center gap-2">
-          <Package size={24} className="text-gold" /> Commandes
+          <Package size={24} className="text-gold" /> {t('w.vendorOrders.k13')}
         </h1>
         <div className="flex items-center gap-2">
           {activeTotal > 0 && (
             <span className="bg-gold text-dark text-xs font-bold px-3 py-1 rounded-full">
-              {activeTotal} en cours
+              {activeTotal} {t('w.vendorOrders.k14')}
             </span>
           )}
         </div>
@@ -242,7 +246,7 @@ export default function VendorOrders({ restaurantId }: { restaurantId: string })
             activeTab === 'active' ? 'bg-yellow-400 text-gray-900' : 'text-gray-500 hover:text-dark'
           }`}
         >
-          En cours ({activeTotal})
+          {t('w.vendorOrders.k15')}{activeTotal})
         </button>
         <button
           onClick={() => setActiveTab('past')}
@@ -250,7 +254,7 @@ export default function VendorOrders({ restaurantId }: { restaurantId: string })
             activeTab === 'past' ? 'bg-yellow-400 text-gray-900' : 'text-gray-500 hover:text-dark'
           }`}
         >
-          Historique ({pastTotal})
+          {t('w.vendorOrders.k16')}{pastTotal})
         </button>
       </div>
 
@@ -267,15 +271,15 @@ export default function VendorOrders({ restaurantId }: { restaurantId: string })
                   : 'bg-white text-gray-500 border-light hover:text-dark'
               }`}
             >
-              {s === 'all' ? 'Tous les statuts' : STATUS_CONFIG[s].label}
+              {s === 'all' ? t('w.vendorOrders.k17') : STATUS_CONFIG[s].label}
             </button>
           ))}
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
           {[
-            { val: 'all', label: 'Tous les modes' },
-            { val: 'delivery', label: '🛵 Livraison' },
-            { val: 'pickup', label: '🏪 Retrait' },
+            { val: 'all', label: t('w.vendorOrders.k18') },
+            { val: 'delivery', label: t('w.vendorOrders.k19') },
+            { val: 'pickup', label: t('w.vendorOrders.k20') },
           ].map(m => (
             <button
               key={m.val}
@@ -293,22 +297,22 @@ export default function VendorOrders({ restaurantId }: { restaurantId: string })
       </div>
 
       {displayedLoading ? (
-        <div className="text-center py-12 text-gray-400">Chargement...</div>
+        <div className="text-center py-12 text-gray-400">{t('w.vendorOrders.k21')}</div>
       ) : displayedOrders.length === 0 ? (
         <div className="bg-white rounded-xl p-12 text-center shadow-sm border border-light">
           <Package size={40} className="text-gray-200 mx-auto mb-3" />
           {(activeTab === 'active' ? activeStatusFilter : pastStatusFilter) !== 'all' || modeFilter !== 'all' ? (
             <>
-              <p className="font-semibold text-dark mb-1">Aucune commande ne correspond à ces filtres</p>
-              <p className="text-sm text-gray-400">Essayez de modifier ou réinitialiser les filtres ci-dessus</p>
+              <p className="font-semibold text-dark mb-1">{t('w.vendorOrders.k22')}</p>
+              <p className="text-sm text-gray-400">{t('w.vendorOrders.k23')}</p>
             </>
           ) : (
             <>
               <p className="font-semibold text-dark mb-1">
-                {activeTab === 'active' ? 'Aucune commande en cours' : 'Aucune commande passée'}
+                {activeTab === 'active' ? t('w.vendorOrders.k24') : t('w.vendorOrders.k25')}
               </p>
               <p className="text-sm text-gray-400">
-                {activeTab === 'active' ? 'Les nouvelles commandes apparaîtront ici en temps réel' : 'L\'historique de vos commandes apparaîtra ici'}
+                {activeTab === 'active' ? t('w.vendorOrders.k26') : t('w.vendorOrders.k27')}
               </p>
             </>
           )}
@@ -335,10 +339,10 @@ export default function VendorOrders({ restaurantId }: { restaurantId: string })
                     </div>
                     <div>
                       <p className="text-sm font-bold text-dark">
-                        Commande #{order.id.slice(0, 8)}
+                        {t('w.vendorOrders.k28')}{order.id.slice(0, 8)}
                       </p>
                       <p className="text-xs text-gray-400 mt-0.5">
-                        {order.customer?.full_name || order.customer_name || 'Client'} · {new Date(order.created_at).toLocaleString('fr-FR', {
+                        {order.customer?.full_name || order.customer_name || t('w.vendorOrders.k29')} · {new Date(order.created_at).toLocaleString(dateLocale(), {
                           day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'
                         })}
                       </p>
@@ -353,7 +357,7 @@ export default function VendorOrders({ restaurantId }: { restaurantId: string })
                         ? 'bg-violet-50 text-violet-600 border-violet-200'
                         : 'bg-sky-50 text-sky-600 border-sky-200'
                     } border`}>
-                      {order.delivery_mode === 'pickup' ? '🏪 Retrait' : '🛵 Livraison'}
+                      {order.delivery_mode === 'pickup' ? t('w.vendorOrders.k20') : t('w.vendorOrders.k19')}
                     </span>
                     <span className={`text-xs font-bold px-2.5 py-1 rounded-full ${status.bg} ${status.color} ${status.border} border`}>
                       {status.label}
@@ -378,14 +382,14 @@ export default function VendorOrders({ restaurantId }: { restaurantId: string })
                       <div className="flex items-center gap-2 text-sm">
                         <Package size={14} className="text-gold" />
                         <span className="text-dark">
-                          {order.delivery_mode === 'pickup' ? 'Retrait sur place' : 'Livraison à domicile'} · Paiement à la livraison
+                          {order.delivery_mode === 'pickup' ? t('w.vendorOrders.k30') : t('w.vendorOrders.k31')} {t('w.vendorOrders.k32')}
                         </span>
                       </div>
                     </div>
 
                     {order.delivery_notes && (
                       <div className="bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 text-sm text-amber-800 mb-4">
-                        <strong>Note :</strong> {order.delivery_notes}
+                        <strong>{t('w.vendorOrders.k33')}</strong> {order.delivery_notes}
                       </div>
                     )}
 
@@ -405,7 +409,7 @@ export default function VendorOrders({ restaurantId }: { restaurantId: string })
                         </div>
                       ))}
                       <div className="flex justify-between text-sm font-bold pt-2 border-t border-light">
-                        <span className="text-dark">Total</span>
+                        <span className="text-dark">{t('w.vendorOrders.k34')}</span>
                         <span className="text-gold-dark">{Number(order.total).toFixed(2)} MAD</span>
                       </div>
                     </div>
@@ -414,7 +418,7 @@ export default function VendorOrders({ restaurantId }: { restaurantId: string })
                     {order.driver_name && (
                       <div className="flex items-center gap-2 bg-green-50 border border-green-200 rounded-lg px-3 py-2 text-sm text-green-700 mb-3">
                         <Bike size={14} />
-                        <span>Livreur : <strong>{order.driver_name}</strong></span>
+                        <span>{t('w.vendorOrders.k35')} <strong>{order.driver_name}</strong></span>
                       </div>
                     )}
 
@@ -435,7 +439,7 @@ export default function VendorOrders({ restaurantId }: { restaurantId: string })
                           className="border border-[#c5611a]/40 text-[#c5611a] px-4 py-2 rounded-lg text-sm hover:bg-[#c5611a]/[0.06] transition-colors flex items-center gap-1.5 font-semibold"
                         >
                           <Bike size={14} />
-                          {order.driver_id ? 'Changer livreur' : 'Assigner livreur'}
+                          {order.driver_id ? t('w.vendorOrders.k36') : t('w.vendorOrders.k37')}
                         </button>
                       )}
                       {order.status === 'pending' && (
@@ -443,14 +447,14 @@ export default function VendorOrders({ restaurantId }: { restaurantId: string })
                           onClick={() => cancelOrder(order.id)}
                           className="border border-red-200 text-red-500 px-4 py-2 rounded-lg text-sm hover:bg-red-50 transition-colors flex items-center gap-1.5"
                         >
-                          <XCircle size={14} /> Refuser
+                          <XCircle size={14} /> {t('w.vendorOrders.k38')}
                         </button>
                       )}
                       <Link
                         to="/messages"
                         className="border border-gray-200 text-gray-600 px-4 py-2 rounded-lg text-sm hover:bg-gray-50 transition-colors flex items-center gap-1.5"
                       >
-                        <MessageCircle size={14} /> Message
+                        <MessageCircle size={14} /> {t('w.vendorOrders.k39')}
                       </Link>
                     </div>
                   </div>

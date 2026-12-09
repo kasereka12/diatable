@@ -1,3 +1,6 @@
+import { dateLocale } from '../lib/locale'
+import i18n from 'i18next'
+import { useTranslation } from 'react-i18next'
 import React, { useState, useEffect, useRef, useCallback } from 'react'
 import { useAuth } from '../context/AuthContext'
 import { useMessages } from '../context/MessageContext'
@@ -10,18 +13,19 @@ function timeAgo(iso: string | null | undefined) {
   if (!iso) return ''
   const diff = Date.now() - new Date(iso).getTime()
   const m = Math.floor(diff / 60000)
-  if (m < 1) return "À l'instant"
+  if (m < 1) return i18n.t('w.messagingPanel.k1')
   if (m < 60) return `${m} min`
   const h = Math.floor(m / 60)
   if (h < 24) return `${h}h`
   const d = Math.floor(h / 24)
-  if (d === 1) return 'Hier'
-  return new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })
+  if (d === 1) return i18n.t('w.messagingPanel.k2')
+  return new Date(iso).toLocaleDateString(dateLocale(), { day: 'numeric', month: 'short' })
 }
 
 const CONV_PAGE_SIZE = 30
 
 export default function MessagingPanel({ heightClass = 'h-[calc(100vh-240px)] min-h-[500px]' }: { heightClass?: string }) {
+  const { t } = useTranslation()
   const { user, profile } = useAuth()
   const { fetchUnreadCount } = useMessages()
   const isVendor = profile?.role === 'vendor'
@@ -236,8 +240,8 @@ export default function MessagingPanel({ heightClass = 'h-[calc(100vh-240px)] mi
   })
 
   const getConvName = (conv: any) => {
-    if (isVendor) return conv.customer?.full_name || 'Client'
-    return conv.restaurant?.name || 'Restaurant'
+    if (isVendor) return conv.customer?.full_name || t('w.messagingPanel.k4')
+    return conv.restaurant?.name || t('w.messagingPanel.k5')
   }
 
   const getConvInitials = (conv: any) => {
@@ -257,7 +261,7 @@ export default function MessagingPanel({ heightClass = 'h-[calc(100vh-240px)] mi
                 type="text"
                 value={search}
                 onChange={e => setSearch(e.target.value)}
-                placeholder="Rechercher..."
+                placeholder={t('w.messagingPanel.k6')}
                 className="w-full pl-9 pr-3 py-2 rounded-xl bg-cream border border-black/[0.06] text-sm text-dark focus:outline-none focus:border-gold"
               />
             </div>
@@ -265,15 +269,15 @@ export default function MessagingPanel({ heightClass = 'h-[calc(100vh-240px)] mi
 
           <div className="flex-1 overflow-y-auto">
             {loading ? (
-              <div className="text-center py-12 text-muted text-sm">Chargement...</div>
+              <div className="text-center py-12 text-muted text-sm">{t('w.messagingPanel.k7')}</div>
             ) : filtered.length === 0 ? (
               <div className="text-center py-12 px-4">
                 <MessageCircle size={36} className="text-muted/30 mx-auto mb-3" />
-                <p className="text-muted text-sm">Aucune conversation</p>
+                <p className="text-muted text-sm">{t('w.messagingPanel.k8')}</p>
                 <p className="text-muted/60 text-xs mt-1">
                   {isVendor
-                    ? "Vos clients vous contacteront ici"
-                    : "Envoyez un message depuis la page d'un restaurant"}
+                    ? t('w.messagingPanel.k9')
+                    : t('w.messagingPanel.k10')}
                 </p>
               </div>
             ) : (
@@ -307,7 +311,7 @@ export default function MessagingPanel({ heightClass = 'h-[calc(100vh-240px)] mi
                       {!isVendor && conv.restaurant && (
                         <p className="text-[0.65rem] text-muted">{conv.restaurant.flag} {conv.restaurant.cuisine_label}</p>
                       )}
-                      <p className={`text-xs truncate mt-0.5 ${unread > 0 ? 'text-dark font-medium' : 'text-muted'}`}>{conv.last_message || 'Nouvelle conversation'}</p>
+                      <p className={`text-xs truncate mt-0.5 ${unread > 0 ? 'text-dark font-medium' : 'text-muted'}`}>{conv.last_message || t('w.messagingPanel.k11')}</p>
                     </div>
                   </button>
                 )
@@ -317,7 +321,7 @@ export default function MessagingPanel({ heightClass = 'h-[calc(100vh-240px)] mi
               <div className="text-center py-3">
                 <button onClick={loadMoreConversations} disabled={loadingMoreConvs}
                   className="text-xs font-semibold text-gold hover:underline disabled:opacity-50">
-                  {loadingMoreConvs ? 'Chargement...' : 'Charger plus'}
+                  {loadingMoreConvs ? t('w.messagingPanel.k7') : t('w.messagingPanel.k12')}
                 </button>
               </div>
             )}
@@ -330,8 +334,8 @@ export default function MessagingPanel({ heightClass = 'h-[calc(100vh-240px)] mi
             <div className="flex-1 flex items-center justify-center text-center px-6">
               <div>
                 <MessageCircle size={48} className="text-muted/20 mx-auto mb-4" />
-                <p className="font-serif text-lg font-bold text-dark mb-1">Sélectionnez une conversation</p>
-                <p className="text-muted text-sm">Choisissez une conversation dans la liste</p>
+                <p className="font-serif text-lg font-bold text-dark mb-1">{t('w.messagingPanel.k13')}</p>
+                <p className="text-muted text-sm">{t('w.messagingPanel.k14')}</p>
               </div>
             </div>
           ) : (
@@ -341,7 +345,7 @@ export default function MessagingPanel({ heightClass = 'h-[calc(100vh-240px)] mi
                 <button
                   onClick={() => setActiveConv(null)}
                   className="md:hidden p-1 rounded-lg hover:bg-cream"
-                  aria-label="Retour aux conversations"
+                  aria-label={t('w.messagingPanel.k15')}
                 >
                   <ArrowLeft size={18} />
                 </button>
@@ -361,7 +365,7 @@ export default function MessagingPanel({ heightClass = 'h-[calc(100vh-240px)] mi
               <div className="flex-1 overflow-y-auto px-5 py-4 space-y-3 bg-cream/30">
                 {messages.length === 0 && (
                   <div className="text-center py-12">
-                    <p className="text-muted text-sm">Démarrez la conversation</p>
+                    <p className="text-muted text-sm">{t('w.messagingPanel.k16')}</p>
                   </div>
                 )}
                 {messages.map(msg => {
@@ -390,14 +394,14 @@ export default function MessagingPanel({ heightClass = 'h-[calc(100vh-240px)] mi
                   type="text"
                   value={newMessage}
                   onChange={e => setNewMessage(e.target.value)}
-                  placeholder="Écrire un message..."
+                  placeholder={t('w.messagingPanel.k17')}
                   className="flex-1 border border-black/[0.08] rounded-xl px-4 py-2.5 text-sm text-dark focus:outline-none focus:ring-2 focus:ring-gold/50 bg-cream"
                 />
                 <button
                   type="submit"
                   disabled={sending || !newMessage.trim()}
                   className="btn btn-gold px-4 py-2.5 disabled:opacity-50"
-                  aria-label="Envoyer"
+                  aria-label={t('w.messagingPanel.k18')}
                 >
                   <Send size={16} />
                 </button>

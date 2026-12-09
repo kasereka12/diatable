@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { useScrollReveal } from '../hooks/useScrollReveal'
@@ -26,6 +27,7 @@ const CUISINE_META: Record<string, { bg: string; dish: string }> = {
 }
 
 export default function Cuisines() {
+  const { t } = useTranslation()
   const ref = useScrollReveal()
   interface CuisineEntry { id: string; label: string; flag: string; vendors: number }
   const [cuisines, setCuisines] = useState<CuisineEntry[]>([])
@@ -59,9 +61,9 @@ export default function Cuisines() {
 
   return (
     <div className="bg-cream min-h-screen" ref={ref}>
-      <PageHero variant="tall" icon={Globe} eyebrow="Explorer"
-        title={<>Toutes les <em style={{ color: '#f4a828', fontStyle: 'italic' }}>Cuisines</em></>}
-        subtitle={`${loading ? '…' : cuisines.length} cuisines du monde entier, représentées par la diaspora au Maroc`} />
+      <PageHero variant="tall" icon={Globe} eyebrow={t('w.cuisines.k13')}
+        title={<>{t('w.cuisines.k14')} <em style={{ color: '#f4a828', fontStyle: 'italic' }}>{t('w.cuisines.k15')}</em></>}
+        subtitle={t('w.tpl.cuisines_sub', { count: loading ? '…' : cuisines.length })} />
 
       {/* Grid */}
       <div className="max-w-6xl mx-auto px-6 py-16">
@@ -84,7 +86,7 @@ export default function Cuisines() {
         ) : cuisines.length === 0 ? (
           <div className="text-center py-24">
             <Utensils size={48} className="text-gold mx-auto mb-4" />
-            <p className="text-muted">Aucune cuisine disponible pour le moment.</p>
+            <p className="text-muted">{t('w.cuisines.k16')}</p>
           </div>
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5">
@@ -110,10 +112,10 @@ export default function Cuisines() {
                     <p className="text-muted text-xs mt-0.5">{meta.dish}</p>
                     <div className="flex items-center justify-between mt-3">
                       <span className="text-[0.7rem] bg-gold/10 text-gold-dark font-semibold px-2.5 py-0.5 rounded-full">
-                        {c.vendors} vendeur{c.vendors > 1 ? 's' : ''}
+                        {c.vendors} {t('w.cuisines.k17')}{c.vendors > 1 ? 's' : ''}
                       </span>
                       <span className="text-gold text-xs font-semibold group-hover:translate-x-0.5 transition-transform flex items-center gap-0.5">
-                        Voir <ChevronRight size={14} />
+                        {t('w.cuisines.k18')} <ChevronRight size={14} />
                       </span>
                     </div>
                   </div>
@@ -132,13 +134,13 @@ export default function Cuisines() {
       <div className="bg-dark2 py-16 text-center">
         <div className="max-w-xl mx-auto px-6" data-reveal>
           <h2 className="t-h3 text-white mb-3">
-            Votre cuisine n'est pas listée ?
+            {t('w.cuisines.k19')}
           </h2>
           <p className="text-muted text-sm mb-6">
-            Rejoignez DiaTable en tant que vendeur et représentez votre pays.
+            {t('w.cuisines.k20')}
           </p>
           <Link to="/inscription?role=vendor" className="btn btn-gold">
-            Ajouter ma cuisine →
+            {t('w.cuisines.k21')}
           </Link>
         </div>
       </div>

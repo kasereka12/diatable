@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useState } from 'react'
 import type React from 'react'
 import { Link } from 'react-router-dom'
@@ -6,6 +7,7 @@ import { callEdgeFunction } from '../lib/supabase'
 import { forgotPasswordSchema, flattenErrors } from '@diatable/core'
 
 export default function ForgotPassword() {
+  const { t } = useTranslation()
   const [email,       setEmail]       = useState('')
   const [sent,        setSent]        = useState(false)
   const [loading,     setLoading]     = useState(false)
@@ -28,10 +30,10 @@ export default function ForgotPassword() {
       if (res.status === 429) {
         const retryAfter = res.headers.get('Retry-After')
         setError(retryAfter
-          ? `Trop de tentatives. Réessayez dans ${retryAfter} secondes.`
-          : 'Trop de tentatives. Réessayez plus tard.')
+          ? t('w.tpl.too_many', { seconds: retryAfter })
+          : t('w.forgotPassword.k1'))
       } else {
-        setError(body.error || 'Une erreur est survenue.')
+        setError(body.error || t('w.forgotPassword.k2'))
       }
       setLoading(false)
       return
@@ -62,13 +64,13 @@ export default function ForgotPassword() {
                     <CheckCircle size={36} className="text-green-400" />
                   </div>
                 </div>
-                <h2 className="font-serif text-xl font-bold text-white mb-3">Email envoyé !</h2>
+                <h2 className="font-serif text-xl font-bold text-white mb-3">{t('w.forgotPassword.k5')}</h2>
                 <p className="text-muted text-sm leading-relaxed mb-6">
-                  Si un compte existe pour <span className="text-white font-medium">{email}</span>, vous recevrez un lien de réinitialisation dans quelques minutes. Vérifiez vos spams.
+                  {t('w.forgotPassword.k6')} <span className="text-white font-medium">{email}</span>{t('w.forgotPassword.k7')}
                 </p>
                 <Link to="/connexion"
                   className="inline-flex items-center gap-2 text-gold text-sm font-semibold hover:text-gold-light transition-colors">
-                  <ArrowLeft size={15} /> Retour à la connexion
+                  <ArrowLeft size={15} /> {t('w.forgotPassword.k8')}
                 </Link>
               </div>
             ) : (
@@ -78,15 +80,15 @@ export default function ForgotPassword() {
                     <Mail size={28} className="text-gold" />
                   </div>
                 </div>
-                <h1 className="font-serif text-2xl font-bold text-white mb-1 text-center">Mot de passe oublié</h1>
+                <h1 className="font-serif text-2xl font-bold text-white mb-1 text-center">{t('w.forgotPassword.k9')}</h1>
                 <p className="text-muted text-sm mb-8 text-center">
-                  Entrez votre adresse email et nous vous enverrons un lien pour réinitialiser votre mot de passe.
+                  {t('w.forgotPassword.k10')}
                 </p>
 
                 <form onSubmit={handleSubmit} className="space-y-4">
                   <div>
                     <label className="block text-xs font-semibold text-light/70 mb-1.5 tracking-wide uppercase">
-                      Adresse email
+                      {t('w.forgotPassword.k11')}
                     </label>
                     <input
                       type="email"
@@ -115,7 +117,7 @@ export default function ForgotPassword() {
                                transition-all duration-200 hover:shadow-[0_8px_24px_rgba(244,168,40,0.4)]
                                disabled:opacity-60 disabled:cursor-not-allowed text-sm"
                   >
-                    {loading ? 'Envoi en cours…' : 'Envoyer le lien'}
+                    {loading ? t('w.forgotPassword.k12') : t('w.forgotPassword.k13')}
                   </button>
                 </form>
               </>
@@ -124,7 +126,7 @@ export default function ForgotPassword() {
 
           <p className="text-center text-muted text-sm mt-6">
             <Link to="/connexion" className="inline-flex items-center gap-1.5 text-muted hover:text-gold transition-colors">
-              <ArrowLeft size={14} /> Retour à la connexion
+              <ArrowLeft size={14} /> {t('w.forgotPassword.k8')}
             </Link>
           </p>
         </div>

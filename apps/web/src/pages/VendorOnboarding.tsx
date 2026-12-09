@@ -1,3 +1,5 @@
+import i18n from 'i18next'
+import { useTranslation } from 'react-i18next'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { TABS } from '../data/restaurants'
@@ -13,26 +15,26 @@ import {
 } from '@diatable/core'
 
 const VALUE_PROPS = [
-  { icon: Users,       title: 'Une audience prête à acheter', desc: 'Touchez des milliers d\'expatriés et de locaux qui recherchent activement votre cuisine.' },
-  { icon: Percent,     title: 'Aucune commission les 3 premiers mois', desc: 'Démarrez sans risque : zéro frais sur vos premières ventes.' },
-  { icon: ShieldCheck, title: 'Vérifié, donc crédible', desc: 'Chaque profil est validé par notre équipe, les clients commandent en confiance.' },
-  { icon: LayoutDashboard, title: 'Un tableau de bord complet', desc: 'Gérez commandes, menu, avis et statistiques depuis un seul endroit.' },
+  { icon: Users,       get title() { return i18n.t('w.vendorOnboarding.k1') }, get desc() { return i18n.t('w.vendorOnboarding.k2') } },
+  { icon: Percent,     get title() { return i18n.t('w.vendorOnboarding.k3') }, get desc() { return i18n.t('w.vendorOnboarding.k4') } },
+  { icon: ShieldCheck, get title() { return i18n.t('w.vendorOnboarding.k5') }, get desc() { return i18n.t('w.vendorOnboarding.k6') } },
+  { icon: LayoutDashboard, get title() { return i18n.t('w.vendorOnboarding.k7') }, get desc() { return i18n.t('w.vendorOnboarding.k8') } },
 ]
 
 const VENDOR_STEPS = [
-  { title: 'Créez votre profil',              desc: 'Présentez votre établissement : nom, cuisine, horaires.' },
-  { title: 'Vérification',                    desc: 'Notre équipe valide votre profil sous 24h.' },
-  { title: 'Premières commandes',              desc: 'Les clients vous découvrent et vous contactent directement.' },
-  { title: 'Suivez votre activité',            desc: 'Gérez commandes, avis et statistiques depuis votre tableau de bord.' },
+  { get title() { return i18n.t('w.vendorOnboarding.k9') },              get desc() { return i18n.t('w.vendorOnboarding.k10') } },
+  { get title() { return i18n.t('w.vendorOnboarding.k11') },                    get desc() { return i18n.t('w.vendorOnboarding.k12') } },
+  { get title() { return i18n.t('w.vendorOnboarding.k13') },              get desc() { return i18n.t('w.vendorOnboarding.k14') } },
+  { get title() { return i18n.t('w.vendorOnboarding.k15') },            get desc() { return i18n.t('w.vendorOnboarding.k16') } },
 ]
 
 const FAQ_ITEMS = [
-  { q: 'Dois-je avoir un restaurant physique ?', a: 'Non. DiaTable accueille aussi les cuisiniers à domicile et les pop-up/traiteurs, en plus des restaurants classiques.' },
-  { q: 'Combien coûte l\'inscription ?', a: 'L\'inscription est gratuite, sans commission pendant vos 3 premiers mois.' },
-  { q: 'Combien de temps avant d\'être visible ?', a: 'Votre profil est vérifié par notre équipe sous 24h après soumission.' },
-  { q: 'Comment les clients me contactent-ils ?', a: 'Directement par téléphone, WhatsApp ou message via DiaTable, selon les coordonnées que vous renseignez.' },
-  { q: 'Puis-je modifier mes informations plus tard ?', a: 'Oui, vous gérez votre profil (menu, horaires, photos) à tout moment depuis votre tableau de bord.' },
-  { q: 'Je cuisine à domicile et ne suis pas enregistré légalement, est-ce un problème ?', a: 'Pas de souci : les cuisiniers à domicile vendent sous l\'enseigne DiaTable, qui les accompagne dans leurs démarches.' },
+  { get q() { return i18n.t('w.vendorOnboarding.k17') }, get a() { return i18n.t('w.vendorOnboarding.k18') } },
+  { get q() { return i18n.t('w.vendorOnboarding.k19') }, get a() { return i18n.t('w.vendorOnboarding.k20') } },
+  { get q() { return i18n.t('w.vendorOnboarding.k21') }, get a() { return i18n.t('w.vendorOnboarding.k22') } },
+  { get q() { return i18n.t('w.vendorOnboarding.k23') }, get a() { return i18n.t('w.vendorOnboarding.k24') } },
+  { get q() { return i18n.t('w.vendorOnboarding.k25') }, get a() { return i18n.t('w.vendorOnboarding.k26') } },
+  { get q() { return i18n.t('w.vendorOnboarding.k27') }, get a() { return i18n.t('w.vendorOnboarding.k28') } },
 ]
 
 function FaqItem({ q, a, open, onToggle }: { q: string; a: string; open: boolean; onToggle: () => void }) {
@@ -50,14 +52,14 @@ function FaqItem({ q, a, open, onToggle }: { q: string; a: string; open: boolean
   )
 }
 
-const STEPS = ['Votre restaurant', 'Localisation', 'Cuisine & horaires', 'Contact', 'Confirmation']
+const STEPS = [i18n.t('w.vendorOnboarding.k29'), i18n.t('w.vendorOnboarding.k30'), i18n.t('w.vendorOnboarding.k31'), i18n.t('w.vendorOnboarding.k32'), i18n.t('w.vendorOnboarding.k33')]
 
 const VILLES = ['Casablanca', 'Rabat', 'Marrakech', 'Tanger', 'Fès', 'Agadir', 'Meknès', 'Autre']
 
 const TYPES = [
-  { id: 'restaurant', Icon: Store,    label: 'Restaurant' },
-  { id: 'homecook',   Icon: HomeIcon, label: 'Cuisine à domicile' },
-  { id: 'popup',      Icon: Zap,      label: 'Pop-up / Traiteur' },
+  { id: 'restaurant', Icon: Store,    get label() { return i18n.t('w.vendorOnboarding.k42') } },
+  { id: 'homecook',   Icon: HomeIcon, get label() { return i18n.t('w.vendorOnboarding.k43') } },
+  { id: 'popup',      Icon: Zap,      get label() { return i18n.t('w.vendorOnboarding.k44') } },
 ]
 
 // Hours presets: jours → string
@@ -97,6 +99,7 @@ function formatPhone(raw: string): string {
 }
 
 export default function VendorOnboarding() {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const { user, refreshProfile } = useAuth()
   const [step,        setStep]       = useState(0)
@@ -190,7 +193,7 @@ export default function VendorOnboarding() {
         </a>
         {!user && (
           <a href="/connexion" className="text-sm text-white/50 hover:text-white transition-colors">
-            Déjà inscrit ? <span className="text-gold font-semibold">Se connecter</span>
+            {t('w.vendorOnboarding.k55')} <span className="text-gold font-semibold">{t('w.vendorOnboarding.k56')}</span>
           </a>
         )}
       </div>
@@ -201,17 +204,17 @@ export default function VendorOnboarding() {
         <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-dark pointer-events-none" />
         <div className="relative max-w-3xl mx-auto text-center">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/[0.06] border border-white/10 text-xs font-bold uppercase tracking-widest text-gold mb-6">
-            <Store size={13} /> Rejoindre DiaTable
+            <Store size={13} /> {t('w.vendorOnboarding.k57')}
           </div>
           <h1 className="t-display text-white mb-5">
-            Vous cuisinez les plats<br />de <span className="text-gold">votre pays au Maroc ?</span>
+            {t('w.vendorOnboarding.k58')}<br />{t('w.vendorOnboarding.k59')} <span className="text-gold">{t('w.vendorOnboarding.k60')}</span>
           </h1>
           <p className="text-white/60 text-base md:text-lg max-w-xl mx-auto mb-9">
-            Rejoignez DiaTable et touchez des milliers d'expatriés qui cherchent votre cuisine : restaurant, cuisine à domicile ou pop-up.
+            {t('w.vendorOnboarding.k61')}
           </p>
           <a href="#inscription"
             className="inline-flex items-center gap-2 bg-gold hover:bg-gold-light text-dark font-semibold px-8 py-4 rounded-full transition-all hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(244,168,40,0.4)]">
-            Devenir vendeur <ArrowRight size={18} />
+            {t('w.vendorOnboarding.k62')} <ArrowRight size={18} />
           </a>
         </div>
       </section>
@@ -235,8 +238,8 @@ export default function VendorOnboarding() {
       <section className="px-6 py-20">
         <div className="max-w-5xl mx-auto">
           <div className="text-center mb-14">
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold mb-3">Simple &amp; rapide</p>
-            <h2 className="t-h2 text-white">Comment ça marche</h2>
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold mb-3">{t('w.vendorOnboarding.k63')}</p>
+            <h2 className="t-h2 text-white">{t('w.vendorOnboarding.k64')}</h2>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
             {VENDOR_STEPS.map((s, i) => (
@@ -256,7 +259,7 @@ export default function VendorOnboarding() {
       {/* Who can join */}
       <section className="px-6 py-16" style={{ backgroundColor: '#1c1b2a' }}>
         <div className="max-w-2xl mx-auto bg-white/[0.04] border border-white/10 rounded-2xl p-8">
-          <h3 className="t-h3 text-white mb-5">Qui peut rejoindre DiaTable ?</h3>
+          <h3 className="t-h3 text-white mb-5">{t('w.vendorOnboarding.k65')}</h3>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             {TYPES.map(t => (
               <div key={t.id} className="flex flex-col items-center text-center gap-2 bg-white/[0.03] border border-white/10 rounded-xl p-4">
@@ -274,7 +277,7 @@ export default function VendorOnboarding() {
           <div className="mb-6">
             <div className="flex justify-between text-xs text-muted mb-2">
               <span>{STEPS[step]}</span>
-              <span>Étape {step + 1} / {STEPS.length}</span>
+              <span>{t('w.vendorOnboarding.k66')} {step + 1} / {STEPS.length}</span>
             </div>
             <div className="h-1.5 bg-white/10 rounded-full overflow-hidden">
               <div className="h-full bg-gold rounded-full transition-all duration-500"
@@ -287,8 +290,8 @@ export default function VendorOnboarding() {
             {/* Step 0: Type & Nom */}
             {step === 0 && (
               <div>
-                <h2 className="t-h3 text-white mb-1">Votre établissement</h2>
-                <p className="text-muted text-sm mb-6">Comment souhaitez-vous vous présenter sur DiaTable ?</p>
+                <h2 className="t-h3 text-white mb-1">{t('w.vendorOnboarding.k67')}</h2>
+                <p className="text-muted text-sm mb-6">{t('w.vendorOnboarding.k68')}</p>
 
                 <div className="grid grid-cols-3 gap-3 mb-6">
                   {TYPES.map(t => (
@@ -305,16 +308,16 @@ export default function VendorOnboarding() {
 
                 <div className="space-y-4">
                   <div>
-                    <label className="block text-xs font-bold uppercase tracking-widest text-light/60 mb-1.5">Nom de l'établissement *</label>
+                    <label className="block text-xs font-bold uppercase tracking-widest text-light/60 mb-1.5">{t('w.vendorOnboarding.k69')}</label>
                     <input value={form.name} onChange={e => set('name', e.target.value)}
-                      placeholder="Ex : Chez Fatou"
+                      placeholder={t('w.vendorOnboarding.k70')}
                       className="w-full bg-white/[0.06] border border-white/10 rounded-xl px-4 py-3 text-white text-sm placeholder-muted focus:outline-none focus:border-gold transition-all" />
                     {stepErrors.name && <p className="text-red-400 text-xs mt-1">{stepErrors.name}</p>}
                   </div>
                   <div>
-                    <label className="block text-xs font-bold uppercase tracking-widest text-light/60 mb-1.5">Description courte</label>
+                    <label className="block text-xs font-bold uppercase tracking-widest text-light/60 mb-1.5">{t('w.vendorOnboarding.k71')}</label>
                     <textarea value={form.description} onChange={e => set('description', e.target.value)}
-                      rows={3} placeholder="Décrivez votre cuisine et ce qui vous rend unique…"
+                      rows={3} placeholder={t('w.vendorOnboarding.k72')}
                       className="w-full bg-white/[0.06] border border-white/10 rounded-xl px-4 py-3 text-white text-sm placeholder-muted focus:outline-none focus:border-gold transition-all resize-none" />
                   </div>
                 </div>
@@ -324,17 +327,17 @@ export default function VendorOnboarding() {
             {/* Step 1: Localisation */}
             {step === 1 && (
               <div>
-                <h2 className="t-h3 text-white mb-1">Où vous trouvez-vous ?</h2>
+                <h2 className="t-h3 text-white mb-1">{t('w.vendorOnboarding.k73')}</h2>
                 <p className="text-muted text-sm mb-6">
                   {isHomecook
-                    ? 'Indiquez votre ville. Votre adresse exacte restera confidentielle.'
-                    : 'Indiquez votre ville et adresse pour que les clients vous trouvent.'}
+                    ? t('w.vendorOnboarding.k74')
+                    : t('w.vendorOnboarding.k75')}
                 </p>
                 <div className="space-y-4">
                   <div>
-                    <label className="block text-xs font-bold uppercase tracking-widest text-light/60 mb-1.5">Ville *</label>
+                    <label className="block text-xs font-bold uppercase tracking-widest text-light/60 mb-1.5">{t('w.vendorOnboarding.k76')}</label>
                     <select value={form.city} onChange={e => set('city', e.target.value)} className={SELECT_CLS}>
-                      <option value="" className="bg-[#1e1e35]">Sélectionner une ville</option>
+                      <option value="" className="bg-[#1e1e35]">{t('w.vendorOnboarding.k77')}</option>
                       {VILLES.map(v => <option key={v} value={v} className="bg-[#1e1e35]">{v}</option>)}
                     </select>
                     {stepErrors.city && <p className="text-red-400 text-xs mt-1">{stepErrors.city}</p>}
@@ -344,14 +347,14 @@ export default function VendorOnboarding() {
                     <div className="flex items-start gap-3 bg-white/[0.05] border border-white/10 rounded-xl px-4 py-3">
                       <Lock size={16} className="text-gold mt-0.5 flex-shrink-0" />
                       <p className="text-muted text-sm leading-relaxed">
-                        En tant que cuisine à domicile, votre adresse exacte n'est pas publiée. Seule votre ville sera visible par les clients.
+                        {t('w.vendorOnboarding.k78')}
                       </p>
                     </div>
                   ) : (
                     <div>
-                      <label className="block text-xs font-bold uppercase tracking-widest text-light/60 mb-1.5">Adresse</label>
+                      <label className="block text-xs font-bold uppercase tracking-widest text-light/60 mb-1.5">{t('w.vendorOnboarding.k79')}</label>
                       <input value={form.address} onChange={e => set('address', e.target.value)}
-                        placeholder="Rue, quartier, numéro…"
+                        placeholder={t('w.vendorOnboarding.k80')}
                         className="w-full bg-white/[0.06] border border-white/10 rounded-xl px-4 py-3 text-white text-sm placeholder-muted focus:outline-none focus:border-gold transition-all" />
                     </div>
                   )}
@@ -362,31 +365,31 @@ export default function VendorOnboarding() {
             {/* Step 2: Cuisine & Horaires */}
             {step === 2 && (
               <div>
-                <h2 className="t-h3 text-white mb-1">Cuisine & Horaires</h2>
-                <p className="text-muted text-sm mb-6">Quelle cuisine proposez-vous et quand êtes-vous disponible ?</p>
+                <h2 className="t-h3 text-white mb-1">{t('w.vendorOnboarding.k81')}</h2>
+                <p className="text-muted text-sm mb-6">{t('w.vendorOnboarding.k82')}</p>
                 <div className="space-y-5">
                   <div>
-                    <label className="block text-xs font-bold uppercase tracking-widest text-light/60 mb-1.5">Type de cuisine *</label>
+                    <label className="block text-xs font-bold uppercase tracking-widest text-light/60 mb-1.5">{t('w.vendorOnboarding.k83')}</label>
                     <select value={form.cuisine} onChange={e => set('cuisine', e.target.value)} className={SELECT_CLS}>
-                      <option value="" className="bg-[#1e1e35]">Sélectionner une cuisine</option>
+                      <option value="" className="bg-[#1e1e35]">{t('w.vendorOnboarding.k84')}</option>
                       {TABS.filter(t => t.id !== 'all').map(t => (
                         <option key={t.id} value={t.id} className="bg-[#1e1e35]">{t.label}</option>
                       ))}
-                      <option value="__custom__" className="bg-[#1e1e35]">🌍 Cuisine du monde / Personnalisé</option>
+                      <option value="__custom__" className="bg-[#1e1e35]">{t('w.vendorOnboarding.k85')}</option>
                     </select>
                     {stepErrors.cuisine && <p className="text-red-400 text-xs mt-1">{stepErrors.cuisine}</p>}
                     {form.cuisine === '__custom__' && (
                       <input
                         value={form.cuisineCustom}
                         onChange={e => set('cuisineCustom', e.target.value)}
-                        placeholder="Ex: Fusion afro-asiatique, Street food international…"
+                        placeholder={t('w.vendorOnboarding.k86')}
                         className="mt-2 w-full bg-white/[0.06] border border-white/10 rounded-xl px-4 py-3 text-white text-sm placeholder-muted focus:outline-none focus:border-gold transition-all"
                       />
                     )}
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold uppercase tracking-widest text-light/60 mb-2">Jours d'ouverture</label>
+                    <label className="block text-xs font-bold uppercase tracking-widest text-light/60 mb-2">{t('w.vendorOnboarding.k87')}</label>
                     <select value={form.joursOuverture} onChange={e => set('joursOuverture', e.target.value)} className={SELECT_CLS}>
                       {JOURS_OPTIONS.map(j => <option key={j} value={j} className="bg-[#1e1e35]">{j}</option>)}
                     </select>
@@ -395,13 +398,13 @@ export default function VendorOnboarding() {
                   {form.joursOuverture !== 'Sur commande uniquement' && (
                     <div className="grid grid-cols-2 gap-3">
                       <div>
-                        <label className="block text-xs font-bold uppercase tracking-widest text-light/60 mb-1.5">Ouverture</label>
+                        <label className="block text-xs font-bold uppercase tracking-widest text-light/60 mb-1.5">{t('w.vendorOnboarding.k88')}</label>
                         <select value={form.heureOuverture} onChange={e => set('heureOuverture', e.target.value)} className={SELECT_CLS}>
                           {HEURE_OPTIONS.map(h => <option key={h} value={h} className="bg-[#1e1e35]">{h}</option>)}
                         </select>
                       </div>
                       <div>
-                        <label className="block text-xs font-bold uppercase tracking-widest text-light/60 mb-1.5">Fermeture</label>
+                        <label className="block text-xs font-bold uppercase tracking-widest text-light/60 mb-1.5">{t('w.vendorOnboarding.k89')}</label>
                         <select value={form.heureFermeture} onChange={e => set('heureFermeture', e.target.value)} className={SELECT_CLS}>
                           {HEURE_OPTIONS.map(h => <option key={h} value={h} className="bg-[#1e1e35]">{h}</option>)}
                         </select>
@@ -410,7 +413,7 @@ export default function VendorOnboarding() {
                   )}
 
                   <div className="bg-white/[0.04] border border-white/10 rounded-xl px-4 py-2.5 text-sm text-gold font-medium">
-                    Aperçu : {hoursString}
+                    {t('w.vendorOnboarding.k90')} {hoursString}
                   </div>
                 </div>
               </div>
@@ -419,12 +422,12 @@ export default function VendorOnboarding() {
             {/* Step 3: Contact */}
             {step === 3 && (
               <div>
-                <h2 className="t-h3 text-white mb-1">Coordonnées</h2>
-                <p className="text-muted text-sm mb-6">Comment les clients peuvent-ils vous contacter ?</p>
+                <h2 className="t-h3 text-white mb-1">{t('w.vendorOnboarding.k91')}</h2>
+                <p className="text-muted text-sm mb-6">{t('w.vendorOnboarding.k92')}</p>
                 <div className="space-y-5">
                   {/* Phone */}
                   {[
-                    { key: 'phone',    label: 'Téléphone', Icon: Phone },
+                    { key: 'phone',    label: t('w.vendorOnboarding.k93'), Icon: Phone },
                     { key: 'whatsapp', label: 'WhatsApp',  Icon: MessageCircle },
                   ].map(f => (
                     <div key={f.key}>
@@ -455,7 +458,7 @@ export default function VendorOnboarding() {
                   {/* Instagram */}
                   <div>
                     <label className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-light/60 mb-1.5">
-                      <Instagram size={12} /> Instagram
+                      <Instagram size={12} /> {t('w.vendorOnboarding.k95')}
                     </label>
                     <div className="flex rounded-xl overflow-hidden border border-white/10 focus-within:border-gold transition-all">
                       <span className="bg-white/[0.08] px-4 py-3 text-muted text-sm flex items-center select-none flex-shrink-0">@</span>
@@ -477,18 +480,17 @@ export default function VendorOnboarding() {
                 <div className="flex justify-center mb-5">
                   <Sparkles size={56} className="text-gold" />
                 </div>
-                <h2 className="t-h3 text-white mb-3">Vous êtes prêt !</h2>
+                <h2 className="t-h3 text-white mb-3">{t('w.vendorOnboarding.k96')}</h2>
                 <p className="text-muted text-sm mb-6 leading-relaxed">
-                  Votre établissement <span className="text-white font-semibold">"{form.name || 'Mon Restaurant'}"</span> a
-                  été soumis. Notre équipe le vérifiera sous 24h et vous notifiera par email.
+                  {t('w.vendorOnboarding.k67')} <span className="text-white font-semibold">"{form.name || t('w.vendorOnboarding.k97')}"</span> {t('w.vendorOnboarding.k98')}
                 </p>
                 <div className="bg-white/[0.04] border border-white/10 rounded-xl p-4 text-left space-y-2 mb-6">
                   {[
-                    ['Nom',      form.name || '—'],
-                    ['Ville',    form.city || '—'],
-                    ['Cuisine',  form.cuisine === '__custom__' ? (form.cuisineCustom || 'Personnalisé') : (CUISINE_MAP[form.cuisine]?.label || form.cuisine || '—')],
-                    ['Horaires', hoursString],
-                    ['Contact',  form.phone ? `+212 ${form.phone}` : form.whatsapp ? `+212 ${form.whatsapp}` : '—'],
+                    [t('w.vendorOnboarding.k99'),      form.name || '—'],
+                    [t('w.vendorOnboarding.k100'),    form.city || '—'],
+                    [t('w.vendorOnboarding.k101'),  form.cuisine === '__custom__' ? (form.cuisineCustom || t('w.vendorOnboarding.k102')) : (CUISINE_MAP[form.cuisine]?.label || form.cuisine || '—')],
+                    [t('w.vendorOnboarding.k103'), hoursString],
+                    [t('w.vendorOnboarding.k32'),  form.phone ? `+212 ${form.phone}` : form.whatsapp ? `+212 ${form.whatsapp}` : '—'],
                   ].map(([k, v]) => (
                     <div key={k} className="flex justify-between text-sm">
                       <span className="text-muted">{k}</span>
@@ -504,25 +506,25 @@ export default function VendorOnboarding() {
               {step > 0 && step < 4 && (
                 <button onClick={prev}
                   className="flex-1 py-3.5 rounded-xl border border-white/20 text-white text-sm font-medium hover:bg-white/5 transition-all">
-                  ← Retour
+                  {t('w.vendorOnboarding.k104')}
                 </button>
               )}
               {step < 3 && (
                 <button onClick={validateAndNext}
                   className="flex-[2] bg-gold hover:bg-gold-light text-dark font-semibold py-3.5 rounded-xl transition-all text-sm hover:shadow-[0_8px_24px_rgba(244,168,40,0.4)]">
-                  Continuer →
+                  {t('w.vendorOnboarding.k105')}
                 </button>
               )}
               {step === 3 && (
                 <button onClick={handleSubmit} disabled={submitting}
                   className="flex-[2] bg-gold hover:bg-gold-light text-dark font-semibold py-3.5 rounded-xl transition-all text-sm hover:shadow-[0_8px_24px_rgba(244,168,40,0.4)] flex items-center justify-center gap-2 disabled:opacity-60">
-                  {submitting ? 'Envoi…' : <><span>Soumettre mon établissement</span><Check size={16} /></>}
+                  {submitting ? t('w.vendorOnboarding.k106') : <><span>{t('w.vendorOnboarding.k107')}</span><Check size={16} /></>}
                 </button>
               )}
               {step === 4 && (
                 <button onClick={handleFinish}
                   className="w-full bg-gold hover:bg-gold-light text-dark font-semibold py-3.5 rounded-xl transition-all text-sm">
-                  Accéder à mon tableau de bord →
+                  {t('w.vendorOnboarding.k108')}
                 </button>
               )}
             </div>
@@ -534,8 +536,8 @@ export default function VendorOnboarding() {
       <section className="px-6 py-20" style={{ backgroundColor: '#1c1b2a' }}>
         <div className="max-w-2xl mx-auto">
           <div className="text-center mb-10">
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold mb-3">Questions fréquentes</p>
-            <h2 className="t-h2 text-white">Vous vous posez des questions ?</h2>
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold mb-3">{t('w.vendorOnboarding.k109')}</p>
+            <h2 className="t-h2 text-white">{t('w.vendorOnboarding.k110')}</h2>
           </div>
           <div>
             {FAQ_ITEMS.map((item, i) => (
@@ -549,11 +551,11 @@ export default function VendorOnboarding() {
       <section className="px-6 py-20 text-center">
         <div className="max-w-xl mx-auto">
           <Sparkles size={28} className="text-gold mx-auto mb-4" />
-          <h2 className="t-h2 text-white mb-3">Prêt à faire découvrir votre cuisine ?</h2>
-          <p className="text-white/50 text-sm mb-8">Rejoignez les vendeurs DiaTable dès aujourd'hui.</p>
+          <h2 className="t-h2 text-white mb-3">{t('w.vendorOnboarding.k111')}</h2>
+          <p className="text-white/50 text-sm mb-8">{t('w.vendorOnboarding.k112')}</p>
           <a href="#inscription"
             className="inline-flex items-center gap-2 bg-gold hover:bg-gold-light text-dark font-semibold px-8 py-4 rounded-full transition-all hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(244,168,40,0.4)]">
-            Devenir vendeur <ArrowRight size={18} />
+            {t('w.vendorOnboarding.k62')} <ArrowRight size={18} />
           </a>
         </div>
       </section>
