@@ -20,6 +20,25 @@
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 
+/** Constant-time comparison, so the secret cannot be guessed byte by byte. */
+function sameSecret(given: string, expected: string): boolean {
+  const a = new TextEncoder().encode(given)
+  const b = new TextEncoder().encode(expected)
+  let diff = a.length ^ b.length
+  for (let i = 0; i < b.length; i++) diff |= (a[i] ?? 0) ^ b[i]
+  return diff === 0
+}
+
+/**
+ * The paid amount in cents, or null when the payload has none we can read.
+ * Accepts a number or a numeric string; a payment without a readable amount
+ * is refused (it can no longer slip past the cross-check).
+ */
+function amountInPayload(raw: unknown): number | null {
+  const n = typeof raw === 'number' ? raw : typeof raw === 'string' && raw.trim() !== '' ? Number(raw) : NaN
+  return Number.isFinite(n) ? Math.round(n) : null
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method !== 'POST') {
     return new Response(JSON.stringify({ error: 'Method Not Allowed' }), { status: 405 })
@@ -27,14 +46,18 @@ Deno.serve(async (req: Request) => {
 
   try {
     const url = new URL(req.url)
-    const secret = url.searchParams.get('secret')
+    // The secret may come as a header (preferred: not written in access logs)
+    // or, for the URL registered in the YouCan Pay dashboard, as ?secret=.
+    const secret = req.headers.get('x-webhook-secret') ?? url.searchParams.get('secret') ?? ''
     const expectedSecret = Deno.env.get('YOUCANPAY_WEBHOOK_SECRET')
-    if (!expectedSecret || secret !== expectedSecret) {
+    if (!expectedSecret || !sameSecret(secret, expectedSecret)) {
       return new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401 })
     }
 
     const event = await req.json()
-    console.log('YouCan Pay webhook received:', JSON.stringify(event))
+    // Only the event name and ids are logged, never the whole payload
+    // (customer details, card metadata).
+    console.log('YouCan Pay webhook:', event?.event_name, event?.payload?.transaction?.order_id ?? '-')
 
     // Only the confirmed "transaction.paid" event triggers order fulfilment;
     // anything else is acknowledged (2xx) so YouCan Pay doesn't retry, but
@@ -46,10 +69,14 @@ Deno.serve(async (req: Request) => {
     const transaction = event?.payload?.transaction ?? {}
     const rawOrderId    = transaction.order_id
     const transactionId = transaction.id ?? event?.id
-    const paidAmount    = transaction.amount
+    const paidAmount    = amountInPayload(transaction.amount)
 
     if (!rawOrderId) {
       return new Response(JSON.stringify({ error: 'Missing order_id in payload' }), { status: 400 })
+    }
+    if (paidAmount === null) {
+      console.error('Webhook: no readable amount for', rawOrderId)
+      return new Response(JSON.stringify({ error: 'Missing amount in payload' }), { status: 400 })
     }
 
     const supabase = createClient(
@@ -70,10 +97,10 @@ Deno.serve(async (req: Request) => {
 })
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-async function handleOrderPayment(supabase: any, orderId: string, transactionId: string | undefined, paidAmount: unknown) {
+async function handleOrderPayment(supabase: any, orderId: string, transactionId: string | undefined, paidAmount: number) {
   const { data: order, error: orderErr } = await supabase
     .from('orders')
-    .select('id, status, total, payment_status, payment_transaction_id')
+    .select('id, status, total, payment_status, payment_method, payment_transaction_id')
     .eq('id', orderId)
     .single()
 
@@ -88,14 +115,17 @@ async function handleOrderPayment(supabase: any, orderId: string, transactionId:
     return new Response(JSON.stringify({ ok: true, already_paid: true }), { status: 200 })
   }
 
-  // Cross-check the amount when the payload provides one, to catch a
-  // mismatched/tampered notification.
-  if (typeof paidAmount === 'number') {
-    const expectedAmount = Math.round(Number(order.total) * 100)
-    if (paidAmount !== expectedAmount) {
-      console.error(`Webhook amount mismatch for order ${orderId}: expected ${expectedAmount}, got ${paidAmount}`)
-      return new Response(JSON.stringify({ error: 'Amount mismatch' }), { status: 400 })
-    }
+  // Only a card order still open can be marked paid.
+  if (order.payment_method !== 'card' || order.status === 'cancelled') {
+    console.error('Webhook: order not payable by card', orderId)
+    return new Response(JSON.stringify({ error: 'Order not payable' }), { status: 409 })
+  }
+
+  // The amount must match the order total, to catch a tampered notification.
+  const expectedAmount = Math.round(Number(order.total) * 100)
+  if (paidAmount !== expectedAmount) {
+    console.error(`Webhook amount mismatch for order ${orderId}: expected ${expectedAmount}, got ${paidAmount}`)
+    return new Response(JSON.stringify({ error: 'Amount mismatch' }), { status: 400 })
   }
 
   const { error: updateErr } = await supabase
@@ -117,7 +147,7 @@ async function handleOrderPayment(supabase: any, orderId: string, transactionId:
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-async function handleSubscriptionPayment(supabase: any, paymentId: string, transactionId: string | undefined, paidAmount: unknown) {
+async function handleSubscriptionPayment(supabase: any, paymentId: string, transactionId: string | undefined, paidAmount: number) {
   const { data: payment, error: payErr } = await supabase
     .from('subscription_payments')
     .select('id, vendor_id, plan, amount, status')
@@ -133,12 +163,10 @@ async function handleSubscriptionPayment(supabase: any, paymentId: string, trans
     return new Response(JSON.stringify({ ok: true, already_paid: true }), { status: 200 })
   }
 
-  if (typeof paidAmount === 'number') {
-    const expectedAmount = Math.round(Number(payment.amount) * 100)
-    if (paidAmount !== expectedAmount) {
-      console.error(`Webhook amount mismatch for subscription_payment ${paymentId}: expected ${expectedAmount}, got ${paidAmount}`)
-      return new Response(JSON.stringify({ error: 'Amount mismatch' }), { status: 400 })
-    }
+  const expectedAmount = Math.round(Number(payment.amount) * 100)
+  if (paidAmount !== expectedAmount) {
+    console.error(`Webhook amount mismatch for subscription_payment ${paymentId}: expected ${expectedAmount}, got ${paidAmount}`)
+    return new Response(JSON.stringify({ error: 'Amount mismatch' }), { status: 400 })
   }
 
   const now = new Date()
