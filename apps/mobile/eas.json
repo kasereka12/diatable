@@ -8,16 +8,35 @@
       "developmentClient": true,
       "distribution": "internal",
       "environment": "development",
-      "ios": { "simulator": false }
+      "ios": {
+        "simulator": false
+      },
+      "env": {
+        "EXPO_PUBLIC_SUPABASE_URL": "https://bdkvaytsxqjfowqsvvbn.supabase.co",
+        "EXPO_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_w96FOXS9P6J80fR6R1z1wQ_jtfsXmJP",
+        "EXPO_PUBLIC_SITE_URL": "https://diatable.com"
+      }
     },
     "preview": {
       "distribution": "internal",
       "environment": "preview",
-      "android": { "buildType": "apk" }
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_SUPABASE_URL": "https://bdkvaytsxqjfowqsvvbn.supabase.co",
+        "EXPO_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_w96FOXS9P6J80fR6R1z1wQ_jtfsXmJP",
+        "EXPO_PUBLIC_SITE_URL": "https://diatable.com"
+      }
     },
     "production": {
       "environment": "production",
-      "autoIncrement": true
+      "autoIncrement": true,
+      "env": {
+        "EXPO_PUBLIC_SUPABASE_URL": "https://bdkvaytsxqjfowqsvvbn.supabase.co",
+        "EXPO_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_w96FOXS9P6J80fR6R1z1wQ_jtfsXmJP",
+        "EXPO_PUBLIC_SITE_URL": "https://diatable.com"
+      }
     }
   },
   "submit": {
