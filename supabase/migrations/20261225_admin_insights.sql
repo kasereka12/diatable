@@ -5,6 +5,7 @@
 --    also reach the quality team, not only super admins.
 -- 2. New areas: incidents (quality), finance_reports (finance),
 --    pipeline (sales), growth (marketing), audit (super admin only).
+--    The "team" page (About page members) becomes super admin only.
 -- 3. Read-only RPCs for those sections (security definer, checked by area).
 -- 4. Audit log of what super admins and staff change.
 
@@ -29,7 +30,6 @@ returns boolean language sql stable security definer set search_path = public as
         when 'subscriptions'   then array['finance', 'sales']
         when 'wallets'         then array['finance']
         when 'gallery'         then array['marketing']
-        when 'team'            then array['marketing']
         when 'promos'          then array['marketing']
         when 'trust_identity'  then array['quality']
         when 'trust_money'     then array['finance']
