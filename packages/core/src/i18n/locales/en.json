@@ -908,7 +908,9 @@
       "forgot_sent": "If an account exists for this email, a link is on its way. Open it on this phone.",
       "remembered": "Remember it?",
       "hero_title": "A taste of home, delivered in Casablanca.",
-      "or": "or"
+      "or": "or",
+      "continue_google": "Continue with Google",
+      "social_error": "Sign-in did not go through. Try again or use your phone number."
     },
     "orders": {
       "title": "Your orders",
