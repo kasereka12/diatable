@@ -6,7 +6,7 @@ import { Search, SlidersHorizontal, X } from 'lucide-react'
 import type { ListingSort } from '@diatable/core'
 import { supabase } from '../../lib/supabase'
 import TableCard from './TableCard'
-import FeaturedTables, { type FeaturedTable } from './FeaturedTables'
+import type { FeaturedTable } from './FeaturedTables'
 import { useListings } from './useListings'
 import { plainCuisineLabel } from '../../lib/cuisineLabel'
 
@@ -33,8 +33,9 @@ export function useFeatured() {
 }
 
 /**
- * Under the hero, laid out for a desktop: "À la une" (only the tables the
- * admin put forward, one at a time; hidden when there are none), then "Toutes les
+ * Under the hero, laid out for a desktop (the "À la une" tables now run in the
+ * hero carousel, so they are not repeated here):
+ * "Toutes les
  * tables" with a filter sidebar on the left (search, cuisines, type,
  * promotions, 4.5+, preparation time) and a grid of fiches on the right.
  * Only the first 6 fiches are shown, each fading in after the
@@ -55,7 +56,6 @@ export default function HomeTables({ pick }: { pick: { cuisine: string | null; a
   const [filtersOpen, setFiltersOpen] = useState(false)
   const topRef = useRef<HTMLDivElement>(null)
   const allRef = useRef<HTMLElement>(null)
-  const featured = useFeatured()
 
   useEffect(() => {
     if (!pick) return
@@ -169,7 +169,6 @@ export default function HomeTables({ pick }: { pick: { cuisine: string | null; a
   return (
     <div className="bg-white">
       <div ref={topRef} className="mx-auto max-w-7xl scroll-mt-24 px-4 pb-16 pt-6 sm:px-6 md:px-12">
-        {!filtered && !!featured.data?.length && <FeaturedTables tables={featured.data} />}
 
         <section ref={allRef} aria-labelledby="all-title" className="mt-12 scroll-mt-24">
           <div className="flex flex-wrap items-baseline justify-between gap-3">
