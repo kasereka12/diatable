@@ -23,6 +23,11 @@ const SECTION_TEAMS: Record<string, StaffTeam[] | null> = {
   trust:         ['quality', 'finance'],
   delivery:      null,
   promos:        ['marketing'],
+  incidents:     ['quality'],
+  finance:       ['finance'],
+  pipeline:      ['sales'],
+  growth:        ['marketing'],
+  audit:         null,
 }
 
 export interface AdminAccess { isSuperAdmin: boolean; team: StaffTeam | null }

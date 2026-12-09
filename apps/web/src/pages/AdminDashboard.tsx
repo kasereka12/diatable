@@ -23,7 +23,8 @@ import PaginationControls from '../components/ui/PaginationControls'
 import PromoCodesSection from '../components/admin/PromoCodesSection'
 import PartnerTrustSection from '../components/admin/PartnerTrustSection'
 import { canOpenSection, canEditOrders, canTrustIdentity, canTrustMoney, STAFF_TEAMS, type AdminAccess, type StaffTeam } from '../lib/staffAccess'
-import { Tag as PromoIcon } from 'lucide-react'
+import { Tag as PromoIcon, AlertTriangle as IncidentIcon, Landmark, Briefcase, LineChart, History } from 'lucide-react'
+import { SectionIncidents, SectionFinance, SectionPipeline, SectionGrowth, SectionAudit } from '../components/admin/InsightsSections'
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -1396,6 +1397,7 @@ const REVIEWS_PAGE_SIZE = 20
 function SectionReviews() {
   const { t } = useTranslation()
   const confirm = useConfirm()
+  const [lowOnly, setLowOnly] = useState(false)
   const [reviews, setReviews] = useState<any[]>([])
   const [total, setTotal] = useState(0)
   const [loading, setLoading] = useState(true)
@@ -1411,6 +1413,7 @@ function SectionReviews() {
       const { data, error: err, count } = await supabase
         .from('reviews')
         .select('*, restaurant:restaurants(name, flag), user:profiles!reviews_user_id_fkey(full_name, email)', { count: 'exact' })
+        .lte('rating', lowOnly ? 2 : 5)
         .order('created_at', { ascending: false })
         .range(from, to)
       if (err) throw err
@@ -1421,9 +1424,10 @@ function SectionReviews() {
     } finally {
       setLoading(false)
     }
-  }, [page])
+  }, [page, lowOnly])
 
   useEffect(() => { fetchReviews() }, [fetchReviews])
+  useEffect(() => { setPage(0) }, [lowOnly])
   const totalPages = Math.max(1, Math.ceil(total / REVIEWS_PAGE_SIZE))
 
   const deleteReview = async (id: string) => {
@@ -1436,6 +1440,11 @@ function SectionReviews() {
     <div>
       <div className="flex items-center justify-between mb-6">
         <h2 className="t-h2 text-dark">{t('w.adminDashboard.k5')}</h2>
+        <button onClick={() => setLowOnly(v => !v)} aria-pressed={lowOnly}
+          className="ml-auto mr-2 rounded-full px-4 py-2 text-sm font-semibold border-[1.5px] transition-colors"
+          style={lowOnly ? { backgroundColor: '#1f1a17', borderColor: '#1f1a17', color: '#fff' } : { borderColor: '#d9cfc2', color: '#1f1a17' }}>
+          {t('w.ins.low_only')}
+        </button>
         <button onClick={fetchReviews} className="p-2.5 rounded-xl bg-white border border-black/[0.08] text-muted hover:text-[#a8481c] hover:border-[#a8481c]/40 transition-colors" title={t('w.adminDashboard.k36')}>
           <RefreshCw className="w-4 h-4" />
         </button>
@@ -1505,6 +1514,7 @@ function SectionMessages() {
   const [error, setError] = useState<string | null>(null)
   const [page, setPage] = useState(0)
   const [statusFilter, setStatusFilter] = useState('all')
+  const [prospectsOnly, setProspectsOnly] = useState(false)
   const [expanded, setExpanded] = useState<string | null>(null)
 
   const fetchMessages = useCallback(async () => {
@@ -1515,6 +1525,7 @@ function SectionMessages() {
       const to = from + MESSAGES_PAGE_SIZE - 1
       let query = supabase.from('contact_messages').select('*', { count: 'exact' })
       if (statusFilter !== 'all') query = query.eq('status', statusFilter)
+      if (prospectsOnly) query = query.in('reason', [i18n.t('contact_page.reason_vendor', { lng: 'fr' }), i18n.t('contact_page.reason_vendor', { lng: 'en' })])
       const { data, error: err, count } = await query.order('created_at', { ascending: false }).range(from, to)
       if (err) throw err
       setMessages(data || [])
@@ -1524,10 +1535,10 @@ function SectionMessages() {
     } finally {
       setLoading(false)
     }
-  }, [page, statusFilter])
+  }, [page, statusFilter, prospectsOnly])
 
   useEffect(() => { fetchMessages() }, [fetchMessages])
-  useEffect(() => { setPage(0) }, [statusFilter])
+  useEffect(() => { setPage(0) }, [statusFilter, prospectsOnly])
   const totalPages = Math.max(1, Math.ceil(total / MESSAGES_PAGE_SIZE))
 
   async function toggleExpand(m: any) {
@@ -1563,6 +1574,10 @@ function SectionMessages() {
       </div>
 
       <div className="flex flex-wrap gap-2 mb-6">
+        <button onClick={() => setProspectsOnly(v => !v)} aria-pressed={prospectsOnly}
+          className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-all ${prospectsOnly ? 'bg-[#a8481c] text-white border-[#a8481c]' : 'bg-white text-[#a8481c] border-[#a8481c]/40'}`}>
+          {t('w.ins.prospects')}
+        </button>
         {MESSAGE_STATUS_FILTERS.map(s => (
           <button key={s} onClick={() => setStatusFilter(s)}
             className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-all ${
@@ -2970,6 +2985,11 @@ const NAV_ITEMS = [
   { key: 'trust',          get label() { return i18n.t('w.adminDashboard.k254') },      icon: ShieldCheck },
   { key: 'delivery',       get label() { return i18n.t('w.adminDashboard.k224') },     icon: Truck },
   { key: 'promos',         get label() { return i18n.t('w.adminDashboard.k255') },   icon: PromoIcon },
+  { key: 'incidents',      get label() { return i18n.t('w.ins.incidents') },          icon: IncidentIcon },
+  { key: 'finance',        get label() { return i18n.t('w.ins.finance') },            icon: Landmark },
+  { key: 'pipeline',       get label() { return i18n.t('w.ins.pipeline') },           icon: Briefcase },
+  { key: 'growth',         get label() { return i18n.t('w.ins.growth') },             icon: LineChart },
+  { key: 'audit',          get label() { return i18n.t('w.ins.audit') },              icon: History },
 ]
 
 function Sidebar({ active, setActive, onSignOut, user, mobileOpen, setMobileOpen, collapsed, setCollapsed }: {
@@ -3118,6 +3138,11 @@ export default function AdminDashboard() {
       case 'trust': return <PartnerTrustSection identity={canTrustIdentity(access)} money={canTrustMoney(access)} settings={access.isSuperAdmin} />
       case 'delivery': return <SectionDeliverySettings />
       case 'promos': return <PromoCodesSection />
+      case 'incidents': return <SectionIncidents />
+      case 'finance': return <SectionFinance />
+      case 'pipeline': return <SectionPipeline />
+      case 'growth': return <SectionGrowth />
+      case 'audit': return <SectionAudit />
       default: return <SectionOverview />
     }
   }
