@@ -54,7 +54,10 @@ returns boolean language sql stable security definer set search_path = public as
       end)
   )
 $$;
-revoke all on function has_area(text) from public, anon;
+revoke all on function has_area(text) from public;
+-- anon too: RLS policies call it for every visitor (it returns false for them),
+-- without EXECUTE the public restaurant and menu reads fail.
+grant execute on function has_area(text) to anon;
 grant execute on function has_area(text) to authenticated;
 
 -- ── 3. Only a super admin assigns staff roles and teams ─────────────────────
