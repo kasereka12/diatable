@@ -3009,7 +3009,7 @@ function Sidebar({ active, setActive, onSignOut, user, mobileOpen, setMobileOpen
     .split(' ').map((w: string) => w[0]).slice(0, 2).join('').toUpperCase()
 
   const content = (
-    <div className="flex flex-col h-full">
+    <div className="flex flex-col h-full min-h-0">
       {/* Logo */}
       <div className={`${collapsed ? 'px-2 py-5 justify-center' : 'px-6 py-5'} flex items-center justify-between border-b border-black/[0.06]`}>
         <div className="flex items-center gap-2">
@@ -3042,7 +3042,7 @@ function Sidebar({ active, setActive, onSignOut, user, mobileOpen, setMobileOpen
       </div>
 
       {/* Nav */}
-      <nav className="flex-1 px-3 py-4 space-y-1">
+      <nav className="flex-1 min-h-0 overflow-y-auto px-3 py-4 space-y-1">
         {NAV_ITEMS.filter(({ key }) => canOpenSection(key, sideAccess)).map(({ key, label, icon: Icon }) => (
           <button
             key={key}
@@ -3061,11 +3061,11 @@ function Sidebar({ active, setActive, onSignOut, user, mobileOpen, setMobileOpen
         ))}
       </nav>
 
-      {/* Sign out */}
-      <div className="px-3 pb-3">
+      {/* Sign out: always visible under the scrolling menu */}
+      <div className="px-3 py-3 border-t border-black/[0.06] shrink-0">
         <button
           onClick={onSignOut}
-          title={collapsed ? "Se déconnecter" : undefined}
+          title={collapsed ? t('w.adminDashboard.k260') : undefined}
           className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-muted hover:bg-red-50 hover:text-red-600 transition-colors ${collapsed ? 'justify-center px-0' : ''}`}
         >
           <LogOut className="w-4 h-4 shrink-0" />
@@ -3076,7 +3076,7 @@ function Sidebar({ active, setActive, onSignOut, user, mobileOpen, setMobileOpen
       {/* Collapse toggle */}
       <button
         onClick={() => setCollapsed(v => !v)}
-        className="hidden lg:flex w-full items-center justify-center py-3 text-muted hover:text-dark transition-colors border-t border-black/[0.06] mt-auto"
+        className="hidden lg:flex w-full shrink-0 items-center justify-center py-3 text-muted hover:text-dark transition-colors border-t border-black/[0.06]"
         title={collapsed ? "Agrandir" : "Réduire"}
       >
         <ChevronLeft className={`w-4 h-4 transition-transform duration-300 ${collapsed ? 'rotate-180' : ''}`} />
@@ -3087,7 +3087,7 @@ function Sidebar({ active, setActive, onSignOut, user, mobileOpen, setMobileOpen
   return (
     <>
       {/* Desktop sidebar */}
-      <aside className={`hidden lg:flex flex-col min-h-screen bg-white border-r border-black/[0.06] fixed left-0 top-0 bottom-0 z-30 transition-all duration-300 ${collapsed ? 'w-16' : 'w-64'}`}>
+      <aside className={`hidden lg:flex flex-col h-screen bg-white border-r border-black/[0.06] fixed left-0 top-0 bottom-0 z-30 transition-all duration-300 ${collapsed ? 'w-16' : 'w-64'}`}>
         {content}
       </aside>
 
@@ -3095,7 +3095,7 @@ function Sidebar({ active, setActive, onSignOut, user, mobileOpen, setMobileOpen
       {mobileOpen && (
         <div className="lg:hidden fixed inset-0 z-40 flex">
           <div className="fixed inset-0 bg-black/40" onClick={() => setMobileOpen(false)} />
-          <aside className="relative w-64 bg-white flex flex-col z-50 shadow-2xl">
+          <aside className="relative w-64 h-full bg-white flex flex-col z-50 shadow-2xl">
             {content}
           </aside>
         </div>
@@ -3116,9 +3116,10 @@ export default function AdminDashboard() {
   const { user, signOut } = useAuth()
   const navigate = useNavigate()
 
+  // Leave even if the network call fails: the local session is cleared first.
   const handleSignOut = async () => {
-    await signOut()
-    navigate('/')
+    try { await signOut() } catch { /* already signed out locally */ }
+    navigate('/', { replace: true })
   }
 
   const renderSection = () => {
