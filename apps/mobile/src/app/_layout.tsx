@@ -3,7 +3,7 @@ import { View } from 'react-native'
 import { Stack, SplashScreen } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
-import { QueryClientProvider } from '@tanstack/react-query'
+import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client'
 import { SessionProvider, useSession } from '@/auth/SessionProvider'
 import { CartProvider } from '@/cart/CartProvider'
 import { usePushNotifications } from '@/features/notifications/push'
@@ -13,7 +13,8 @@ import '@/features/driver/backgroundLocation'
 // Importing it initialises i18n (synchronously) before any screen renders.
 import { useSavedLanguage } from '@/lib/i18n'
 import { LocationProvider } from '@/location/LocationProvider'
-import { queryClient, useAppStateFocus } from '@/lib/queryClient'
+import { persistOptions, queryClient, useAppStateFocus } from '@/lib/queryClient'
+import { useLiveCatalog } from '@/lib/liveCatalog'
 import { useSupabaseAutoRefresh } from '@/lib/supabase'
 import { ThemeProvider, useTheme } from '@/theme'
 import { useAppFonts } from '@/theme/useAppFonts'
@@ -34,7 +35,8 @@ export default function RootLayout() {
   useAppStateFocus()
 
   return (
-    <QueryClientProvider client={queryClient}>
+    <PersistQueryClientProvider client={queryClient} persistOptions={persistOptions}>
+      <LiveCatalog />
       <SafeAreaProvider>
         <ThemeProvider>
           <SessionProvider>
@@ -46,8 +48,14 @@ export default function RootLayout() {
           </SessionProvider>
         </ThemeProvider>
       </SafeAreaProvider>
-    </QueryClientProvider>
+    </PersistQueryClientProvider>
   )
+}
+
+/** Refreshes the public catalogue when a restaurant changes something. */
+function LiveCatalog() {
+  useLiveCatalog()
+  return null
 }
 
 function RootStack() {
