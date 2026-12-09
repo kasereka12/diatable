@@ -1,3 +1,4 @@
+import { openConsentSettings } from '../lib/consent'
 import i18n from 'i18next'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
@@ -31,6 +32,7 @@ const TOC = [
   ['conservation', i18n.t('w.confidentialite.k7')],
   ['droits', i18n.t('w.confidentialite.k8')],
   ['permissions', i18n.t('w.confidentialite.k9')],
+  ['cookies', i18n.t('w.cookies.toc')],
   ['securite', i18n.t('w.confidentialite.k10')],
   ['mineurs', i18n.t('w.confidentialite.k11')],
   ['modifications', i18n.t('w.confidentialite.k12')],
@@ -158,6 +160,37 @@ export default function Confidentialite() {
               <li><strong>{t('w.confidentialite.k89')}</strong> {t('w.confidentialite.k90')}</li>
               <li><strong>{t('w.confidentialite.k91')}</strong> {t('w.confidentialite.k92')}</li>
             </ul>
+          </Section>
+
+          <Section id="cookies" title={t('w.cookies.title')}>
+            <p>{t('w.cookies.intro')}</p>
+            <div className="overflow-x-auto rounded-2xl border border-black/[0.08]">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="text-left bg-black/[0.03]">
+                    <th className="px-3 py-2 font-semibold">{t('w.cookies.c_what')}</th>
+                    <th className="px-3 py-2 font-semibold">{t('w.cookies.c_why')}</th>
+                    <th className="px-3 py-2 font-semibold">{t('w.cookies.c_how_long')}</th>
+                    <th className="px-3 py-2 font-semibold">{t('w.cookies.c_consent')}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {(['session', 'lang', 'cart', 'cache', 'choice', 'ga'] as const).map(k => (
+                    <tr key={k} className="border-t border-black/[0.06] align-top">
+                      <td className="px-3 py-2 font-medium">{t(`w.cookies.${k}_what`)}</td>
+                      <td className="px-3 py-2">{t(`w.cookies.${k}_why`)}</td>
+                      <td className="px-3 py-2 whitespace-nowrap">{t(`w.cookies.${k}_time`)}</td>
+                      <td className="px-3 py-2 whitespace-nowrap">{k === 'ga' ? t('w.cookies.yes') : t('w.cookies.no')}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p>{t('w.cookies.third')}</p>
+            <p>
+              {t('w.cookies.change')}{' '}
+              <button type="button" onClick={openConsentSettings} className="font-semibold underline underline-offset-4">{t('consent.manage')}</button>
+            </p>
           </Section>
 
           <Section id="securite" title={t('w.confidentialite.k93')}>

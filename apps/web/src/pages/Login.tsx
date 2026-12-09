@@ -1,3 +1,4 @@
+import { track } from '../lib/analytics'
 import { useState } from 'react'
 import type React from 'react'
 import { useTranslation } from 'react-i18next'
@@ -33,6 +34,7 @@ export default function Login() {
     setLoading(true)
     const { error } = await signIn(email, password)
     if (error) { setLoading(false); setError(error.message); return }
+    track('login', { method: 'email' })
 
     // Redirect based on role
     const { data: { user: authUser } } = await supabase.auth.getUser()

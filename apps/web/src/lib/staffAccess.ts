@@ -28,6 +28,7 @@ const SECTION_TEAMS: Record<string, StaffTeam[] | null> = {
   pipeline:      ['sales'],
   growth:        ['marketing'],
   audit:         null,
+  audience:      ['marketing'],
 }
 
 export interface AdminAccess { isSuperAdmin: boolean; team: StaffTeam | null }

@@ -1,3 +1,4 @@
+import { track } from '../lib/analytics'
 import { createContext, useContext, useReducer, useState, useCallback, type ReactNode } from 'react'
 import {
   cartReducer,
@@ -45,6 +46,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const addItem = useCallback((restaurantId: string, restaurantName: string, item: Omit<CartItem, 'quantity'>, quantity?: number) => {
     dispatch({ type: 'addItem', restaurantId, restaurantName, item, quantity })
+    track('add_to_cart', { currency: 'MAD', value: item.price * (quantity ?? 1), item_id: item.menuItemId, restaurant: restaurantName })
   }, [])
 
   const confirmSwitch = useCallback(() => {

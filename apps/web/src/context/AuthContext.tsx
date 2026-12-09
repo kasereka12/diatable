@@ -1,3 +1,4 @@
+import { setMonitoringUser } from '../lib/monitoring'
 import { useTranslation } from 'react-i18next'
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import type { User } from '@supabase/supabase-js'
@@ -174,6 +175,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!user) return
     await fetchProfile(user.id)
   }
+
+  useEffect(() => { setMonitoringUser(user?.id ?? null) }, [user?.id])
 
   const isVendor = profile?.role === 'vendor'
   const isClient = profile?.role === 'client' || (!profile && !!user)

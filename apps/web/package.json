@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@diatable/core": "*",
+    "@sentry/react": "^8.55.2",
     "@supabase/supabase-js": "^2.99.3",
     "@tanstack/query-sync-storage-persister": "^5.108.7",
     "@tanstack/react-query": "^5.100.10",

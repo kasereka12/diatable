@@ -23,8 +23,8 @@ import PaginationControls from '../components/ui/PaginationControls'
 import PromoCodesSection from '../components/admin/PromoCodesSection'
 import PartnerTrustSection from '../components/admin/PartnerTrustSection'
 import { canOpenSection, canEditOrders, canTrustIdentity, canTrustMoney, STAFF_TEAMS, type AdminAccess, type StaffTeam } from '../lib/staffAccess'
-import { Tag as PromoIcon, AlertTriangle as IncidentIcon, Landmark, Briefcase, LineChart, History } from 'lucide-react'
-import { SectionIncidents, SectionFinance, SectionPipeline, SectionGrowth, SectionAudit } from '../components/admin/InsightsSections'
+import { Tag as PromoIcon, AlertTriangle as IncidentIcon, Landmark, Briefcase, LineChart, History, Activity } from 'lucide-react'
+import { SectionIncidents, SectionFinance, SectionPipeline, SectionGrowth, SectionAudit, SectionAudience } from '../components/admin/InsightsSections'
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -3007,6 +3007,7 @@ const NAV_ITEMS = [
   { key: 'finance',        get label() { return i18n.t('w.ins.finance') },            icon: Landmark },
   { key: 'pipeline',       get label() { return i18n.t('w.ins.pipeline') },           icon: Briefcase },
   { key: 'growth',         get label() { return i18n.t('w.ins.growth') },             icon: LineChart },
+  { key: 'audience',       get label() { return i18n.t('w.aud.title') },              icon: Activity },
   { key: 'audit',          get label() { return i18n.t('w.ins.audit') },              icon: History },
 ]
 
@@ -3161,6 +3162,7 @@ export default function AdminDashboard() {
       case 'finance': return <SectionFinance />
       case 'pipeline': return <SectionPipeline />
       case 'growth': return <SectionGrowth />
+      case 'audience': return <SectionAudience />
       case 'audit': return <SectionAudit />
       default: return <SectionOverview access={access} />
     }

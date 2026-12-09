@@ -24,3 +24,7 @@ verify_jwt = false
 
 [functions.delete-account]
 verify_jwt = false
+
+# Admin Audience (GA4 Data API); caller checked by requireCaller (JWKS).
+[functions.ga-report]
+verify_jwt = false

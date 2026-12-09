@@ -11,7 +11,7 @@ import { TABS } from '../data/restaurants'
 import StarRating from '../components/ui/StarRating'
 import { getCuisineIcon } from '../lib/cuisineIcons'
 import PaginationControls from '../components/ui/PaginationControls'
-import { Search, MapPin, ShieldCheck, Utensils, Crown, Sparkles, Clock, ChevronRight } from 'lucide-react'
+import { Search, MapPin, Utensils, Clock, ChevronRight } from 'lucide-react'
 import { getGradient } from '../lib/gradients'
 import { getEffectivelyOpen, prepWindow } from '@diatable/core'
 
@@ -200,23 +200,8 @@ export default function Restaurants() {
                           <CuisineIcon size={44} className="text-white/90" />
                         </div>
                       )}
-                      {r.plan === 'premium' && (
-                        <div className="absolute top-2.5 left-2.5 text-[0.65rem] font-bold px-2 py-1 rounded-md flex items-center gap-1"
-                          style={{ backgroundColor: '#c5611a', color: '#fff' }}>
-                          <Crown size={10} /> {t('restaurants_page.premium')}
-                        </div>
-                      )}
-                      {r.plan === 'pro' && (
-                        <div className="absolute top-2.5 left-2.5 text-[0.65rem] font-bold px-2 py-1 rounded-md flex items-center gap-1"
-                          style={{ backgroundColor: '#7c3aed', color: '#fff' }}>
-                          <Sparkles size={10} /> {t('restaurants_page.pro')}
-                        </div>
-                      )}
-                      {r.plan !== 'premium' && r.plan !== 'pro' && r.is_verified && (
-                        <div className="absolute top-2.5 left-2.5 bg-green-600 text-white text-[0.65rem] font-bold px-2 py-1 rounded-md flex items-center gap-1">
-                          <ShieldCheck size={10} /> {t('restaurants_page.verified')}
-                        </div>
-                      )}
+                      {/* No subscription / verified badges on the cards (same as the home page):
+                          Premium and Pro rank first in the default sort and fill the carousel. */}
                       {!isOpen && (
                         <div className="absolute inset-0 bg-black/45 flex items-center justify-center">
                           <span className="text-white text-xs font-bold px-3 py-1 rounded-full bg-black/50">

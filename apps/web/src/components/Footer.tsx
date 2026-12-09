@@ -1,3 +1,5 @@
+import { analyticsEnabled } from '../lib/analytics'
+import { openConsentSettings } from '../lib/consent'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
@@ -10,7 +12,7 @@ const SOCIAL = [
   { Icon: MessageCircle, title: 'WhatsApp', href: '#' },
 ]
 
-interface FooterLink { label: string; href?: string | null; to?: string }
+interface FooterLink { label: string; href?: string | null; to?: string; onClick?: () => void }
 interface FooterColProps { title: string; links: FooterLink[] }
 
 function FooterCol({ title, links }: FooterColProps) {
@@ -20,6 +22,9 @@ function FooterCol({ title, links }: FooterColProps) {
       <ul className="space-y-2.5">
         {links.map((l) => {
           const cls = "text-muted text-sm transition-all duration-200 hover:text-gold hover:pl-1"
+          if (l.onClick) {
+            return <li key={l.label}><button type="button" onClick={l.onClick} className={cls}>{l.label}</button></li>
+          }
           if (l.href === null) {
             return <li key={l.label}><span className="text-muted text-sm">{l.label}</span></li>
           }
@@ -53,6 +58,7 @@ export default function Footer() {
   const SUPPORT_LINKS = [
     { label: t('footer.help'), to: '/aide' },
     { label: t('w.footer.k4'), to: '/confidentialite' },
+    ...(analyticsEnabled() ? [{ label: t('consent.manage'), onClick: openConsentSettings }] : []),
     { label: 'contact@diatable.com', href: 'mailto:contact@diatable.com' },
     { label: '+212 76 18 41 41', href: 'tel:+21276184141' },
     { label: t('w.footer.k5'), href: null },

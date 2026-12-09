@@ -1,3 +1,4 @@
+import { reportError } from '../lib/monitoring'
 import i18n from 'i18next'
 import { Component, type ReactNode, type ErrorInfo } from 'react'
 import { Link } from 'react-router-dom'
@@ -18,6 +19,7 @@ export default class ErrorBoundary extends Component<Props, State> {
 
   componentDidCatch(error: Error, errorInfo: ErrorInfo) {
     console.error(error, errorInfo.componentStack)
+    reportError(error, { componentStack: errorInfo.componentStack })
   }
 
   render() {

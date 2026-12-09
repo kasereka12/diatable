@@ -2,6 +2,17 @@ import { lazy, Suspense, type ReactNode } from 'react'
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import ScrollToTop from './components/ScrollToTop'
 import { useLiveCatalog } from './hooks/useLiveCatalog'
+import { useEffect as useAppEffect } from 'react'
+import { useLocation } from 'react-router-dom'
+import CookieConsent from './components/CookieConsent'
+import { trackPage } from './lib/analytics'
+
+/** One GA page view per route (only once the visitor accepted). */
+function PageViews() {
+  const { pathname } = useLocation()
+  useAppEffect(() => { trackPage(pathname) }, [pathname])
+  return null
+}
 
 /** Refreshes the public catalogue when a restaurant changes something (Realtime). */
 function LiveCatalog() {
@@ -76,6 +87,8 @@ export default function App() {
     <BrowserRouter>
       <ScrollToTop />
       <LiveCatalog />
+      <PageViews />
+      <CookieConsent />
       <AuthProvider>
         <CartProvider>
           <NotificationProvider>

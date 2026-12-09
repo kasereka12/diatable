@@ -1,3 +1,4 @@
+import { track } from '../lib/analytics'
 import React, { useState, useEffect, useCallback, useRef } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -118,6 +119,7 @@ export default function Checkout() {
       queryClient.invalidateQueries({ queryKey: ['profile', 'orders'] })
 
       if (order.payment_method !== 'card') {
+        track('purchase', { currency: 'MAD', value: Number(order.total) || 0, transaction_id: order.id, payment_type: 'cash' })
         setOrderSuccess(order)
         clearCart()
         return
@@ -208,6 +210,7 @@ export default function Checkout() {
         filter: `id=eq.${pendingCardOrder.id}`,
       }, (payload) => {
         if (payload.new.payment_status === 'paid') {
+          track('purchase', { currency: 'MAD', value: Number(payload.new.total) || 0, transaction_id: payload.new.id, payment_type: 'card' })
           setOrderSuccess(payload.new)
           clearCart()
           setPendingCardOrder(null)
@@ -318,6 +321,7 @@ export default function Checkout() {
     e.preventDefault()
     if (!user) { navigate('/connexion'); return }
     if (itemCount === 0) return
+    track('begin_checkout', { currency: 'MAD', items: itemCount })
 
     setError('')
     setFieldErrors({})

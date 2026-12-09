@@ -10,10 +10,11 @@ export const ALLOWED_ORIGINS = new Set<string>([PROD_ORIGIN, DEV_ORIGIN])
 export const SECURITY_HEADER_VALUES: Record<string, string> = {
   'Content-Security-Policy':
     "default-src 'self'; " +
-    "script-src 'self' https://maps.googleapis.com; " +
+    "script-src 'self' https://maps.googleapis.com https://www.googletagmanager.com; " +
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
-    "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://maps.googleapis.com; " +
+    "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://maps.googleapis.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://*.ingest.sentry.io https://*.ingest.de.sentry.io https://*.ingest.us.sentry.io; " +
     "img-src 'self' data: blob: https:; " +
+    "media-src 'self' blob: https://*.supabase.co; " +
     "font-src 'self' data: https://fonts.gstatic.com; " +
     "frame-src 'none'; " +
     "object-src 'none'; " +
