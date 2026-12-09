@@ -1,5 +1,2 @@
-/**
- * Support address, as given in the FAQ ("Comment supprimer mon compte ?").
- * TODO(owner): confirm the address — the FAQ says hello@datable.ma (without the "i").
- */
-export const SUPPORT_EMAIL = 'hello@datable.ma'
+/** Support address (Microsoft 365 shared mailbox, set up 2026-12-09). */
+export const SUPPORT_EMAIL = 'support@diatable.com'
