@@ -279,7 +279,10 @@
     "period_noon": "Today's lunch:",
     "period_afternoon": "This afternoon's pick:",
     "period_evening": "Tonight's pick:",
-    "period_night": "Late-night pick:"
+    "period_night": "Late-night pick:",
+    "featured": "Featured",
+    "see_table": "See this table",
+    "slide": "Slide {{n}}"
   },
   "common": {
     "page_of": "Page {{page}} of {{total}}",
