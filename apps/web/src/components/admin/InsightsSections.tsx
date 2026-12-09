@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AlertTriangle, Download, RefreshCw, Star } from 'lucide-react'
-import { supabase } from '../../lib/supabase'
+import { supabase, callEdgeFunction } from '../../lib/supabase'
 import { dateLocale } from '../../lib/locale'
 import PaginationControls from '../ui/PaginationControls'
 import { DATA_CHANGED_EVENT } from '../../hooks/useLiveCatalog'
@@ -493,6 +493,129 @@ export function SectionAudit() {
           <PaginationControls page={page} totalPages={Math.max(1, Math.ceil(total / SIZE))} onPageChange={setPage} className="mt-4" />
         </>
       )}
+    </div>
+  )
+}
+
+// ── Super admin + marketing: Google Analytics (Edge Function ga-report) ─────
+type GaReport = {
+  configured: boolean
+  totals: { users: number; newUsers: number; sessions: number; pageViews: number; engagementRate: number; avgSessionSec: number }
+  daily: { date: string; users: number; sessions: number }[]
+  channels: { name: string; sessions: number }[]
+  sources: { name: string; sessions: number }[]
+  pages: { path: string; views: number }[]
+  devices: { name: string; users: number }[]
+  cities: { name: string; users: number }[]
+  events: Record<string, number>
+}
+const isoDay = (iso: string) => iso.slice(0, 10)
+
+export function SectionAudience() {
+  const { t } = useTranslation()
+  const [period, setPeriod] = useState<Period>('d30')
+  const [data, setData] = useState<GaReport | null>(null)
+  const [error, setError] = useState('')
+  const [loading, setLoading] = useState(true)
+
+  const load = useCallback(async () => {
+    setLoading(true); setError('')
+    const { from, to } = range(period)
+    try {
+      const res = await callEdgeFunction('ga-report', { from: isoDay(from), to: isoDay(new Date(new Date(to).getTime() - 86400000).toISOString()) })
+      const body = await res.json()
+      if (!res.ok) setError(body.message || body.error || String(res.status))
+      setData(res.ok ? body : null)
+    } catch (e) { setError(e instanceof Error ? e.message : String(e)) }
+    setLoading(false)
+  }, [period])
+  useEffect(() => { void load() }, [load])
+
+  const ev = data?.events ?? {}
+  const funnel = [
+    { key: 'page_view', label: t('w.aud.f_visits') },
+    { key: 'add_to_cart', label: t('w.aud.f_cart') },
+    { key: 'begin_checkout', label: t('w.aud.f_checkout') },
+    { key: 'purchase', label: t('w.aud.f_purchase') },
+  ]
+  const maxFunnel = Math.max(1, ...funnel.map(f => ev[f.key] ?? 0))
+  const maxDay = Math.max(1, ...(data?.daily ?? []).map(d => d.users))
+  const secs = Math.round(data?.totals.avgSessionSec ?? 0)
+
+  const list = (title: string, items: { name: string; value: number }[]) => (
+    <Card>
+      <h3 className="t-h4 mb-3">{title}</h3>
+      {items.length === 0 ? <p className="text-sm" style={{ color: MUTED }}>{t('w.ins.none')}</p> : (
+        <ul className="space-y-2">
+          {items.map(i => {
+            const max = Math.max(1, ...items.map(x => x.value))
+            return (
+              <li key={i.name} className="text-sm">
+                <div className="flex justify-between gap-3"><span className="truncate">{i.name || '—'}</span><span className="font-bold tabular-nums">{i.value.toLocaleString(dateLocale())}</span></div>
+                <div className="mt-1 h-1.5 rounded-full" style={{ backgroundColor: '#efe6d8' }}><div className="h-1.5 rounded-full" style={{ width: `${(i.value / max) * 100}%`, backgroundColor: TERRA }} /></div>
+              </li>
+            )
+          })}
+        </ul>
+      )}
+    </Card>
+  )
+
+  return (
+    <div>
+      <Header title={t('w.aud.title')} sub={t('w.aud.sub')} onRefresh={load}><PeriodPicker value={period} onChange={setPeriod} /></Header>
+      {error && <Problem msg={error} />}
+      {loading ? <Card><p style={{ color: MUTED }}>…</p></Card> : data && !data.configured ? (
+        <Card>
+          <p className="t-h4">{t('w.aud.not_configured')}</p>
+          <p className="text-sm mt-1" style={{ color: MUTED }}>{t('w.aud.not_configured_body')}</p>
+        </Card>
+      ) : data ? (
+        <>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-4">
+            <Stat label={t('w.aud.users')} value={data.totals.users.toLocaleString(dateLocale())} hint={t('w.aud.new_users', { n: data.totals.newUsers })} />
+            <Stat label={t('w.aud.sessions')} value={data.totals.sessions.toLocaleString(dateLocale())} />
+            <Stat label={t('w.aud.page_views')} value={data.totals.pageViews.toLocaleString(dateLocale())} />
+            <Stat label={t('w.aud.engagement')} value={`${Math.round(data.totals.engagementRate * 100)} %`} hint={t('w.aud.avg_time', { m: Math.floor(secs / 60), s: secs % 60 })} />
+          </div>
+
+          <Card className="mb-4">
+            <h3 className="t-h4 mb-4">{t('w.aud.per_day')}</h3>
+            <div className="flex items-end gap-[3px] h-36">
+              {data.daily.map(d => (
+                <div key={d.date} className="flex-1 rounded-t" title={`${d.date.slice(6)}/${d.date.slice(4, 6)} · ${d.users}`}
+                  style={{ height: `${Math.max(2, (d.users / maxDay) * 140)}px`, backgroundColor: INK }} />
+              ))}
+            </div>
+          </Card>
+
+          <Card className="mb-4">
+            <h3 className="t-h4 mb-4">{t('w.aud.funnel')}</h3>
+            <div className="space-y-3">
+              {funnel.map((f, i) => {
+                const n = ev[f.key] ?? 0
+                const prev = i ? ev[funnel[i - 1].key] ?? 0 : 0
+                return (
+                  <div key={f.key}>
+                    <div className="flex justify-between text-sm"><span>{f.label}</span><span className="font-bold tabular-nums">{n.toLocaleString(dateLocale())}{i > 0 && prev > 0 ? <span className="ml-2 font-normal" style={{ color: MUTED }}>{Math.round((n / prev) * 100)} %</span> : null}</span></div>
+                    <div className="mt-1 h-2.5 rounded-full" style={{ backgroundColor: '#efe6d8' }}><div className="h-2.5 rounded-full" style={{ width: `${(n / maxFunnel) * 100}%`, backgroundColor: TERRA }} /></div>
+                  </div>
+                )
+              })}
+            </div>
+            <p className="text-xs mt-3" style={{ color: MUTED }}>{t('w.aud.funnel_hint', { signups: ev.sign_up ?? 0, logins: ev.login ?? 0 })}</p>
+          </Card>
+
+          <div className="grid gap-4 lg:grid-cols-2">
+            {list(t('w.aud.channels'), data.channels.map(c => ({ name: c.name, value: c.sessions })))}
+            {list(t('w.aud.sources'), data.sources.map(c => ({ name: c.name, value: c.sessions })))}
+            {list(t('w.aud.pages'), data.pages.map(c => ({ name: c.path, value: c.views })))}
+            {list(t('w.aud.cities'), data.cities.map(c => ({ name: c.name, value: c.users })))}
+            {list(t('w.aud.devices'), data.devices.map(c => ({ name: c.name, value: c.users })))}
+          </div>
+          <p className="text-xs mt-4" style={{ color: MUTED }}>{t('w.aud.consent_note')}</p>
+        </>
+      ) : null}
     </div>
   )
 }

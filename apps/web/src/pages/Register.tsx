@@ -1,3 +1,4 @@
+import { track } from '../lib/analytics'
 import { useState } from 'react'
 import type React from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
@@ -72,6 +73,7 @@ export default function Register() {
     const { error } = await signUp(email, password, fullName, role)
     setLoading(false)
     if (error) { setError(error.message); return }
+    track('sign_up', { method: 'email', role })
     navigate('/connexion', { replace: true, state: { registered: true } })
   }
 
