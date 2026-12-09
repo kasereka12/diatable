@@ -57,7 +57,7 @@ function AdPlaceholder() {
 
       {/* CTA */}
       <a
-        href="mailto:pub@diatble.ma"
+        href="mailto:marketing@diatable.com"
         className="shrink-0 px-5 py-2.5 rounded-xl bg-gold hover:bg-gold-light text-dark text-xs font-bold transition-all hover:shadow-[0_4px_16px_rgba(244,168,40,0.4)]"
       >
         {t('w.adBanner.k5')}

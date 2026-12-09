@@ -188,8 +188,8 @@ export default function Carrieres() {
             <p className="text-dark/60 mb-8 max-w-md mx-auto">
               {t('w.carrieres.k60')}
             </p>
-            <a href="mailto:jobs@datable.ma" className="btn btn-gold">
-              <Mail size={16} /> jobs@datable.ma
+            <a href="mailto:contact@diatable.com" className="btn btn-gold">
+              <Mail size={16} /> contact@diatable.com
             </a>
           </div>
         </div>

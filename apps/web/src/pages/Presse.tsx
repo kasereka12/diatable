@@ -147,8 +147,8 @@ export default function Presse() {
             <div className="bg-white rounded-2xl p-8 shadow-sm border border-black/[0.05] inline-block text-left min-w-[280px]">
               <div className="text-sm text-muted mb-1">{t('w.presse.k43')}</div>
               <div className="font-serif font-bold text-dark text-lg mb-3">Aminata Sow</div>
-              <a href="mailto:presse@datable.ma" className="text-gold font-semibold text-sm hover:underline flex items-center gap-1.5">
-                <Mail size={14} /> presse@datable.ma
+              <a href="mailto:marketing@diatable.com" className="text-gold font-semibold text-sm hover:underline flex items-center gap-1.5">
+                <Mail size={14} /> marketing@diatable.com
               </a>
             </div>
             <div className="mt-8">

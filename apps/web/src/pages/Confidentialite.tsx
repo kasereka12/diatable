@@ -11,7 +11,7 @@ import PageHero from '../components/ui/PageHero'
 // récépissé de la déclaration à la CNDP (section 1).
 
 const UPDATED = i18n.t('w.confidentialite.k1')
-const CONTACT = 'contact@datable.ma'
+const CONTACT = 'contact@diatable.com'
 
 function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
   return (
