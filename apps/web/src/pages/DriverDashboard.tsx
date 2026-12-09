@@ -476,7 +476,7 @@ export default function DriverDashboard() {
     return (
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-serif font-bold" style={{ color: C.dark }}>{t('w.driverDashboard.k22')} {firstName} 👋</h1>
+          <h1 className="text-2xl font-serif font-bold" style={{ color: C.dark }}>{t('w.driverDashboard.k22')} {firstName}</h1>
           <p className="text-sm mt-1 capitalize" style={{ color: C.muted }}>{today}</p>
         </div>
 

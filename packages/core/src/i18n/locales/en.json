@@ -563,7 +563,7 @@
     "sign_out": "Sign out",
     "collapse": "Collapse",
     "expand": "Expand",
-    "hello": "Hello {{name}} 👋",
+    "hello": "Hello {{name}}",
     "open_status": "Open, customers can order",
     "closed_status": "Closed, orders paused",
     "status_visible": "Status visible to customers",
@@ -2285,7 +2285,7 @@
       "k4": "I couldn't find an answer to that. Write to our team, they reply within 24 hours.",
       "k3": "Here is what I found:",
       "k2": "Anything else? Pick a category or type your question.",
-      "k1": "Hello 👋 How can I help? Pick a category or type your question below."
+      "k1": "Hello! How can I help? Pick a category or type your question below."
     },
     "messagingPanel": {
       "k18": "Send",
@@ -2750,7 +2750,8 @@
       "items_one": "{{count}} item",
       "items_other": "{{count}} items",
       "new_title": "New order",
-      "new_body": "A new order just arrived on DiaTable."
+      "new_body": "A new order just arrived on DiaTable.",
+      "filters": "Filters"
     },
     "vendorDrivers": {
       "k46": "Delete",

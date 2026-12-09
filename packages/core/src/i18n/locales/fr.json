@@ -563,7 +563,7 @@
     "sign_out": "Déconnexion",
     "collapse": "Réduire",
     "expand": "Agrandir",
-    "hello": "Bonjour {{name}} 👋",
+    "hello": "Bonjour {{name}}",
     "open_status": "Ouvert, les clients peuvent commander",
     "closed_status": "Fermé, commandes suspendues",
     "status_visible": "Statut visible par les clients",
@@ -2285,7 +2285,7 @@
       "k4": "Je n'ai pas trouvé de réponse à cette question. Écrivez à notre équipe, elle vous répond sous 24 h.",
       "k3": "Voici ce que j'ai trouvé :",
       "k2": "Autre chose ? Choisissez une catégorie ou tapez votre question.",
-      "k1": "Bonjour 👋 Comment puis-je vous aider ? Choisissez une catégorie ou décrivez votre question ci-dessous."
+      "k1": "Bonjour ! Comment puis-je vous aider ? Choisissez une catégorie ou décrivez votre question ci-dessous."
     },
     "messagingPanel": {
       "k18": "Envoyer",
@@ -2750,7 +2750,8 @@
       "items_one": "{{count}} article",
       "items_other": "{{count}} articles",
       "new_title": "Nouvelle commande",
-      "new_body": "Une nouvelle commande vient d’arriver sur DiaTable."
+      "new_body": "Une nouvelle commande vient d’arriver sur DiaTable.",
+      "filters": "Filtres"
     },
     "vendorDrivers": {
       "k46": "Supprimer",
