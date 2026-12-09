@@ -1,7 +1,8 @@
 -- Live refresh of the public catalogue (owner request 2026-12-09).
 --
 -- One tiny row, public_data_version, is bumped whenever public data changes
--- (restaurants, menus, options, reviews, delivery settings). The website
+-- (restaurants, menus, options, reviews, delivery settings) and when a
+-- customer rates a driver (driver_id only, the rating itself never travels). The website
 -- listens to that single row over Realtime and refreshes what it shows; on
 -- start it also compares the row with the version it saved, so a visitor
 -- coming back with a browser cache never sees an outdated menu.
@@ -11,8 +12,10 @@ create table if not exists public_data_version (
   id            int primary key default 1 check (id = 1),
   changed_at    timestamptz not null default now(),
   scope         text,          -- table that changed
-  restaurant_id uuid           -- restaurant concerned, null for global settings
+  restaurant_id uuid,          -- restaurant concerned, null for global settings
+  driver_id     uuid           -- driver concerned (driver ratings)
 );
+alter table public_data_version add column if not exists driver_id uuid;
 insert into public_data_version (id) values (1) on conflict (id) do nothing;
 
 alter table public_data_version enable row level security;
@@ -25,6 +28,7 @@ returns trigger language plpgsql security definer set search_path = public as $$
 declare
   rec jsonb := to_jsonb(coalesce(new, old));
   rid uuid;
+  did uuid := case when tg_table_name = 'driver_reviews' then (rec ->> 'driver_id')::uuid end;
 begin
   rid := case tg_table_name
     when 'restaurants' then (rec ->> 'id')::uuid
@@ -34,7 +38,7 @@ begin
     when 'menu_options' then (select m.restaurant_id from menu_option_groups g join menu_items m on m.id = g.menu_item_id where g.id = (rec ->> 'group_id')::uuid)
     else null
   end;
-  update public_data_version set changed_at = now(), scope = tg_table_name, restaurant_id = rid where id = 1;
+  update public_data_version set changed_at = now(), scope = tg_table_name, restaurant_id = rid, driver_id = did where id = 1;
   return null;
 end;
 $$;
@@ -42,7 +46,7 @@ $$;
 do $$
 declare t text;
 begin
-  foreach t in array array['restaurants', 'menu_items', 'menu_option_groups', 'menu_options', 'reviews', 'platform_settings', 'delivery_time_slots'] loop
+  foreach t in array array['restaurants', 'menu_items', 'menu_option_groups', 'menu_options', 'reviews', 'platform_settings', 'delivery_time_slots', 'driver_reviews'] loop
     if to_regclass('public.' || t) is null then continue; end if;
     execute format('drop trigger if exists zz_bump_public_version on public.%I', t);
     execute format('create trigger zz_bump_public_version after insert or update or delete on public.%I for each row execute procedure bump_public_data_version()', t);
