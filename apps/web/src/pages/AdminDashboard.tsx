@@ -241,7 +241,6 @@ interface OverviewStats {
   restaurantsCount: number | null
   ordersCount: number | null
   reviewsCount: number | null
-  dishesCount: number | null
 }
 
 function SectionOverview() {
@@ -263,17 +262,15 @@ function SectionOverview() {
           { count: restaurantsCount, error: e2 },
           { count: ordersCount, error: e3 },
           { count: reviewsCount, error: e4 },
-          { count: dishesCount, error: e5 },
         ] = await Promise.all([
           supabase.from('profiles').select('*', { count: 'exact', head: true }),
           supabase.from('restaurants').select('*', { count: 'exact', head: true }),
           supabase.from('orders').select('*', { count: 'exact', head: true }),
           supabase.from('reviews').select('*', { count: 'exact', head: true }),
-          supabase.from('dishes').select('*', { count: 'exact', head: true }),
         ])
-        const err = e1 || e2 || e3 || e4 || e5
+        const err = e1 || e2 || e3 || e4
         if (err) throw err
-        setStats({ profilesCount: profilesCount ?? null, restaurantsCount: restaurantsCount ?? null, ordersCount: ordersCount ?? null, reviewsCount: reviewsCount ?? null, dishesCount: dishesCount ?? null })
+        setStats({ profilesCount: profilesCount ?? null, restaurantsCount: restaurantsCount ?? null, ordersCount: ordersCount ?? null, reviewsCount: reviewsCount ?? null })
 
         const [{ data: users }, { data: restaurants }, { data: orders }] = await Promise.all([
           supabase.from('profiles').select('*').order('created_at', { ascending: false }).limit(5),
@@ -297,7 +294,6 @@ function SectionOverview() {
     { label: t('w.adminDashboard.k3'), value: stats.restaurantsCount ?? 0, icon: Store, color: 'text-[#a8481c]', bg: 'bg-orange-50' },
     { label: t('w.adminDashboard.k4'), value: stats.ordersCount ?? 0, icon: Package, color: 'text-green-600', bg: 'bg-green-50' },
     { label: t('w.adminDashboard.k5'), value: stats.reviewsCount ?? 0, icon: Star, color: 'text-amber-600', bg: 'bg-amber-50' },
-    { label: t('w.adminDashboard.k6'), value: stats.dishesCount ?? 0, icon: ImageIcon, color: 'text-purple-600', bg: 'bg-purple-50' },
   ] : []
 
   const roleBadge = (role: string): string => {
@@ -1620,229 +1616,6 @@ function SectionMessages() {
               </div>
             )
           })}
-        </div>
-      )}
-
-      {!loading && <PaginationControls page={page} totalPages={totalPages} onPageChange={setPage} className="mt-5" />}
-    </div>
-  )
-}
-
-// ─── Section 6: Galerie (dishes) ───────────────────────────────────────────────
-
-const DISH_FORM_INIT = {
-  name: '', country: '', flag: '', cuisine: '', tag: '',
-  description: '', gradient: '', accent: '', size: 'small',
-  sort_order: 0, is_active: true,
-}
-
-const DISHES_PAGE_SIZE = 20
-
-function SectionGallery() {
-  const { t } = useTranslation()
-  const toast = useToast()
-  const confirm = useConfirm()
-  const [dishes, setDishes] = useState<any[]>([])
-  const [total, setTotal] = useState(0)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
-  const [page, setPage] = useState(0)
-  const [showForm, setShowForm] = useState(false)
-  const [editingDish, setEditingDish] = useState<any | null>(null)
-  const [form, setForm] = useState(DISH_FORM_INIT)
-  const [saving, setSaving] = useState(false)
-
-  const fetchDishes = useCallback(async () => {
-    setLoading(true)
-    setError(null)
-    try {
-      const from = page * DISHES_PAGE_SIZE
-      const to = from + DISHES_PAGE_SIZE - 1
-      const { data, error: err, count } = await supabase.from('dishes').select('*', { count: 'exact' }).order('sort_order').range(from, to)
-      if (err) throw err
-      setDishes(data || [])
-      setTotal(count ?? 0)
-    } catch (err) {
-      setError((err as Error).message || t('w.adminDashboard.k1'))
-    } finally {
-      setLoading(false)
-    }
-  }, [page])
-
-  useEffect(() => { fetchDishes() }, [fetchDishes])
-  const totalPages = Math.max(1, Math.ceil(total / DISHES_PAGE_SIZE))
-
-  const openAdd = () => { setEditingDish(null); setForm(DISH_FORM_INIT); setShowForm(true) }
-  const openEdit = (dish: any) => {
-    setEditingDish(dish)
-    setForm({
-      name: dish.name || '', country: dish.country || '', flag: dish.flag || '',
-      cuisine: dish.cuisine || '', tag: dish.tag || '', description: dish.description || '',
-      gradient: dish.gradient || '', accent: dish.accent || '', size: dish.size || 'small',
-      sort_order: dish.sort_order ?? 0, is_active: dish.is_active ?? true,
-    })
-    setShowForm(true)
-  }
-  const cancelForm = () => { setShowForm(false); setEditingDish(null); setForm(DISH_FORM_INIT) }
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
-    const { name, value, type } = e.target
-    const checked = (e.target as HTMLInputElement).checked
-    setForm((f) => ({ ...f, [name]: type === 'checkbox' ? checked : value }))
-  }
-
-  const handleSave = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setSaving(true)
-    try {
-      const payload = {
-        name: form.name, country: form.country, flag: form.flag,
-        cuisine: form.cuisine, tag: form.tag, description: form.description,
-        gradient: form.gradient, accent: form.accent, size: form.size,
-        sort_order: Number(form.sort_order), is_active: form.is_active,
-      }
-      let err
-      if (editingDish) {
-        ({ error: err } = await (supabase.from('dishes') as any).update(payload).eq('id', editingDish.id))
-      } else {
-        ({ error: err } = await (supabase.from('dishes') as any).insert(payload))
-      }
-      if (err) throw err
-      cancelForm()
-      await fetchDishes()
-    } catch (err) {
-      toast.error((err as Error).message || 'Erreur')
-    } finally {
-      setSaving(false)
-    }
-  }
-
-  const deleteDish = async (dish: any) => {
-    if (!(await confirm(t('w.tpl.dish_delete', { name: dish.name })))) return
-    await supabase.from('dishes').delete().eq('id', dish.id)
-    fetchDishes()
-  }
-
-  return (
-    <div>
-      <div className="flex items-center justify-between mb-6">
-        <h2 className="t-h2 text-dark">{t('w.adminDashboard.k103')}</h2>
-        <button onClick={openAdd} className="flex items-center gap-2 px-4 py-2.5 bg-[#a8481c] text-white rounded-xl font-semibold text-sm hover:bg-[#8f3d17] transition-colors shadow-sm">
-          <Plus className="w-4 h-4" />
-          {t('w.adminDashboard.k104')}
-        </button>
-      </div>
-
-      {showForm && (
-        <form onSubmit={handleSave} className="bg-white rounded-2xl border border-[#a8481c]/20 p-6 mb-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 shadow-sm">
-          <h3 className="col-span-full t-h4 text-dark mb-1">
-            {editingDish ? t('w.adminDashboard.k105') : t('w.adminDashboard.k106')}
-          </h3>
-          {[
-            { name: 'name', label: t('w.adminDashboard.k107'), required: true },
-            { name: 'country', label: t('w.adminDashboard.k108'), required: true },
-            { name: 'flag', label: t('w.adminDashboard.k109'), required: true, placeholder: '🇸🇳' },
-            { name: 'cuisine', label: t('w.adminDashboard.k110'), required: true },
-            { name: 'tag', label: t('w.adminDashboard.k111'), required: true },
-            { name: 'gradient', label: t('w.adminDashboard.k112') },
-            { name: 'accent', label: t('w.adminDashboard.k113') },
-          ].map(({ name, label, required, placeholder }) => (
-            <div key={name} className="flex flex-col gap-1">
-              <label className="text-xs text-muted font-medium">{label}</label>
-              <input
-                type="text"
-                name={name}
-                value={String((form as Record<string, unknown>)[name] ?? '')}
-                onChange={handleChange}
-                required={required}
-                placeholder={placeholder || ''}
-                className="bg-cream border border-black/[0.08] rounded-xl px-3 py-2.5 text-sm text-dark placeholder-muted outline-none focus:border-[#1f1a17] focus:border-[#a8481c]"
-              />
-            </div>
-          ))}
-          <div className="flex flex-col gap-1 sm:col-span-2 lg:col-span-3">
-            <label className="text-xs text-muted font-medium">{t('w.adminDashboard.k50')}</label>
-            <textarea
-              name="description"
-              value={form.description}
-              onChange={handleChange}
-              rows={2}
-              className="bg-cream border border-black/[0.08] rounded-xl px-3 py-2.5 text-sm text-dark placeholder-muted outline-none focus:border-[#1f1a17] resize-none"
-            />
-          </div>
-          <div className="flex flex-col gap-1">
-            <label className="text-xs text-muted font-medium">{t('w.adminDashboard.k114')}</label>
-            <select name="size" value={form.size} onChange={handleChange}
-              className="bg-cream border border-black/[0.08] rounded-xl px-3 py-2.5 text-sm text-dark outline-none focus:border-[#1f1a17]">
-              <option value="small">{t('w.adminDashboard.k115')}</option>
-              <option value="large">{t('w.adminDashboard.k116')}</option>
-            </select>
-          </div>
-          <div className="flex flex-col gap-1">
-            <label className="text-xs text-muted font-medium">{t('w.adminDashboard.k117')}</label>
-            <input type="number" name="sort_order" value={form.sort_order} onChange={handleChange}
-              className="bg-cream border border-black/[0.08] rounded-xl px-3 py-2.5 text-sm text-dark outline-none focus:border-[#1f1a17]" />
-          </div>
-          <div className="flex items-center gap-2 self-end pb-1">
-            <input type="checkbox" id="dish_active" name="is_active" checked={form.is_active} onChange={handleChange} className="w-4 h-4 accent-[#a8481c]" />
-            <label htmlFor="dish_active" className="text-sm text-muted">{t('w.adminDashboard.k118')}</label>
-          </div>
-          <div className="col-span-full flex gap-3">
-            <button type="submit" disabled={saving}
-              className="px-5 py-2.5 bg-[#a8481c] text-white rounded-xl font-semibold text-sm hover:bg-[#8f3d17] disabled:opacity-60 transition-colors">
-              {saving ? t('w.adminDashboard.k119') : t('w.adminDashboard.k120')}
-            </button>
-            <button type="button" onClick={cancelForm}
-              className="px-5 py-2.5 bg-cream text-muted rounded-xl text-sm hover:bg-cream2 transition-colors border border-black/[0.08]">
-              {t('w.adminDashboard.k121')}
-            </button>
-          </div>
-        </form>
-      )}
-
-      {error && <ErrorMsg msg={error} />}
-      {loading ? <SkeletonTable rows={6} cols={7} /> : dishes.length === 0 ? (
-        <EmptyState text={t('w.adminDashboard.k122')} />
-      ) : (
-        <div className="overflow-x-auto rounded-2xl border border-black/[0.05] shadow-sm">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="bg-cream text-muted text-left">
-                <th className="px-4 py-3 font-medium">{t('w.adminDashboard.k49')}</th>
-                <th className="px-4 py-3 font-medium">{t('w.adminDashboard.k123')}</th>
-                <th className="px-4 py-3 font-medium">{t('w.adminDashboard.k51')}</th>
-                <th className="px-4 py-3 font-medium">{t('w.adminDashboard.k124')}</th>
-                <th className="px-4 py-3 font-medium">{t('w.adminDashboard.k114')}</th>
-                <th className="px-4 py-3 font-medium">{t('w.adminDashboard.k118')}</th>
-                <th className="px-4 py-3 font-medium">{t('w.adminDashboard.k40')}</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-black/[0.05]">
-              {dishes.map((d) => (
-                <tr key={d.id} className="bg-white hover:bg-cream/50 transition-colors">
-                  <td className="px-4 py-3 text-dark font-medium">{d.name}</td>
-                  <td className="px-4 py-3 text-muted">{d.flag} {d.country}</td>
-                  <td className="px-4 py-3 text-muted">{d.cuisine}</td>
-                  <td className="px-4 py-3">
-                    <span className="text-xs px-2 py-0.5 rounded-full bg-orange-100 text-[#a8481c] font-medium">{d.tag}</span>
-                  </td>
-                  <td className="px-4 py-3 text-muted">{d.size}</td>
-                  <td className="px-4 py-3">
-                    <span className={`inline-block w-3 h-3 rounded-full ${d.is_active ? 'bg-green-500' : 'bg-red-500'}`} />
-                  </td>
-                  <td className="px-4 py-3">
-                    <div className="flex gap-2">
-                      <button onClick={() => openEdit(d)} className="p-1.5 rounded-lg text-[#a8481c] hover:bg-orange-50 transition-colors" title={t('w.adminDashboard.k125')}>
-                        <Pencil className="w-4 h-4" />
-                      </button>
-                      <button onClick={() => deleteDish(d)} className="p-1.5 rounded-lg text-red-500 hover:bg-red-50 transition-colors" title={t('w.adminDashboard.k48')}>
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
         </div>
       )}
 
@@ -3192,7 +2965,6 @@ const NAV_ITEMS = [
   { key: 'messages',       get label() { return i18n.t('w.adminDashboard.k251') },      icon: Mail },
   { key: 'subscriptions',  get label() { return i18n.t('w.adminDashboard.k144') },   icon: Crown },
   { key: 'wallets',        get label() { return i18n.t('w.adminDashboard.k252') }, icon: Wallet },
-  { key: 'gallery',        get label() { return i18n.t('w.adminDashboard.k253') },       icon: ImageIcon },
   { key: 'team',           get label() { return i18n.t('w.adminDashboard.k126') },        icon: Users2 },
   { key: 'drivers',        get label() { return i18n.t('w.adminDashboard.k204') },      icon: Bike },
   { key: 'trust',          get label() { return i18n.t('w.adminDashboard.k254') },      icon: ShieldCheck },
@@ -3341,7 +3113,6 @@ export default function AdminDashboard() {
       case 'messages': return <SectionMessages />
       case 'subscriptions': return <SectionSubscriptions />
       case 'wallets': return <SectionWallets />
-      case 'gallery': return <SectionGallery />
       case 'team': return <SectionTeam />
       case 'drivers': return <SectionDrivers />
       case 'trust': return <PartnerTrustSection identity={canTrustIdentity(access)} money={canTrustMoney(access)} settings={access.isSuperAdmin} />

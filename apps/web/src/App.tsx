@@ -41,7 +41,6 @@ const Carrieres         = lazy(() => import('./pages/Carrieres'))
 const Aide              = lazy(() => import('./pages/Aide'))
 const ForgotPassword    = lazy(() => import('./pages/ForgotPassword'))
 const ResetPassword     = lazy(() => import('./pages/ResetPassword'))
-const Galerie           = lazy(() => import('./pages/Galerie'))
 const DriverOnboarding  = lazy(() => import('./pages/DriverOnboarding'))
 const DriverLogin       = lazy(() => import('./pages/DriverLogin'))
 const DriverDashboard   = lazy(() => import('./pages/DriverDashboard'))
@@ -94,7 +93,6 @@ export default function App() {
                 <Route path="/carrieres" element={<SuspenseLayout><Carrieres /></SuspenseLayout>} />
                 <Route path="/aide" element={<SuspenseLayout><Aide /></SuspenseLayout>} />
                 <Route path="/confidentialite" element={<SuspenseLayout><Confidentialite /></SuspenseLayout>} />
-                <Route path="/galerie" element={<SuspenseLayout><Galerie /></SuspenseLayout>} />
 
                 {/* Auth pages (no footer, own full-screen layout) */}
                 <Route path="/connexion" element={<Login />} />
