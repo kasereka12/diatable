@@ -3559,6 +3559,26 @@
       "c_who": "Who",
       "c_what": "Action",
       "c_detail": "Detail"
+    },
+    "overview": {
+      "users": "Users",
+      "signups_7d": "Sign-ups in 7 days",
+      "reviews": "Reviews",
+      "promos": "Active promo codes",
+      "restaurants": "Restaurants",
+      "to_validate": "Restaurants to approve",
+      "live": "Live restaurants",
+      "drivers_wait": "Drivers to approve",
+      "orders_live": "Orders in progress",
+      "low_reviews": "1 to 2 star reviews",
+      "orders": "Orders",
+      "delivered_month": "Delivered this month",
+      "withdrawals": "Withdrawals to process",
+      "sub_super": "The whole platform.",
+      "sub_marketing": "What matters to the Marketing team.",
+      "sub_quality": "What matters to the Quality team.",
+      "sub_finance": "What matters to the Finance team.",
+      "sub_sales": "What matters to the Sales team."
     }
   }
 }

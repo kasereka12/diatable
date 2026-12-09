@@ -244,8 +244,37 @@ interface OverviewStats {
   reviewsCount: number | null
 }
 
-function SectionOverview() {
+/** KPIs of the overview, and which teams see each one (super admin sees all). */
+type Kpi = { key: string; teams: StaffTeam[]; icon: React.ElementType; color: string; bg: string; count: () => PromiseLike<{ count: number | null; error: unknown }> }
+const since = (days: number) => new Date(Date.now() - days * 86400000).toISOString()
+const monthStart = () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1).toISOString() }
+const OVERVIEW_KPIS: Kpi[] = [
+  { key: 'users',        teams: ['marketing'],          icon: Users,   color: 'text-blue-600',   bg: 'bg-blue-50',   count: () => supabase.from('profiles').select('*', { count: 'exact', head: true }) },
+  { key: 'signups_7d',   teams: ['marketing'],          icon: Users,   color: 'text-violet-600', bg: 'bg-violet-50', count: () => supabase.from('profiles').select('*', { count: 'exact', head: true }).gte('created_at', since(7)) },
+  { key: 'reviews',      teams: ['marketing'],          icon: Star,    color: 'text-amber-600',  bg: 'bg-amber-50',  count: () => supabase.from('reviews').select('*', { count: 'exact', head: true }) },
+  { key: 'promos',       teams: ['marketing'],          icon: PromoIcon, color: 'text-[#a8481c]', bg: 'bg-orange-50', count: () => (supabase as any).from('promo_codes').select('*', { count: 'exact', head: true }).eq('is_active', true) },
+  { key: 'restaurants',  teams: ['sales'],              icon: Store,   color: 'text-[#a8481c]',  bg: 'bg-orange-50', count: () => supabase.from('restaurants').select('*', { count: 'exact', head: true }) },
+  { key: 'to_validate',  teams: ['quality', 'sales'],   icon: Store,   color: 'text-amber-600',  bg: 'bg-amber-50',  count: () => supabase.from('restaurants').select('*', { count: 'exact', head: true }).eq('is_verified', false) },
+  { key: 'live',         teams: ['sales'],              icon: Store,   color: 'text-green-600',  bg: 'bg-green-50',  count: () => supabase.from('restaurants').select('*', { count: 'exact', head: true }).eq('is_active', true).eq('is_verified', true) },
+  { key: 'drivers_wait', teams: ['quality'],            icon: Bike,    color: 'text-amber-600',  bg: 'bg-amber-50',  count: () => supabase.from('delivery_drivers').select('*', { count: 'exact', head: true }).eq('is_active', false) },
+  { key: 'orders_live',  teams: ['quality'],            icon: Package, color: 'text-blue-600',   bg: 'bg-blue-50',   count: () => supabase.from('orders').select('*', { count: 'exact', head: true }).in('status', ['pending', 'confirmed', 'preparing', 'ready']) },
+  { key: 'low_reviews',  teams: ['quality'],            icon: Star,    color: 'text-red-600',    bg: 'bg-red-50',    count: () => supabase.from('reviews').select('*', { count: 'exact', head: true }).lte('rating', 2) },
+  { key: 'orders',       teams: [],                     icon: Package, color: 'text-green-600',  bg: 'bg-green-50',  count: () => supabase.from('orders').select('*', { count: 'exact', head: true }) },
+  { key: 'delivered_month', teams: ['finance'],         icon: Package, color: 'text-green-600',  bg: 'bg-green-50',  count: () => supabase.from('orders').select('*', { count: 'exact', head: true }).eq('status', 'delivered').gte('created_at', monthStart()) },
+  { key: 'withdrawals',  teams: ['finance'],            icon: Wallet,  color: 'text-[#a8481c]',  bg: 'bg-orange-50', count: () => (supabase as any).from('withdrawals').select('*', { count: 'exact', head: true }).in('status', ['pending', 'approved']) },
+]
+/** Lists at the bottom of the overview, per team. */
+const OVERVIEW_LISTS: Record<'users' | 'restaurants' | 'orders', StaffTeam[]> = {
+  users: ['marketing'],
+  restaurants: ['quality', 'sales'],
+  orders: ['quality', 'finance'],
+}
+
+function SectionOverview({ access }: { access: AdminAccess }) {
   const { t } = useTranslation()
+  const sees = (teams: StaffTeam[]) => access.isSuperAdmin || (!!access.team && teams.includes(access.team))
+  const kpiList = OVERVIEW_KPIS.filter(k => access.isSuperAdmin ? ['users', 'restaurants', 'orders', 'reviews', 'to_validate', 'withdrawals'].includes(k.key) : sees(k.teams))
+  const [counts, setCounts] = useState<Record<string, number>>({})
   const [stats, setStats] = useState<OverviewStats | null>(null)
   const [latestUsers, setLatestUsers] = useState<any[]>([])
   const [latestRestaurants, setLatestRestaurants] = useState<any[]>([])
@@ -258,25 +287,17 @@ function SectionOverview() {
       setLoading(true)
       setError(null)
       try {
-        const [
-          { count: profilesCount, error: e1 },
-          { count: restaurantsCount, error: e2 },
-          { count: ordersCount, error: e3 },
-          { count: reviewsCount, error: e4 },
-        ] = await Promise.all([
-          supabase.from('profiles').select('*', { count: 'exact', head: true }),
-          supabase.from('restaurants').select('*', { count: 'exact', head: true }),
-          supabase.from('orders').select('*', { count: 'exact', head: true }),
-          supabase.from('reviews').select('*', { count: 'exact', head: true }),
-        ])
-        const err = e1 || e2 || e3 || e4
+        const results = await Promise.all(kpiList.map(k => k.count()))
+        const err = results.find(r => r.error)?.error
         if (err) throw err
-        setStats({ profilesCount: profilesCount ?? null, restaurantsCount: restaurantsCount ?? null, ordersCount: ordersCount ?? null, reviewsCount: reviewsCount ?? null })
+        setCounts(Object.fromEntries(kpiList.map((k, i) => [k.key, results[i].count ?? 0])))
+        setStats({ profilesCount: null, restaurantsCount: null, ordersCount: null, reviewsCount: null })
 
+        const empty = Promise.resolve({ data: [] as any[] })
         const [{ data: users }, { data: restaurants }, { data: orders }] = await Promise.all([
-          supabase.from('profiles').select('*').order('created_at', { ascending: false }).limit(5),
-          supabase.from('restaurants').select('*').order('created_at', { ascending: false }).limit(5),
-          supabase.from('orders').select('*, restaurant:restaurants(name)').order('created_at', { ascending: false }).limit(5),
+          sees(OVERVIEW_LISTS.users) ? supabase.from('profiles').select('*').order('created_at', { ascending: false }).limit(5) : empty,
+          sees(OVERVIEW_LISTS.restaurants) ? supabase.from('restaurants').select('*').order('created_at', { ascending: false }).limit(5) : empty,
+          sees(OVERVIEW_LISTS.orders) ? supabase.from('orders').select('*, restaurant:restaurants(name)').order('created_at', { ascending: false }).limit(5) : empty,
         ])
         setLatestUsers(users || [])
         setLatestRestaurants(restaurants || [])
@@ -290,12 +311,8 @@ function SectionOverview() {
     load()
   }, [])
 
-  const kpis = stats ? [
-    { label: t('w.adminDashboard.k2'), value: stats.profilesCount ?? 0, icon: Users, color: 'text-blue-600', bg: 'bg-blue-50' },
-    { label: t('w.adminDashboard.k3'), value: stats.restaurantsCount ?? 0, icon: Store, color: 'text-[#a8481c]', bg: 'bg-orange-50' },
-    { label: t('w.adminDashboard.k4'), value: stats.ordersCount ?? 0, icon: Package, color: 'text-green-600', bg: 'bg-green-50' },
-    { label: t('w.adminDashboard.k5'), value: stats.reviewsCount ?? 0, icon: Star, color: 'text-amber-600', bg: 'bg-amber-50' },
-  ] : []
+  const kpis = stats ? kpiList.map(k => ({ label: t(`w.overview.${k.key}`), value: counts[k.key] ?? 0, icon: k.icon, color: k.color, bg: k.bg })) : []
+  const lists = (['users', 'restaurants', 'orders'] as const).filter(l => sees(OVERVIEW_LISTS[l]))
 
   const roleBadge = (role: string): string => {
     const map: Record<string, string> = { admin: 'bg-red-100 text-red-700', vendor: 'bg-orange-100 text-[#a8481c]', client: 'bg-blue-100 text-blue-700' }
@@ -316,12 +333,13 @@ function SectionOverview() {
 
   return (
     <div>
-      <h2 className="t-h2 text-dark mb-6">{t('w.adminDashboard.k7')}</h2>
+      <h2 className="t-h2 text-dark">{t('w.adminDashboard.k7')}</h2>
+      <p className="text-[15px] text-muted mt-1 mb-6">{access.isSuperAdmin ? t('w.overview.sub_super') : access.team ? t(`w.overview.sub_${access.team}`) : ''}</p>
       {loading && <SkeletonOverview />}
       {error && <ErrorMsg msg={error} />}
       {!loading && !error && stats && (
         <>
-          <div className="grid grid-cols-2 lg:grid-cols-5 gap-4 mb-8">
+          <div className="grid grid-cols-2 lg:grid-cols-4 xl:grid-cols-6 gap-4 mb-8">
             {kpis.map(({ label, value, icon: Icon, color, bg }) => (
               <div key={label} className="bg-white rounded-2xl p-5 flex flex-col gap-2 border border-black/[0.05] shadow-sm">
                 <div className={`w-10 h-10 rounded-xl ${bg} flex items-center justify-center`}>
@@ -333,9 +351,9 @@ function SectionOverview() {
             ))}
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className={`grid grid-cols-1 gap-6 ${lists.length >= 3 ? 'lg:grid-cols-3' : lists.length === 2 ? 'lg:grid-cols-2' : ''}`}>
             {/* Latest users */}
-            <div className="bg-white rounded-2xl border border-black/[0.05] shadow-sm p-5">
+            {lists.includes('users') && <div className="bg-white rounded-2xl border border-black/[0.05] shadow-sm p-5">
               <h3 className="t-h4 text-dark mb-4">{t('w.adminDashboard.k8')}</h3>
               {latestUsers.length === 0 ? <EmptyState text={t('w.adminDashboard.k9')} /> : (
                 <ul className="divide-y divide-black/[0.05]">
@@ -355,10 +373,10 @@ function SectionOverview() {
                   ))}
                 </ul>
               )}
-            </div>
+            </div>}
 
             {/* Latest restaurants */}
-            <div className="bg-white rounded-2xl border border-black/[0.05] shadow-sm p-5">
+            {lists.includes('restaurants') && <div className="bg-white rounded-2xl border border-black/[0.05] shadow-sm p-5">
               <h3 className="t-h4 text-dark mb-4">{t('w.adminDashboard.k10')}</h3>
               {latestRestaurants.length === 0 ? <EmptyState text={t('w.adminDashboard.k11')} /> : (
                 <ul className="divide-y divide-black/[0.05]">
@@ -376,10 +394,10 @@ function SectionOverview() {
                   ))}
                 </ul>
               )}
-            </div>
+            </div>}
 
             {/* Latest orders */}
-            <div className="bg-white rounded-2xl border border-black/[0.05] shadow-sm p-5">
+            {lists.includes('orders') && <div className="bg-white rounded-2xl border border-black/[0.05] shadow-sm p-5">
               <h3 className="t-h4 text-dark mb-4">{t('w.adminDashboard.k14')}</h3>
               {latestOrders.length === 0 ? <EmptyState text={t('w.adminDashboard.k15')} /> : (
                 <ul className="divide-y divide-black/[0.05]">
@@ -387,7 +405,7 @@ function SectionOverview() {
                     <li key={o.id} className="flex items-center justify-between py-3 gap-3">
                       <div className="min-w-0">
                         <p className="text-sm text-dark truncate font-medium">{o.restaurant?.name || '—'}</p>
-                        <p className="text-xs text-muted">{o.total_price} {t('w.adminDashboard.k16')} {formatDate(o.created_at)}</p>
+                        <p className="text-xs text-muted">{Number(o.total ?? 0).toFixed(2)} {t('w.adminDashboard.k16')} {formatDate(o.created_at)}</p>
                       </div>
                       <span className={`text-[0.65rem] px-2 py-0.5 rounded-full font-semibold shrink-0 ${statusBadge(o.status)}`}>
                         {o.status || '—'}
@@ -396,7 +414,7 @@ function SectionOverview() {
                   ))}
                 </ul>
               )}
-            </div>
+            </div>}
           </div>
         </>
       )}
@@ -523,7 +541,7 @@ function UserDetailPanel({ user: u, onClose }: { user: any; onClose: () => void 
                       <div key={o.id} className="bg-cream rounded-xl px-4 py-3 flex items-center justify-between">
                         <div>
                           <p className="text-sm font-medium text-dark">{o.restaurant?.name || '—'}</p>
-                          <p className="text-xs text-muted">{o.total_price} {t('w.adminDashboard.k16')} {formatDate(o.created_at)}</p>
+                          <p className="text-xs text-muted">{Number(o.total ?? 0).toFixed(2)} {t('w.adminDashboard.k16')} {formatDate(o.created_at)}</p>
                         </div>
                         <span className={`text-[0.65rem] px-2 py-0.5 rounded-full font-semibold ${statusBadge(o.status)}`}>{o.status}</span>
                       </div>
@@ -3123,9 +3141,9 @@ export default function AdminDashboard() {
   }
 
   const renderSection = () => {
-    if (!canOpenSection(activeSection, access)) return <SectionOverview />
+    if (!canOpenSection(activeSection, access)) return <SectionOverview access={access} />
     switch (activeSection) {
-      case 'overview': return <SectionOverview />
+      case 'overview': return <SectionOverview access={access} />
       case 'users': return <SectionUsers />
       case 'restaurants': return <SectionRestaurants />
       case 'vitrine': return <SectionVitrineAccueil />
@@ -3144,7 +3162,7 @@ export default function AdminDashboard() {
       case 'pipeline': return <SectionPipeline />
       case 'growth': return <SectionGrowth />
       case 'audit': return <SectionAudit />
-      default: return <SectionOverview />
+      default: return <SectionOverview access={access} />
     }
   }
 

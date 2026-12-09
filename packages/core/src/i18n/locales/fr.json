@@ -3559,6 +3559,26 @@
       "c_who": "Qui",
       "c_what": "Action",
       "c_detail": "Détail"
+    },
+    "overview": {
+      "users": "Utilisateurs",
+      "signups_7d": "Inscrits sur 7 jours",
+      "reviews": "Avis",
+      "promos": "Codes promo actifs",
+      "restaurants": "Restaurants",
+      "to_validate": "Restaurants à valider",
+      "live": "Restaurants en ligne",
+      "drivers_wait": "Livreurs à valider",
+      "orders_live": "Commandes en cours",
+      "low_reviews": "Avis 1 à 2 étoiles",
+      "orders": "Commandes",
+      "delivered_month": "Livrées ce mois-ci",
+      "withdrawals": "Retraits à traiter",
+      "sub_super": "Toute la plateforme.",
+      "sub_marketing": "Ce qui compte pour l’équipe Marketing.",
+      "sub_quality": "Ce qui compte pour l’équipe Qualité.",
+      "sub_finance": "Ce qui compte pour l’équipe Finance.",
+      "sub_sales": "Ce qui compte pour l’équipe Commerciale."
     }
   }
 }
