@@ -63,6 +63,10 @@ export interface Database {
           rating: number | null
           reviews: number
           is_verified: boolean
+          quality_approved_at?: string | null
+          quality_note?: string | null
+          sales_approved_at?: string | null
+          sales_note?: string | null
           is_active: boolean
           is_open: boolean
           is_home_featured: boolean
