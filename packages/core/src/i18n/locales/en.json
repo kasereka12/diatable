@@ -3653,6 +3653,25 @@
       "ga_time": "13 months at most",
       "third": "When you sign in with Google, pay by card (YouCan Pay) or use the map (Google Maps), those services may set their own cookies on their domains, under their own policies.",
       "change": "You can change your choice at any time:"
+    },
+    "validation": {
+      "title": "Validation",
+      "quality": "Quality",
+      "sales": "Sales",
+      "approved": "Approved",
+      "refused": "Refused",
+      "waiting": "Pending",
+      "approve": "Approve for my team",
+      "refuse": "Refuse",
+      "note_ph": "Comment (required to refuse)",
+      "note_required": "Give the reason for the refusal.",
+      "rule": "The restaurant goes online once both the Quality and the Sales teams have approved it.",
+      "super_rule": "The super admin does not approve on behalf of the teams: they can only withdraw a validation.",
+      "withdraw": "Withdraw validation",
+      "withdraw_confirm": "Withdraw the validation? Both teams will have to approve again and the restaurant will go offline.",
+      "activate_locked": "Can be switched on only after both teams have approved.",
+      "failed": "Could not do it:",
+      "done": "Decision saved"
     }
   },
   "consent": {

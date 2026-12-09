@@ -39,8 +39,13 @@ export function canOpenSection(section: string, a: AdminAccess): boolean {
   return !!a.team && !!teams && teams.includes(a.team)
 }
 
-/** Order status changes are for quality (finance reads orders only). */
-export const canEditOrders = (a: AdminAccess) => a.isSuperAdmin || a.team === 'quality'
+/** Order status changes: super admin only (quality and finance read orders). */
+export const canEditOrders = (a: AdminAccess) => a.isSuperAdmin
+/** Adding drivers and changing their availability: super admin only. */
+export const canManageDriverFleet = (a: AdminAccess) => a.isSuperAdmin
+/** The team that gives one of the two restaurant approvals, if any. */
+export const restaurantReviewTeam = (a: AdminAccess): 'quality' | 'sales' | null =>
+  !a.isSuperAdmin && (a.team === 'quality' || a.team === 'sales') ? a.team : null
 /** Deposits: quality handles identity and deductions, finance payments, refunds and accounts. */
 export const canTrustIdentity = (a: AdminAccess) => a.isSuperAdmin || a.team === 'quality'
 export const canTrustMoney = (a: AdminAccess) => a.isSuperAdmin || a.team === 'finance'
