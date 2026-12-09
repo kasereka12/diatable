@@ -3456,6 +3456,17 @@
       "none": "none",
       "with_image": "{{done}}/{{total}} dishes with a photo",
       "written_pct": "{{pct}}% with a written comment"
+    },
+    "staff": {
+      "super_admin": "Super admin",
+      "teams": "Teams",
+      "team_marketing": "Marketing team",
+      "team_quality": "Quality team",
+      "team_finance": "Finance team",
+      "team_sales": "Sales team",
+      "driver": "Driver",
+      "access": "Access",
+      "read_only": "Read-only for your team"
     }
   }
 }

@@ -50,7 +50,7 @@ function describe(p: PromoCode): string {
   return [what, ...rules].join(' · ')
 }
 
-const field = 'w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#c5611a]/40'
+const field = 'w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#a8481c]/40'
 
 export default function PromoCodesSection() {
   const { t } = useTranslation()
@@ -119,7 +119,7 @@ export default function PromoCodesSection() {
           {!codes.some(c => c.code === 'BIENVENUE') && (
             <button onClick={() => setDraft(WELCOME)} className="px-3 py-2 rounded-lg text-sm font-semibold border border-gray-200">{t('w.promoCodesSection.k9')}</button>
           )}
-          <button onClick={() => setDraft(EMPTY)} className="px-3 py-2 rounded-lg text-sm font-semibold flex items-center gap-1.5 text-white" style={{ backgroundColor: '#c5611a' }}>
+          <button onClick={() => setDraft(EMPTY)} className="px-3 py-2 rounded-lg text-sm font-semibold flex items-center gap-1.5 text-white" style={{ backgroundColor: '#a8481c' }}>
             <Plus size={15} /> {t('w.promoCodesSection.k10')}
           </button>
         </div>
@@ -168,11 +168,11 @@ export default function PromoCodesSection() {
             <input className={field} value={draft.description} onChange={e => set({ description: e.target.value })} />
           </label>
           <div className="flex flex-wrap gap-5 text-sm">
-            <label className="flex items-center gap-2"><input type="checkbox" checked={draft.first_order_only} onChange={e => set({ first_order_only: e.target.checked })} className="accent-[#c5611a]" /> {t('w.promoCodesSection.k24')}</label>
-            <label className="flex items-center gap-2"><input type="checkbox" checked={draft.is_active} onChange={e => set({ is_active: e.target.checked })} className="accent-[#c5611a]" /> {t('w.promoCodesSection.k25')}</label>
+            <label className="flex items-center gap-2"><input type="checkbox" checked={draft.first_order_only} onChange={e => set({ first_order_only: e.target.checked })} className="accent-[#a8481c]" /> {t('w.promoCodesSection.k24')}</label>
+            <label className="flex items-center gap-2"><input type="checkbox" checked={draft.is_active} onChange={e => set({ is_active: e.target.checked })} className="accent-[#a8481c]" /> {t('w.promoCodesSection.k25')}</label>
           </div>
           <div className="flex gap-2">
-            <button onClick={() => void save()} disabled={saving} className="px-4 py-2 rounded-lg text-sm font-semibold text-white disabled:opacity-60" style={{ backgroundColor: '#c5611a' }}>
+            <button onClick={() => void save()} disabled={saving} className="px-4 py-2 rounded-lg text-sm font-semibold text-white disabled:opacity-60" style={{ backgroundColor: '#a8481c' }}>
               {saving ? t('w.promoCodesSection.k26') : t('w.promoCodesSection.k27')}
             </button>
             <button onClick={() => { setDraft(null); setError('') }} className="px-4 py-2 rounded-lg text-sm border border-gray-200">{t('w.promoCodesSection.k28')}</button>
@@ -183,15 +183,15 @@ export default function PromoCodesSection() {
       {loading ? (
         <p className="text-sm text-muted">{t('w.promoCodesSection.k29')}</p>
       ) : codes.length === 0 ? (
-        <div className="text-center py-12 border-2 border-dashed rounded-2xl" style={{ borderColor: 'rgba(197,97,26,0.25)' }}>
-          <Tag size={32} className="mx-auto mb-2" style={{ color: '#c5611a' }} />
+        <div className="text-center py-12 border-2 border-dashed rounded-2xl" style={{ borderColor: 'rgba(168,72,28,0.25)' }}>
+          <Tag size={32} className="mx-auto mb-2" style={{ color: '#a8481c' }} />
           <p className="text-sm text-muted">{t('w.promoCodesSection.k30')}</p>
         </div>
       ) : (
         <div className="bg-white rounded-2xl border border-gray-100 shadow-sm divide-y divide-gray-100">
           {codes.map(p => (
             <div key={p.code} className="flex flex-wrap items-center gap-3 p-4">
-              <span className="font-mono font-bold text-sm px-2 py-1 rounded-md" style={{ backgroundColor: 'rgba(197,97,26,0.10)', color: '#a04d12' }}>{p.code}</span>
+              <span className="font-mono font-bold text-sm px-2 py-1 rounded-md" style={{ backgroundColor: 'rgba(168,72,28,0.10)', color: '#8f3d17' }}>{p.code}</span>
               <div className="flex-1 min-w-[200px]">
                 <p className="text-sm text-dark">{describe(p)}</p>
                 <p className="text-xs text-muted">
@@ -203,7 +203,7 @@ export default function PromoCodesSection() {
               <button onClick={() => void toggle(p)} className={`text-xs font-semibold px-3 py-1.5 rounded-full ${p.is_active ? 'bg-green-50 text-green-700' : 'bg-gray-100 text-gray-500'}`}>
                 {p.is_active ? t('w.promoCodesSection.k25') : t('w.promoCodesSection.k32')}
               </button>
-              <button onClick={() => setDraft(toDraft(p))} className="text-xs font-semibold" style={{ color: '#c5611a' }}>{t('w.promoCodesSection.k33')}</button>
+              <button onClick={() => setDraft(toDraft(p))} className="text-xs font-semibold" style={{ color: '#a8481c' }}>{t('w.promoCodesSection.k33')}</button>
             </div>
           ))}
         </div>

@@ -13,6 +13,8 @@ interface AuthContextValue {
   isVendor:          boolean
   isClient:          boolean
   isAdmin:           boolean
+  /** Super admin or staff member: can open /admin (sections depend on the team). */
+  canAccessAdmin:    boolean
   signIn:            (email: string, password: string) => Promise<AuthResult>
   signUp:            (email: string, password: string, fullName: string, role?: string) => Promise<AuthResult>
   signOut:           () => Promise<void>
@@ -176,9 +178,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const isVendor = profile?.role === 'vendor'
   const isClient = profile?.role === 'client' || (!profile && !!user)
   const isAdmin  = profile?.role === 'admin'
+  const canAccessAdmin = isAdmin || (profile?.role === 'staff' && !!profile?.staff_team)
 
   return (
-    <AuthContext.Provider value={{ user, profile, loading, isVendor, isClient, isAdmin, signIn, signUp, signOut, signInWithGoogle, signInWithMagicLink, signInWithPhone, verifyPhoneOtp, updatePassword, refreshProfile }}>
+    <AuthContext.Provider value={{ user, profile, loading, isVendor, isClient, isAdmin, canAccessAdmin, signIn, signUp, signOut, signInWithGoogle, signInWithMagicLink, signInWithPhone, verifyPhoneOtp, updatePassword, refreshProfile }}>
       {children}
     </AuthContext.Provider>
   )

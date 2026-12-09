@@ -3456,6 +3456,17 @@
       "none": "aucun",
       "with_image": "{{done}}/{{total}} plats avec image",
       "written_pct": "{{pct}} % de retour écrit"
+    },
+    "staff": {
+      "super_admin": "Super admin",
+      "teams": "Équipes",
+      "team_marketing": "Équipe Marketing",
+      "team_quality": "Équipe Qualité",
+      "team_finance": "Équipe Finance",
+      "team_sales": "Équipe Commerciale",
+      "driver": "Livreur",
+      "access": "Accès",
+      "read_only": "Lecture seule pour votre équipe"
     }
   }
 }

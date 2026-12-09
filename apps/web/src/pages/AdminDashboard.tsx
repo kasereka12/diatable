@@ -22,6 +22,7 @@ import { useDriverDocumentUrls } from '../hooks/useDriverDocumentUrls'
 import PaginationControls from '../components/ui/PaginationControls'
 import PromoCodesSection from '../components/admin/PromoCodesSection'
 import PartnerTrustSection from '../components/admin/PartnerTrustSection'
+import { canOpenSection, canEditOrders, canTrustIdentity, canTrustMoney, STAFF_TEAMS, type AdminAccess, type StaffTeam } from '../lib/staffAccess'
 import { Tag as PromoIcon } from 'lucide-react'
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -29,7 +30,7 @@ import { Tag as PromoIcon } from 'lucide-react'
 function Spinner() {
   return (
     <div className="flex items-center justify-center py-16">
-      <div className="w-8 h-8 rounded-full border-4 border-[#c5611a]/30 border-t-[#c5611a] animate-spin" />
+      <div className="w-8 h-8 rounded-full border-4 border-[#a8481c]/30 border-t-[#a8481c] animate-spin" />
     </div>
   )
 }
@@ -293,14 +294,14 @@ function SectionOverview() {
 
   const kpis = stats ? [
     { label: t('w.adminDashboard.k2'), value: stats.profilesCount ?? 0, icon: Users, color: 'text-blue-600', bg: 'bg-blue-50' },
-    { label: t('w.adminDashboard.k3'), value: stats.restaurantsCount ?? 0, icon: Store, color: 'text-[#c5611a]', bg: 'bg-orange-50' },
+    { label: t('w.adminDashboard.k3'), value: stats.restaurantsCount ?? 0, icon: Store, color: 'text-[#a8481c]', bg: 'bg-orange-50' },
     { label: t('w.adminDashboard.k4'), value: stats.ordersCount ?? 0, icon: Package, color: 'text-green-600', bg: 'bg-green-50' },
     { label: t('w.adminDashboard.k5'), value: stats.reviewsCount ?? 0, icon: Star, color: 'text-amber-600', bg: 'bg-amber-50' },
     { label: t('w.adminDashboard.k6'), value: stats.dishesCount ?? 0, icon: ImageIcon, color: 'text-purple-600', bg: 'bg-purple-50' },
   ] : []
 
   const roleBadge = (role: string): string => {
-    const map: Record<string, string> = { admin: 'bg-red-100 text-red-700', vendor: 'bg-orange-100 text-[#c5611a]', client: 'bg-blue-100 text-blue-700' }
+    const map: Record<string, string> = { admin: 'bg-red-100 text-red-700', vendor: 'bg-orange-100 text-[#a8481c]', client: 'bg-blue-100 text-blue-700' }
     return map[role] || 'bg-gray-100 text-gray-600'
   }
 
@@ -318,7 +319,7 @@ function SectionOverview() {
 
   return (
     <div>
-      <h2 className="font-serif text-2xl font-bold text-dark mb-6">{t('w.adminDashboard.k7')}</h2>
+      <h2 className="t-h2 text-dark mb-6">{t('w.adminDashboard.k7')}</h2>
       {loading && <SkeletonOverview />}
       {error && <ErrorMsg msg={error} />}
       {!loading && !error && stats && (
@@ -338,13 +339,13 @@ function SectionOverview() {
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {/* Latest users */}
             <div className="bg-white rounded-2xl border border-black/[0.05] shadow-sm p-5">
-              <h3 className="font-serif font-bold text-dark mb-4">{t('w.adminDashboard.k8')}</h3>
+              <h3 className="t-h4 text-dark mb-4">{t('w.adminDashboard.k8')}</h3>
               {latestUsers.length === 0 ? <EmptyState text={t('w.adminDashboard.k9')} /> : (
                 <ul className="divide-y divide-black/[0.05]">
                   {latestUsers.map((u) => (
                     <li key={u.id} className="flex items-center justify-between py-3 gap-3">
                       <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[#f4a828] to-[#c5611a] flex items-center justify-center text-white font-bold text-xs shrink-0">
+                        <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[#b9562a] to-[#8f3d17] flex items-center justify-center text-white font-bold text-xs shrink-0">
                           {(u.full_name || u.email || '?')[0].toUpperCase()}
                         </div>
                         <div className="min-w-0">
@@ -361,7 +362,7 @@ function SectionOverview() {
 
             {/* Latest restaurants */}
             <div className="bg-white rounded-2xl border border-black/[0.05] shadow-sm p-5">
-              <h3 className="font-serif font-bold text-dark mb-4">{t('w.adminDashboard.k10')}</h3>
+              <h3 className="t-h4 text-dark mb-4">{t('w.adminDashboard.k10')}</h3>
               {latestRestaurants.length === 0 ? <EmptyState text={t('w.adminDashboard.k11')} /> : (
                 <ul className="divide-y divide-black/[0.05]">
                   {latestRestaurants.map((r) => (
@@ -382,7 +383,7 @@ function SectionOverview() {
 
             {/* Latest orders */}
             <div className="bg-white rounded-2xl border border-black/[0.05] shadow-sm p-5">
-              <h3 className="font-serif font-bold text-dark mb-4">{t('w.adminDashboard.k14')}</h3>
+              <h3 className="t-h4 text-dark mb-4">{t('w.adminDashboard.k14')}</h3>
               {latestOrders.length === 0 ? <EmptyState text={t('w.adminDashboard.k15')} /> : (
                 <ul className="divide-y divide-black/[0.05]">
                   {latestOrders.map((o) => (
@@ -453,11 +454,11 @@ function UserDetailPanel({ user: u, onClose }: { user: any; onClose: () => void 
         <div className="sticky top-0 bg-white border-b border-black/[0.05] px-6 py-5 z-10">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
-              <div className="w-14 h-14 rounded-full bg-gradient-to-br from-[#f4a828] to-[#c5611a] flex items-center justify-center text-white font-bold text-lg shrink-0">
+              <div className="w-14 h-14 rounded-full bg-gradient-to-br from-[#b9562a] to-[#8f3d17] flex items-center justify-center text-white font-bold text-lg shrink-0">
                 {initials}
               </div>
               <div>
-                <h3 className="font-serif text-lg font-bold text-dark">{u.full_name || '—'}</h3>
+                <h3 className="t-h4 text-dark">{u.full_name || '—'}</h3>
                 <p className="text-muted text-sm">{u.email || '—'}</p>
               </div>
             </div>
@@ -470,7 +471,7 @@ function UserDetailPanel({ user: u, onClose }: { user: any; onClose: () => void 
         <div className="flex-1 px-6 py-5 space-y-6">
           {/* Info */}
           <div className="bg-cream rounded-2xl p-5 space-y-3">
-            <h4 className="text-xs font-bold uppercase tracking-widest text-[#c5611a] mb-3">{t('w.adminDashboard.k17')}</h4>
+            <h4 className="text-xs font-bold uppercase tracking-widest text-[#a8481c] mb-3">{t('w.adminDashboard.k17')}</h4>
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <p className="text-xs text-muted">{t('w.adminDashboard.k18')}</p>
@@ -496,7 +497,7 @@ function UserDetailPanel({ user: u, onClose }: { user: any; onClose: () => void 
               {/* Restaurants (if vendor) */}
               {restaurants.length > 0 && (
                 <div>
-                  <h4 className="text-xs font-bold uppercase tracking-widest text-[#c5611a] mb-3">{t('w.adminDashboard.k22')}{restaurants.length})</h4>
+                  <h4 className="text-xs font-bold uppercase tracking-widest text-[#a8481c] mb-3">{t('w.adminDashboard.k22')}{restaurants.length})</h4>
                   <div className="space-y-2">
                     {restaurants.map(r => (
                       <div key={r.id} className="bg-cream rounded-xl px-4 py-3 flex items-center justify-between">
@@ -516,7 +517,7 @@ function UserDetailPanel({ user: u, onClose }: { user: any; onClose: () => void 
 
               {/* Orders */}
               <div>
-                <h4 className="text-xs font-bold uppercase tracking-widest text-[#c5611a] mb-3">{t('w.adminDashboard.k23')}{orders.length})</h4>
+                <h4 className="text-xs font-bold uppercase tracking-widest text-[#a8481c] mb-3">{t('w.adminDashboard.k23')}{orders.length})</h4>
                 {orders.length === 0 ? (
                   <p className="text-sm text-muted">{t('w.adminDashboard.k15')}</p>
                 ) : (
@@ -536,7 +537,7 @@ function UserDetailPanel({ user: u, onClose }: { user: any; onClose: () => void 
 
               {/* Reviews */}
               <div>
-                <h4 className="text-xs font-bold uppercase tracking-widest text-[#c5611a] mb-3">{t('w.adminDashboard.k24')}{reviews.length})</h4>
+                <h4 className="text-xs font-bold uppercase tracking-widest text-[#a8481c] mb-3">{t('w.adminDashboard.k24')}{reviews.length})</h4>
                 {reviews.length === 0 ? (
                   <p className="text-sm text-muted">{t('w.adminDashboard.k25')}</p>
                 ) : (
@@ -617,10 +618,12 @@ function SectionUsers() {
   useEffect(() => { fetchUsers() }, [fetchUsers])
   const totalPages = Math.max(1, Math.ceil(total / USERS_PAGE_SIZE))
 
-  const updateRole = async (userId: string, role: string) => {
+  const updateRole = async (userId: string, access: string) => {
     setUpdatingId(userId)
     try {
-      const { error: err } = await (supabase.from('profiles') as any).update({ role }).eq('id', userId)
+      // "team:finance" → staff member of that team; otherwise a plain role.
+      const patch = access.startsWith('team:') ? { role: 'staff', staff_team: access.slice(5) } : { role: access, staff_team: null }
+      const { error: err } = await (supabase.from('profiles') as any).update(patch).eq('id', userId)
       if (err) throw err
       await fetchUsers()
     } catch (err) {
@@ -658,7 +661,7 @@ function SectionUsers() {
   }
 
   const roleBadgeClass = (role: string): string => {
-    const map: Record<string, string> = { admin: 'bg-red-100 text-red-700', vendor: 'bg-orange-100 text-[#c5611a]', client: 'bg-blue-100 text-blue-700' }
+    const map: Record<string, string> = { admin: 'bg-red-100 text-red-700', vendor: 'bg-orange-100 text-[#a8481c]', client: 'bg-blue-100 text-blue-700' }
     return map[role] || 'bg-gray-100 text-gray-600'
   }
 
@@ -673,11 +676,18 @@ function SectionUsers() {
     { key: 'client', label: t('w.adminDashboard.k32') },
     { key: 'vendor', label: t('w.adminDashboard.k33') },
     { key: 'admin', label: t('w.adminDashboard.k34') },
+    { key: 'staff', label: t('w.staff.teams') },
   ]
+  // What a person can reach: their role, or their admin team.
+  const accessValue = (u: { role?: string; staff_team?: string | null }) => u.role === 'staff' && u.staff_team ? `team:${u.staff_team}` : (u.role || 'client')
+  const accessLabel = (u: { role?: string; staff_team?: string | null }) =>
+    u.role === 'admin' ? t('w.staff.super_admin')
+      : u.role === 'staff' && u.staff_team ? t(`w.staff.team_${u.staff_team}`)
+      : u.role === 'vendor' ? t('w.adminDashboard.k43') : u.role === 'driver' ? t('w.staff.driver') : t('w.adminDashboard.k44')
 
   return (
     <div>
-      <h2 className="font-serif text-2xl font-bold text-dark mb-6">{t('w.adminDashboard.k2')}</h2>
+      <h2 className="t-h2 text-dark mb-6">{t('w.adminDashboard.k2')}</h2>
 
       <div className="flex flex-col sm:flex-row gap-3 mb-5">
         <div className="relative flex-1 max-w-xs">
@@ -687,7 +697,7 @@ function SectionUsers() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder={t('w.adminDashboard.k35')}
-            className="w-full bg-white border border-black/[0.08] rounded-xl pl-9 pr-3 py-2.5 text-sm text-dark placeholder-muted focus:outline-none focus:ring-2 focus:ring-[#c5611a]/30 focus:border-[#c5611a]"
+            className="w-full bg-white border border-black/[0.08] rounded-xl pl-9 pr-3 py-2.5 text-sm text-dark placeholder-muted outline-none focus:border-[#1f1a17] focus:border-[#a8481c]"
           />
         </div>
         <div className="flex gap-2 flex-wrap">
@@ -695,13 +705,13 @@ function SectionUsers() {
             <button
               key={key}
               onClick={() => setRoleFilter(key)}
-              className={`px-3.5 py-2 rounded-xl text-sm font-medium transition-all ${roleFilter === key ? 'bg-[#c5611a] text-white shadow-sm' : 'bg-white text-muted border border-black/[0.08] hover:border-[#c5611a]/40'}`}
+              className={`px-3.5 py-2 rounded-xl text-sm font-medium transition-all ${roleFilter === key ? 'bg-[#a8481c] text-white shadow-sm' : 'bg-white text-muted border border-black/[0.08] hover:border-[#a8481c]/40'}`}
             >
               {label}
             </button>
           ))}
         </div>
-        <button onClick={fetchUsers} className="p-2.5 rounded-xl bg-white border border-black/[0.08] text-muted hover:text-[#c5611a] hover:border-[#c5611a]/40 transition-colors" title={t('w.adminDashboard.k36')}>
+        <button onClick={fetchUsers} className="p-2.5 rounded-xl bg-white border border-black/[0.08] text-muted hover:text-[#a8481c] hover:border-[#a8481c]/40 transition-colors" title={t('w.adminDashboard.k36')}>
           <RefreshCw className="w-4 h-4" />
         </button>
       </div>
@@ -726,7 +736,7 @@ function SectionUsers() {
                 <tr key={u.id} className="bg-white hover:bg-cream/50 transition-colors">
                   <td className="px-4 py-3 text-dark">
                     <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[#f4a828] to-[#c5611a] flex items-center justify-center text-white font-bold text-xs shrink-0">
+                      <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[#b9562a] to-[#8f3d17] flex items-center justify-center text-white font-bold text-xs shrink-0">
                         {(u.full_name || u.email || '?')[0].toUpperCase()}
                       </div>
                       <span className="font-medium">{u.full_name || '—'}</span>
@@ -735,7 +745,7 @@ function SectionUsers() {
                   <td className="px-4 py-3 text-muted">{u.email || '—'}</td>
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-1.5 flex-wrap">
-                      <span className={`text-xs px-2.5 py-1 rounded-full font-semibold ${roleBadgeClass(u.role)}`}>{u.role || '—'}</span>
+                      <span className={`text-xs px-2.5 py-1 rounded-full font-semibold ${roleBadgeClass(u.role)}`}>{accessLabel(u)}</span>
                       {statusBadge(u.status) && (
                         <span className={`text-xs px-2.5 py-1 rounded-full font-semibold ${statusBadge(u.status)!.cls}`}>
                           {statusBadge(u.status)!.label}
@@ -748,37 +758,27 @@ function SectionUsers() {
                     <div className="flex gap-1.5 flex-wrap">
                       <button
                         onClick={() => setSelectedUser(u)}
-                        className="p-1.5 rounded-lg text-[#c5611a] hover:bg-orange-50 transition-colors"
+                        className="p-1.5 rounded-lg text-[#a8481c] hover:bg-orange-50 transition-colors"
                         title={t('w.adminDashboard.k41')}
                       >
                         <Eye className="w-4 h-4" />
                       </button>
-                      {u.role !== 'admin' && (
-                        <button
-                          onClick={() => updateRole(u.id, 'admin')}
+                      {u.id !== currentUser?.id && (
+                        <select
+                          value={accessValue(u)}
                           disabled={updatingId === u.id}
-                          className="px-2 py-1 rounded-lg text-xs bg-red-50 text-red-700 hover:bg-red-100 disabled:opacity-50 transition-colors font-medium"
+                          onChange={e => void updateRole(u.id, e.target.value)}
+                          aria-label={t('w.staff.access')}
+                          className="text-xs rounded-full border-[1.5px] border-[#d9cfc2] bg-white px-2.5 py-1 font-semibold text-[#1f1a17] outline-none focus:border-[#1f1a17] disabled:opacity-50"
                         >
-                          {t('w.adminDashboard.k42')}
-                        </button>
-                      )}
-                      {u.role !== 'vendor' && (
-                        <button
-                          onClick={() => updateRole(u.id, 'vendor')}
-                          disabled={updatingId === u.id}
-                          className="px-2 py-1 rounded-lg text-xs bg-orange-50 text-[#c5611a] hover:bg-orange-100 disabled:opacity-50 transition-colors font-medium"
-                        >
-                          {t('w.adminDashboard.k43')}
-                        </button>
-                      )}
-                      {u.role !== 'client' && (
-                        <button
-                          onClick={() => updateRole(u.id, 'client')}
-                          disabled={updatingId === u.id}
-                          className="px-2 py-1 rounded-lg text-xs bg-blue-50 text-blue-700 hover:bg-blue-100 disabled:opacity-50 transition-colors font-medium"
-                        >
-                          {t('w.adminDashboard.k44')}
-                        </button>
+                          <option value="client">{t('w.adminDashboard.k44')}</option>
+                          <option value="vendor">{t('w.adminDashboard.k43')}</option>
+                          <option value="driver">{t('w.staff.driver')}</option>
+                          <optgroup label={t('w.staff.teams')}>
+                            {STAFF_TEAMS.map(team => <option key={team} value={`team:${team}`}>{t(`w.staff.team_${team}`)}</option>)}
+                          </optgroup>
+                          <option value="admin">{t('w.staff.super_admin')}</option>
+                        </select>
                       )}
                       {u.id !== currentUser?.id && (
                         (u.status ?? 'active') === 'active' ? (
@@ -923,7 +923,7 @@ function RestaurantDetailPanel({ r, onClose, onUpdate }: { r: any; onClose: () =
       <div className="relative w-full max-w-xl h-full bg-white border-l border-black/[0.05] overflow-y-auto flex flex-col shadow-2xl">
         <div className="sticky top-0 bg-white border-b border-black/[0.05] px-6 py-4 flex items-start justify-between z-10">
           <div>
-            <h3 className="font-serif text-lg font-bold text-dark leading-tight">{r.name}</h3>
+            <h3 className="t-h4 text-dark leading-tight">{r.name}</h3>
             <p className="text-muted text-xs mt-0.5">{r.profiles?.full_name || r.profiles?.email || t('w.adminDashboard.k59')}</p>
           </div>
           <button onClick={onClose} className="text-muted hover:text-dark transition-colors p-2 rounded-lg hover:bg-cream">
@@ -961,14 +961,14 @@ function RestaurantDetailPanel({ r, onClose, onUpdate }: { r: any; onClose: () =
           {/* Description */}
           {r.description && (
             <div>
-              <p className="text-xs font-bold uppercase tracking-widest text-[#c5611a] mb-2">{t('w.adminDashboard.k50')}</p>
+              <p className="text-xs font-bold uppercase tracking-widest text-[#a8481c] mb-2">{t('w.adminDashboard.k50')}</p>
               <p className="text-sm text-dark leading-relaxed bg-cream rounded-xl px-4 py-3">{r.description}</p>
             </div>
           )}
 
           {/* Info rows */}
           <div>
-            <p className="text-xs font-bold uppercase tracking-widest text-[#c5611a] mb-3">{t('w.adminDashboard.k17')}</p>
+            <p className="text-xs font-bold uppercase tracking-widest text-[#a8481c] mb-3">{t('w.adminDashboard.k17')}</p>
             <div className="bg-cream rounded-xl divide-y divide-black/[0.05]">
               {INFO_ROWS.map(({ Icon, label, value }) => (
                 <div key={label} className="flex items-center gap-3 px-4 py-3">
@@ -983,7 +983,7 @@ function RestaurantDetailPanel({ r, onClose, onUpdate }: { r: any; onClose: () =
           {/* Menu */}
           <div>
             <div className="flex items-center gap-2 mb-3">
-              <p className="text-xs font-bold uppercase tracking-widest text-[#c5611a]">{t('w.adminDashboard.k62')}</p>
+              <p className="text-xs font-bold uppercase tracking-widest text-[#a8481c]">{t('w.adminDashboard.k62')}</p>
               <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${menuItems.length === 0 ? 'bg-red-100 text-red-600' : 'bg-green-100 text-green-700'}`}>
                 {menuItems.length} {t('w.adminDashboard.k63')}{menuItems.length !== 1 ? 's' : ''}
               </span>
@@ -999,8 +999,8 @@ function RestaurantDetailPanel({ r, onClose, onUpdate }: { r: any; onClose: () =
               <div className="space-y-3">
                 {Object.entries(menuByCategory).map(([cat, items]) => (
                   <div key={cat} className="bg-cream rounded-xl overflow-hidden">
-                    <div className="px-4 py-2 bg-[#c5611a]/10">
-                      <p className="text-xs font-bold uppercase tracking-widest text-[#c5611a]">{cat}</p>
+                    <div className="px-4 py-2 bg-[#a8481c]/10">
+                      <p className="text-xs font-bold uppercase tracking-widest text-[#a8481c]">{cat}</p>
                     </div>
                     {items.map(item => (
                       <div key={item.id} className="flex items-center justify-between px-4 py-2.5 border-t border-black/[0.05]">
@@ -1008,7 +1008,7 @@ function RestaurantDetailPanel({ r, onClose, onUpdate }: { r: any; onClose: () =
                           <span className="text-sm text-dark font-medium">{item.name}</span>
                           {item.description && <p className="text-xs text-muted mt-0.5 line-clamp-1">{item.description}</p>}
                         </div>
-                        <span className="text-[#c5611a] text-sm font-semibold ml-4 flex-shrink-0">
+                        <span className="text-[#a8481c] text-sm font-semibold ml-4 flex-shrink-0">
                           {Number(item.price).toFixed(2)} MAD
                         </span>
                       </div>
@@ -1122,7 +1122,7 @@ function SectionRestaurants() {
 
   return (
     <div>
-      <h2 className="font-serif text-2xl font-bold text-dark mb-6">{t('w.adminDashboard.k3')}</h2>
+      <h2 className="t-h2 text-dark mb-6">{t('w.adminDashboard.k3')}</h2>
 
       <div className="flex flex-col sm:flex-row gap-3 mb-5">
         <div className="relative flex-1 max-w-xs">
@@ -1132,7 +1132,7 @@ function SectionRestaurants() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder={t('w.adminDashboard.k73')}
-            className="w-full bg-white border border-black/[0.08] rounded-xl pl-9 pr-3 py-2.5 text-sm text-dark placeholder-muted focus:outline-none focus:ring-2 focus:ring-[#c5611a]/30 focus:border-[#c5611a]"
+            className="w-full bg-white border border-black/[0.08] rounded-xl pl-9 pr-3 py-2.5 text-sm text-dark placeholder-muted outline-none focus:border-[#1f1a17] focus:border-[#a8481c]"
           />
         </div>
         <div className="flex gap-2 flex-wrap">
@@ -1140,13 +1140,13 @@ function SectionRestaurants() {
             <button
               key={key}
               onClick={() => setStatusFilter(key)}
-              className={`px-3.5 py-2 rounded-xl text-sm font-medium transition-all ${statusFilter === key ? 'bg-[#c5611a] text-white shadow-sm' : 'bg-white text-muted border border-black/[0.08] hover:border-[#c5611a]/40'}`}
+              className={`px-3.5 py-2 rounded-xl text-sm font-medium transition-all ${statusFilter === key ? 'bg-[#a8481c] text-white shadow-sm' : 'bg-white text-muted border border-black/[0.08] hover:border-[#a8481c]/40'}`}
             >
               {label}
             </button>
           ))}
         </div>
-        <button onClick={fetchRestaurants} className="p-2.5 rounded-xl bg-white border border-black/[0.08] text-muted hover:text-[#c5611a] hover:border-[#c5611a]/40 transition-colors" title={t('w.adminDashboard.k36')}>
+        <button onClick={fetchRestaurants} className="p-2.5 rounded-xl bg-white border border-black/[0.08] text-muted hover:text-[#a8481c] hover:border-[#a8481c]/40 transition-colors" title={t('w.adminDashboard.k36')}>
           <RefreshCw className="w-4 h-4" />
         </button>
       </div>
@@ -1160,7 +1160,7 @@ function SectionRestaurants() {
             <div
               key={r.id}
               onClick={() => setSelectedRestaurant(r)}
-              className="bg-white hover:bg-cream/50 border border-black/[0.05] hover:border-[#c5611a]/30 rounded-2xl px-5 py-4 cursor-pointer transition-all flex items-center gap-4 shadow-sm"
+              className="bg-white hover:bg-cream/50 border border-black/[0.05] hover:border-[#a8481c]/30 rounded-2xl px-5 py-4 cursor-pointer transition-all flex items-center gap-4 shadow-sm"
             >
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 mb-0.5">
@@ -1234,7 +1234,7 @@ function CompletionRing({ restaurant: r }: { restaurant: any }) {
 
 const ORDERS_PAGE_SIZE = 20
 
-function SectionOrders() {
+function SectionOrders({ canEdit = true }: { canEdit?: boolean }) {
   const { t } = useTranslation()
   const [orders, setOrders] = useState<any[]>([])
   const [total, setTotal] = useState(0)
@@ -1310,7 +1310,7 @@ function SectionOrders() {
 
   return (
     <div>
-      <h2 className="font-serif text-2xl font-bold text-dark mb-6">{t('w.adminDashboard.k4')}</h2>
+      <h2 className="t-h2 text-dark mb-6">{t('w.adminDashboard.k4')}</h2>
 
       <div className="flex flex-col sm:flex-row gap-3 mb-5">
         <div className="relative flex-1 max-w-xs">
@@ -1320,7 +1320,7 @@ function SectionOrders() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder={t('w.adminDashboard.k81')}
-            className="w-full bg-white border border-black/[0.08] rounded-xl pl-9 pr-3 py-2.5 text-sm text-dark placeholder-muted focus:outline-none focus:ring-2 focus:ring-[#c5611a]/30 focus:border-[#c5611a]"
+            className="w-full bg-white border border-black/[0.08] rounded-xl pl-9 pr-3 py-2.5 text-sm text-dark placeholder-muted outline-none focus:border-[#1f1a17] focus:border-[#a8481c]"
           />
         </div>
         <div className="flex gap-2 flex-wrap">
@@ -1328,13 +1328,13 @@ function SectionOrders() {
             <button
               key={key}
               onClick={() => setStatusFilter(key)}
-              className={`px-3.5 py-2 rounded-xl text-sm font-medium transition-all ${statusFilter === key ? 'bg-[#c5611a] text-white shadow-sm' : 'bg-white text-muted border border-black/[0.08] hover:border-[#c5611a]/40'}`}
+              className={`px-3.5 py-2 rounded-xl text-sm font-medium transition-all ${statusFilter === key ? 'bg-[#a8481c] text-white shadow-sm' : 'bg-white text-muted border border-black/[0.08] hover:border-[#a8481c]/40'}`}
             >
               {label}
             </button>
           ))}
         </div>
-        <button onClick={fetchOrders} className="p-2.5 rounded-xl bg-white border border-black/[0.08] text-muted hover:text-[#c5611a] hover:border-[#c5611a]/40 transition-colors" title={t('w.adminDashboard.k36')}>
+        <button onClick={fetchOrders} className="p-2.5 rounded-xl bg-white border border-black/[0.08] text-muted hover:text-[#a8481c] hover:border-[#a8481c]/40 transition-colors" title={t('w.adminDashboard.k36')}>
           <RefreshCw className="w-4 h-4" />
         </button>
       </div>
@@ -1368,8 +1368,10 @@ function SectionOrders() {
                   <td className="px-4 py-3">
                     <select
                       value={o.status}
+                      disabled={!canEdit}
+                      title={canEdit ? undefined : t('w.staff.read_only')}
                       onChange={(e) => updateStatus(o.id, e.target.value)}
-                      className="text-xs bg-cream border border-black/[0.08] rounded-lg px-2 py-1.5 text-dark focus:outline-none focus:ring-2 focus:ring-[#c5611a]/30"
+                      className="text-xs bg-cream border border-black/[0.08] rounded-lg px-2 py-1.5 text-dark outline-none focus:border-[#1f1a17]"
                     >
                       <option value="pending">{t('w.adminDashboard.k13')}</option>
                       <option value="confirmed">{t('w.adminDashboard.k87')}</option>
@@ -1437,8 +1439,8 @@ function SectionReviews() {
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
-        <h2 className="font-serif text-2xl font-bold text-dark">{t('w.adminDashboard.k5')}</h2>
-        <button onClick={fetchReviews} className="p-2.5 rounded-xl bg-white border border-black/[0.08] text-muted hover:text-[#c5611a] hover:border-[#c5611a]/40 transition-colors" title={t('w.adminDashboard.k36')}>
+        <h2 className="t-h2 text-dark">{t('w.adminDashboard.k5')}</h2>
+        <button onClick={fetchReviews} className="p-2.5 rounded-xl bg-white border border-black/[0.08] text-muted hover:text-[#a8481c] hover:border-[#a8481c]/40 transition-colors" title={t('w.adminDashboard.k36')}>
           <RefreshCw className="w-4 h-4" />
         </button>
       </div>
@@ -1453,7 +1455,7 @@ function SectionReviews() {
               <div className="flex items-start justify-between gap-3">
                 <div className="flex-1">
                   <div className="flex items-center gap-3 mb-2">
-                    <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[#f4a828] to-[#c5611a] flex items-center justify-center text-white font-bold text-xs shrink-0">
+                    <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[#b9562a] to-[#8f3d17] flex items-center justify-center text-white font-bold text-xs shrink-0">
                       {(r.user?.full_name || r.user?.email || '?')[0].toUpperCase()}
                     </div>
                     <div>
@@ -1492,7 +1494,7 @@ const MESSAGES_PAGE_SIZE = 20
 const MESSAGE_STATUS_FILTERS = ['all', 'new', 'read', 'archived']
 const MESSAGE_STATUS_LABEL: Record<string, string> = { get all() { return i18n.t('w.adminDashboard.k31') }, get new() { return i18n.t('w.adminDashboard.k93') }, get read() { return i18n.t('w.adminDashboard.k94') }, get archived() { return i18n.t('w.adminDashboard.k95') } }
 const MESSAGE_STATUS_BADGE: Record<string, string> = {
-  new: 'bg-[#c5611a]/10 text-[#c5611a]',
+  new: 'bg-[#a8481c]/10 text-[#a8481c]',
   read: 'bg-gray-100 text-gray-500',
   archived: 'bg-gray-100 text-gray-400',
 }
@@ -1558,8 +1560,8 @@ function SectionMessages() {
   return (
     <div>
       <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
-        <h2 className="font-serif text-2xl font-bold text-dark">{t('w.adminDashboard.k99')}</h2>
-        <button onClick={fetchMessages} className="p-2.5 rounded-xl bg-white border border-black/[0.08] text-muted hover:text-[#c5611a] hover:border-[#c5611a]/40 transition-colors" title={t('w.adminDashboard.k36')}>
+        <h2 className="t-h2 text-dark">{t('w.adminDashboard.k99')}</h2>
+        <button onClick={fetchMessages} className="p-2.5 rounded-xl bg-white border border-black/[0.08] text-muted hover:text-[#a8481c] hover:border-[#a8481c]/40 transition-colors" title={t('w.adminDashboard.k36')}>
           <RefreshCw className="w-4 h-4" />
         </button>
       </div>
@@ -1601,7 +1603,7 @@ function SectionMessages() {
                   <div className="px-5 pb-5 border-t border-black/[0.05] pt-4">
                     <p className="text-sm text-dark/80 leading-relaxed whitespace-pre-wrap mb-4">{m.message}</p>
                     <div className="flex gap-2 flex-wrap">
-                      <a href={`mailto:${m.email}`} className="text-xs font-semibold px-3 py-2 rounded-lg border border-black/10 text-dark hover:border-[#c5611a]/40 hover:text-[#c5611a] transition-colors flex items-center gap-1.5">
+                      <a href={`mailto:${m.email}`} className="text-xs font-semibold px-3 py-2 rounded-lg border border-black/10 text-dark hover:border-[#a8481c]/40 hover:text-[#a8481c] transition-colors flex items-center gap-1.5">
                         <Mail size={13} /> {t('w.adminDashboard.k101')}
                       </a>
                       {m.status !== 'archived' && (
@@ -1723,16 +1725,16 @@ function SectionGallery() {
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
-        <h2 className="font-serif text-2xl font-bold text-dark">{t('w.adminDashboard.k103')}</h2>
-        <button onClick={openAdd} className="flex items-center gap-2 px-4 py-2.5 bg-[#c5611a] text-white rounded-xl font-semibold text-sm hover:bg-[#a04d12] transition-colors shadow-sm">
+        <h2 className="t-h2 text-dark">{t('w.adminDashboard.k103')}</h2>
+        <button onClick={openAdd} className="flex items-center gap-2 px-4 py-2.5 bg-[#a8481c] text-white rounded-xl font-semibold text-sm hover:bg-[#8f3d17] transition-colors shadow-sm">
           <Plus className="w-4 h-4" />
           {t('w.adminDashboard.k104')}
         </button>
       </div>
 
       {showForm && (
-        <form onSubmit={handleSave} className="bg-white rounded-2xl border border-[#c5611a]/20 p-6 mb-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 shadow-sm">
-          <h3 className="col-span-full font-serif font-bold text-dark mb-1">
+        <form onSubmit={handleSave} className="bg-white rounded-2xl border border-[#a8481c]/20 p-6 mb-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 shadow-sm">
+          <h3 className="col-span-full t-h4 text-dark mb-1">
             {editingDish ? t('w.adminDashboard.k105') : t('w.adminDashboard.k106')}
           </h3>
           {[
@@ -1753,7 +1755,7 @@ function SectionGallery() {
                 onChange={handleChange}
                 required={required}
                 placeholder={placeholder || ''}
-                className="bg-cream border border-black/[0.08] rounded-xl px-3 py-2.5 text-sm text-dark placeholder-muted focus:outline-none focus:ring-2 focus:ring-[#c5611a]/30 focus:border-[#c5611a]"
+                className="bg-cream border border-black/[0.08] rounded-xl px-3 py-2.5 text-sm text-dark placeholder-muted outline-none focus:border-[#1f1a17] focus:border-[#a8481c]"
               />
             </div>
           ))}
@@ -1764,13 +1766,13 @@ function SectionGallery() {
               value={form.description}
               onChange={handleChange}
               rows={2}
-              className="bg-cream border border-black/[0.08] rounded-xl px-3 py-2.5 text-sm text-dark placeholder-muted focus:outline-none focus:ring-2 focus:ring-[#c5611a]/30 resize-none"
+              className="bg-cream border border-black/[0.08] rounded-xl px-3 py-2.5 text-sm text-dark placeholder-muted outline-none focus:border-[#1f1a17] resize-none"
             />
           </div>
           <div className="flex flex-col gap-1">
             <label className="text-xs text-muted font-medium">{t('w.adminDashboard.k114')}</label>
             <select name="size" value={form.size} onChange={handleChange}
-              className="bg-cream border border-black/[0.08] rounded-xl px-3 py-2.5 text-sm text-dark focus:outline-none focus:ring-2 focus:ring-[#c5611a]/30">
+              className="bg-cream border border-black/[0.08] rounded-xl px-3 py-2.5 text-sm text-dark outline-none focus:border-[#1f1a17]">
               <option value="small">{t('w.adminDashboard.k115')}</option>
               <option value="large">{t('w.adminDashboard.k116')}</option>
             </select>
@@ -1778,15 +1780,15 @@ function SectionGallery() {
           <div className="flex flex-col gap-1">
             <label className="text-xs text-muted font-medium">{t('w.adminDashboard.k117')}</label>
             <input type="number" name="sort_order" value={form.sort_order} onChange={handleChange}
-              className="bg-cream border border-black/[0.08] rounded-xl px-3 py-2.5 text-sm text-dark focus:outline-none focus:ring-2 focus:ring-[#c5611a]/30" />
+              className="bg-cream border border-black/[0.08] rounded-xl px-3 py-2.5 text-sm text-dark outline-none focus:border-[#1f1a17]" />
           </div>
           <div className="flex items-center gap-2 self-end pb-1">
-            <input type="checkbox" id="dish_active" name="is_active" checked={form.is_active} onChange={handleChange} className="w-4 h-4 accent-[#c5611a]" />
+            <input type="checkbox" id="dish_active" name="is_active" checked={form.is_active} onChange={handleChange} className="w-4 h-4 accent-[#a8481c]" />
             <label htmlFor="dish_active" className="text-sm text-muted">{t('w.adminDashboard.k118')}</label>
           </div>
           <div className="col-span-full flex gap-3">
             <button type="submit" disabled={saving}
-              className="px-5 py-2.5 bg-[#c5611a] text-white rounded-xl font-semibold text-sm hover:bg-[#a04d12] disabled:opacity-60 transition-colors">
+              className="px-5 py-2.5 bg-[#a8481c] text-white rounded-xl font-semibold text-sm hover:bg-[#8f3d17] disabled:opacity-60 transition-colors">
               {saving ? t('w.adminDashboard.k119') : t('w.adminDashboard.k120')}
             </button>
             <button type="button" onClick={cancelForm}
@@ -1821,7 +1823,7 @@ function SectionGallery() {
                   <td className="px-4 py-3 text-muted">{d.flag} {d.country}</td>
                   <td className="px-4 py-3 text-muted">{d.cuisine}</td>
                   <td className="px-4 py-3">
-                    <span className="text-xs px-2 py-0.5 rounded-full bg-orange-100 text-[#c5611a] font-medium">{d.tag}</span>
+                    <span className="text-xs px-2 py-0.5 rounded-full bg-orange-100 text-[#a8481c] font-medium">{d.tag}</span>
                   </td>
                   <td className="px-4 py-3 text-muted">{d.size}</td>
                   <td className="px-4 py-3">
@@ -1829,7 +1831,7 @@ function SectionGallery() {
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex gap-2">
-                      <button onClick={() => openEdit(d)} className="p-1.5 rounded-lg text-[#c5611a] hover:bg-orange-50 transition-colors" title={t('w.adminDashboard.k125')}>
+                      <button onClick={() => openEdit(d)} className="p-1.5 rounded-lg text-[#a8481c] hover:bg-orange-50 transition-colors" title={t('w.adminDashboard.k125')}>
                         <Pencil className="w-4 h-4" />
                       </button>
                       <button onClick={() => deleteDish(d)} className="p-1.5 rounded-lg text-red-500 hover:bg-red-50 transition-colors" title={t('w.adminDashboard.k48')}>
@@ -1943,16 +1945,16 @@ function SectionTeam() {
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
-        <h2 className="font-serif text-2xl font-bold text-dark">{t('w.adminDashboard.k126')}</h2>
-        <button onClick={openAdd} className="flex items-center gap-2 px-4 py-2.5 bg-[#c5611a] text-white rounded-xl font-semibold text-sm hover:bg-[#a04d12] transition-colors shadow-sm">
+        <h2 className="t-h2 text-dark">{t('w.adminDashboard.k126')}</h2>
+        <button onClick={openAdd} className="flex items-center gap-2 px-4 py-2.5 bg-[#a8481c] text-white rounded-xl font-semibold text-sm hover:bg-[#8f3d17] transition-colors shadow-sm">
           <Plus className="w-4 h-4" />
           {t('w.adminDashboard.k127')}
         </button>
       </div>
 
       {showForm && (
-        <form onSubmit={handleSave} className="bg-white rounded-2xl border border-[#c5611a]/20 p-6 mb-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 shadow-sm">
-          <h3 className="col-span-full font-serif font-bold text-dark mb-1">
+        <form onSubmit={handleSave} className="bg-white rounded-2xl border border-[#a8481c]/20 p-6 mb-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 shadow-sm">
+          <h3 className="col-span-full t-h4 text-dark mb-1">
             {editingMember ? t('w.adminDashboard.k128') : t('w.adminDashboard.k129')}
           </h3>
           {[
@@ -1967,27 +1969,27 @@ function SectionTeam() {
               <input
                 type="text" name={name} value={String((form as Record<string, unknown>)[name] ?? '')} onChange={handleChange}
                 required={required} maxLength={maxLength}
-                className="bg-cream border border-black/[0.08] rounded-xl px-3 py-2.5 text-sm text-dark placeholder-muted focus:outline-none focus:ring-2 focus:ring-[#c5611a]/30 focus:border-[#c5611a]"
+                className="bg-cream border border-black/[0.08] rounded-xl px-3 py-2.5 text-sm text-dark placeholder-muted outline-none focus:border-[#1f1a17] focus:border-[#a8481c]"
               />
             </div>
           ))}
           <div className="flex flex-col gap-1">
             <label className="text-xs text-muted font-medium">{t('w.adminDashboard.k117')}</label>
             <input type="number" name="sort_order" value={form.sort_order} onChange={handleChange}
-              className="bg-cream border border-black/[0.08] rounded-xl px-3 py-2.5 text-sm text-dark focus:outline-none focus:ring-2 focus:ring-[#c5611a]/30" />
+              className="bg-cream border border-black/[0.08] rounded-xl px-3 py-2.5 text-sm text-dark outline-none focus:border-[#1f1a17]" />
           </div>
           <div className="flex flex-col gap-1 sm:col-span-2 lg:col-span-3">
             <label className="text-xs text-muted font-medium">{t('w.adminDashboard.k134')}</label>
             <textarea name="bio" value={form.bio} onChange={handleChange} rows={3}
-              className="bg-cream border border-black/[0.08] rounded-xl px-3 py-2.5 text-sm text-dark placeholder-muted focus:outline-none focus:ring-2 focus:ring-[#c5611a]/30 resize-none" />
+              className="bg-cream border border-black/[0.08] rounded-xl px-3 py-2.5 text-sm text-dark placeholder-muted outline-none focus:border-[#1f1a17] resize-none" />
           </div>
           <div className="flex items-center gap-2 self-center">
-            <input type="checkbox" id="team_active" name="is_active" checked={form.is_active} onChange={handleChange} className="w-4 h-4 accent-[#c5611a]" />
+            <input type="checkbox" id="team_active" name="is_active" checked={form.is_active} onChange={handleChange} className="w-4 h-4 accent-[#a8481c]" />
             <label htmlFor="team_active" className="text-sm text-muted">{t('w.adminDashboard.k118')}</label>
           </div>
           <div className="col-span-full flex gap-3">
             <button type="submit" disabled={saving}
-              className="px-5 py-2.5 bg-[#c5611a] text-white rounded-xl font-semibold text-sm hover:bg-[#a04d12] disabled:opacity-60 transition-colors">
+              className="px-5 py-2.5 bg-[#a8481c] text-white rounded-xl font-semibold text-sm hover:bg-[#8f3d17] disabled:opacity-60 transition-colors">
               {saving ? t('w.adminDashboard.k119') : t('w.adminDashboard.k120')}
             </button>
             <button type="button" onClick={cancelForm}
@@ -2007,18 +2009,18 @@ function SectionTeam() {
             <div key={m.id} className="bg-white rounded-2xl border border-black/[0.05] shadow-sm p-5 flex flex-col gap-3">
               <div className="flex items-center gap-3">
                 <div className="w-12 h-12 rounded-full flex items-center justify-center text-white font-bold text-lg shrink-0"
-                  style={{ background: m.avatar_bg || 'linear-gradient(135deg, #f4a828, #c5611a)' }}>
+                  style={{ background: m.avatar_bg || 'linear-gradient(135deg, #f4a828, #a8481c)' }}>
                   {m.initials || '?'}
                 </div>
                 <div className="min-w-0">
                   <p className="font-semibold text-dark truncate">{m.name}</p>
-                  <p className="text-xs text-[#c5611a]">{m.role}</p>
+                  <p className="text-xs text-[#a8481c]">{m.role}</p>
                 </div>
               </div>
               {m.origin && <p className="text-xs text-muted">{m.origin}</p>}
               {m.bio && <p className="text-sm text-muted line-clamp-2">{m.bio}</p>}
               <div className="flex gap-2 mt-auto pt-2 border-t border-black/[0.05]">
-                <button onClick={() => openEdit(m)} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs text-[#c5611a] bg-orange-50 hover:bg-orange-100 transition-colors font-medium">
+                <button onClick={() => openEdit(m)} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs text-[#a8481c] bg-orange-50 hover:bg-orange-100 transition-colors font-medium">
                   <Pencil className="w-3 h-3" /> {t('w.adminDashboard.k125')}
                 </button>
                 <button onClick={() => deleteMember(m)} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs text-red-600 bg-red-50 hover:bg-red-100 transition-colors font-medium">
@@ -2083,7 +2085,7 @@ function SectionSubscriptions() {
   function planBadge(plan: string) {
     const conf: Record<string, { bg: string; color: string; label: string; Icon: React.ElementType }> = {
       pro:     { bg: 'rgba(139,92,246,0.10)', color: '#7c3aed', label: 'Pro',     Icon: Sparkles },
-      premium: { bg: 'rgba(197,97,26,0.10)',  color: '#c5611a', label: 'Premium', Icon: Crown },
+      premium: { bg: 'rgba(168,72,28,0.10)',  color: '#a8481c', label: 'Premium', Icon: Crown },
       free:    { bg: 'rgba(80,70,64,0.08)',   color: '#80716a', label: t('w.adminDashboard.k140'), Icon: Zap },
     }
     const c = conf[plan] || conf.free
@@ -2107,7 +2109,7 @@ function SectionSubscriptions() {
       <div className="flex items-start justify-between flex-wrap gap-3">
         <div>
           <h1 className="text-2xl font-bold text-dark flex items-center gap-2">
-            <Crown size={22} className="text-[#c5611a]" /> {t('w.adminDashboard.k144')}
+            <Crown size={22} className="text-[#a8481c]" /> {t('w.adminDashboard.k144')}
           </h1>
           <p className="text-sm text-muted mt-1">{t('w.adminDashboard.k145')}</p>
         </div>
@@ -2155,7 +2157,7 @@ function SectionSubscriptions() {
                     <div key={p.id} className="rounded-xl p-4 bg-white flex items-start gap-4 flex-wrap"
                       style={{ border: '1px solid rgba(0,0,0,0.07)' }}>
                       <div className="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0"
-                        style={{ backgroundColor: 'rgba(197,97,26,0.10)', color: '#c5611a' }}>
+                        style={{ backgroundColor: 'rgba(168,72,28,0.10)', color: '#a8481c' }}>
                         {vendorName.charAt(0).toUpperCase()}
                       </div>
                       <div className="flex-1 min-w-0">
@@ -2442,18 +2444,18 @@ function SectionWallets() {
       <div className="flex items-start justify-between flex-wrap gap-3">
         <div>
           <h1 className="text-2xl font-bold text-dark flex items-center gap-2">
-            <Wallet size={22} className="text-[#c5611a]" /> {t('w.adminDashboard.k170')}
+            <Wallet size={22} className="text-[#a8481c]" /> {t('w.adminDashboard.k170')}
           </h1>
           <p className="text-sm text-muted mt-1">{t('w.adminDashboard.k171')}</p>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
           <button onClick={exportResume} disabled={loading}
-            className="flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold text-white bg-[#c5611a] hover:bg-[#d9722a] transition-colors disabled:opacity-50">
+            className="flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold text-white bg-[#a8481c] hover:bg-[#d9722a] transition-colors disabled:opacity-50">
             <Download size={14} /> {t('w.adminDashboard.k172')}
           </button>
           <button onClick={exportDetail} disabled={loading}
             className="flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold border transition-colors disabled:opacity-50"
-            style={{ color: '#c5611a', borderColor: 'rgba(197,97,26,0.35)' }}>
+            style={{ color: '#a8481c', borderColor: 'rgba(168,72,28,0.35)' }}>
             <FileText size={14} /> {t('w.adminDashboard.k173')}
           </button>
           <button onClick={load}
@@ -2472,7 +2474,7 @@ function SectionWallets() {
           { label: t('w.adminDashboard.k174'), value: totals.credited, color: 'text-green-600', bg: 'bg-green-50' },
           { label: t('w.adminDashboard.k175'), value: totals.withdrawn, color: 'text-blue-600', bg: 'bg-blue-50' },
           { label: t('w.adminDashboard.k13'), value: totals.pending, color: 'text-amber-600', bg: 'bg-amber-50' },
-          { label: t('w.adminDashboard.k176'), value: totals.available, color: 'text-[#c5611a]', bg: 'bg-orange-50' },
+          { label: t('w.adminDashboard.k176'), value: totals.available, color: 'text-[#a8481c]', bg: 'bg-orange-50' },
         ].map(s => (
           <div key={s.label} className="bg-white rounded-xl p-4 border border-black/[0.06]">
             <div className={`w-9 h-9 rounded-lg flex items-center justify-center mb-2 ${s.bg}`}>
@@ -2508,8 +2510,8 @@ function SectionWallets() {
                     <div key={w.id} className="rounded-xl p-4 bg-white flex flex-col gap-3 border border-black/[0.07]">
                       <div className="flex items-start gap-4 flex-wrap">
                         <div className="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0"
-                          style={{ backgroundColor: 'rgba(197,97,26,0.10)' }}>
-                          <ArrowUpRight size={16} className="text-[#c5611a]" />
+                          style={{ backgroundColor: 'rgba(168,72,28,0.10)' }}>
+                          <ArrowUpRight size={16} className="text-[#a8481c]" />
                         </div>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 flex-wrap mb-0.5">
@@ -2578,7 +2580,7 @@ function SectionWallets() {
                         <td className="px-4 py-3 text-right text-green-600">{money(w.total_credited)}</td>
                         <td className="px-4 py-3 text-right text-blue-600">{money(w.total_withdrawn)}</td>
                         <td className="px-4 py-3 text-right text-amber-600">{money(w.pending_withdrawals)}</td>
-                        <td className="px-4 py-3 text-right font-bold text-[#c5611a]">{money(w.available_balance)}</td>
+                        <td className="px-4 py-3 text-right font-bold text-[#a8481c]">{money(w.available_balance)}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -2648,12 +2650,12 @@ function SectionVitrineAccueil() {
     <div>
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h2 className="font-serif text-xl font-bold text-dark">{t('w.adminDashboard.k189')}</h2>
+          <h2 className="t-h3 text-dark">{t('w.adminDashboard.k189')}</h2>
           <p className="text-sm text-muted mt-0.5">
             {t('w.adminDashboard.k190')}
           </p>
         </div>
-        <span className="text-sm font-semibold text-[#c5611a] bg-[#c5611a]/10 px-3 py-1.5 rounded-full">
+        <span className="text-sm font-semibold text-[#a8481c] bg-[#a8481c]/10 px-3 py-1.5 rounded-full">
           {featured.length} {t('w.adminDashboard.k191')}
         </span>
       </div>
@@ -2665,7 +2667,7 @@ function SectionVitrineAccueil() {
               key={r.id}
               className={`bg-white rounded-2xl p-4 flex items-center gap-4 border transition-all ${
                 r.is_home_featured
-                  ? 'border-[#c5611a]/30 shadow-[0_0_0_2px_rgba(197,97,26,0.10)]'
+                  ? 'border-[#a8481c]/30 shadow-[0_0_0_2px_rgba(168,72,28,0.10)]'
                   : 'border-black/[0.05]'
               }`}
             >
@@ -2684,7 +2686,7 @@ function SectionVitrineAccueil() {
               </div>
 
               {r.is_home_featured && (
-                <span className="text-[0.62rem] font-bold px-2.5 py-1 rounded-full bg-[#c5611a]/10 text-[#c5611a] shrink-0">
+                <span className="text-[0.62rem] font-bold px-2.5 py-1 rounded-full bg-[#a8481c]/10 text-[#a8481c] shrink-0">
                   {t('w.adminDashboard.k192')}
                 </span>
               )}
@@ -2695,7 +2697,7 @@ function SectionVitrineAccueil() {
                 disabled={toggling === r.id}
                 aria-label={r.is_home_featured ? 'Retirer de la vitrine' : 'Mettre en vitrine'}
                 className={`relative w-11 h-6 rounded-full transition-colors shrink-0 disabled:opacity-50 ${
-                  r.is_home_featured ? 'bg-[#c5611a]' : 'bg-black/15'
+                  r.is_home_featured ? 'bg-[#a8481c]' : 'bg-black/15'
                 }`}
               >
                 <span
@@ -2710,7 +2712,7 @@ function SectionVitrineAccueil() {
       )}
 
       <div className="flex items-center justify-between mt-8 mb-4">
-        <h3 className="font-serif text-lg font-bold text-dark">{t('w.adminDashboard.k193')}</h3>
+        <h3 className="t-h4 text-dark">{t('w.adminDashboard.k193')}</h3>
         <div className="relative max-w-xs w-full">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted" />
           <input
@@ -2718,7 +2720,7 @@ function SectionVitrineAccueil() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder={t('w.adminDashboard.k73')}
-            className="w-full bg-white border border-black/[0.08] rounded-xl pl-9 pr-3 py-2.5 text-sm text-dark placeholder-muted focus:outline-none focus:ring-2 focus:ring-[#c5611a]/30 focus:border-[#c5611a]"
+            className="w-full bg-white border border-black/[0.08] rounded-xl pl-9 pr-3 py-2.5 text-sm text-dark placeholder-muted outline-none focus:border-[#1f1a17] focus:border-[#a8481c]"
           />
         </div>
       </div>
@@ -2776,7 +2778,7 @@ function DriverDocThumbs({ driver: d }: { driver: { license_photo_url: string | 
         const url = urls[i]
         return url ? (
           <a key={label} href={url} target="_blank" rel="noreferrer"
-            className="block rounded-lg overflow-hidden border border-black/[0.08] hover:border-[#c5611a]/50 transition-all">
+            className="block rounded-lg overflow-hidden border border-black/[0.08] hover:border-[#a8481c]/50 transition-all">
             <img src={url} alt={label} className="w-full h-16 object-cover" />
             <p className="text-[0.6rem] text-center py-1 bg-black/[0.02] text-muted flex items-center justify-center gap-1">
               <FileText size={9} /> {label}
@@ -2846,17 +2848,17 @@ function SectionDrivers() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between flex-wrap gap-3">
-        <h1 className="text-2xl font-serif font-bold text-dark flex items-center gap-2">
-          <Bike size={24} className="text-[#c5611a]" /> {t('w.adminDashboard.k204')}
+        <h1 className="t-h2 text-dark flex items-center gap-2">
+          <Bike size={24} className="text-[#a8481c]" /> {t('w.adminDashboard.k204')}
         </h1>
         <div className="flex items-center gap-2">
-          <span className="text-sm font-semibold text-[#c5611a] bg-[#c5611a]/10 px-3 py-1.5 rounded-full">
+          <span className="text-sm font-semibold text-[#a8481c] bg-[#a8481c]/10 px-3 py-1.5 rounded-full">
             {active.length} {t('w.adminDashboard.k205')}
           </span>
           <a
             href="/devenir-livreur"
             target="_blank"
-            className="flex items-center gap-1.5 bg-[#c5611a] text-white text-sm font-semibold px-4 py-2 rounded-xl hover:bg-[#d9722a] transition-colors"
+            className="flex items-center gap-1.5 bg-[#a8481c] text-white text-sm font-semibold px-4 py-2 rounded-xl hover:bg-[#d9722a] transition-colors"
           >
             <Plus size={14} /> {t('w.adminDashboard.k206')}
           </a>
@@ -2870,7 +2872,7 @@ function SectionDrivers() {
           placeholder={t('w.adminDashboard.k207')}
           value={search}
           onChange={e => setSearch(e.target.value)}
-          className="w-full pl-9 pr-4 py-2.5 border border-black/[0.08] rounded-xl text-sm bg-white focus:outline-none focus:border-[#c5611a]/50"
+          className="w-full pl-9 pr-4 py-2.5 border border-black/[0.08] rounded-xl text-sm bg-white outline-none focus:border-[#a8481c]/50"
         />
       </div>
 
@@ -2937,7 +2939,7 @@ function SectionDrivers() {
                       {hasDocs && (
                         <button
                           onClick={() => setExpanded(isExpanded ? null : d.id)}
-                          className="flex items-center gap-1 text-xs font-semibold text-[#c5611a] hover:underline"
+                          className="flex items-center gap-1 text-xs font-semibold text-[#a8481c] hover:underline"
                         >
                           <Eye size={13} /> {isExpanded ? t('w.adminDashboard.k214') : t('w.adminDashboard.k215')}
                         </button>
@@ -2968,7 +2970,7 @@ function SectionDrivers() {
                           disabled={toggling === d.id}
                           aria-label={d.is_active ? 'Désactiver' : 'Activer'}
                           className={`relative w-9 h-5 rounded-full transition-colors disabled:opacity-40 ${
-                            d.is_active ? 'bg-[#c5611a]' : 'bg-black/15'
+                            d.is_active ? 'bg-[#a8481c]' : 'bg-black/15'
                           }`}
                         >
                           <span className={`absolute top-0.5 w-4 h-4 bg-white rounded-full shadow transition-all ${
@@ -3074,7 +3076,7 @@ function SectionDeliverySettings() {
   return (
     <div>
       <div className="mb-6">
-        <h2 className="font-serif text-xl font-bold text-dark">{t('w.adminDashboard.k224')}</h2>
+        <h2 className="t-h3 text-dark">{t('w.adminDashboard.k224')}</h2>
         <p className="text-sm text-muted mt-0.5">
           {t('w.adminDashboard.k225')} <strong>{t('w.adminDashboard.k226')}</strong>{t('w.adminDashboard.k227')}
         </p>
@@ -3088,7 +3090,7 @@ function SectionDeliverySettings() {
               type="number" min="0" step="0.5"
               value={baseFee}
               onChange={e => setBaseFee(e.target.value)}
-              className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm text-dark focus:outline-none focus:ring-2 focus:ring-[#c5611a]/40"
+              className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm text-dark outline-none focus:ring-2 focus:ring-[#a8481c]/40"
             />
           </div>
           <div>
@@ -3097,7 +3099,7 @@ function SectionDeliverySettings() {
               type="number" min="0" step="0.1"
               value={pricePerKm}
               onChange={e => setPricePerKm(e.target.value)}
-              className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm text-dark focus:outline-none focus:ring-2 focus:ring-[#c5611a]/40"
+              className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm text-dark outline-none focus:ring-2 focus:ring-[#a8481c]/40"
             />
           </div>
           <div>
@@ -3106,7 +3108,7 @@ function SectionDeliverySettings() {
               type="number" min="0" step="1"
               value={maxFee}
               onChange={e => setMaxFee(e.target.value)}
-              className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm text-dark focus:outline-none focus:ring-2 focus:ring-[#c5611a]/40"
+              className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm text-dark outline-none focus:ring-2 focus:ring-[#a8481c]/40"
             />
           </div>
 
@@ -3131,19 +3133,19 @@ function SectionDeliverySettings() {
                 <div>
                   <label className="block text-xs font-medium text-gray-500 mb-1.5">{t('w.adminDashboard.k235')}</label>
                   <input type="number" min="0" step="1" value={customerFee} onChange={e => setCustomerFee(e.target.value)}
-                    className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm text-dark focus:outline-none focus:ring-2 focus:ring-[#c5611a]/40" />
+                    className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm text-dark outline-none focus:ring-2 focus:ring-[#a8481c]/40" />
                   <p className="text-xs text-muted mt-1.5">{t('w.adminDashboard.k236')}</p>
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-gray-500 mb-1.5">{t('w.adminDashboard.k237')}</label>
                   <input type="number" min="0" max="100" step="0.5" value={markupPct} onChange={e => setMarkupPct(e.target.value)}
-                    className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm text-dark focus:outline-none focus:ring-2 focus:ring-[#c5611a]/40" />
+                    className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm text-dark outline-none focus:ring-2 focus:ring-[#a8481c]/40" />
                   <p className="text-xs text-muted mt-1.5">{t('w.adminDashboard.k238')}</p>
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-gray-500 mb-1.5">{t('w.adminDashboard.k239')}</label>
                   <input type="number" min="0" step="0.5" value={serviceMin} onChange={e => setServiceMin(e.target.value)}
-                    className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm text-dark focus:outline-none focus:ring-2 focus:ring-[#c5611a]/40" />
+                    className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm text-dark outline-none focus:ring-2 focus:ring-[#a8481c]/40" />
                   <p className="text-xs text-muted mt-1.5">{t('w.adminDashboard.k240')}</p>
                 </div>
                 <div className="bg-cream rounded-xl px-4 py-3 text-xs text-muted space-y-1">
@@ -3160,7 +3162,7 @@ function SectionDeliverySettings() {
               type="number" min="0" max="100" step="0.5"
               value={commissionPct}
               onChange={e => setCommissionPct(e.target.value)}
-              className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm text-dark focus:outline-none focus:ring-2 focus:ring-[#c5611a]/40"
+              className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm text-dark outline-none focus:ring-2 focus:ring-[#a8481c]/40"
             />
             <p className="text-xs text-muted mt-1.5">
               {t('w.adminDashboard.k247')} {parseFloat(commissionPct) || 0}% → <strong className="text-dark">{(100 - (100 * (parseFloat(commissionPct) || 0) / 100)).toFixed(2)} MAD</strong> {t('w.adminDashboard.k248')}
@@ -3170,7 +3172,7 @@ function SectionDeliverySettings() {
           <button
             onClick={handleSave}
             disabled={saving}
-            className="flex items-center gap-2 bg-[#c5611a] text-white text-sm font-semibold px-5 py-2.5 rounded-xl hover:bg-[#d9722a] transition-colors disabled:opacity-50"
+            className="flex items-center gap-2 bg-[#a8481c] text-white text-sm font-semibold px-5 py-2.5 rounded-xl hover:bg-[#d9722a] transition-colors disabled:opacity-50"
           >
             <Save size={14} /> {saving ? t('w.adminDashboard.k119') : saved ? t('w.adminDashboard.k249') : t('w.adminDashboard.k120')}
           </button>
@@ -3209,6 +3211,8 @@ function Sidebar({ active, setActive, onSignOut, user, mobileOpen, setMobileOpen
   setCollapsed: (fn: (v: boolean) => boolean) => void
 }) {
   const { t } = useTranslation()
+  const { profile: sideProfile } = useAuth()
+  const sideAccess: AdminAccess = { isSuperAdmin: sideProfile?.role === 'admin', team: (sideProfile?.staff_team ?? null) as StaffTeam | null }
   const initials = (user?.full_name || user?.email || 'A')
     .split(' ').map((w: string) => w[0]).slice(0, 2).join('').toUpperCase()
 
@@ -3220,8 +3224,8 @@ function Sidebar({ active, setActive, onSignOut, user, mobileOpen, setMobileOpen
           <img src={Logo} alt="DiaTable" className="w-7 h-7 object-contain shrink-0" />
           {!collapsed && (
             <>
-              <span className="text-lg font-serif text-dark">
-                Dia<span className="text-[#c5611a]">Table</span>
+              <span className="t-h4 text-dark">
+                Dia<span className="text-[#a8481c]">Table</span>
               </span>
               <span className="text-[10px] px-1.5 py-0.5 bg-red-600 text-white rounded font-semibold tracking-wide">{t('w.adminDashboard.k42')}</span>
             </>
@@ -3234,20 +3238,20 @@ function Sidebar({ active, setActive, onSignOut, user, mobileOpen, setMobileOpen
 
       {/* Avatar */}
       <div className={`${collapsed ? 'px-2 py-5 justify-center' : 'px-6 py-5'} flex items-center gap-3 border-b border-black/[0.06]`}>
-        <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#f4a828] to-[#c5611a] flex items-center justify-center text-white font-bold text-sm shrink-0">
+        <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#b9562a] to-[#8f3d17] flex items-center justify-center text-white font-bold text-sm shrink-0">
           {initials}
         </div>
         {!collapsed && (
           <div className="min-w-0">
-            <p className="text-sm font-semibold text-dark truncate">{user?.full_name || t('w.adminDashboard.k259')}</p>
-            <p className="text-xs text-muted truncate">{user?.email || ''}</p>
+            <p className="text-sm font-semibold text-dark truncate">{user?.full_name || user?.email || ''}</p>
+            <p className="text-xs font-semibold truncate" style={{ color: '#a8481c' }}>{sideAccess.isSuperAdmin ? t('w.staff.super_admin') : sideAccess.team ? t(`w.staff.team_${sideAccess.team}`) : ''}</p>
           </div>
         )}
       </div>
 
       {/* Nav */}
       <nav className="flex-1 px-3 py-4 space-y-1">
-        {NAV_ITEMS.map(({ key, label, icon: Icon }) => (
+        {NAV_ITEMS.filter(({ key }) => canOpenSection(key, sideAccess)).map(({ key, label, icon: Icon }) => (
           <button
             key={key}
             onClick={() => { setActive(key); setMobileOpen(false) }}
@@ -3255,7 +3259,7 @@ function Sidebar({ active, setActive, onSignOut, user, mobileOpen, setMobileOpen
             className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-all text-left
               ${collapsed ? 'justify-center px-0' : ''}
               ${active === key
-                ? 'bg-[#c5611a]/10 text-[#c5611a] font-semibold'
+                ? 'bg-[#a8481c]/10 text-[#a8481c] font-semibold'
                 : 'text-muted hover:bg-cream hover:text-dark'
               }`}
           >
@@ -3313,6 +3317,8 @@ function Sidebar({ active, setActive, onSignOut, user, mobileOpen, setMobileOpen
 export default function AdminDashboard() {
   const { t } = useTranslation()
   const [activeSection, setActiveSection] = useState('overview')
+  const { profile: me } = useAuth()
+  const access: AdminAccess = { isSuperAdmin: me?.role === 'admin', team: (me?.staff_team ?? null) as StaffTeam | null }
   const [mobileOpen, setMobileOpen] = useState(false)
   const [collapsed, setCollapsed] = useState(false)
   const { user, signOut } = useAuth()
@@ -3324,12 +3330,13 @@ export default function AdminDashboard() {
   }
 
   const renderSection = () => {
+    if (!canOpenSection(activeSection, access)) return <SectionOverview />
     switch (activeSection) {
       case 'overview': return <SectionOverview />
       case 'users': return <SectionUsers />
       case 'restaurants': return <SectionRestaurants />
       case 'vitrine': return <SectionVitrineAccueil />
-      case 'orders': return <SectionOrders />
+      case 'orders': return <SectionOrders canEdit={canEditOrders(access)} />
       case 'reviews': return <SectionReviews />
       case 'messages': return <SectionMessages />
       case 'subscriptions': return <SectionSubscriptions />
@@ -3337,7 +3344,7 @@ export default function AdminDashboard() {
       case 'gallery': return <SectionGallery />
       case 'team': return <SectionTeam />
       case 'drivers': return <SectionDrivers />
-      case 'trust': return <PartnerTrustSection />
+      case 'trust': return <PartnerTrustSection identity={canTrustIdentity(access)} money={canTrustMoney(access)} settings={access.isSuperAdmin} />
       case 'delivery': return <SectionDeliverySettings />
       case 'promos': return <PromoCodesSection />
       default: return <SectionOverview />
@@ -3364,8 +3371,8 @@ export default function AdminDashboard() {
           <button onClick={() => setMobileOpen(true)} className="text-muted hover:text-dark">
             <Menu className="w-6 h-6" />
           </button>
-          <span className="text-base font-serif text-dark">
-            Dia<span className="text-[#c5611a]">Table</span>
+          <span className="t-h4 text-dark">
+            Dia<span className="text-[#a8481c]">Table</span>
             <span className="ml-2 text-[10px] px-1.5 py-0.5 bg-red-600 text-white rounded font-semibold tracking-wide align-middle">{t('w.adminDashboard.k42')}</span>
           </span>
           <div className="w-6" />

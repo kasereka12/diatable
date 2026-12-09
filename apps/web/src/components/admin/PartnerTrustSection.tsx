@@ -17,7 +17,7 @@ const db = supabase as any
 // a reason, refunds. Migration 20261220.
 
 const ROLE_LABEL: Record<PartnerRole, string> = { get driver() { return i18n.t('w.partnerTrustSection.k1') }, get homecook() { return i18n.t('w.partnerTrustSection.k2') } }
-const input = 'w-full border border-gray-200 rounded-xl px-3 py-2 text-sm text-dark focus:outline-none focus:ring-2 focus:ring-[#c5611a]/40'
+const input = 'w-full border border-gray-200 rounded-xl px-3 py-2 text-sm text-dark focus:outline-none focus:ring-2 focus:ring-[#a8481c]/40'
 const card = 'bg-white rounded-2xl p-5 shadow-sm border border-black/[0.05]'
 const mad = (n: number) => `${Number(n).toFixed(2)} MAD`
 const date = (iso: string) => new Date(iso).toLocaleDateString(dateLocale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
@@ -27,7 +27,7 @@ function Thumbs({ paths, labels }: { paths: (string | null)[]; labels: string[] 
   return (
     <div className="flex flex-wrap gap-2 mt-2">
       {labels.map((label, i) => urls[i] ? (
-        <a key={label} href={urls[i] as string} target="_blank" rel="noreferrer" className="block w-24 rounded-lg overflow-hidden border border-black/[0.08] hover:border-[#c5611a]/50">
+        <a key={label} href={urls[i] as string} target="_blank" rel="noreferrer" className="block w-24 rounded-lg overflow-hidden border border-black/[0.08] hover:border-[#a8481c]/50">
           <img src={urls[i] as string} alt={label} className="w-full h-16 object-cover" />
           <p className="text-[0.65rem] text-center py-0.5 text-muted">{label}</p>
         </a>
@@ -79,14 +79,14 @@ function Settings() {
         </label>
       </div>
       <label className="flex items-start gap-3 text-sm text-dark cursor-pointer">
-        <input type="checkbox" className="mt-1 h-4 w-4 accent-[#c5611a]" checked={!!s.enforce_partner_checks} onChange={e => set('enforce_partner_checks', e.target.checked)} />
+        <input type="checkbox" className="mt-1 h-4 w-4 accent-[#a8481c]" checked={!!s.enforce_partner_checks} onChange={e => set('enforce_partner_checks', e.target.checked)} />
         <span><strong>{t('w.partnerTrustSection.k9')}</strong> {t('w.partnerTrustSection.k10')}</span>
       </label>
       <div className="flex flex-wrap items-center gap-3">
-        <button onClick={() => void save()} disabled={saving} className="flex items-center gap-2 bg-[#c5611a] text-white text-sm font-semibold px-4 py-2 rounded-xl hover:bg-[#d9722a] disabled:opacity-50"><Save size={14} /> {t('w.partnerTrustSection.k11')}</button>
+        <button onClick={() => void save()} disabled={saving} className="flex items-center gap-2 bg-[#a8481c] text-white text-sm font-semibold px-4 py-2 rounded-xl hover:bg-[#d9722a] disabled:opacity-50"><Save size={14} /> {t('w.partnerTrustSection.k11')}</button>
         <span className="text-xs text-muted">{t('w.partnerTrustSection.k12')}{s.driver_terms_version}{t('w.partnerTrustSection.k13')}{s.homecook_terms_version}</span>
-        <button onClick={() => void save({ driver_terms_version: Number(s.driver_terms_version) + 1 })} className="text-xs font-semibold text-[#c5611a] hover:underline">{t('w.partnerTrustSection.k14')}</button>
-        <button onClick={() => void save({ homecook_terms_version: Number(s.homecook_terms_version) + 1 })} className="text-xs font-semibold text-[#c5611a] hover:underline">{t('w.partnerTrustSection.k15')}</button>
+        <button onClick={() => void save({ driver_terms_version: Number(s.driver_terms_version) + 1 })} className="text-xs font-semibold text-[#a8481c] hover:underline">{t('w.partnerTrustSection.k14')}</button>
+        <button onClick={() => void save({ homecook_terms_version: Number(s.homecook_terms_version) + 1 })} className="text-xs font-semibold text-[#a8481c] hover:underline">{t('w.partnerTrustSection.k15')}</button>
       </div>
     </div>
   )
@@ -124,7 +124,7 @@ function Accounts() {
             <p className="text-sm font-semibold text-dark">{r.label} · {r.holder}</p>
             <p className="text-xs text-muted truncate">{r.number}{r.note ? ` · ${r.note}` : ''}</p>
           </div>
-          <button onClick={() => void toggle(r)} className="text-xs font-semibold text-[#c5611a]">{r.is_active ? t('w.partnerTrustSection.k18') : t('w.partnerTrustSection.k19')}</button>
+          <button onClick={() => void toggle(r)} className="text-xs font-semibold text-[#a8481c]">{r.is_active ? t('w.partnerTrustSection.k18') : t('w.partnerTrustSection.k19')}</button>
           <button onClick={() => void remove(r)} aria-label={t('w.partnerTrustSection.k20')} className="text-red-500"><Trash2 size={15} /></button>
         </div>
       ))}
@@ -134,7 +134,7 @@ function Accounts() {
         <input className={input} placeholder={t('w.partnerTrustSection.k23')} value={draft.number} onChange={e => setDraft({ ...draft, number: e.target.value })} />
         <input className={input} placeholder={t('w.partnerTrustSection.k24')} value={draft.note} onChange={e => setDraft({ ...draft, note: e.target.value })} />
       </div>
-      <button onClick={() => void add()} className="flex items-center gap-2 text-sm font-semibold text-[#c5611a]"><Plus size={14} /> {t('w.partnerTrustSection.k25')}</button>
+      <button onClick={() => void add()} className="flex items-center gap-2 text-sm font-semibold text-[#a8481c]"><Plus size={14} /> {t('w.partnerTrustSection.k25')}</button>
     </div>
   )
 }
@@ -278,7 +278,7 @@ function Partners({ movements, onDone }: { movements: any[]; onDone: () => void 
   )
 }
 
-export default function PartnerTrustSection() {
+export default function PartnerTrustSection({ identity = true, money = true, settings = true }: { identity?: boolean; money?: boolean; settings?: boolean }) {
   const { t } = useTranslation()
   const toast = useToast()
   const confirm = useConfirm()
@@ -312,39 +312,39 @@ export default function PartnerTrustSection() {
     <div className="space-y-5">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h2 className="font-serif text-xl font-bold text-dark">{t('w.partnerTrustSection.k53')}</h2>
+          <h2 className="t-h3 text-dark">{t('w.partnerTrustSection.k53')}</h2>
           <p className="text-sm text-muted mt-0.5">{t('w.partnerTrustSection.k54')}</p>
         </div>
         <button onClick={load} aria-label={t('w.partnerTrustSection.k55')} className="p-2 rounded-lg hover:bg-black/[0.04]"><RefreshCw size={16} /></button>
       </div>
       {missing && <div className={card}><p className="text-sm text-muted">{t('w.partnerTrustSection.k56')}</p></div>}
 
-      <div className={`${card} space-y-3`}>
+      {identity && <div className={`${card} space-y-3`}>
         <h3 className="font-bold text-dark">{t('w.partnerTrustSection.k57')}{identities.length})</h3>
         {identities.length === 0 ? <p className="text-sm text-muted">{t('w.partnerTrustSection.k58')}</p> : identities.map(r => <IdentityRow key={r.profile_id} row={r} onDone={load} />)}
-      </div>
+      </div>}
 
-      <div className={`${card} space-y-3`}>
+      {money && <div className={`${card} space-y-3`}>
         <h3 className="font-bold text-dark">{t('w.partnerTrustSection.k59')}{deposits.length})</h3>
         {deposits.length === 0 ? <p className="text-sm text-muted">{t('w.partnerTrustSection.k58')}</p> : deposits.map(r => <DepositRow key={r.id} row={r} onDone={load} />)}
-      </div>
+      </div>}
 
-      {refunds.length > 0 && (
+      {money && refunds.length > 0 && (
         <div className={`${card} space-y-2`}>
           <h3 className="font-bold text-dark">{t('w.partnerTrustSection.k60')}{refunds.length})</h3>
           {refunds.map(r => (
             <div key={r.id} className="flex items-center gap-3 rounded-xl border border-black/[0.06] px-3 py-2">
               <p className="flex-1 text-sm text-dark">{r.profile?.full_name || r.profile?.email} <span className="text-xs text-muted">· {ROLE_LABEL[r.role as PartnerRole]} · {date(r.created_at)}</span></p>
-              <button onClick={() => void pay(r)} className="text-xs font-semibold text-white bg-[#c5611a] rounded-lg px-3 py-1.5">{t('w.partnerTrustSection.k61')}</button>
+              <button onClick={() => void pay(r)} className="text-xs font-semibold text-white bg-[#a8481c] rounded-lg px-3 py-1.5">{t('w.partnerTrustSection.k61')}</button>
             </div>
           ))}
           <p className="text-xs text-muted">{t('w.partnerTrustSection.k62')}</p>
         </div>
       )}
 
-      <Partners movements={movements} onDone={load} />
-      <Accounts />
-      <Settings />
+      {identity && <Partners movements={movements} onDone={load} />}
+      {money && <Accounts />}
+      {settings && <Settings />}
     </div>
   )
 }

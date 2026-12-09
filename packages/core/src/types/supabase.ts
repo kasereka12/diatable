@@ -16,7 +16,9 @@ export interface Database {
         Row: {
           id: string
           full_name: string | null
-          role: 'client' | 'vendor' | 'admin' | 'driver'
+          role: 'client' | 'vendor' | 'admin' | 'driver' | 'staff'
+          /** Admin team of a staff member (migration 20261224). */
+          staff_team?: 'marketing' | 'quality' | 'finance' | 'sales' | null
           status: 'active' | 'suspended' | 'banned'
           email: string | null
           avatar_url: string | null
