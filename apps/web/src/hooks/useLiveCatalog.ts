@@ -15,9 +15,15 @@ import { supabase } from '../lib/supabase'
 const SEEN_KEY = 'diatable-data-version'
 const LIST_ROOTS = ['restaurant-listings', 'vendeurs', 'home-featured-tables', 'public']
 
-type VersionRow = { changed_at: string; scope: string | null; restaurant_id: string | null }
+type VersionRow = { changed_at: string; scope: string | null; restaurant_id: string | null; driver_id?: string | null }
+
+/** Fired on window for screens that do not use React Query (admin sections). */
+export const DATA_CHANGED_EVENT = 'diatable:data-changed'
 
 function refresh(qc: QueryClient, row: Partial<VersionRow> | null) {
+  window.dispatchEvent(new CustomEvent(DATA_CHANGED_EVENT, { detail: row }))
+  // A driver rating is not catalogue data: only the views that show ratings refresh.
+  if (row?.scope === 'driver_reviews') return
   // Lists and home blocks always; one restaurant's page when we know which.
   for (const root of LIST_ROOTS) void qc.invalidateQueries({ queryKey: [root] })
   if (row?.scope === 'platform_settings' || row?.scope === 'delivery_time_slots') {
