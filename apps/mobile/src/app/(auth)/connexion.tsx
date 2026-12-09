@@ -6,6 +6,7 @@ import { router } from 'expo-router'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
 import { AuthFormError, sendPhoneCode } from '@/auth/signIn'
+import { SocialSignIn } from '@/features/auth/SocialSignIn'
 import { useShowcasePhoto } from '@/features/auth/useShowcasePhoto'
 import { goBack } from '@/lib/navigation'
 import { layout, makeStyles, radii, space } from '@/theme'
@@ -79,6 +80,7 @@ export default function PhoneSignInScreen() {
             <Text variant="meta" color="inkMuted">{t('mobile.auth.or')}</Text>
             <View style={styles.rule} />
           </View>
+          <SocialSignIn onError={setError} />
           <Button variant="secondary" icon={Mail} label={t('mobile.auth.use_email')} onPress={() => router.push('/connexion-email')} />
           <Button variant="quiet" label={t('mobile.auth.browse_without_account')} onPress={() => router.replace('/')} />
         </ScrollView>

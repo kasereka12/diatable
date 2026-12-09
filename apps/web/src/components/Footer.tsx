@@ -53,7 +53,7 @@ export default function Footer() {
   const SUPPORT_LINKS = [
     { label: t('footer.help'), to: '/aide' },
     { label: t('w.footer.k4'), to: '/confidentialite' },
-    { label: 'contact@datable.ma', href: 'mailto:contact@datable.ma' },
+    { label: 'contact@diatable.com', href: 'mailto:contact@diatable.com' },
     { label: '+212 76 18 41 41', href: 'tel:+21276184141' },
     { label: t('w.footer.k5'), href: null },
   ]

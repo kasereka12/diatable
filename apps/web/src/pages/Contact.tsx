@@ -12,7 +12,7 @@ import dish from '../assets/top-view-shakh-plov-delicious.jpg'
 const INK = '#1f1a17'
 const PAPER = '#f7f2ea'
 const TERRA = '#a8481c'
-const EMAIL = 'contact@datable.ma'
+const EMAIL = 'contact@diatable.com'
 const WHATSAPP = '+212 76 18 41 41'
 
 const REASON_KEYS = ['reason_order', 'reason_general', 'reason_vendor', 'reason_press', 'reason_other'] as const
