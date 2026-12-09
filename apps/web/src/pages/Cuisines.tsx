@@ -1,8 +1,8 @@
 import { useTranslation } from 'react-i18next'
-import { useState, useEffect } from 'react'
+import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
+import { usePublicRestaurants } from '../hooks/usePublicRestaurants'
 import { useScrollReveal } from '../hooks/useScrollReveal'
-import { supabase } from '../lib/supabase'
 import { getCuisineIcon } from '../lib/cuisineIcons'
 import { ChevronRight, Utensils, Globe } from 'lucide-react'
 import FeaturedCuisines from '../components/FeaturedCuisines'
@@ -30,34 +30,17 @@ export default function Cuisines() {
   const { t } = useTranslation()
   const ref = useScrollReveal()
   interface CuisineEntry { id: string; label: string; flag: string; vendors: number }
-  const [cuisines, setCuisines] = useState<CuisineEntry[]>([])
-  const [loading,  setLoading]  = useState(true)
-
-  useEffect(() => {
-    supabase
-      .from('restaurants')
-      .select('cuisine, cuisine_label, flag')
-      .eq('is_active', true)
-      .then(({ data, error }) => {
-        if (error || !data?.length) { setLoading(false); return }
-        type Row = { cuisine: string; cuisine_label: string; flag: string }
-        const rows = data as Row[]
-
-        // Group by cuisine and count vendors
-        const map: Record<string, CuisineEntry> = {}
-        rows.forEach(r => {
-          if (!map[r.cuisine]) {
-            map[r.cuisine] = { id: r.cuisine, label: r.cuisine_label, flag: r.flag, vendors: 0 }
-          }
-          map[r.cuisine].vendors++
-        })
-
-        setCuisines(
-          Object.values(map).sort((a, b) => b.vendors - a.vendors)
-        )
-        setLoading(false)
-      })
-  }, [])
+  const { data: rows = [], isLoading: loading } = usePublicRestaurants()
+  // Group by cuisine and count vendors.
+  const cuisines = useMemo(() => {
+    const map: Record<string, CuisineEntry> = {}
+    for (const r of rows) {
+      if (!r.cuisine) continue
+      if (!map[r.cuisine]) map[r.cuisine] = { id: r.cuisine, label: r.cuisine_label ?? r.cuisine, flag: r.flag ?? '', vendors: 0 }
+      map[r.cuisine].vendors++
+    }
+    return Object.values(map).sort((x, y) => y.vendors - x.vendors)
+  }, [rows])
 
   return (
     <div className="bg-cream min-h-screen" ref={ref}>

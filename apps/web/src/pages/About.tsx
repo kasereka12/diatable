@@ -1,9 +1,9 @@
-import { useState, useEffect } from 'react'
+import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { usePublicRestaurants, usePublicTeam } from '../hooks/usePublicRestaurants'
 import { useScrollReveal } from '../hooks/useScrollReveal'
 import { useAuth } from '../context/AuthContext'
-import { supabase } from '../lib/supabase'
 import { ChefHat, HandHeart, MapPin, ShieldCheck, ArrowUpRight } from 'lucide-react'
 import dish from '../assets/top-view-shakh-plov-delicious.jpg'
 
@@ -13,7 +13,6 @@ const TERRA = '#a8481c'
 
 interface Table { id: string; name: string; image_url: string | null; cuisine_label: string | null; cuisine: string | null; location: string | null }
 
-interface TeamMember { id: string; initials: string; name: string; role: string; origin: string; bio?: string; avatar_bg?: string; photo_url?: string | null }
 
 /**
  * "À propos", editorial direction: warm paper, a very large Playfair title,
@@ -26,39 +25,18 @@ export default function About() {
   const ref = useScrollReveal()
   const { profile } = useAuth()
   const isVendor = profile?.role === 'vendor'
-  const [team, setTeam] = useState<TeamMember[]>([])
-  const [teamLoading, setTeamLoading] = useState(true)
-  const [tables, setTables] = useState<Table[]>([])
-  const [stats, setStats] = useState<{ tables: number; cuisines: number } | null>(null)
+  const { data: team = [], isLoading: teamLoading } = usePublicTeam()
+  const { data: rows = [] } = usePublicRestaurants()
+  const tables: Table[] = useMemo(() => rows.filter(r => r.image_url).slice(0, 4), [rows])
+  const stats = useMemo(() => {
+    if (!rows.length) return null
+    const cuisines = new Set(rows.map(r => (r.cuisine_label || r.cuisine || '').trim().toLowerCase()).filter(Boolean))
+    return { tables: rows.length, cuisines: cuisines.size }
+  }, [rows])
 
-  // Real tables for the collage and the strip; live figures (no invented numbers).
-  useEffect(() => {
-    supabase
-      .from('restaurants')
-      .select('id, name, image_url, cuisine, cuisine_label, location')
-      .eq('is_active', true)
-      .then(({ data }) => {
-        const rows = (data ?? []) as Table[]
-        const withPhoto = rows.filter(r => r.image_url)
-        setTables(withPhoto.slice(0, 4))
-        const cuisines = new Set(rows.map(r => (r.cuisine_label || r.cuisine || '').trim().toLowerCase()).filter(Boolean))
-        if (rows.length) setStats({ tables: rows.length, cuisines: cuisines.size })
-      })
-  }, [])
   const main = tables[0]
   const second = tables[1]
 
-  useEffect(() => {
-    supabase
-      .from('team')
-      .select('*')
-      .eq('is_active', true)
-      .order('sort_order')
-      .then(({ data }) => {
-        if (data?.length) setTeam(data as TeamMember[])
-        setTeamLoading(false)
-      })
-  }, [])
 
   const values = [
     { title: t('about_page.c1_title'), desc: t('about_page.c1_desc'), tone: 'terra', Icon: ChefHat },

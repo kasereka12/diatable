@@ -4,6 +4,7 @@ import { AlertTriangle, Download, RefreshCw, Star } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import { dateLocale } from '../../lib/locale'
 import PaginationControls from '../ui/PaginationControls'
+import { DATA_CHANGED_EVENT } from '../../hooks/useLiveCatalog'
 
 // Sections added for the staff teams (migration 20261225_admin_insights.sql):
 // incidents (quality), finances (finance), restaurant follow-up (sales),
@@ -136,6 +137,15 @@ export function SectionIncidents() {
     setLoading(false)
   }, [])
   useEffect(() => { void load() }, [load])
+  // New driver rating or a run's change: reload live (signal from useLiveCatalog).
+  useEffect(() => {
+    const onChange = (e: Event) => {
+      const scope = (e as CustomEvent<{ scope?: string } | null>).detail?.scope
+      if (!scope || scope === 'driver_reviews') void load()
+    }
+    window.addEventListener(DATA_CHANGED_EVENT, onChange)
+    return () => window.removeEventListener(DATA_CHANGED_EVENT, onChange)
+  }, [load])
 
   const reason = (r: any) => r.kind === 'locked' ? t('w.ins.inc_locked', { n: r.attempts }) : t(`w.ins.defer_${r.reason ?? 'no_answer'}`)
   const pageRows = rows.slice(page * 12, page * 12 + 12)
