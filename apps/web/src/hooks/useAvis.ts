@@ -14,11 +14,11 @@ export function formatReviewDate(iso: string): string {
   return new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
 }
 
-export function useAvis(restaurantId: string | null | undefined, page = 0) {
+export function useAvis(restaurantId: string | null | undefined, page = 0, pageSize = AVIS_PAGE_SIZE) {
   return useQuery({
-    queryKey: queryKeys.vendeurAvis(restaurantId, page),
+    queryKey: [...queryKeys.vendeurAvis(restaurantId, page), pageSize],
     queryFn:  async () => {
-      const result = await fetchAvis(supabase, restaurantId as string, page)
+      const result = await fetchAvis(supabase, restaurantId as string, page, pageSize)
       return {
         ...result,
         data: result.data.map((review): ReviewWithDate => ({ ...review, date: formatReviewDate(review.created_at) })),

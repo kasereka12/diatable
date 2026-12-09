@@ -70,7 +70,7 @@ export default function ChatWidget() {
         from: 'bot',
         text: results.length
           ? 'Voici ce que j\'ai trouvé :'
-          : 'Je n\'ai pas trouvé de réponse à ça — contactez notre équipe directement, ils vous répondront sous 24h.',
+          : 'Je n\'ai pas trouvé de réponse à cette question. Écrivez à notre équipe, elle vous répond sous 24 h.',
       },
     ])
     setStage({ type: 'search-results', results })

@@ -986,7 +986,7 @@ function RestaurantDetailPanel({ r, onClose, onUpdate }: { r: any; onClose: () =
             ) : menuItems.length === 0 ? (
               <div className="bg-red-50 border border-red-200 rounded-xl px-4 py-4 text-center">
                 <Utensils size={24} className="text-red-400 mx-auto mb-2 opacity-60" />
-                <p className="text-red-600 text-sm font-medium">Aucun plat — carte vide</p>
+                <p className="text-red-600 text-sm font-medium">Aucun plat, carte vide</p>
               </div>
             ) : (
               <div className="space-y-3">
@@ -2095,7 +2095,7 @@ function SectionSubscriptions() {
           <h1 className="text-2xl font-bold text-dark flex items-center gap-2">
             <Crown size={22} className="text-[#c5611a]" /> Abonnements
           </h1>
-          <p className="text-sm text-muted mt-1">Historique des paiements — confirmés automatiquement par YouCan Pay, aucune validation manuelle requise</p>
+          <p className="text-sm text-muted mt-1">Historique des paiements, confirmés automatiquement par YouCan Pay (aucune validation manuelle)</p>
         </div>
         <button onClick={load}
           className="flex items-center gap-1.5 px-4 py-2 rounded-lg border text-sm hover:bg-gray-50 transition-colors"
@@ -2899,7 +2899,7 @@ function SectionDrivers() {
                             ? 'bg-sky-50 text-sky-700'
                             : 'bg-violet-50 text-violet-700'
                         }`}>
-                          {d.type === 'external' ? 'Externe' : `Restaurant${d.restaurant ? ` — ${d.restaurant.flag} ${d.restaurant.name}` : ''}`}
+                          {d.type === 'external' ? 'Externe' : `Restaurant${d.restaurant ? ` · ${d.restaurant.flag} ${d.restaurant.name}` : ''}`}
                         </span>
                         {!d.is_active && (
                           <span className="text-[0.65rem] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700">
@@ -3084,7 +3084,7 @@ function SectionDeliverySettings() {
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-gray-500 mb-1.5">Frais maximum (MAD) — plafond quelle que soit la distance</label>
+            <label className="block text-xs font-medium text-gray-500 mb-1.5">Frais maximum (MAD), plafond quelle que soit la distance</label>
             <input
               type="number" min="0" step="1"
               value={maxFee}

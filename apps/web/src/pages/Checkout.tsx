@@ -346,7 +346,7 @@ export default function Checkout() {
       promo_code:       promo?.ok ? promo.code : null,
       payment_method:   paymentMethod,
       delivery_mode:    deliveryMode,
-      delivery_address: isPickup ? 'Retrait sur place' : `${form.address} — ${form.addressComplement}`,
+      delivery_address: isPickup ? 'Retrait sur place' : `${form.address}, ${form.addressComplement}`,
       delivery_phone:   form.phone,
       delivery_notes:   form.notes,
       customer_name:    form.name,

@@ -207,9 +207,10 @@ export async function fetchAvis(
   client: DiaTableClient,
   restaurantId: string,
   page = 0,
+  pageSize = AVIS_PAGE_SIZE,
 ): Promise<{ data: ReviewWithAuthor[]; count: number }> {
-  const from = page * AVIS_PAGE_SIZE
-  const to = from + AVIS_PAGE_SIZE - 1
+  const from = page * pageSize
+  const to = from + pageSize - 1
   const { data, error, count } = await client
     .from('reviews')
     .select('*, profiles(full_name)', { count: 'exact' })

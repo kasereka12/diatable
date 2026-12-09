@@ -8,9 +8,10 @@ import { useMessages } from '../context/MessageContext'
 import {
   Globe, X, ChevronDown, LogOut, User, BarChart2, Utensils,
   ShieldCheck, ShoppingBag, MessageCircle, Bell,
-  Package, Bike, ChefHat
+  Package, Bike, ChefHat, ChevronRight
 } from 'lucide-react'
 import Logo from '../assets/LogoBlanc.png'
+import LogoDark from '../assets/Logo.png'
 
 export default function Navbar() {
   const { t, i18n } = useTranslation()
@@ -332,64 +333,93 @@ export default function Navbar() {
         </div>
       </nav>
 
-      {/* Mobile menu */}
+      {/* Mobile menu: a paper sheet sliding in from the right */}
       {menuOpen && (
-        <div className="fixed inset-0 z-[999] flex flex-col items-center justify-center gap-7"
-          style={{ backgroundColor: '#1f1f1f' }}
-          role="dialog" aria-modal="true" aria-label={t('nav.nav_menu')}>
-          <button className="absolute top-6 right-6 flex items-center justify-center"
-            style={{ color: '#f8f8f8' }}
-            onClick={() => setMenuOpen(false)} aria-label={t('nav.close_menu')}>
-            <X size={20} />
-          </button>
+        <div className="fixed inset-0 z-[999] md:hidden" role="dialog" aria-modal="true" aria-label={t('nav.nav_menu')}>
+          <button type="button" aria-label={t('nav.close_menu')} onClick={() => setMenuOpen(false)}
+            className="absolute inset-0 bg-black/45 backdrop-blur-[2px] animate-[fadeIn_.2s_ease-out]" />
+          <div className="absolute right-0 top-0 bottom-0 w-[88%] max-w-[380px] flex flex-col animate-[sheetIn_.28s_cubic-bezier(.2,.8,.2,1)]"
+            style={{ backgroundColor: '#f7f2ea', color: '#1f1a17', boxShadow: '-20px 0 60px rgba(0,0,0,0.25)' }}>
+            <div className="flex items-center justify-between px-6 pt-5 pb-4">
+              <Link to="/" onClick={() => setMenuOpen(false)} aria-label="DiaTable">
+                <img src={LogoDark} alt="DiaTable" className="h-9 w-auto" />
+              </Link>
+              <button type="button" onClick={() => setMenuOpen(false)} aria-label={t('nav.close_menu')}
+                className="w-10 h-10 rounded-full flex items-center justify-center" style={{ backgroundColor: '#ece3d6' }}>
+                <X size={18} />
+              </button>
+            </div>
 
-          {(isRestrictedRole ? [NAV_LINKS[0]] : [NAV_LINKS[0], ...EXPLORER_LINKS, ...NAV_LINKS.slice(1)]).map((l) => (
-            <Link key={l.to} to={l.to} onClick={() => setMenuOpen(false)}
-              className="font-serif text-3xl font-semibold transition-colors"
-              style={{ color: '#f8f8f8' }}
-              onMouseEnter={e => e.currentTarget.style.color = '#c5611a'}
-              onMouseLeave={e => e.currentTarget.style.color = '#f8f8f8'}>
-              {l.label}
-            </Link>
-          ))}
-
-          <div className="flex flex-col gap-3 mt-4 w-48">
-            {isRestrictedRole && user ? (
-              <>
-                <Link to={dashboardPath} onClick={() => setMenuOpen(false)} className="btn btn-gold justify-center flex items-center gap-2">
-                  <DashboardIcon size={16} /> {t('nav.dashboard')}
-                </Link>
-                <button onClick={() => { handleSignOut(); setMenuOpen(false) }}
-                  className="text-red-400 text-sm font-medium py-2">{t('nav.sign_out')}</button>
-              </>
-            ) : user ? (
-              <>
-                <Link to="/profil" onClick={() => setMenuOpen(false)} className="btn btn-gold justify-center">{t('nav.my_profile')}</Link>
-                <Link to="/mes-commandes" onClick={() => setMenuOpen(false)}
-                  className="text-center text-sm py-2 transition-colors"
-                  style={{ color: 'rgba(248,248,248,0.70)' }}>{t('nav.my_orders')}</Link>
-                <Link to="/messages" onClick={() => setMenuOpen(false)}
-                  className="text-center text-sm py-2 transition-colors flex items-center justify-center gap-2"
-                  style={{ color: 'rgba(248,248,248,0.70)' }}>
-                  {t('nav.messages')}
-                  {unreadMessages > 0 && (
-                    <span className="min-w-[18px] h-[18px] flex items-center justify-center rounded-full text-[0.6rem] font-bold text-white px-1"
-                      style={{ backgroundColor: '#25d366' }}>
-                      {unreadMessages > 99 ? '99+' : unreadMessages}
-                    </span>
-                  )}
-                </Link>
-                <button onClick={() => { handleSignOut(); setMenuOpen(false) }}
-                  className="text-red-400 text-sm font-medium py-2">{t('nav.sign_out')}</button>
-              </>
-            ) : (
-              <>
-                <Link to="/restaurants" onClick={() => setMenuOpen(false)} className="btn btn-gold justify-center">{t('nav.find_food')}</Link>
-                <Link to="/connexion" onClick={() => setMenuOpen(false)}
-                  className="text-center text-sm py-2 transition-colors"
-                  style={{ color: 'rgba(248,248,248,0.70)' }}>{t('nav.sign_in')}</Link>
-              </>
+            {user && (
+              <Link to={isRestrictedRole ? dashboardPath : '/profil'} onClick={() => setMenuOpen(false)}
+                className="mx-6 mb-2 flex items-center gap-3 rounded-2xl px-4 py-3" style={{ backgroundColor: '#fffdf9', border: '1px solid #e8dfd2' }}>
+                <span className="w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold text-white flex-none" style={{ backgroundColor: '#a8481c' }}>{initials}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="block font-bold truncate">{displayName}</span>
+                  <span className="block text-sm" style={{ color: '#6b5d54' }}>{isRestrictedRole ? t('nav.dashboard') : t('nav.my_profile')}</span>
+                </span>
+                <ChevronRight size={18} style={{ color: '#a8481c' }} />
+              </Link>
             )}
+
+            <nav className="flex-1 overflow-y-auto px-6">
+              <ul className="list-none">
+                {(isRestrictedRole ? [NAV_LINKS[0]] : [NAV_LINKS[0], ...EXPLORER_LINKS, ...NAV_LINKS.slice(1)]).map((l) => (
+                  <li key={l.to} style={{ borderBottom: '1px solid #e8dfd2' }}>
+                    <NavLink to={l.to} end={l.to === '/'} onClick={() => setMenuOpen(false)}
+                      className="flex items-center justify-between py-4 font-serif text-[1.6rem] font-bold leading-tight"
+                      style={({ isActive }) => ({ color: isActive ? '#a8481c' : '#1f1a17' })}>
+                      {l.label}
+                      <ChevronRight size={20} style={{ color: '#c9b9a8' }} />
+                    </NavLink>
+                  </li>
+                ))}
+              </ul>
+
+              {user && !isRestrictedRole && (
+                <ul className="list-none mt-6 flex flex-col gap-1">
+                  {[
+                    { to: '/mes-commandes', label: t('nav.my_orders'), icon: Package, badge: 0 },
+                    { to: '/messages', label: t('nav.messages'), icon: MessageCircle, badge: unreadMessages },
+                  ].map(({ to, label, icon: Icon, badge }) => (
+                    <li key={to}>
+                      <Link to={to} onClick={() => setMenuOpen(false)} className="flex items-center gap-3 rounded-xl px-2 py-3 hover:bg-black/[0.04]">
+                        <Icon size={19} style={{ color: '#a8481c' }} />
+                        <span className="flex-1 font-semibold">{label}</span>
+                        {badge > 0 && (
+                          <span className="min-w-[22px] h-[22px] px-1.5 rounded-full text-xs font-bold text-white flex items-center justify-center" style={{ backgroundColor: '#a8481c' }}>
+                            {badge > 99 ? '99+' : badge}
+                          </span>
+                        )}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </nav>
+
+            <div className="px-6 pt-4 pb-7 flex flex-col gap-3" style={{ borderTop: '1px solid #e8dfd2' }}>
+              {!user ? (
+                <>
+                  <Link to="/restaurants" onClick={() => setMenuOpen(false)} className="rounded-full py-3.5 text-center font-extrabold text-white" style={{ backgroundColor: '#a8481c' }}>{t('nav.find_food')}</Link>
+                  <Link to="/connexion" onClick={() => setMenuOpen(false)} className="rounded-full py-3.5 text-center font-extrabold border-[1.5px]" style={{ borderColor: '#1f1a17' }}>{t('nav.sign_in')}</Link>
+                </>
+              ) : isRestrictedRole ? (
+                <Link to={dashboardPath} onClick={() => setMenuOpen(false)} className="rounded-full py-3.5 text-center font-extrabold text-white flex items-center justify-center gap-2" style={{ backgroundColor: '#a8481c' }}>
+                  <DashboardIcon size={17} /> {t('nav.dashboard')}
+                </Link>
+              ) : null}
+              <div className="flex items-center justify-between">
+                <button type="button" onClick={toggleLang} className="flex items-center gap-2 text-sm font-bold rounded-full px-3 py-2" style={{ backgroundColor: '#ece3d6' }}>
+                  <Globe size={15} /> {isEN ? 'Français' : 'English'}
+                </button>
+                {user && (
+                  <button type="button" onClick={() => { handleSignOut(); setMenuOpen(false) }} className="flex items-center gap-2 text-sm font-bold" style={{ color: '#b42318' }}>
+                    <LogOut size={15} /> {t('nav.sign_out')}
+                  </button>
+                )}
+              </div>
+            </div>
           </div>
         </div>
       )}
