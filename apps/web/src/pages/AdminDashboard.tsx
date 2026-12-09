@@ -1,3 +1,6 @@
+import { dateLocale } from '../lib/locale'
+import i18n from 'i18next'
+import { useTranslation } from 'react-i18next'
 import React, { useState, useEffect, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Logo from '../assets/Logo.png'
@@ -51,7 +54,7 @@ function EmptyState({ text }: { text: string }) {
 
 function formatDate(iso: string | null | undefined): string {
   if (!iso) return '—'
-  return new Date(iso).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' })
+  return new Date(iso).toLocaleDateString(dateLocale(), { day: '2-digit', month: 'short', year: 'numeric' })
 }
 
 // ─── Skeleton primitives ───────────────────────────────────────────────────────
@@ -241,6 +244,7 @@ interface OverviewStats {
 }
 
 function SectionOverview() {
+  const { t } = useTranslation()
   const [stats, setStats] = useState<OverviewStats | null>(null)
   const [latestUsers, setLatestUsers] = useState<any[]>([])
   const [latestRestaurants, setLatestRestaurants] = useState<any[]>([])
@@ -279,7 +283,7 @@ function SectionOverview() {
         setLatestRestaurants(restaurants || [])
         setLatestOrders(orders || [])
       } catch (err) {
-        setError((err as Error).message || 'Erreur lors du chargement')
+        setError((err as Error).message || t('w.adminDashboard.k1'))
       } finally {
         setLoading(false)
       }
@@ -288,11 +292,11 @@ function SectionOverview() {
   }, [])
 
   const kpis = stats ? [
-    { label: 'Utilisateurs', value: stats.profilesCount ?? 0, icon: Users, color: 'text-blue-600', bg: 'bg-blue-50' },
-    { label: 'Restaurants', value: stats.restaurantsCount ?? 0, icon: Store, color: 'text-[#c5611a]', bg: 'bg-orange-50' },
-    { label: 'Commandes', value: stats.ordersCount ?? 0, icon: Package, color: 'text-green-600', bg: 'bg-green-50' },
-    { label: 'Avis', value: stats.reviewsCount ?? 0, icon: Star, color: 'text-amber-600', bg: 'bg-amber-50' },
-    { label: 'Plats (galerie)', value: stats.dishesCount ?? 0, icon: ImageIcon, color: 'text-purple-600', bg: 'bg-purple-50' },
+    { label: t('w.adminDashboard.k2'), value: stats.profilesCount ?? 0, icon: Users, color: 'text-blue-600', bg: 'bg-blue-50' },
+    { label: t('w.adminDashboard.k3'), value: stats.restaurantsCount ?? 0, icon: Store, color: 'text-[#c5611a]', bg: 'bg-orange-50' },
+    { label: t('w.adminDashboard.k4'), value: stats.ordersCount ?? 0, icon: Package, color: 'text-green-600', bg: 'bg-green-50' },
+    { label: t('w.adminDashboard.k5'), value: stats.reviewsCount ?? 0, icon: Star, color: 'text-amber-600', bg: 'bg-amber-50' },
+    { label: t('w.adminDashboard.k6'), value: stats.dishesCount ?? 0, icon: ImageIcon, color: 'text-purple-600', bg: 'bg-purple-50' },
   ] : []
 
   const roleBadge = (role: string): string => {
@@ -314,7 +318,7 @@ function SectionOverview() {
 
   return (
     <div>
-      <h2 className="font-serif text-2xl font-bold text-dark mb-6">Vue globale</h2>
+      <h2 className="font-serif text-2xl font-bold text-dark mb-6">{t('w.adminDashboard.k7')}</h2>
       {loading && <SkeletonOverview />}
       {error && <ErrorMsg msg={error} />}
       {!loading && !error && stats && (
@@ -325,7 +329,7 @@ function SectionOverview() {
                 <div className={`w-10 h-10 rounded-xl ${bg} flex items-center justify-center`}>
                   <Icon className={`w-5 h-5 ${color}`} />
                 </div>
-                <span className="text-3xl font-bold text-dark">{value.toLocaleString('fr-FR')}</span>
+                <span className="text-3xl font-bold text-dark">{value.toLocaleString(dateLocale())}</span>
                 <span className="text-xs text-muted">{label}</span>
               </div>
             ))}
@@ -334,8 +338,8 @@ function SectionOverview() {
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {/* Latest users */}
             <div className="bg-white rounded-2xl border border-black/[0.05] shadow-sm p-5">
-              <h3 className="font-serif font-bold text-dark mb-4">Derniers inscrits</h3>
-              {latestUsers.length === 0 ? <EmptyState text="Aucun utilisateur" /> : (
+              <h3 className="font-serif font-bold text-dark mb-4">{t('w.adminDashboard.k8')}</h3>
+              {latestUsers.length === 0 ? <EmptyState text={t('w.adminDashboard.k9')} /> : (
                 <ul className="divide-y divide-black/[0.05]">
                   {latestUsers.map((u) => (
                     <li key={u.id} className="flex items-center justify-between py-3 gap-3">
@@ -357,8 +361,8 @@ function SectionOverview() {
 
             {/* Latest restaurants */}
             <div className="bg-white rounded-2xl border border-black/[0.05] shadow-sm p-5">
-              <h3 className="font-serif font-bold text-dark mb-4">Derniers restaurants</h3>
-              {latestRestaurants.length === 0 ? <EmptyState text="Aucun restaurant" /> : (
+              <h3 className="font-serif font-bold text-dark mb-4">{t('w.adminDashboard.k10')}</h3>
+              {latestRestaurants.length === 0 ? <EmptyState text={t('w.adminDashboard.k11')} /> : (
                 <ul className="divide-y divide-black/[0.05]">
                   {latestRestaurants.map((r) => (
                     <li key={r.id} className="flex items-center justify-between py-3 gap-3">
@@ -367,8 +371,8 @@ function SectionOverview() {
                         <p className="text-xs text-muted">{r.cuisine_label || '—'} · {r.location || '—'}</p>
                       </div>
                       {r.is_verified
-                        ? <span className="text-[0.65rem] px-2 py-0.5 rounded-full bg-green-100 text-green-700 font-semibold shrink-0">Vérifié</span>
-                        : <span className="text-[0.65rem] px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 font-semibold shrink-0">En attente</span>
+                        ? <span className="text-[0.65rem] px-2 py-0.5 rounded-full bg-green-100 text-green-700 font-semibold shrink-0">{t('w.adminDashboard.k12')}</span>
+                        : <span className="text-[0.65rem] px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 font-semibold shrink-0">{t('w.adminDashboard.k13')}</span>
                       }
                     </li>
                   ))}
@@ -378,14 +382,14 @@ function SectionOverview() {
 
             {/* Latest orders */}
             <div className="bg-white rounded-2xl border border-black/[0.05] shadow-sm p-5">
-              <h3 className="font-serif font-bold text-dark mb-4">Dernières commandes</h3>
-              {latestOrders.length === 0 ? <EmptyState text="Aucune commande" /> : (
+              <h3 className="font-serif font-bold text-dark mb-4">{t('w.adminDashboard.k14')}</h3>
+              {latestOrders.length === 0 ? <EmptyState text={t('w.adminDashboard.k15')} /> : (
                 <ul className="divide-y divide-black/[0.05]">
                   {latestOrders.map((o) => (
                     <li key={o.id} className="flex items-center justify-between py-3 gap-3">
                       <div className="min-w-0">
                         <p className="text-sm text-dark truncate font-medium">{o.restaurant?.name || '—'}</p>
-                        <p className="text-xs text-muted">{o.total_price} MAD · {formatDate(o.created_at)}</p>
+                        <p className="text-xs text-muted">{o.total_price} {t('w.adminDashboard.k16')} {formatDate(o.created_at)}</p>
                       </div>
                       <span className={`text-[0.65rem] px-2 py-0.5 rounded-full font-semibold shrink-0 ${statusBadge(o.status)}`}>
                         {o.status || '—'}
@@ -405,6 +409,7 @@ function SectionOverview() {
 // ─── Section 2: Utilisateurs ───────────────────────────────────────────────────
 
 function UserDetailPanel({ user: u, onClose }: { user: any; onClose: () => void }) {
+  const { t } = useTranslation()
   const [orders, setOrders] = useState<any[]>([])
   const [reviews, setReviews] = useState<any[]>([])
   const [restaurants, setRestaurants] = useState<any[]>([])
@@ -465,22 +470,22 @@ function UserDetailPanel({ user: u, onClose }: { user: any; onClose: () => void 
         <div className="flex-1 px-6 py-5 space-y-6">
           {/* Info */}
           <div className="bg-cream rounded-2xl p-5 space-y-3">
-            <h4 className="text-xs font-bold uppercase tracking-widest text-[#c5611a] mb-3">Informations</h4>
+            <h4 className="text-xs font-bold uppercase tracking-widest text-[#c5611a] mb-3">{t('w.adminDashboard.k17')}</h4>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <p className="text-xs text-muted">Rôle</p>
+                <p className="text-xs text-muted">{t('w.adminDashboard.k18')}</p>
                 <p className="text-sm font-semibold text-dark capitalize">{u.role || 'client'}</p>
               </div>
               <div>
-                <p className="text-xs text-muted">Inscrit le</p>
+                <p className="text-xs text-muted">{t('w.adminDashboard.k19')}</p>
                 <p className="text-sm font-semibold text-dark">{formatDate(u.created_at)}</p>
               </div>
               <div>
-                <p className="text-xs text-muted">Téléphone</p>
+                <p className="text-xs text-muted">{t('w.adminDashboard.k20')}</p>
                 <p className="text-sm font-semibold text-dark">{u.phone || '—'}</p>
               </div>
               <div>
-                <p className="text-xs text-muted">Adresse</p>
+                <p className="text-xs text-muted">{t('w.adminDashboard.k21')}</p>
                 <p className="text-sm font-semibold text-dark">{u.address || '—'}</p>
               </div>
             </div>
@@ -491,7 +496,7 @@ function UserDetailPanel({ user: u, onClose }: { user: any; onClose: () => void 
               {/* Restaurants (if vendor) */}
               {restaurants.length > 0 && (
                 <div>
-                  <h4 className="text-xs font-bold uppercase tracking-widest text-[#c5611a] mb-3">Restaurants ({restaurants.length})</h4>
+                  <h4 className="text-xs font-bold uppercase tracking-widest text-[#c5611a] mb-3">{t('w.adminDashboard.k22')}{restaurants.length})</h4>
                   <div className="space-y-2">
                     {restaurants.map(r => (
                       <div key={r.id} className="bg-cream rounded-xl px-4 py-3 flex items-center justify-between">
@@ -500,8 +505,8 @@ function UserDetailPanel({ user: u, onClose }: { user: any; onClose: () => void 
                           <p className="text-xs text-muted">{r.cuisine_label} · {r.location}</p>
                         </div>
                         {r.is_verified
-                          ? <span className="text-[0.65rem] px-2 py-0.5 rounded-full bg-green-100 text-green-700 font-semibold">Vérifié</span>
-                          : <span className="text-[0.65rem] px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 font-semibold">En attente</span>
+                          ? <span className="text-[0.65rem] px-2 py-0.5 rounded-full bg-green-100 text-green-700 font-semibold">{t('w.adminDashboard.k12')}</span>
+                          : <span className="text-[0.65rem] px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 font-semibold">{t('w.adminDashboard.k13')}</span>
                         }
                       </div>
                     ))}
@@ -511,16 +516,16 @@ function UserDetailPanel({ user: u, onClose }: { user: any; onClose: () => void 
 
               {/* Orders */}
               <div>
-                <h4 className="text-xs font-bold uppercase tracking-widest text-[#c5611a] mb-3">Commandes ({orders.length})</h4>
+                <h4 className="text-xs font-bold uppercase tracking-widest text-[#c5611a] mb-3">{t('w.adminDashboard.k23')}{orders.length})</h4>
                 {orders.length === 0 ? (
-                  <p className="text-sm text-muted">Aucune commande</p>
+                  <p className="text-sm text-muted">{t('w.adminDashboard.k15')}</p>
                 ) : (
                   <div className="space-y-2">
                     {orders.map(o => (
                       <div key={o.id} className="bg-cream rounded-xl px-4 py-3 flex items-center justify-between">
                         <div>
                           <p className="text-sm font-medium text-dark">{o.restaurant?.name || '—'}</p>
-                          <p className="text-xs text-muted">{o.total_price} MAD · {formatDate(o.created_at)}</p>
+                          <p className="text-xs text-muted">{o.total_price} {t('w.adminDashboard.k16')} {formatDate(o.created_at)}</p>
                         </div>
                         <span className={`text-[0.65rem] px-2 py-0.5 rounded-full font-semibold ${statusBadge(o.status)}`}>{o.status}</span>
                       </div>
@@ -531,9 +536,9 @@ function UserDetailPanel({ user: u, onClose }: { user: any; onClose: () => void 
 
               {/* Reviews */}
               <div>
-                <h4 className="text-xs font-bold uppercase tracking-widest text-[#c5611a] mb-3">Avis ({reviews.length})</h4>
+                <h4 className="text-xs font-bold uppercase tracking-widest text-[#c5611a] mb-3">{t('w.adminDashboard.k24')}{reviews.length})</h4>
                 {reviews.length === 0 ? (
-                  <p className="text-sm text-muted">Aucun avis</p>
+                  <p className="text-sm text-muted">{t('w.adminDashboard.k25')}</p>
                 ) : (
                   <div className="space-y-2">
                     {reviews.map(r => (
@@ -564,6 +569,7 @@ function UserDetailPanel({ user: u, onClose }: { user: any; onClose: () => void 
 const USERS_PAGE_SIZE = 20
 
 function SectionUsers() {
+  const { t } = useTranslation()
   const { user: currentUser } = useAuth()
   const toast = useToast()
   const confirm = useConfirm()
@@ -602,7 +608,7 @@ function SectionUsers() {
       setUsers(data || [])
       setTotal(count ?? 0)
     } catch (err) {
-      setError((err as Error).message || 'Erreur lors du chargement')
+      setError((err as Error).message || t('w.adminDashboard.k1'))
     } finally {
       setLoading(false)
     }
@@ -626,7 +632,7 @@ function SectionUsers() {
 
   const updateStatus = async (userId: string, status: string) => {
     if (status !== 'active' && !(await confirm(
-      status === 'banned' ? 'Bannir cet utilisateur ? Il ne pourra plus se connecter.' : 'Suspendre cet utilisateur ?'
+      status === 'banned' ? t('w.adminDashboard.k26') : t('w.adminDashboard.k27')
     ))) return
     setUpdatingId(userId)
     try {
@@ -641,7 +647,7 @@ function SectionUsers() {
   }
 
   const deleteUser = async (userId: string) => {
-    if (!(await confirm('Supprimer cet utilisateur ? Cette action est irréversible.'))) return
+    if (!(await confirm(t('w.adminDashboard.k28')))) return
     try {
       const { error: err } = await supabase.from('profiles').delete().eq('id', userId)
       if (err) throw err
@@ -657,21 +663,21 @@ function SectionUsers() {
   }
 
   const statusBadge = (status: string): { label: string; cls: string } | null => {
-    if (status === 'banned') return { label: 'Banni', cls: 'bg-red-100 text-red-700' }
-    if (status === 'suspended') return { label: 'Suspendu', cls: 'bg-amber-100 text-amber-700' }
+    if (status === 'banned') return { label: t('w.adminDashboard.k29'), cls: 'bg-red-100 text-red-700' }
+    if (status === 'suspended') return { label: t('w.adminDashboard.k30'), cls: 'bg-amber-100 text-amber-700' }
     return null
   }
 
   const roleFilters = [
-    { key: 'tous', label: 'Tous' },
-    { key: 'client', label: 'Clients' },
-    { key: 'vendor', label: 'Vendeurs' },
-    { key: 'admin', label: 'Admins' },
+    { key: 'tous', label: t('w.adminDashboard.k31') },
+    { key: 'client', label: t('w.adminDashboard.k32') },
+    { key: 'vendor', label: t('w.adminDashboard.k33') },
+    { key: 'admin', label: t('w.adminDashboard.k34') },
   ]
 
   return (
     <div>
-      <h2 className="font-serif text-2xl font-bold text-dark mb-6">Utilisateurs</h2>
+      <h2 className="font-serif text-2xl font-bold text-dark mb-6">{t('w.adminDashboard.k2')}</h2>
 
       <div className="flex flex-col sm:flex-row gap-3 mb-5">
         <div className="relative flex-1 max-w-xs">
@@ -680,7 +686,7 @@ function SectionUsers() {
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Rechercher par nom ou email..."
+            placeholder={t('w.adminDashboard.k35')}
             className="w-full bg-white border border-black/[0.08] rounded-xl pl-9 pr-3 py-2.5 text-sm text-dark placeholder-muted focus:outline-none focus:ring-2 focus:ring-[#c5611a]/30 focus:border-[#c5611a]"
           />
         </div>
@@ -695,24 +701,24 @@ function SectionUsers() {
             </button>
           ))}
         </div>
-        <button onClick={fetchUsers} className="p-2.5 rounded-xl bg-white border border-black/[0.08] text-muted hover:text-[#c5611a] hover:border-[#c5611a]/40 transition-colors" title="Actualiser">
+        <button onClick={fetchUsers} className="p-2.5 rounded-xl bg-white border border-black/[0.08] text-muted hover:text-[#c5611a] hover:border-[#c5611a]/40 transition-colors" title={t('w.adminDashboard.k36')}>
           <RefreshCw className="w-4 h-4" />
         </button>
       </div>
 
       {error && <ErrorMsg msg={error} />}
       {loading ? <SkeletonTable rows={7} cols={5} /> : users.length === 0 ? (
-        <EmptyState text="Aucun utilisateur trouvé" />
+        <EmptyState text={t('w.adminDashboard.k37')} />
       ) : (
         <div className="overflow-x-auto rounded-2xl border border-black/[0.05] shadow-sm">
           <table className="w-full text-sm">
             <thead>
               <tr className="bg-cream text-muted text-left">
-                <th className="px-4 py-3 font-medium">Utilisateur</th>
-                <th className="px-4 py-3 font-medium">Email</th>
-                <th className="px-4 py-3 font-medium">Rôle</th>
-                <th className="px-4 py-3 font-medium">Inscrit le</th>
-                <th className="px-4 py-3 font-medium">Actions</th>
+                <th className="px-4 py-3 font-medium">{t('w.adminDashboard.k38')}</th>
+                <th className="px-4 py-3 font-medium">{t('w.adminDashboard.k39')}</th>
+                <th className="px-4 py-3 font-medium">{t('w.adminDashboard.k18')}</th>
+                <th className="px-4 py-3 font-medium">{t('w.adminDashboard.k19')}</th>
+                <th className="px-4 py-3 font-medium">{t('w.adminDashboard.k40')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-black/[0.05]">
@@ -743,7 +749,7 @@ function SectionUsers() {
                       <button
                         onClick={() => setSelectedUser(u)}
                         className="p-1.5 rounded-lg text-[#c5611a] hover:bg-orange-50 transition-colors"
-                        title="Voir détails"
+                        title={t('w.adminDashboard.k41')}
                       >
                         <Eye className="w-4 h-4" />
                       </button>
@@ -753,7 +759,7 @@ function SectionUsers() {
                           disabled={updatingId === u.id}
                           className="px-2 py-1 rounded-lg text-xs bg-red-50 text-red-700 hover:bg-red-100 disabled:opacity-50 transition-colors font-medium"
                         >
-                          Admin
+                          {t('w.adminDashboard.k42')}
                         </button>
                       )}
                       {u.role !== 'vendor' && (
@@ -762,7 +768,7 @@ function SectionUsers() {
                           disabled={updatingId === u.id}
                           className="px-2 py-1 rounded-lg text-xs bg-orange-50 text-[#c5611a] hover:bg-orange-100 disabled:opacity-50 transition-colors font-medium"
                         >
-                          Vendeur
+                          {t('w.adminDashboard.k43')}
                         </button>
                       )}
                       {u.role !== 'client' && (
@@ -771,7 +777,7 @@ function SectionUsers() {
                           disabled={updatingId === u.id}
                           className="px-2 py-1 rounded-lg text-xs bg-blue-50 text-blue-700 hover:bg-blue-100 disabled:opacity-50 transition-colors font-medium"
                         >
-                          Client
+                          {t('w.adminDashboard.k44')}
                         </button>
                       )}
                       {u.id !== currentUser?.id && (
@@ -782,14 +788,14 @@ function SectionUsers() {
                               disabled={updatingId === u.id}
                               className="px-2 py-1 rounded-lg text-xs bg-amber-50 text-amber-700 hover:bg-amber-100 disabled:opacity-50 transition-colors font-medium"
                             >
-                              Suspendre
+                              {t('w.adminDashboard.k45')}
                             </button>
                             <button
                               onClick={() => updateStatus(u.id, 'banned')}
                               disabled={updatingId === u.id}
                               className="px-2 py-1 rounded-lg text-xs bg-red-50 text-red-700 hover:bg-red-100 disabled:opacity-50 transition-colors font-medium"
                             >
-                              Bannir
+                              {t('w.adminDashboard.k46')}
                             </button>
                           </>
                         ) : (
@@ -798,14 +804,14 @@ function SectionUsers() {
                             disabled={updatingId === u.id}
                             className="px-2 py-1 rounded-lg text-xs bg-green-50 text-green-700 hover:bg-green-100 disabled:opacity-50 transition-colors font-medium"
                           >
-                            Réactiver
+                            {t('w.adminDashboard.k47')}
                           </button>
                         )
                       )}
                       <button
                         onClick={() => deleteUser(u.id)}
                         className="p-1.5 rounded-lg text-red-500 hover:bg-red-50 transition-colors"
-                        title="Supprimer"
+                        title={t('w.adminDashboard.k48')}
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -828,13 +834,13 @@ function SectionUsers() {
 // ─── Profile completion scorer ─────────────────────────────────────────────────
 
 const PROFILE_FIELDS = [
-  { key: 'name', label: 'Nom', weight: 15 },
-  { key: 'description', label: 'Description', weight: 15 },
-  { key: 'cuisine_label', label: 'Cuisine', weight: 10 },
-  { key: 'location', label: 'Ville', weight: 10 },
-  { key: 'address', label: 'Adresse', weight: 10 },
-  { key: 'hours', label: 'Horaires', weight: 10 },
-  { key: 'phone', label: 'Téléphone', weight: 10 },
+  { key: 'name', get label() { return i18n.t('w.adminDashboard.k49') }, weight: 15 },
+  { key: 'description', get label() { return i18n.t('w.adminDashboard.k50') }, weight: 15 },
+  { key: 'cuisine_label', get label() { return i18n.t('w.adminDashboard.k51') }, weight: 10 },
+  { key: 'location', get label() { return i18n.t('w.adminDashboard.k52') }, weight: 10 },
+  { key: 'address', get label() { return i18n.t('w.adminDashboard.k21') }, weight: 10 },
+  { key: 'hours', get label() { return i18n.t('w.adminDashboard.k53') }, weight: 10 },
+  { key: 'phone', get label() { return i18n.t('w.adminDashboard.k20') }, weight: 10 },
   { key: 'whatsapp', label: 'WhatsApp', weight: 5 },
   { key: 'instagram', label: 'Instagram', weight: 5 },
 ]
@@ -852,6 +858,7 @@ function profileScore(r: Record<string, unknown>, menuCount = 0): number {
 // ─── Restaurant detail panel ───────────────────────────────────────────────────
 
 function RestaurantDetailPanel({ r, onClose, onUpdate }: { r: any; onClose: () => void; onUpdate: () => void }) {
+  const { t } = useTranslation()
   const confirm = useConfirm()
   const [menuItems, setMenuItems] = useState<any[]>([])
   const [loadingMenu, setLoadingMenu] = useState(true)
@@ -868,7 +875,7 @@ function RestaurantDetailPanel({ r, onClose, onUpdate }: { r: any; onClose: () =
   }, [r.id])
 
   const menuByCategory = menuItems.reduce<Record<string, any[]>>((acc, item) => {
-    const cat = item.category || 'Autres'
+    const cat = item.category || t('w.adminDashboard.k56')
     if (!acc[cat]) acc[cat] = []
     acc[cat].push(item)
     return acc
@@ -893,7 +900,7 @@ function RestaurantDetailPanel({ r, onClose, onUpdate }: { r: any; onClose: () =
   }
 
   async function handleReject() {
-    if (!(await confirm('Rejeter et désactiver ce restaurant ?'))) return
+    if (!(await confirm(t('w.adminDashboard.k57')))) return
     setUpdating(true)
     await (supabase.from('restaurants') as any).update({ is_verified: false, is_active: false }).eq('id', r.id)
     setUpdating(false)
@@ -901,13 +908,13 @@ function RestaurantDetailPanel({ r, onClose, onUpdate }: { r: any; onClose: () =
   }
 
   const INFO_ROWS = [
-    { Icon: Store, label: 'Cuisine', value: `${r.flag || ''} ${r.cuisine_label || '—'}` },
-    { Icon: MapPin, label: 'Ville', value: r.location || '—' },
-    { Icon: MapPin, label: 'Adresse', value: r.address || <span className="text-red-500 text-xs">Non renseigné</span> },
-    { Icon: Clock, label: 'Horaires', value: r.hours || <span className="text-red-500 text-xs">Non renseigné</span> },
-    { Icon: Phone, label: 'Téléphone', value: r.phone || <span className="text-red-500 text-xs">Non renseigné</span> },
-    { Icon: MessageCircle, label: 'WhatsApp', value: r.whatsapp || <span className="text-red-500 text-xs">Non renseigné</span> },
-    { Icon: Instagram, label: 'Instagram', value: r.instagram ? `@${r.instagram.replace('@', '')}` : <span className="text-red-500 text-xs">Non renseigné</span> },
+    { Icon: Store, label: t('w.adminDashboard.k51'), value: `${r.flag || ''} ${r.cuisine_label || '—'}` },
+    { Icon: MapPin, label: t('w.adminDashboard.k52'), value: r.location || '—' },
+    { Icon: MapPin, label: t('w.adminDashboard.k21'), value: r.address || <span className="text-red-500 text-xs">{t('w.adminDashboard.k58')}</span> },
+    { Icon: Clock, label: t('w.adminDashboard.k53'), value: r.hours || <span className="text-red-500 text-xs">{t('w.adminDashboard.k58')}</span> },
+    { Icon: Phone, label: t('w.adminDashboard.k20'), value: r.phone || <span className="text-red-500 text-xs">{t('w.adminDashboard.k58')}</span> },
+    { Icon: MessageCircle, label: 'WhatsApp', value: r.whatsapp || <span className="text-red-500 text-xs">{t('w.adminDashboard.k58')}</span> },
+    { Icon: Instagram, label: 'Instagram', value: r.instagram ? `@${r.instagram.replace('@', '')}` : <span className="text-red-500 text-xs">{t('w.adminDashboard.k58')}</span> },
   ]
 
   return (
@@ -917,7 +924,7 @@ function RestaurantDetailPanel({ r, onClose, onUpdate }: { r: any; onClose: () =
         <div className="sticky top-0 bg-white border-b border-black/[0.05] px-6 py-4 flex items-start justify-between z-10">
           <div>
             <h3 className="font-serif text-lg font-bold text-dark leading-tight">{r.name}</h3>
-            <p className="text-muted text-xs mt-0.5">{r.profiles?.full_name || r.profiles?.email || 'Vendeur inconnu'}</p>
+            <p className="text-muted text-xs mt-0.5">{r.profiles?.full_name || r.profiles?.email || t('w.adminDashboard.k59')}</p>
           </div>
           <button onClick={onClose} className="text-muted hover:text-dark transition-colors p-2 rounded-lg hover:bg-cream">
             <X size={20} />
@@ -928,7 +935,7 @@ function RestaurantDetailPanel({ r, onClose, onUpdate }: { r: any; onClose: () =
           {/* Completion score */}
           <div className="bg-cream rounded-2xl p-5">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-sm font-semibold text-dark">Complétion du profil</span>
+              <span className="text-sm font-semibold text-dark">{t('w.adminDashboard.k60')}</span>
               <span className={`text-2xl font-bold ${scoreText}`}>{score}%</span>
             </div>
             <div className="h-2.5 bg-black/[0.06] rounded-full overflow-hidden">
@@ -946,7 +953,7 @@ function RestaurantDetailPanel({ r, onClose, onUpdate }: { r: any; onClose: () =
               })}
               <div className={`flex items-center gap-1.5 text-xs rounded-lg px-2 py-1 ${menuItems.length >= 3 ? 'bg-green-50 text-green-700' : menuItems.length > 0 ? 'bg-amber-50 text-amber-700' : 'bg-red-50 text-red-600'}`}>
                 {menuItems.length >= 3 ? <CheckCircle size={10} /> : <XCircle size={10} />}
-                Carte ({menuItems.length})
+                {t('w.adminDashboard.k61')}{menuItems.length})
               </div>
             </div>
           </div>
@@ -954,14 +961,14 @@ function RestaurantDetailPanel({ r, onClose, onUpdate }: { r: any; onClose: () =
           {/* Description */}
           {r.description && (
             <div>
-              <p className="text-xs font-bold uppercase tracking-widest text-[#c5611a] mb-2">Description</p>
+              <p className="text-xs font-bold uppercase tracking-widest text-[#c5611a] mb-2">{t('w.adminDashboard.k50')}</p>
               <p className="text-sm text-dark leading-relaxed bg-cream rounded-xl px-4 py-3">{r.description}</p>
             </div>
           )}
 
           {/* Info rows */}
           <div>
-            <p className="text-xs font-bold uppercase tracking-widest text-[#c5611a] mb-3">Informations</p>
+            <p className="text-xs font-bold uppercase tracking-widest text-[#c5611a] mb-3">{t('w.adminDashboard.k17')}</p>
             <div className="bg-cream rounded-xl divide-y divide-black/[0.05]">
               {INFO_ROWS.map(({ Icon, label, value }) => (
                 <div key={label} className="flex items-center gap-3 px-4 py-3">
@@ -976,17 +983,17 @@ function RestaurantDetailPanel({ r, onClose, onUpdate }: { r: any; onClose: () =
           {/* Menu */}
           <div>
             <div className="flex items-center gap-2 mb-3">
-              <p className="text-xs font-bold uppercase tracking-widest text-[#c5611a]">Carte & Menu</p>
+              <p className="text-xs font-bold uppercase tracking-widest text-[#c5611a]">{t('w.adminDashboard.k62')}</p>
               <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${menuItems.length === 0 ? 'bg-red-100 text-red-600' : 'bg-green-100 text-green-700'}`}>
-                {menuItems.length} plat{menuItems.length !== 1 ? 's' : ''}
+                {menuItems.length} {t('w.adminDashboard.k63')}{menuItems.length !== 1 ? 's' : ''}
               </span>
             </div>
             {loadingMenu ? (
-              <div className="text-center py-4 text-muted text-sm">Chargement…</div>
+              <div className="text-center py-4 text-muted text-sm">{t('w.adminDashboard.k64')}</div>
             ) : menuItems.length === 0 ? (
               <div className="bg-red-50 border border-red-200 rounded-xl px-4 py-4 text-center">
                 <Utensils size={24} className="text-red-400 mx-auto mb-2 opacity-60" />
-                <p className="text-red-600 text-sm font-medium">Aucun plat, carte vide</p>
+                <p className="text-red-600 text-sm font-medium">{t('w.adminDashboard.k65')}</p>
               </div>
             ) : (
               <div className="space-y-3">
@@ -1021,7 +1028,7 @@ function RestaurantDetailPanel({ r, onClose, onUpdate }: { r: any; onClose: () =
               disabled={updating}
               className="w-full flex items-center justify-center gap-2 bg-green-600 hover:bg-green-500 text-white font-semibold py-3 rounded-xl transition-colors disabled:opacity-60 text-sm"
             >
-              <CheckCircle size={16} /> Valider et publier le restaurant
+              <CheckCircle size={16} /> {t('w.adminDashboard.k66')}
             </button>
           )}
           {r.is_verified && (
@@ -1030,7 +1037,7 @@ function RestaurantDetailPanel({ r, onClose, onUpdate }: { r: any; onClose: () =
               disabled={updating}
               className="w-full flex items-center justify-center gap-2 bg-amber-50 hover:bg-amber-100 text-amber-700 font-semibold py-3 rounded-xl transition-colors disabled:opacity-60 text-sm border border-amber-200"
             >
-              <XCircle size={16} /> Retirer la vérification
+              <XCircle size={16} /> {t('w.adminDashboard.k67')}
             </button>
           )}
           <div className="flex gap-2">
@@ -1039,14 +1046,14 @@ function RestaurantDetailPanel({ r, onClose, onUpdate }: { r: any; onClose: () =
               disabled={updating}
               className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-medium transition-colors disabled:opacity-60 border ${r.is_active ? 'border-red-200 text-red-600 hover:bg-red-50' : 'border-green-200 text-green-700 hover:bg-green-50'}`}
             >
-              {r.is_active ? 'Désactiver' : 'Activer'}
+              {r.is_active ? t('w.adminDashboard.k68') : t('w.adminDashboard.k69')}
             </button>
             <button
               onClick={handleReject}
               disabled={updating}
               className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-medium border border-red-200 text-red-600 hover:bg-red-50 transition-colors disabled:opacity-60"
             >
-              <Trash2 size={14} /> Rejeter
+              <Trash2 size={14} /> {t('w.adminDashboard.k70')}
             </button>
           </div>
         </div>
@@ -1060,6 +1067,7 @@ function RestaurantDetailPanel({ r, onClose, onUpdate }: { r: any; onClose: () =
 const RESTAURANTS_PAGE_SIZE = 20
 
 function SectionRestaurants() {
+  const { t } = useTranslation()
   const [restaurants, setRestaurants] = useState<any[]>([])
   const [total, setTotal] = useState(0)
   const [loading, setLoading] = useState(true)
@@ -1096,7 +1104,7 @@ function SectionRestaurants() {
       setRestaurants(data || [])
       setTotal(count ?? 0)
     } catch (err) {
-      setError((err as Error).message || 'Erreur lors du chargement')
+      setError((err as Error).message || t('w.adminDashboard.k1'))
     } finally {
       setLoading(false)
     }
@@ -1106,15 +1114,15 @@ function SectionRestaurants() {
   const totalPages = Math.max(1, Math.ceil(total / RESTAURANTS_PAGE_SIZE))
 
   const statusFilters = [
-    { key: 'tous', label: 'Tous' },
-    { key: 'pending', label: 'En attente' },
-    { key: 'verified', label: 'Vérifiés' },
-    { key: 'inactive', label: 'Inactifs' },
+    { key: 'tous', label: t('w.adminDashboard.k31') },
+    { key: 'pending', label: t('w.adminDashboard.k13') },
+    { key: 'verified', label: t('w.adminDashboard.k71') },
+    { key: 'inactive', label: t('w.adminDashboard.k72') },
   ]
 
   return (
     <div>
-      <h2 className="font-serif text-2xl font-bold text-dark mb-6">Restaurants</h2>
+      <h2 className="font-serif text-2xl font-bold text-dark mb-6">{t('w.adminDashboard.k3')}</h2>
 
       <div className="flex flex-col sm:flex-row gap-3 mb-5">
         <div className="relative flex-1 max-w-xs">
@@ -1123,7 +1131,7 @@ function SectionRestaurants() {
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Rechercher un restaurant..."
+            placeholder={t('w.adminDashboard.k73')}
             className="w-full bg-white border border-black/[0.08] rounded-xl pl-9 pr-3 py-2.5 text-sm text-dark placeholder-muted focus:outline-none focus:ring-2 focus:ring-[#c5611a]/30 focus:border-[#c5611a]"
           />
         </div>
@@ -1138,14 +1146,14 @@ function SectionRestaurants() {
             </button>
           ))}
         </div>
-        <button onClick={fetchRestaurants} className="p-2.5 rounded-xl bg-white border border-black/[0.08] text-muted hover:text-[#c5611a] hover:border-[#c5611a]/40 transition-colors" title="Actualiser">
+        <button onClick={fetchRestaurants} className="p-2.5 rounded-xl bg-white border border-black/[0.08] text-muted hover:text-[#c5611a] hover:border-[#c5611a]/40 transition-colors" title={t('w.adminDashboard.k36')}>
           <RefreshCw className="w-4 h-4" />
         </button>
       </div>
 
       {error && <ErrorMsg msg={error} />}
       {loading ? <SkeletonRestaurantList /> : restaurants.length === 0 ? (
-        <EmptyState text="Aucun restaurant trouvé" />
+        <EmptyState text={t('w.adminDashboard.k74')} />
       ) : (
         <div className="space-y-2">
           {restaurants.map((r) => (
@@ -1170,10 +1178,10 @@ function SectionRestaurants() {
 
               <div className="flex-shrink-0 flex flex-col items-end gap-1">
                 {r.is_verified
-                  ? <span className="text-[0.65rem] font-semibold text-green-700 bg-green-100 px-2 py-0.5 rounded-full">Vérifié</span>
-                  : <span className="text-[0.65rem] font-semibold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-full">En attente</span>
+                  ? <span className="text-[0.65rem] font-semibold text-green-700 bg-green-100 px-2 py-0.5 rounded-full">{t('w.adminDashboard.k12')}</span>
+                  : <span className="text-[0.65rem] font-semibold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-full">{t('w.adminDashboard.k13')}</span>
                 }
-                {!r.is_active && <span className="text-[0.65rem] text-red-600 bg-red-100 px-2 py-0.5 rounded-full">Inactif</span>}
+                {!r.is_active && <span className="text-[0.65rem] text-red-600 bg-red-100 px-2 py-0.5 rounded-full">{t('w.adminDashboard.k75')}</span>}
               </div>
 
               <ChevronRight size={16} className="text-muted flex-shrink-0" />
@@ -1227,6 +1235,7 @@ function CompletionRing({ restaurant: r }: { restaurant: any }) {
 const ORDERS_PAGE_SIZE = 20
 
 function SectionOrders() {
+  const { t } = useTranslation()
   const [orders, setOrders] = useState<any[]>([])
   const [total, setTotal] = useState(0)
   const [loading, setLoading] = useState(true)
@@ -1264,7 +1273,7 @@ function SectionOrders() {
       setOrders(data || [])
       setTotal(count ?? 0)
     } catch (err) {
-      setError((err as Error).message || 'Erreur lors du chargement')
+      setError((err as Error).message || t('w.adminDashboard.k1'))
     } finally {
       setLoading(false)
     }
@@ -1279,12 +1288,12 @@ function SectionOrders() {
   }
 
   const statusFilters = [
-    { key: 'tous', label: 'Toutes' },
-    { key: 'pending', label: 'En attente' },
-    { key: 'confirmed', label: 'Confirmées' },
-    { key: 'preparing', label: 'En préparation' },
-    { key: 'delivered', label: 'Livrées' },
-    { key: 'cancelled', label: 'Annulées' },
+    { key: 'tous', label: t('w.adminDashboard.k76') },
+    { key: 'pending', label: t('w.adminDashboard.k13') },
+    { key: 'confirmed', label: t('w.adminDashboard.k77') },
+    { key: 'preparing', label: t('w.adminDashboard.k78') },
+    { key: 'delivered', label: t('w.adminDashboard.k79') },
+    { key: 'cancelled', label: t('w.adminDashboard.k80') },
   ]
 
   const statusBadge = (status: string): string => {
@@ -1301,7 +1310,7 @@ function SectionOrders() {
 
   return (
     <div>
-      <h2 className="font-serif text-2xl font-bold text-dark mb-6">Commandes</h2>
+      <h2 className="font-serif text-2xl font-bold text-dark mb-6">{t('w.adminDashboard.k4')}</h2>
 
       <div className="flex flex-col sm:flex-row gap-3 mb-5">
         <div className="relative flex-1 max-w-xs">
@@ -1310,7 +1319,7 @@ function SectionOrders() {
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Rechercher par restaurant ou client..."
+            placeholder={t('w.adminDashboard.k81')}
             className="w-full bg-white border border-black/[0.08] rounded-xl pl-9 pr-3 py-2.5 text-sm text-dark placeholder-muted focus:outline-none focus:ring-2 focus:ring-[#c5611a]/30 focus:border-[#c5611a]"
           />
         </div>
@@ -1325,25 +1334,25 @@ function SectionOrders() {
             </button>
           ))}
         </div>
-        <button onClick={fetchOrders} className="p-2.5 rounded-xl bg-white border border-black/[0.08] text-muted hover:text-[#c5611a] hover:border-[#c5611a]/40 transition-colors" title="Actualiser">
+        <button onClick={fetchOrders} className="p-2.5 rounded-xl bg-white border border-black/[0.08] text-muted hover:text-[#c5611a] hover:border-[#c5611a]/40 transition-colors" title={t('w.adminDashboard.k36')}>
           <RefreshCw className="w-4 h-4" />
         </button>
       </div>
 
       {error && <ErrorMsg msg={error} />}
       {loading ? <SkeletonTable rows={7} cols={6} /> : orders.length === 0 ? (
-        <EmptyState text="Aucune commande trouvée" />
+        <EmptyState text={t('w.adminDashboard.k82')} />
       ) : (
         <div className="overflow-x-auto rounded-2xl border border-black/[0.05] shadow-sm">
           <table className="w-full text-sm">
             <thead>
               <tr className="bg-cream text-muted text-left">
-                <th className="px-4 py-3 font-medium">Restaurant</th>
-                <th className="px-4 py-3 font-medium">Client</th>
-                <th className="px-4 py-3 font-medium">Total</th>
-                <th className="px-4 py-3 font-medium">Statut</th>
-                <th className="px-4 py-3 font-medium">Date</th>
-                <th className="px-4 py-3 font-medium">Actions</th>
+                <th className="px-4 py-3 font-medium">{t('w.adminDashboard.k83')}</th>
+                <th className="px-4 py-3 font-medium">{t('w.adminDashboard.k44')}</th>
+                <th className="px-4 py-3 font-medium">{t('w.adminDashboard.k84')}</th>
+                <th className="px-4 py-3 font-medium">{t('w.adminDashboard.k85')}</th>
+                <th className="px-4 py-3 font-medium">{t('w.adminDashboard.k86')}</th>
+                <th className="px-4 py-3 font-medium">{t('w.adminDashboard.k40')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-black/[0.05]">
@@ -1362,12 +1371,12 @@ function SectionOrders() {
                       onChange={(e) => updateStatus(o.id, e.target.value)}
                       className="text-xs bg-cream border border-black/[0.08] rounded-lg px-2 py-1.5 text-dark focus:outline-none focus:ring-2 focus:ring-[#c5611a]/30"
                     >
-                      <option value="pending">En attente</option>
-                      <option value="confirmed">Confirmée</option>
-                      <option value="preparing">En préparation</option>
-                      <option value="ready">Prête</option>
-                      <option value="delivered">Livrée</option>
-                      <option value="cancelled">Annulée</option>
+                      <option value="pending">{t('w.adminDashboard.k13')}</option>
+                      <option value="confirmed">{t('w.adminDashboard.k87')}</option>
+                      <option value="preparing">{t('w.adminDashboard.k78')}</option>
+                      <option value="ready">{t('w.adminDashboard.k88')}</option>
+                      <option value="delivered">{t('w.adminDashboard.k89')}</option>
+                      <option value="cancelled">{t('w.adminDashboard.k90')}</option>
                     </select>
                   </td>
                 </tr>
@@ -1387,6 +1396,7 @@ function SectionOrders() {
 const REVIEWS_PAGE_SIZE = 20
 
 function SectionReviews() {
+  const { t } = useTranslation()
   const confirm = useConfirm()
   const [reviews, setReviews] = useState<any[]>([])
   const [total, setTotal] = useState(0)
@@ -1409,7 +1419,7 @@ function SectionReviews() {
       setReviews(data || [])
       setTotal(count ?? 0)
     } catch (err) {
-      setError((err as Error).message || 'Erreur lors du chargement')
+      setError((err as Error).message || t('w.adminDashboard.k1'))
     } finally {
       setLoading(false)
     }
@@ -1419,7 +1429,7 @@ function SectionReviews() {
   const totalPages = Math.max(1, Math.ceil(total / REVIEWS_PAGE_SIZE))
 
   const deleteReview = async (id: string) => {
-    if (!(await confirm('Supprimer cet avis ?'))) return
+    if (!(await confirm(t('w.adminDashboard.k91')))) return
     await supabase.from('reviews').delete().eq('id', id)
     fetchReviews()
   }
@@ -1427,15 +1437,15 @@ function SectionReviews() {
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
-        <h2 className="font-serif text-2xl font-bold text-dark">Avis</h2>
-        <button onClick={fetchReviews} className="p-2.5 rounded-xl bg-white border border-black/[0.08] text-muted hover:text-[#c5611a] hover:border-[#c5611a]/40 transition-colors" title="Actualiser">
+        <h2 className="font-serif text-2xl font-bold text-dark">{t('w.adminDashboard.k5')}</h2>
+        <button onClick={fetchReviews} className="p-2.5 rounded-xl bg-white border border-black/[0.08] text-muted hover:text-[#c5611a] hover:border-[#c5611a]/40 transition-colors" title={t('w.adminDashboard.k36')}>
           <RefreshCw className="w-4 h-4" />
         </button>
       </div>
 
       {error && <ErrorMsg msg={error} />}
       {loading ? <SkeletonReviews /> : reviews.length === 0 ? (
-        <EmptyState text="Aucun avis" />
+        <EmptyState text={t('w.adminDashboard.k25')} />
       ) : (
         <div className="space-y-3">
           {reviews.map((r) => (
@@ -1461,7 +1471,7 @@ function SectionReviews() {
                 <button
                   onClick={() => deleteReview(r.id)}
                   className="p-2 rounded-lg text-red-500 hover:bg-red-50 transition-colors shrink-0"
-                  title="Supprimer cet avis"
+                  title={t('w.adminDashboard.k92')}
                 >
                   <Trash2 size={16} />
                 </button>
@@ -1480,7 +1490,7 @@ function SectionReviews() {
 
 const MESSAGES_PAGE_SIZE = 20
 const MESSAGE_STATUS_FILTERS = ['all', 'new', 'read', 'archived']
-const MESSAGE_STATUS_LABEL: Record<string, string> = { all: 'Tous', new: 'Nouveaux', read: 'Lus', archived: 'Archivés' }
+const MESSAGE_STATUS_LABEL: Record<string, string> = { get all() { return i18n.t('w.adminDashboard.k31') }, get new() { return i18n.t('w.adminDashboard.k93') }, get read() { return i18n.t('w.adminDashboard.k94') }, get archived() { return i18n.t('w.adminDashboard.k95') } }
 const MESSAGE_STATUS_BADGE: Record<string, string> = {
   new: 'bg-[#c5611a]/10 text-[#c5611a]',
   read: 'bg-gray-100 text-gray-500',
@@ -1488,6 +1498,7 @@ const MESSAGE_STATUS_BADGE: Record<string, string> = {
 }
 
 function SectionMessages() {
+  const { t } = useTranslation()
   const toast = useToast()
   const confirm = useConfirm()
   const [messages, setMessages] = useState<any[]>([])
@@ -1511,7 +1522,7 @@ function SectionMessages() {
       setMessages(data || [])
       setTotal(count ?? 0)
     } catch (err) {
-      setError((err as Error).message || 'Erreur lors du chargement')
+      setError((err as Error).message || t('w.adminDashboard.k1'))
     } finally {
       setLoading(false)
     }
@@ -1533,22 +1544,22 @@ function SectionMessages() {
   async function archiveMessage(id: string) {
     await (supabase.from('contact_messages') as any).update({ status: 'archived' }).eq('id', id)
     setMessages(prev => prev.map(x => x.id === id ? { ...x, status: 'archived' } : x))
-    toast.success('Message archivé.')
+    toast.success(t('w.adminDashboard.k96'))
   }
 
   async function deleteMessage(id: string) {
-    if (!(await confirm('Supprimer ce message définitivement ?'))) return
+    if (!(await confirm(t('w.adminDashboard.k97')))) return
     await supabase.from('contact_messages').delete().eq('id', id)
     setMessages(prev => prev.filter(x => x.id !== id))
     setTotal(t => Math.max(0, t - 1))
-    toast.success('Message supprimé.')
+    toast.success(t('w.adminDashboard.k98'))
   }
 
   return (
     <div>
       <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
-        <h2 className="font-serif text-2xl font-bold text-dark">Messages de contact</h2>
-        <button onClick={fetchMessages} className="p-2.5 rounded-xl bg-white border border-black/[0.08] text-muted hover:text-[#c5611a] hover:border-[#c5611a]/40 transition-colors" title="Actualiser">
+        <h2 className="font-serif text-2xl font-bold text-dark">{t('w.adminDashboard.k99')}</h2>
+        <button onClick={fetchMessages} className="p-2.5 rounded-xl bg-white border border-black/[0.08] text-muted hover:text-[#c5611a] hover:border-[#c5611a]/40 transition-colors" title={t('w.adminDashboard.k36')}>
           <RefreshCw className="w-4 h-4" />
         </button>
       </div>
@@ -1566,7 +1577,7 @@ function SectionMessages() {
 
       {error && <ErrorMsg msg={error} />}
       {loading ? <SkeletonReviews /> : messages.length === 0 ? (
-        <EmptyState text="Aucun message" />
+        <EmptyState text={t('w.adminDashboard.k100')} />
       ) : (
         <div className="space-y-3">
           {messages.map(m => {
@@ -1591,15 +1602,15 @@ function SectionMessages() {
                     <p className="text-sm text-dark/80 leading-relaxed whitespace-pre-wrap mb-4">{m.message}</p>
                     <div className="flex gap-2 flex-wrap">
                       <a href={`mailto:${m.email}`} className="text-xs font-semibold px-3 py-2 rounded-lg border border-black/10 text-dark hover:border-[#c5611a]/40 hover:text-[#c5611a] transition-colors flex items-center gap-1.5">
-                        <Mail size={13} /> Répondre par email
+                        <Mail size={13} /> {t('w.adminDashboard.k101')}
                       </a>
                       {m.status !== 'archived' && (
                         <button onClick={() => archiveMessage(m.id)} className="text-xs font-semibold px-3 py-2 rounded-lg border border-black/10 text-muted hover:text-dark transition-colors">
-                          Archiver
+                          {t('w.adminDashboard.k102')}
                         </button>
                       )}
                       <button onClick={() => deleteMessage(m.id)} className="text-xs font-semibold px-3 py-2 rounded-lg text-red-500 hover:bg-red-50 transition-colors flex items-center gap-1.5">
-                        <Trash2 size={13} /> Supprimer
+                        <Trash2 size={13} /> {t('w.adminDashboard.k48')}
                       </button>
                     </div>
                   </div>
@@ -1626,6 +1637,7 @@ const DISH_FORM_INIT = {
 const DISHES_PAGE_SIZE = 20
 
 function SectionGallery() {
+  const { t } = useTranslation()
   const toast = useToast()
   const confirm = useConfirm()
   const [dishes, setDishes] = useState<any[]>([])
@@ -1649,7 +1661,7 @@ function SectionGallery() {
       setDishes(data || [])
       setTotal(count ?? 0)
     } catch (err) {
-      setError((err as Error).message || 'Erreur lors du chargement')
+      setError((err as Error).message || t('w.adminDashboard.k1'))
     } finally {
       setLoading(false)
     }
@@ -1703,7 +1715,7 @@ function SectionGallery() {
   }
 
   const deleteDish = async (dish: any) => {
-    if (!(await confirm(`Supprimer le plat "${dish.name}" ?`))) return
+    if (!(await confirm(t('w.tpl.dish_delete', { name: dish.name })))) return
     await supabase.from('dishes').delete().eq('id', dish.id)
     fetchDishes()
   }
@@ -1711,26 +1723,26 @@ function SectionGallery() {
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
-        <h2 className="font-serif text-2xl font-bold text-dark">Galerie (plats)</h2>
+        <h2 className="font-serif text-2xl font-bold text-dark">{t('w.adminDashboard.k103')}</h2>
         <button onClick={openAdd} className="flex items-center gap-2 px-4 py-2.5 bg-[#c5611a] text-white rounded-xl font-semibold text-sm hover:bg-[#a04d12] transition-colors shadow-sm">
           <Plus className="w-4 h-4" />
-          Ajouter un plat
+          {t('w.adminDashboard.k104')}
         </button>
       </div>
 
       {showForm && (
         <form onSubmit={handleSave} className="bg-white rounded-2xl border border-[#c5611a]/20 p-6 mb-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 shadow-sm">
           <h3 className="col-span-full font-serif font-bold text-dark mb-1">
-            {editingDish ? 'Modifier le plat' : 'Nouveau plat'}
+            {editingDish ? t('w.adminDashboard.k105') : t('w.adminDashboard.k106')}
           </h3>
           {[
-            { name: 'name', label: 'Nom *', required: true },
-            { name: 'country', label: 'Pays *', required: true },
-            { name: 'flag', label: 'Drapeau *', required: true, placeholder: '🇸🇳' },
-            { name: 'cuisine', label: 'Cuisine *', required: true },
-            { name: 'tag', label: 'Tag *', required: true },
-            { name: 'gradient', label: 'Gradient CSS' },
-            { name: 'accent', label: 'Accent (couleur)' },
+            { name: 'name', label: t('w.adminDashboard.k107'), required: true },
+            { name: 'country', label: t('w.adminDashboard.k108'), required: true },
+            { name: 'flag', label: t('w.adminDashboard.k109'), required: true, placeholder: '🇸🇳' },
+            { name: 'cuisine', label: t('w.adminDashboard.k110'), required: true },
+            { name: 'tag', label: t('w.adminDashboard.k111'), required: true },
+            { name: 'gradient', label: t('w.adminDashboard.k112') },
+            { name: 'accent', label: t('w.adminDashboard.k113') },
           ].map(({ name, label, required, placeholder }) => (
             <div key={name} className="flex flex-col gap-1">
               <label className="text-xs text-muted font-medium">{label}</label>
@@ -1746,7 +1758,7 @@ function SectionGallery() {
             </div>
           ))}
           <div className="flex flex-col gap-1 sm:col-span-2 lg:col-span-3">
-            <label className="text-xs text-muted font-medium">Description</label>
+            <label className="text-xs text-muted font-medium">{t('w.adminDashboard.k50')}</label>
             <textarea
               name="description"
               value={form.description}
@@ -1756,30 +1768,30 @@ function SectionGallery() {
             />
           </div>
           <div className="flex flex-col gap-1">
-            <label className="text-xs text-muted font-medium">Taille</label>
+            <label className="text-xs text-muted font-medium">{t('w.adminDashboard.k114')}</label>
             <select name="size" value={form.size} onChange={handleChange}
               className="bg-cream border border-black/[0.08] rounded-xl px-3 py-2.5 text-sm text-dark focus:outline-none focus:ring-2 focus:ring-[#c5611a]/30">
-              <option value="small">small</option>
-              <option value="large">large</option>
+              <option value="small">{t('w.adminDashboard.k115')}</option>
+              <option value="large">{t('w.adminDashboard.k116')}</option>
             </select>
           </div>
           <div className="flex flex-col gap-1">
-            <label className="text-xs text-muted font-medium">Ordre</label>
+            <label className="text-xs text-muted font-medium">{t('w.adminDashboard.k117')}</label>
             <input type="number" name="sort_order" value={form.sort_order} onChange={handleChange}
               className="bg-cream border border-black/[0.08] rounded-xl px-3 py-2.5 text-sm text-dark focus:outline-none focus:ring-2 focus:ring-[#c5611a]/30" />
           </div>
           <div className="flex items-center gap-2 self-end pb-1">
             <input type="checkbox" id="dish_active" name="is_active" checked={form.is_active} onChange={handleChange} className="w-4 h-4 accent-[#c5611a]" />
-            <label htmlFor="dish_active" className="text-sm text-muted">Actif</label>
+            <label htmlFor="dish_active" className="text-sm text-muted">{t('w.adminDashboard.k118')}</label>
           </div>
           <div className="col-span-full flex gap-3">
             <button type="submit" disabled={saving}
               className="px-5 py-2.5 bg-[#c5611a] text-white rounded-xl font-semibold text-sm hover:bg-[#a04d12] disabled:opacity-60 transition-colors">
-              {saving ? 'Enregistrement...' : 'Enregistrer'}
+              {saving ? t('w.adminDashboard.k119') : t('w.adminDashboard.k120')}
             </button>
             <button type="button" onClick={cancelForm}
               className="px-5 py-2.5 bg-cream text-muted rounded-xl text-sm hover:bg-cream2 transition-colors border border-black/[0.08]">
-              Annuler
+              {t('w.adminDashboard.k121')}
             </button>
           </div>
         </form>
@@ -1787,19 +1799,19 @@ function SectionGallery() {
 
       {error && <ErrorMsg msg={error} />}
       {loading ? <SkeletonTable rows={6} cols={7} /> : dishes.length === 0 ? (
-        <EmptyState text="Aucun plat dans la galerie" />
+        <EmptyState text={t('w.adminDashboard.k122')} />
       ) : (
         <div className="overflow-x-auto rounded-2xl border border-black/[0.05] shadow-sm">
           <table className="w-full text-sm">
             <thead>
               <tr className="bg-cream text-muted text-left">
-                <th className="px-4 py-3 font-medium">Nom</th>
-                <th className="px-4 py-3 font-medium">Pays</th>
-                <th className="px-4 py-3 font-medium">Cuisine</th>
-                <th className="px-4 py-3 font-medium">Tag</th>
-                <th className="px-4 py-3 font-medium">Taille</th>
-                <th className="px-4 py-3 font-medium">Actif</th>
-                <th className="px-4 py-3 font-medium">Actions</th>
+                <th className="px-4 py-3 font-medium">{t('w.adminDashboard.k49')}</th>
+                <th className="px-4 py-3 font-medium">{t('w.adminDashboard.k123')}</th>
+                <th className="px-4 py-3 font-medium">{t('w.adminDashboard.k51')}</th>
+                <th className="px-4 py-3 font-medium">{t('w.adminDashboard.k124')}</th>
+                <th className="px-4 py-3 font-medium">{t('w.adminDashboard.k114')}</th>
+                <th className="px-4 py-3 font-medium">{t('w.adminDashboard.k118')}</th>
+                <th className="px-4 py-3 font-medium">{t('w.adminDashboard.k40')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-black/[0.05]">
@@ -1817,10 +1829,10 @@ function SectionGallery() {
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex gap-2">
-                      <button onClick={() => openEdit(d)} className="p-1.5 rounded-lg text-[#c5611a] hover:bg-orange-50 transition-colors" title="Modifier">
+                      <button onClick={() => openEdit(d)} className="p-1.5 rounded-lg text-[#c5611a] hover:bg-orange-50 transition-colors" title={t('w.adminDashboard.k125')}>
                         <Pencil className="w-4 h-4" />
                       </button>
-                      <button onClick={() => deleteDish(d)} className="p-1.5 rounded-lg text-red-500 hover:bg-red-50 transition-colors" title="Supprimer">
+                      <button onClick={() => deleteDish(d)} className="p-1.5 rounded-lg text-red-500 hover:bg-red-50 transition-colors" title={t('w.adminDashboard.k48')}>
                         <Trash2 className="w-4 h-4" />
                       </button>
                     </div>
@@ -1847,6 +1859,7 @@ const TEAM_FORM_INIT = {
 const TEAM_PAGE_SIZE = 18
 
 function SectionTeam() {
+  const { t } = useTranslation()
   const toast = useToast()
   const confirm = useConfirm()
   const [members, setMembers] = useState<any[]>([])
@@ -1870,7 +1883,7 @@ function SectionTeam() {
       setMembers(data || [])
       setTotal(count ?? 0)
     } catch (err) {
-      setError((err as Error).message || 'Erreur lors du chargement')
+      setError((err as Error).message || t('w.adminDashboard.k1'))
     } finally {
       setLoading(false)
     }
@@ -1922,7 +1935,7 @@ function SectionTeam() {
   }
 
   const deleteMember = async (m: any) => {
-    if (!(await confirm(`Supprimer "${m.name}" de l'équipe ?`))) return
+    if (!(await confirm(t('w.tpl.member_delete', { name: m.name })))) return
     await supabase.from('team').delete().eq('id', m.id)
     fetchMembers()
   }
@@ -1930,24 +1943,24 @@ function SectionTeam() {
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
-        <h2 className="font-serif text-2xl font-bold text-dark">Équipe</h2>
+        <h2 className="font-serif text-2xl font-bold text-dark">{t('w.adminDashboard.k126')}</h2>
         <button onClick={openAdd} className="flex items-center gap-2 px-4 py-2.5 bg-[#c5611a] text-white rounded-xl font-semibold text-sm hover:bg-[#a04d12] transition-colors shadow-sm">
           <Plus className="w-4 h-4" />
-          Ajouter un membre
+          {t('w.adminDashboard.k127')}
         </button>
       </div>
 
       {showForm && (
         <form onSubmit={handleSave} className="bg-white rounded-2xl border border-[#c5611a]/20 p-6 mb-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 shadow-sm">
           <h3 className="col-span-full font-serif font-bold text-dark mb-1">
-            {editingMember ? 'Modifier le membre' : 'Nouveau membre'}
+            {editingMember ? t('w.adminDashboard.k128') : t('w.adminDashboard.k129')}
           </h3>
           {[
-            { name: 'initials', label: 'Initiales * (2 car.)', required: true, maxLength: 2 },
-            { name: 'name', label: 'Nom *', required: true },
-            { name: 'role', label: 'Rôle *', required: true },
-            { name: 'origin', label: 'Origine' },
-            { name: 'avatar_bg', label: 'Gradient avatar (CSS)' },
+            { name: 'initials', label: t('w.adminDashboard.k130'), required: true, maxLength: 2 },
+            { name: 'name', label: t('w.adminDashboard.k107'), required: true },
+            { name: 'role', label: t('w.adminDashboard.k131'), required: true },
+            { name: 'origin', label: t('w.adminDashboard.k132') },
+            { name: 'avatar_bg', label: t('w.adminDashboard.k133') },
           ].map(({ name, label, required, maxLength }) => (
             <div key={name} className="flex flex-col gap-1">
               <label className="text-xs text-muted font-medium">{label}</label>
@@ -1959,27 +1972,27 @@ function SectionTeam() {
             </div>
           ))}
           <div className="flex flex-col gap-1">
-            <label className="text-xs text-muted font-medium">Ordre</label>
+            <label className="text-xs text-muted font-medium">{t('w.adminDashboard.k117')}</label>
             <input type="number" name="sort_order" value={form.sort_order} onChange={handleChange}
               className="bg-cream border border-black/[0.08] rounded-xl px-3 py-2.5 text-sm text-dark focus:outline-none focus:ring-2 focus:ring-[#c5611a]/30" />
           </div>
           <div className="flex flex-col gap-1 sm:col-span-2 lg:col-span-3">
-            <label className="text-xs text-muted font-medium">Bio</label>
+            <label className="text-xs text-muted font-medium">{t('w.adminDashboard.k134')}</label>
             <textarea name="bio" value={form.bio} onChange={handleChange} rows={3}
               className="bg-cream border border-black/[0.08] rounded-xl px-3 py-2.5 text-sm text-dark placeholder-muted focus:outline-none focus:ring-2 focus:ring-[#c5611a]/30 resize-none" />
           </div>
           <div className="flex items-center gap-2 self-center">
             <input type="checkbox" id="team_active" name="is_active" checked={form.is_active} onChange={handleChange} className="w-4 h-4 accent-[#c5611a]" />
-            <label htmlFor="team_active" className="text-sm text-muted">Actif</label>
+            <label htmlFor="team_active" className="text-sm text-muted">{t('w.adminDashboard.k118')}</label>
           </div>
           <div className="col-span-full flex gap-3">
             <button type="submit" disabled={saving}
               className="px-5 py-2.5 bg-[#c5611a] text-white rounded-xl font-semibold text-sm hover:bg-[#a04d12] disabled:opacity-60 transition-colors">
-              {saving ? 'Enregistrement...' : 'Enregistrer'}
+              {saving ? t('w.adminDashboard.k119') : t('w.adminDashboard.k120')}
             </button>
             <button type="button" onClick={cancelForm}
               className="px-5 py-2.5 bg-cream text-muted rounded-xl text-sm hover:bg-cream2 transition-colors border border-black/[0.08]">
-              Annuler
+              {t('w.adminDashboard.k121')}
             </button>
           </div>
         </form>
@@ -1987,7 +2000,7 @@ function SectionTeam() {
 
       {error && <ErrorMsg msg={error} />}
       {loading ? <SkeletonTeam /> : members.length === 0 ? (
-        <EmptyState text="Aucun membre dans l'équipe" />
+        <EmptyState text={t('w.adminDashboard.k135')} />
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {members.map((m) => (
@@ -2006,10 +2019,10 @@ function SectionTeam() {
               {m.bio && <p className="text-sm text-muted line-clamp-2">{m.bio}</p>}
               <div className="flex gap-2 mt-auto pt-2 border-t border-black/[0.05]">
                 <button onClick={() => openEdit(m)} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs text-[#c5611a] bg-orange-50 hover:bg-orange-100 transition-colors font-medium">
-                  <Pencil className="w-3 h-3" /> Modifier
+                  <Pencil className="w-3 h-3" /> {t('w.adminDashboard.k125')}
                 </button>
                 <button onClick={() => deleteMember(m)} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs text-red-600 bg-red-50 hover:bg-red-100 transition-colors font-medium">
-                  <Trash2 className="w-3 h-3" /> Supprimer
+                  <Trash2 className="w-3 h-3" /> {t('w.adminDashboard.k48')}
                 </button>
               </div>
             </div>
@@ -2030,6 +2043,7 @@ function SectionTeam() {
 const SUBSCRIPTIONS_PAGE_SIZE = 20
 
 function SectionSubscriptions() {
+  const { t } = useTranslation()
   // "En attente" stays a single unbounded query (bounded in practice — only
   // currently in-flight payments); "Historique" grows without bound over
   // time, so only that list is paginated.
@@ -2057,7 +2071,7 @@ function SectionSubscriptions() {
       setReviewed(reviewedRes.data || [])
       setReviewedTotal(reviewedRes.count ?? 0)
     } catch (e) {
-      setError((e as Error).message || 'Erreur de chargement')
+      setError((e as Error).message || t('w.adminDashboard.k137'))
     } finally {
       setLoading(false)
     }
@@ -2070,7 +2084,7 @@ function SectionSubscriptions() {
     const conf: Record<string, { bg: string; color: string; label: string; Icon: React.ElementType }> = {
       pro:     { bg: 'rgba(139,92,246,0.10)', color: '#7c3aed', label: 'Pro',     Icon: Sparkles },
       premium: { bg: 'rgba(197,97,26,0.10)',  color: '#c5611a', label: 'Premium', Icon: Crown },
-      free:    { bg: 'rgba(80,70,64,0.08)',   color: '#80716a', label: 'Gratuit', Icon: Zap },
+      free:    { bg: 'rgba(80,70,64,0.08)',   color: '#80716a', label: t('w.adminDashboard.k140'), Icon: Zap },
     }
     const c = conf[plan] || conf.free
     return (
@@ -2082,9 +2096,9 @@ function SectionSubscriptions() {
   }
 
   function statusBadge(status: string) {
-    if (status === 'pending')  return <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-600 border border-amber-200">En attente de paiement</span>
-    if (status === 'paid' || status === 'approved') return <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-green-50 text-green-600 border border-green-200">Payé</span>
-    if (status === 'rejected') return <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-red-50 text-red-600 border border-red-200">Rejeté</span>
+    if (status === 'pending')  return <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-600 border border-amber-200">{t('w.adminDashboard.k141')}</span>
+    if (status === 'paid' || status === 'approved') return <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-green-50 text-green-600 border border-green-200">{t('w.adminDashboard.k142')}</span>
+    if (status === 'rejected') return <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-red-50 text-red-600 border border-red-200">{t('w.adminDashboard.k143')}</span>
     return null
   }
 
@@ -2093,14 +2107,14 @@ function SectionSubscriptions() {
       <div className="flex items-start justify-between flex-wrap gap-3">
         <div>
           <h1 className="text-2xl font-bold text-dark flex items-center gap-2">
-            <Crown size={22} className="text-[#c5611a]" /> Abonnements
+            <Crown size={22} className="text-[#c5611a]" /> {t('w.adminDashboard.k144')}
           </h1>
-          <p className="text-sm text-muted mt-1">Historique des paiements, confirmés automatiquement par YouCan Pay (aucune validation manuelle)</p>
+          <p className="text-sm text-muted mt-1">{t('w.adminDashboard.k145')}</p>
         </div>
         <button onClick={load}
           className="flex items-center gap-1.5 px-4 py-2 rounded-lg border text-sm hover:bg-gray-50 transition-colors"
           style={{ color: '#80716a', borderColor: 'rgba(80,70,64,0.20)' }}>
-          <RefreshCw size={14} /> Actualiser
+          <RefreshCw size={14} /> {t('w.adminDashboard.k36')}
         </button>
       </div>
 
@@ -2121,14 +2135,14 @@ function SectionSubscriptions() {
       ) : pending.length === 0 && reviewed.length === 0 ? (
         <div className="rounded-xl p-10 text-center bg-white border border-black/[0.06]">
           <Crown size={36} className="mx-auto mb-2 text-gray-200" />
-          <p className="text-sm text-muted">Aucun paiement pour le moment</p>
+          <p className="text-sm text-muted">{t('w.adminDashboard.k146')}</p>
         </div>
       ) : (
         <>
           {pending.length > 0 && (
             <section className="space-y-3">
               <div className="flex items-center gap-2">
-                <h2 className="text-base font-semibold text-dark">En attente de paiement</h2>
+                <h2 className="text-base font-semibold text-dark">{t('w.adminDashboard.k141')}</h2>
                 <span className="bg-amber-100 text-amber-700 text-xs font-bold px-2 py-0.5 rounded-full">
                   {pending.length}
                 </span>
@@ -2163,7 +2177,7 @@ function SectionSubscriptions() {
           {/* ── Historique ──────────────────────────────── */}
           {reviewed.length > 0 && (
             <section className="space-y-3">
-              <h2 className="text-base font-semibold text-dark">Historique</h2>
+              <h2 className="text-base font-semibold text-dark">{t('w.adminDashboard.k147')}</h2>
               <div className="space-y-2">
                 {reviewed.map(p => {
                   const vendorName = p.profiles?.full_name || p.profiles?.email || '—'
@@ -2229,13 +2243,14 @@ function styleHeader(ws: ExcelJS.Worksheet) {
 }
 
 const WITHDRAWAL_STATUS: Record<string, { label: string; cls: string }> = {
-  pending:  { label: 'En attente', cls: 'bg-amber-50 text-amber-600 border-amber-200' },
-  approved: { label: 'Approuvé',   cls: 'bg-blue-50 text-blue-600 border-blue-200' },
-  paid:     { label: 'Payé',       cls: 'bg-green-50 text-green-600 border-green-200' },
-  rejected: { label: 'Rejeté',     cls: 'bg-red-50 text-red-600 border-red-200' },
+  pending:  { get label() { return i18n.t('w.adminDashboard.k13') }, cls: 'bg-amber-50 text-amber-600 border-amber-200' },
+  approved: { get label() { return i18n.t('w.adminDashboard.k148') },   cls: 'bg-blue-50 text-blue-600 border-blue-200' },
+  paid:     { get label() { return i18n.t('w.adminDashboard.k142') },       cls: 'bg-green-50 text-green-600 border-green-200' },
+  rejected: { get label() { return i18n.t('w.adminDashboard.k143') },     cls: 'bg-red-50 text-red-600 border-red-200' },
 }
 
 function SectionWallets() {
+  const { t } = useTranslation()
   const [wallets, setWallets] = useState<any[]>([])
   const [profiles, setProfiles] = useState<Record<string, any>>({})
   const [withdrawals, setWithdrawals] = useState<any[]>([])
@@ -2275,7 +2290,7 @@ function SectionWallets() {
         setProfiles(map)
       }
     } catch (e) {
-      setError((e as Error).message || 'Erreur de chargement')
+      setError((e as Error).message || t('w.adminDashboard.k137'))
     } finally {
       setLoading(false)
     }
@@ -2314,16 +2329,16 @@ function SectionWallets() {
   // Export 1 : résumé par restaurant + retraits à virer.
   async function exportResume() {
     const wb = new ExcelJS.Workbook()
-    const ws = wb.addWorksheet('Résumé restaurants')
+    const ws = wb.addWorksheet(t('w.adminDashboard.k149'))
     ws.columns = [
-      { header: 'Restaurant', key: 'name', width: 28 },
-      { header: 'Titulaire', key: 'holder', width: 24 },
-      { header: 'Banque', key: 'bank', width: 20 },
-      { header: 'RIB / IBAN', key: 'rib', width: 32 },
-      { header: 'Total crédité (MAD)', key: 'credited', width: 18 },
-      { header: 'Total retiré (MAD)', key: 'withdrawn', width: 18 },
-      { header: 'En attente (MAD)', key: 'pending', width: 16 },
-      { header: 'Solde disponible (MAD)', key: 'available', width: 20 },
+      { header: t('w.adminDashboard.k83'), key: 'name', width: 28 },
+      { header: t('w.adminDashboard.k150'), key: 'holder', width: 24 },
+      { header: t('w.adminDashboard.k151'), key: 'bank', width: 20 },
+      { header: t('w.adminDashboard.k152'), key: 'rib', width: 32 },
+      { header: t('w.adminDashboard.k153'), key: 'credited', width: 18 },
+      { header: t('w.adminDashboard.k154'), key: 'withdrawn', width: 18 },
+      { header: t('w.adminDashboard.k155'), key: 'pending', width: 16 },
+      { header: t('w.adminDashboard.k156'), key: 'available', width: 20 },
     ]
     activeWallets.forEach(w => {
       const p = profiles[w.owner_id] || {}
@@ -2340,15 +2355,15 @@ function SectionWallets() {
     })
     styleHeader(ws)
 
-    const ws2 = wb.addWorksheet('Retraits à virer')
+    const ws2 = wb.addWorksheet(t('w.adminDashboard.k157'))
     ws2.columns = [
-      { header: 'Restaurant', key: 'name', width: 28 },
-      { header: 'Titulaire', key: 'holder', width: 24 },
-      { header: 'Banque', key: 'bank', width: 20 },
-      { header: 'RIB / IBAN', key: 'rib', width: 32 },
-      { header: 'Montant (MAD)', key: 'amount', width: 16 },
-      { header: 'Statut', key: 'status', width: 14 },
-      { header: 'Demandé le', key: 'requested', width: 16 },
+      { header: t('w.adminDashboard.k83'), key: 'name', width: 28 },
+      { header: t('w.adminDashboard.k150'), key: 'holder', width: 24 },
+      { header: t('w.adminDashboard.k151'), key: 'bank', width: 20 },
+      { header: t('w.adminDashboard.k152'), key: 'rib', width: 32 },
+      { header: t('w.adminDashboard.k158'), key: 'amount', width: 16 },
+      { header: t('w.adminDashboard.k85'), key: 'status', width: 14 },
+      { header: t('w.adminDashboard.k159'), key: 'requested', width: 16 },
     ]
     pending.forEach(w => {
       ws2.addRow({
@@ -2368,15 +2383,15 @@ function SectionWallets() {
   // Export 2 : détail complet (toutes les transactions + tous les retraits).
   async function exportDetail() {
     const wb = new ExcelJS.Workbook()
-    const ws = wb.addWorksheet('Transactions')
+    const ws = wb.addWorksheet(t('w.adminDashboard.k160'))
     ws.columns = [
-      { header: 'Date', key: 'date', width: 16 },
-      { header: 'Restaurant', key: 'name', width: 28 },
-      { header: 'Description', key: 'desc', width: 36 },
-      { header: 'Sous-total (MAD)', key: 'gross', width: 16 },
-      { header: 'Commission (MAD)', key: 'commission', width: 16 },
-      { header: 'Commission (%)', key: 'pct', width: 14 },
-      { header: 'Crédité net (MAD)', key: 'amount', width: 16 },
+      { header: t('w.adminDashboard.k86'), key: 'date', width: 16 },
+      { header: t('w.adminDashboard.k83'), key: 'name', width: 28 },
+      { header: t('w.adminDashboard.k50'), key: 'desc', width: 36 },
+      { header: t('w.adminDashboard.k161'), key: 'gross', width: 16 },
+      { header: t('w.adminDashboard.k162'), key: 'commission', width: 16 },
+      { header: t('w.adminDashboard.k163'), key: 'pct', width: 14 },
+      { header: t('w.adminDashboard.k164'), key: 'amount', width: 16 },
     ]
     txns.forEach(tx => {
       ws.addRow({
@@ -2391,18 +2406,18 @@ function SectionWallets() {
     })
     styleHeader(ws)
 
-    const ws2 = wb.addWorksheet('Retraits')
+    const ws2 = wb.addWorksheet(t('w.adminDashboard.k165'))
     ws2.columns = [
-      { header: 'Date demande', key: 'date', width: 16 },
-      { header: 'Restaurant', key: 'name', width: 28 },
-      { header: 'Titulaire', key: 'holder', width: 22 },
-      { header: 'Banque', key: 'bank', width: 18 },
-      { header: 'RIB / IBAN', key: 'rib', width: 32 },
-      { header: 'Montant (MAD)', key: 'amount', width: 16 },
-      { header: 'Statut', key: 'status', width: 14 },
-      { header: 'Traité le', key: 'reviewed', width: 16 },
-      { header: 'Payé le', key: 'paid', width: 16 },
-      { header: 'Note admin', key: 'note', width: 30 },
+      { header: t('w.adminDashboard.k166'), key: 'date', width: 16 },
+      { header: t('w.adminDashboard.k83'), key: 'name', width: 28 },
+      { header: t('w.adminDashboard.k150'), key: 'holder', width: 22 },
+      { header: t('w.adminDashboard.k151'), key: 'bank', width: 18 },
+      { header: t('w.adminDashboard.k152'), key: 'rib', width: 32 },
+      { header: t('w.adminDashboard.k158'), key: 'amount', width: 16 },
+      { header: t('w.adminDashboard.k85'), key: 'status', width: 14 },
+      { header: t('w.adminDashboard.k167'), key: 'reviewed', width: 16 },
+      { header: t('w.adminDashboard.k168'), key: 'paid', width: 16 },
+      { header: t('w.adminDashboard.k169'), key: 'note', width: 30 },
     ]
     withdrawals.forEach(w => {
       ws2.addRow({
@@ -2427,24 +2442,24 @@ function SectionWallets() {
       <div className="flex items-start justify-between flex-wrap gap-3">
         <div>
           <h1 className="text-2xl font-bold text-dark flex items-center gap-2">
-            <Wallet size={22} className="text-[#c5611a]" /> Portefeuilles & Retraits
+            <Wallet size={22} className="text-[#c5611a]" /> {t('w.adminDashboard.k170')}
           </h1>
-          <p className="text-sm text-muted mt-1">Soldes des restaurants (commandes payées par carte) et demandes de retrait à virer manuellement.</p>
+          <p className="text-sm text-muted mt-1">{t('w.adminDashboard.k171')}</p>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
           <button onClick={exportResume} disabled={loading}
             className="flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold text-white bg-[#c5611a] hover:bg-[#d9722a] transition-colors disabled:opacity-50">
-            <Download size={14} /> Export résumé
+            <Download size={14} /> {t('w.adminDashboard.k172')}
           </button>
           <button onClick={exportDetail} disabled={loading}
             className="flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold border transition-colors disabled:opacity-50"
             style={{ color: '#c5611a', borderColor: 'rgba(197,97,26,0.35)' }}>
-            <FileText size={14} /> Export détaillé
+            <FileText size={14} /> {t('w.adminDashboard.k173')}
           </button>
           <button onClick={load}
             className="flex items-center gap-1.5 px-4 py-2 rounded-lg border text-sm hover:bg-gray-50 transition-colors"
             style={{ color: '#80716a', borderColor: 'rgba(80,70,64,0.20)' }}>
-            <RefreshCw size={14} /> Actualiser
+            <RefreshCw size={14} /> {t('w.adminDashboard.k36')}
           </button>
         </div>
       </div>
@@ -2454,10 +2469,10 @@ function SectionWallets() {
       {/* Totaux plateforme */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {[
-          { label: 'Total crédité', value: totals.credited, color: 'text-green-600', bg: 'bg-green-50' },
-          { label: 'Total retiré', value: totals.withdrawn, color: 'text-blue-600', bg: 'bg-blue-50' },
-          { label: 'En attente', value: totals.pending, color: 'text-amber-600', bg: 'bg-amber-50' },
-          { label: 'Solde à devoir', value: totals.available, color: 'text-[#c5611a]', bg: 'bg-orange-50' },
+          { label: t('w.adminDashboard.k174'), value: totals.credited, color: 'text-green-600', bg: 'bg-green-50' },
+          { label: t('w.adminDashboard.k175'), value: totals.withdrawn, color: 'text-blue-600', bg: 'bg-blue-50' },
+          { label: t('w.adminDashboard.k13'), value: totals.pending, color: 'text-amber-600', bg: 'bg-amber-50' },
+          { label: t('w.adminDashboard.k176'), value: totals.available, color: 'text-[#c5611a]', bg: 'bg-orange-50' },
         ].map(s => (
           <div key={s.label} className="bg-white rounded-xl p-4 border border-black/[0.06]">
             <div className={`w-9 h-9 rounded-lg flex items-center justify-center mb-2 ${s.bg}`}>
@@ -2474,7 +2489,7 @@ function SectionWallets() {
           {/* Retraits à traiter */}
           <section className="space-y-3">
             <div className="flex items-center gap-2">
-              <h2 className="text-base font-semibold text-dark">Demandes de retrait</h2>
+              <h2 className="text-base font-semibold text-dark">{t('w.adminDashboard.k177')}</h2>
               {pending.length > 0 && (
                 <span className="bg-amber-100 text-amber-700 text-xs font-bold px-2 py-0.5 rounded-full">{pending.length}</span>
               )}
@@ -2482,7 +2497,7 @@ function SectionWallets() {
             {pending.length === 0 ? (
               <div className="rounded-xl p-8 text-center bg-white border border-black/[0.06]">
                 <Banknote size={30} className="mx-auto mb-2 text-gray-200" />
-                <p className="text-sm text-muted">Aucune demande de retrait en attente</p>
+                <p className="text-sm text-muted">{t('w.adminDashboard.k178')}</p>
               </div>
             ) : (
               <div className="space-y-2">
@@ -2504,10 +2519,10 @@ function SectionWallets() {
                             <span className={`text-xs font-bold px-2 py-0.5 rounded-full border ${conf.cls}`}>{conf.label}</span>
                           </div>
                           <p className="text-xs text-muted">
-                            {vendor?.full_name || vendor?.email || '—'} · Demandé le {formatDate(w.created_at)}
+                            {vendor?.full_name || vendor?.email || '—'} {t('w.adminDashboard.k179')} {formatDate(w.created_at)}
                           </p>
                           <p className="text-xs text-muted mt-1 font-mono">
-                            {w.bank_name || '—'} · {w.account_name || '—'} · {w.rib || 'RIB manquant'}
+                            {w.bank_name || '—'} · {w.account_name || '—'} · {w.rib || t('w.adminDashboard.k180')}
                           </p>
                         </div>
                       </div>
@@ -2516,17 +2531,17 @@ function SectionWallets() {
                           <button onClick={() => updateWithdrawal(w.id, 'approved')} disabled={acting === w.id}
                             className="text-xs font-semibold px-3 py-1.5 rounded-lg border transition-colors disabled:opacity-50"
                             style={{ color: '#2563eb', borderColor: 'rgba(37,99,235,0.30)' }}>
-                            Approuver
+                            {t('w.adminDashboard.k181')}
                           </button>
                         )}
                         <button onClick={() => updateWithdrawal(w.id, 'paid')} disabled={acting === w.id}
                           className="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg text-white bg-green-600 hover:bg-green-700 transition-colors disabled:opacity-50">
-                          <CheckCircle size={13} /> Marquer viré
+                          <CheckCircle size={13} /> {t('w.adminDashboard.k182')}
                         </button>
                         <button onClick={() => updateWithdrawal(w.id, 'rejected')} disabled={acting === w.id}
                           className="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg border transition-colors disabled:opacity-50"
                           style={{ color: '#dc2626', borderColor: 'rgba(220,38,38,0.30)' }}>
-                          <XCircle size={13} /> Rejeter
+                          <XCircle size={13} /> {t('w.adminDashboard.k70')}
                         </button>
                       </div>
                     </div>
@@ -2538,22 +2553,22 @@ function SectionWallets() {
 
           {/* Soldes par restaurant */}
           <section className="space-y-3">
-            <h2 className="text-base font-semibold text-dark">Soldes par restaurant</h2>
+            <h2 className="text-base font-semibold text-dark">{t('w.adminDashboard.k183')}</h2>
             {activeWallets.length === 0 ? (
               <div className="rounded-xl p-8 text-center bg-white border border-black/[0.06]">
                 <Wallet size={30} className="mx-auto mb-2 text-gray-200" />
-                <p className="text-sm text-muted">Aucun solde pour le moment</p>
+                <p className="text-sm text-muted">{t('w.adminDashboard.k184')}</p>
               </div>
             ) : (
               <div className="overflow-x-auto rounded-xl border border-black/[0.07] bg-white">
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="text-left text-xs text-muted border-b border-black/[0.06]">
-                      <th className="px-4 py-3 font-semibold">Restaurant</th>
-                      <th className="px-4 py-3 font-semibold text-right">Crédité</th>
-                      <th className="px-4 py-3 font-semibold text-right">Retiré</th>
-                      <th className="px-4 py-3 font-semibold text-right">En attente</th>
-                      <th className="px-4 py-3 font-semibold text-right">Disponible</th>
+                      <th className="px-4 py-3 font-semibold">{t('w.adminDashboard.k83')}</th>
+                      <th className="px-4 py-3 font-semibold text-right">{t('w.adminDashboard.k185')}</th>
+                      <th className="px-4 py-3 font-semibold text-right">{t('w.adminDashboard.k186')}</th>
+                      <th className="px-4 py-3 font-semibold text-right">{t('w.adminDashboard.k13')}</th>
+                      <th className="px-4 py-3 font-semibold text-right">{t('w.adminDashboard.k187')}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -2580,6 +2595,7 @@ function SectionWallets() {
 const VITRINE_PAGE_SIZE = 20
 
 function SectionVitrineAccueil() {
+  const { t } = useTranslation()
   // "En vitrine" stays unbounded — a curated highlight list is small by
   // design. "Autres" is the full active catalog to pick new entries from,
   // so it's the one that needs search + pagination as the catalog grows.
@@ -2632,13 +2648,13 @@ function SectionVitrineAccueil() {
     <div>
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h2 className="font-serif text-xl font-bold text-dark">Vitrine Accueil</h2>
+          <h2 className="font-serif text-xl font-bold text-dark">{t('w.adminDashboard.k189')}</h2>
           <p className="text-sm text-muted mt-0.5">
-            Ces restaurants apparaissent en carrousel sur la page d'accueil.
+            {t('w.adminDashboard.k190')}
           </p>
         </div>
         <span className="text-sm font-semibold text-[#c5611a] bg-[#c5611a]/10 px-3 py-1.5 rounded-full">
-          {featured.length} en vitrine
+          {featured.length} {t('w.adminDashboard.k191')}
         </span>
       </div>
 
@@ -2669,7 +2685,7 @@ function SectionVitrineAccueil() {
 
               {r.is_home_featured && (
                 <span className="text-[0.62rem] font-bold px-2.5 py-1 rounded-full bg-[#c5611a]/10 text-[#c5611a] shrink-0">
-                  En vitrine
+                  {t('w.adminDashboard.k192')}
                 </span>
               )}
 
@@ -2694,21 +2710,21 @@ function SectionVitrineAccueil() {
       )}
 
       <div className="flex items-center justify-between mt-8 mb-4">
-        <h3 className="font-serif text-lg font-bold text-dark">Autres restaurants</h3>
+        <h3 className="font-serif text-lg font-bold text-dark">{t('w.adminDashboard.k193')}</h3>
         <div className="relative max-w-xs w-full">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Rechercher un restaurant..."
+            placeholder={t('w.adminDashboard.k73')}
             className="w-full bg-white border border-black/[0.08] rounded-xl pl-9 pr-3 py-2.5 text-sm text-dark placeholder-muted focus:outline-none focus:ring-2 focus:ring-[#c5611a]/30 focus:border-[#c5611a]"
           />
         </div>
       </div>
 
       {loading ? <SkeletonRestaurantList /> : others.length === 0 ? (
-        <EmptyState text="Aucun restaurant trouvé" />
+        <EmptyState text={t('w.adminDashboard.k74')} />
       ) : (
         <div className="space-y-3">
           {others.map(r => (
@@ -2726,7 +2742,7 @@ function SectionVitrineAccueil() {
               <button
                 onClick={() => toggleFeatured(r.id, r.is_home_featured)}
                 disabled={toggling === r.id}
-                aria-label="Mettre en vitrine"
+                aria-label={t('w.adminDashboard.k194')}
                 className="relative w-11 h-6 rounded-full transition-colors shrink-0 disabled:opacity-50 bg-black/15"
               >
                 <span className="absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform translate-x-0.5" />
@@ -2744,15 +2760,16 @@ function SectionVitrineAccueil() {
 // ─── Section Livreurs ─────────────────────────────────────────────────────────
 
 const VEHICLE_LABEL: Record<string, string> = {
-  moto: '🛵 Moto', voiture: '🚗 Voiture', velo: '🚲 Vélo', pieton: '🚶 Piéton',
+  get moto() { return i18n.t('w.adminDashboard.k195') }, get voiture() { return i18n.t('w.adminDashboard.k196') }, get velo() { return i18n.t('w.adminDashboard.k197') }, get pieton() { return i18n.t('w.adminDashboard.k198') },
 }
 
 const DRIVERS_PAGE_SIZE = 20
 
 /** Licence and vehicle photos of a driver (private bucket → signed URLs, fetched when the row is expanded). */
 function DriverDocThumbs({ driver: d }: { driver: { license_photo_url: string | null; photo_front: string | null; photo_back: string | null; photo_left: string | null; photo_right: string | null } }) {
+  const { t } = useTranslation()
   const urls = useDriverDocumentUrls([d.license_photo_url, d.photo_front, d.photo_back, d.photo_left, d.photo_right])
-  const labels = ['Permis', 'Avant', 'Arrière', 'Gauche', 'Droite']
+  const labels = [t('w.adminDashboard.k199'), t('w.adminDashboard.k200'), t('w.adminDashboard.k201'), t('w.adminDashboard.k202'), t('w.adminDashboard.k203')]
   return (
     <div className="grid grid-cols-3 sm:grid-cols-5 gap-2 mt-3">
       {labels.map((label, i) => {
@@ -2772,6 +2789,7 @@ function DriverDocThumbs({ driver: d }: { driver: { license_photo_url: string | 
 }
 
 function SectionDrivers() {
+  const { t } = useTranslation()
   const [drivers, setDrivers] = useState<any[]>([])
   const [total, setTotal] = useState(0)
   const [loading, setLoading] = useState(true)
@@ -2829,18 +2847,18 @@ function SectionDrivers() {
     <div className="space-y-6">
       <div className="flex items-center justify-between flex-wrap gap-3">
         <h1 className="text-2xl font-serif font-bold text-dark flex items-center gap-2">
-          <Bike size={24} className="text-[#c5611a]" /> Livreurs
+          <Bike size={24} className="text-[#c5611a]" /> {t('w.adminDashboard.k204')}
         </h1>
         <div className="flex items-center gap-2">
           <span className="text-sm font-semibold text-[#c5611a] bg-[#c5611a]/10 px-3 py-1.5 rounded-full">
-            {active.length} actifs
+            {active.length} {t('w.adminDashboard.k205')}
           </span>
           <a
             href="/devenir-livreur"
             target="_blank"
             className="flex items-center gap-1.5 bg-[#c5611a] text-white text-sm font-semibold px-4 py-2 rounded-xl hover:bg-[#d9722a] transition-colors"
           >
-            <Plus size={14} /> Ajouter
+            <Plus size={14} /> {t('w.adminDashboard.k206')}
           </a>
         </div>
       </div>
@@ -2849,7 +2867,7 @@ function SectionDrivers() {
         <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" />
         <input
           type="text"
-          placeholder="Rechercher par nom ou téléphone…"
+          placeholder={t('w.adminDashboard.k207')}
           value={search}
           onChange={e => setSearch(e.target.value)}
           className="w-full pl-9 pr-4 py-2.5 border border-black/[0.08] rounded-xl text-sm bg-white focus:outline-none focus:border-[#c5611a]/50"
@@ -2857,12 +2875,12 @@ function SectionDrivers() {
       </div>
 
       {loading ? <Spinner /> : filtered.length === 0 ? (
-        <EmptyState text="Aucun livreur trouvé" />
+        <EmptyState text={t('w.adminDashboard.k208')} />
       ) : (
         <div className="space-y-6">
           {[
-            { label: 'Actifs', items: active },
-            { label: 'Inactifs', items: inactive },
+            { label: t('w.adminDashboard.k209'), items: active },
+            { label: t('w.adminDashboard.k72'), items: inactive },
           ].map(({ label, items }) => items.length === 0 ? null : (
             <div key={label}>
               <p className="text-xs font-bold uppercase tracking-widest text-muted mb-3">{label} ({items.length})</p>
@@ -2899,16 +2917,16 @@ function SectionDrivers() {
                             ? 'bg-sky-50 text-sky-700'
                             : 'bg-violet-50 text-violet-700'
                         }`}>
-                          {d.type === 'external' ? 'Externe' : `Restaurant${d.restaurant ? ` · ${d.restaurant.flag} ${d.restaurant.name}` : ''}`}
+                          {d.type === 'external' ? t('w.adminDashboard.k210') : `Restaurant${d.restaurant ? ` · ${d.restaurant.flag} ${d.restaurant.name}` : ''}`}
                         </span>
                         {!d.is_active && (
                           <span className="text-[0.65rem] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700">
-                            {hasDocs ? 'En attente de validation' : 'Documents non soumis'}
+                            {hasDocs ? t('w.adminDashboard.k211') : t('w.adminDashboard.k212')}
                           </span>
                         )}
                         {d.is_suspended && (
                           <span className="text-[0.65rem] font-bold px-2 py-0.5 rounded-full bg-red-50 text-red-700">
-                            Suspendu par le vendeur
+                            {t('w.adminDashboard.k213')}
                           </span>
                         )}
                       </div>
@@ -2921,13 +2939,13 @@ function SectionDrivers() {
                           onClick={() => setExpanded(isExpanded ? null : d.id)}
                           className="flex items-center gap-1 text-xs font-semibold text-[#c5611a] hover:underline"
                         >
-                          <Eye size={13} /> {isExpanded ? 'Masquer' : 'Documents'}
+                          <Eye size={13} /> {isExpanded ? t('w.adminDashboard.k214') : t('w.adminDashboard.k215')}
                         </button>
                       )}
 
                       {/* Disponible */}
                       <div className="text-center">
-                        <p className="text-[0.6rem] font-semibold text-muted mb-1">Dispo</p>
+                        <p className="text-[0.6rem] font-semibold text-muted mb-1">{t('w.adminDashboard.k216')}</p>
                         <button
                           onClick={() => toggleAvailable(d.id, d.is_available)}
                           disabled={toggling === d.id + '_avail' || !d.is_active}
@@ -2944,7 +2962,7 @@ function SectionDrivers() {
 
                       {/* Actif */}
                       <div className="text-center">
-                        <p className="text-[0.6rem] font-semibold text-muted mb-1">Actif</p>
+                        <p className="text-[0.6rem] font-semibold text-muted mb-1">{t('w.adminDashboard.k118')}</p>
                         <button
                           onClick={() => toggleActive(d.id, d.is_active)}
                           disabled={toggling === d.id}
@@ -2965,13 +2983,13 @@ function SectionDrivers() {
                     {isExpanded && hasDocs && (
                       <div className="px-4 pb-4 pt-1 border-t border-black/[0.05]">
                         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mt-3 text-xs text-muted">
-                          <div><span className="font-semibold text-dark">Nom : </span>{d.full_name || '—'}</div>
-                          <div><span className="font-semibold text-dark">Téléphone : </span>{d.phone || '—'}</div>
-                          <div><span className="font-semibold text-dark">Email : </span>{d.email || '—'}</div>
-                          <div><span className="font-semibold text-dark">Véhicule : </span>{d.vehicle_type ? (VEHICLE_LABEL[d.vehicle_type] ?? d.vehicle_type) : '—'}</div>
-                          <div><span className="font-semibold text-dark">Marque : </span>{d.vehicle_brand || '—'}</div>
-                          <div><span className="font-semibold text-dark">Plaque : </span>{d.vehicle_plate || '—'}</div>
-                          <div><span className="font-semibold text-dark">Permis n° : </span>{d.license_number || '—'}</div>
+                          <div><span className="font-semibold text-dark">{t('w.adminDashboard.k217')} </span>{d.full_name || '—'}</div>
+                          <div><span className="font-semibold text-dark">{t('w.adminDashboard.k218')} </span>{d.phone || '—'}</div>
+                          <div><span className="font-semibold text-dark">{t('w.adminDashboard.k219')} </span>{d.email || '—'}</div>
+                          <div><span className="font-semibold text-dark">{t('w.adminDashboard.k220')} </span>{d.vehicle_type ? (VEHICLE_LABEL[d.vehicle_type] ?? d.vehicle_type) : '—'}</div>
+                          <div><span className="font-semibold text-dark">{t('w.adminDashboard.k221')} </span>{d.vehicle_brand || '—'}</div>
+                          <div><span className="font-semibold text-dark">{t('w.adminDashboard.k222')} </span>{d.vehicle_plate || '—'}</div>
+                          <div><span className="font-semibold text-dark">{t('w.adminDashboard.k223')} </span>{d.license_number || '—'}</div>
                         </div>
                         <DriverDocThumbs driver={d} />
                       </div>
@@ -2993,6 +3011,7 @@ function SectionDrivers() {
 // ─── Section Livraison (tarification dynamique) ───────────────────────────────
 
 function SectionDeliverySettings() {
+  const { t } = useTranslation()
   const [baseFee, setBaseFee]       = useState('')
   const [pricePerKm, setPricePerKm] = useState('')
   const [maxFee, setMaxFee]         = useState('')
@@ -3055,18 +3074,16 @@ function SectionDeliverySettings() {
   return (
     <div>
       <div className="mb-6">
-        <h2 className="font-serif text-xl font-bold text-dark">Livraison</h2>
+        <h2 className="font-serif text-xl font-bold text-dark">{t('w.adminDashboard.k224')}</h2>
         <p className="text-sm text-muted mt-0.5">
-          Les frais de livraison sont calculés automatiquement pour chaque commande à partir de la distance
-          réelle entre le restaurant et le client : <strong>frais de base + (prix/km × distance)</strong>,
-          plafonnés au frais maximum ci-dessous.
+          {t('w.adminDashboard.k225')} <strong>{t('w.adminDashboard.k226')}</strong>{t('w.adminDashboard.k227')}
         </p>
       </div>
 
       {loading ? <Spinner /> : (
         <div className="bg-white rounded-2xl p-6 shadow-sm border border-black/[0.05] max-w-lg space-y-5">
           <div>
-            <label className="block text-xs font-medium text-gray-500 mb-1.5">Frais de base (MAD)</label>
+            <label className="block text-xs font-medium text-gray-500 mb-1.5">{t('w.adminDashboard.k228')}</label>
             <input
               type="number" min="0" step="0.5"
               value={baseFee}
@@ -3075,7 +3092,7 @@ function SectionDeliverySettings() {
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-gray-500 mb-1.5">Prix au kilomètre (MAD/km)</label>
+            <label className="block text-xs font-medium text-gray-500 mb-1.5">{t('w.adminDashboard.k229')}</label>
             <input
               type="number" min="0" step="0.1"
               value={pricePerKm}
@@ -3084,7 +3101,7 @@ function SectionDeliverySettings() {
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-gray-500 mb-1.5">Frais maximum (MAD), plafond quelle que soit la distance</label>
+            <label className="block text-xs font-medium text-gray-500 mb-1.5">{t('w.adminDashboard.k230')}</label>
             <input
               type="number" min="0" step="1"
               value={maxFee}
@@ -3094,8 +3111,8 @@ function SectionDeliverySettings() {
           </div>
 
           <div className="bg-cream rounded-xl px-4 py-3 text-xs text-muted space-y-1">
-            <p>Exemple 3 km : <strong className="text-dark">{cappedFee(3).toFixed(2)} MAD</strong></p>
-            <p>Exemple 15 km : <strong className="text-dark">{cappedFee(15).toFixed(2)} MAD</strong>{cappedFee(15) === rawFee(15) ? '' : ' (plafonné)'}</p>
+            <p>{t('w.adminDashboard.k231')} <strong className="text-dark">{cappedFee(3).toFixed(2)} MAD</strong></p>
+            <p>{t('w.adminDashboard.k232')} <strong className="text-dark">{cappedFee(15).toFixed(2)} MAD</strong>{cappedFee(15) === rawFee(15) ? '' : t('w.adminDashboard.k233')}</p>
           </div>
 
           {customerFee != null && (() => {
@@ -3110,35 +3127,35 @@ function SectionDeliverySettings() {
             const ex = split(cappedFee(8), 100 * (1 + pct / 100))
             return (
               <div className="pt-2 border-t border-black/[0.06] space-y-4">
-                <p className="text-sm font-semibold text-dark">Côté client</p>
+                <p className="text-sm font-semibold text-dark">{t('w.adminDashboard.k234')}</p>
                 <div>
-                  <label className="block text-xs font-medium text-gray-500 mb-1.5">Livraison payée par le client, au maximum (MAD)</label>
+                  <label className="block text-xs font-medium text-gray-500 mb-1.5">{t('w.adminDashboard.k235')}</label>
                   <input type="number" min="0" step="1" value={customerFee} onChange={e => setCustomerFee(e.target.value)}
                     className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm text-dark focus:outline-none focus:ring-2 focus:ring-[#c5611a]/40" />
-                  <p className="text-xs text-muted mt-1.5">Le livreur touche toujours le vrai prix de la course ci-dessus.</p>
+                  <p className="text-xs text-muted mt-1.5">{t('w.adminDashboard.k236')}</p>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-gray-500 mb-1.5">Majoration sur le prix des plats (%)</label>
+                  <label className="block text-xs font-medium text-gray-500 mb-1.5">{t('w.adminDashboard.k237')}</label>
                   <input type="number" min="0" max="100" step="0.5" value={markupPct} onChange={e => setMarkupPct(e.target.value)}
                     className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm text-dark focus:outline-none focus:ring-2 focus:ring-[#c5611a]/40" />
-                  <p className="text-xs text-muted mt-1.5">Ajoutée à tous les prix affichés aux clients (arrondis au dirham). Le vendeur touche toujours son propre prix.</p>
+                  <p className="text-xs text-muted mt-1.5">{t('w.adminDashboard.k238')}</p>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-gray-500 mb-1.5">Frais de service minimum (MAD)</label>
+                  <label className="block text-xs font-medium text-gray-500 mb-1.5">{t('w.adminDashboard.k239')}</label>
                   <input type="number" min="0" step="0.5" value={serviceMin} onChange={e => setServiceMin(e.target.value)}
                     className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm text-dark focus:outline-none focus:ring-2 focus:ring-[#c5611a]/40" />
-                  <p className="text-xs text-muted mt-1.5">Les frais de service couvrent ce qui manque encore pour payer le livreur, jamais moins que ce minimum.</p>
+                  <p className="text-xs text-muted mt-1.5">{t('w.adminDashboard.k240')}</p>
                 </div>
                 <div className="bg-cream rounded-xl px-4 py-3 text-xs text-muted space-y-1">
-                  <p>Exemple 8 km, plats à 100 MAD (prix vendeur) :</p>
-                  <p>Livreur payé <strong className="text-dark">{cappedFee(8).toFixed(2)} MAD</strong> · client : plats <strong className="text-dark">{(100 * (1 + pct / 100)).toFixed(0)} MAD</strong>, livraison <strong className="text-dark">{ex.delivery.toFixed(2)} MAD</strong>, service <strong className="text-dark">{ex.service.toFixed(2)} MAD</strong></p>
+                  <p>{t('w.adminDashboard.k241')}</p>
+                  <p>{t('w.adminDashboard.k242')} <strong className="text-dark">{cappedFee(8).toFixed(2)} MAD</strong> {t('w.adminDashboard.k243')} <strong className="text-dark">{(100 * (1 + pct / 100)).toFixed(0)} MAD</strong>{t('w.adminDashboard.k244')} <strong className="text-dark">{ex.delivery.toFixed(2)} MAD</strong>{t('w.adminDashboard.k245')} <strong className="text-dark">{ex.service.toFixed(2)} MAD</strong></p>
                 </div>
               </div>
             )
           })()}
 
           <div className="pt-2 border-t border-black/[0.06]">
-            <label className="block text-xs font-medium text-gray-500 mb-1.5">Commission plateforme (%)</label>
+            <label className="block text-xs font-medium text-gray-500 mb-1.5">{t('w.adminDashboard.k246')}</label>
             <input
               type="number" min="0" max="100" step="0.5"
               value={commissionPct}
@@ -3146,8 +3163,7 @@ function SectionDeliverySettings() {
               className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm text-dark focus:outline-none focus:ring-2 focus:ring-[#c5611a]/40"
             />
             <p className="text-xs text-muted mt-1.5">
-              Retenue sur le sous-total (plats) de chaque commande payée par carte, avant de créditer le solde du restaurant.
-              Ex : sous-total 100 MAD, commission {parseFloat(commissionPct) || 0}% → <strong className="text-dark">{(100 - (100 * (parseFloat(commissionPct) || 0) / 100)).toFixed(2)} MAD</strong> crédités.
+              {t('w.adminDashboard.k247')} {parseFloat(commissionPct) || 0}% → <strong className="text-dark">{(100 - (100 * (parseFloat(commissionPct) || 0) / 100)).toFixed(2)} MAD</strong> {t('w.adminDashboard.k248')}
             </p>
           </div>
 
@@ -3156,7 +3172,7 @@ function SectionDeliverySettings() {
             disabled={saving}
             className="flex items-center gap-2 bg-[#c5611a] text-white text-sm font-semibold px-5 py-2.5 rounded-xl hover:bg-[#d9722a] transition-colors disabled:opacity-50"
           >
-            <Save size={14} /> {saving ? 'Enregistrement...' : saved ? 'Enregistré ✓' : 'Enregistrer'}
+            <Save size={14} /> {saving ? t('w.adminDashboard.k119') : saved ? t('w.adminDashboard.k249') : t('w.adminDashboard.k120')}
           </button>
         </div>
       )}
@@ -3165,21 +3181,21 @@ function SectionDeliverySettings() {
 }
 
 const NAV_ITEMS = [
-  { key: 'overview',       label: 'Vue globale',   icon: LayoutDashboard },
-  { key: 'users',          label: 'Utilisateurs',  icon: Users },
-  { key: 'restaurants',    label: 'Restaurants',   icon: Store },
-  { key: 'vitrine',        label: 'Vitrine',       icon: Monitor },
-  { key: 'orders',         label: 'Commandes',     icon: Package },
-  { key: 'reviews',        label: 'Avis',          icon: Star },
-  { key: 'messages',       label: 'Messages',      icon: Mail },
-  { key: 'subscriptions',  label: 'Abonnements',   icon: Crown },
-  { key: 'wallets',        label: 'Portefeuilles', icon: Wallet },
-  { key: 'gallery',        label: 'Galerie',       icon: ImageIcon },
-  { key: 'team',           label: 'Équipe',        icon: Users2 },
-  { key: 'drivers',        label: 'Livreurs',      icon: Bike },
-  { key: 'trust',          label: 'Cautions',      icon: ShieldCheck },
-  { key: 'delivery',       label: 'Livraison',     icon: Truck },
-  { key: 'promos',         label: 'Codes promo',   icon: PromoIcon },
+  { key: 'overview',       get label() { return i18n.t('w.adminDashboard.k7') },   icon: LayoutDashboard },
+  { key: 'users',          get label() { return i18n.t('w.adminDashboard.k2') },  icon: Users },
+  { key: 'restaurants',    get label() { return i18n.t('w.adminDashboard.k3') },   icon: Store },
+  { key: 'vitrine',        get label() { return i18n.t('w.adminDashboard.k250') },       icon: Monitor },
+  { key: 'orders',         get label() { return i18n.t('w.adminDashboard.k4') },     icon: Package },
+  { key: 'reviews',        get label() { return i18n.t('w.adminDashboard.k5') },          icon: Star },
+  { key: 'messages',       get label() { return i18n.t('w.adminDashboard.k251') },      icon: Mail },
+  { key: 'subscriptions',  get label() { return i18n.t('w.adminDashboard.k144') },   icon: Crown },
+  { key: 'wallets',        get label() { return i18n.t('w.adminDashboard.k252') }, icon: Wallet },
+  { key: 'gallery',        get label() { return i18n.t('w.adminDashboard.k253') },       icon: ImageIcon },
+  { key: 'team',           get label() { return i18n.t('w.adminDashboard.k126') },        icon: Users2 },
+  { key: 'drivers',        get label() { return i18n.t('w.adminDashboard.k204') },      icon: Bike },
+  { key: 'trust',          get label() { return i18n.t('w.adminDashboard.k254') },      icon: ShieldCheck },
+  { key: 'delivery',       get label() { return i18n.t('w.adminDashboard.k224') },     icon: Truck },
+  { key: 'promos',         get label() { return i18n.t('w.adminDashboard.k255') },   icon: PromoIcon },
 ]
 
 function Sidebar({ active, setActive, onSignOut, user, mobileOpen, setMobileOpen, collapsed, setCollapsed }: {
@@ -3192,6 +3208,7 @@ function Sidebar({ active, setActive, onSignOut, user, mobileOpen, setMobileOpen
   collapsed: boolean
   setCollapsed: (fn: (v: boolean) => boolean) => void
 }) {
+  const { t } = useTranslation()
   const initials = (user?.full_name || user?.email || 'A')
     .split(' ').map((w: string) => w[0]).slice(0, 2).join('').toUpperCase()
 
@@ -3206,7 +3223,7 @@ function Sidebar({ active, setActive, onSignOut, user, mobileOpen, setMobileOpen
               <span className="text-lg font-serif text-dark">
                 Dia<span className="text-[#c5611a]">Table</span>
               </span>
-              <span className="text-[10px] px-1.5 py-0.5 bg-red-600 text-white rounded font-semibold tracking-wide">Admin</span>
+              <span className="text-[10px] px-1.5 py-0.5 bg-red-600 text-white rounded font-semibold tracking-wide">{t('w.adminDashboard.k42')}</span>
             </>
           )}
         </div>
@@ -3222,7 +3239,7 @@ function Sidebar({ active, setActive, onSignOut, user, mobileOpen, setMobileOpen
         </div>
         {!collapsed && (
           <div className="min-w-0">
-            <p className="text-sm font-semibold text-dark truncate">{user?.full_name || 'Administrateur'}</p>
+            <p className="text-sm font-semibold text-dark truncate">{user?.full_name || t('w.adminDashboard.k259')}</p>
             <p className="text-xs text-muted truncate">{user?.email || ''}</p>
           </div>
         )}
@@ -3256,7 +3273,7 @@ function Sidebar({ active, setActive, onSignOut, user, mobileOpen, setMobileOpen
           className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-muted hover:bg-red-50 hover:text-red-600 transition-colors ${collapsed ? 'justify-center px-0' : ''}`}
         >
           <LogOut className="w-4 h-4 shrink-0" />
-          {!collapsed && 'Se déconnecter'}
+          {!collapsed && t('w.adminDashboard.k260')}
         </button>
       </div>
 
@@ -3294,6 +3311,7 @@ function Sidebar({ active, setActive, onSignOut, user, mobileOpen, setMobileOpen
 // ─── Main component ────────────────────────────────────────────────────────────
 
 export default function AdminDashboard() {
+  const { t } = useTranslation()
   const [activeSection, setActiveSection] = useState('overview')
   const [mobileOpen, setMobileOpen] = useState(false)
   const [collapsed, setCollapsed] = useState(false)
@@ -3348,7 +3366,7 @@ export default function AdminDashboard() {
           </button>
           <span className="text-base font-serif text-dark">
             Dia<span className="text-[#c5611a]">Table</span>
-            <span className="ml-2 text-[10px] px-1.5 py-0.5 bg-red-600 text-white rounded font-semibold tracking-wide align-middle">Admin</span>
+            <span className="ml-2 text-[10px] px-1.5 py-0.5 bg-red-600 text-white rounded font-semibold tracking-wide align-middle">{t('w.adminDashboard.k42')}</span>
           </span>
           <div className="w-6" />
         </div>

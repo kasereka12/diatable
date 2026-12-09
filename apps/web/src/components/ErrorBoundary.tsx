@@ -1,3 +1,4 @@
+import i18n from 'i18next'
 import { Component, type ReactNode, type ErrorInfo } from 'react'
 import { Link } from 'react-router-dom'
 import { AlertTriangle, RefreshCw, Home } from 'lucide-react'
@@ -28,10 +29,10 @@ export default class ErrorBoundary extends Component<Props, State> {
               <AlertTriangle size={40} className="text-red-400" />
             </div>
             <h1 className="font-serif text-2xl font-bold text-dark mb-3">
-              Oups, une erreur est survenue
+              {i18n.t('w.errorBoundary.k1')}
             </h1>
             <p className="text-muted text-sm mb-8 leading-relaxed">
-              Quelque chose s'est mal passé. Veuillez réessayer ou retourner à l'accueil.
+              {i18n.t('w.errorBoundary.k2')}
             </p>
             <div className="flex gap-3 justify-center">
               <button
@@ -41,10 +42,10 @@ export default class ErrorBoundary extends Component<Props, State> {
                 }}
                 className="btn btn-gold text-sm flex items-center gap-2"
               >
-                <RefreshCw size={16} /> Réessayer
+                <RefreshCw size={16} /> {i18n.t('w.errorBoundary.k3')}
               </button>
               <Link to="/" className="btn btn-dark text-sm flex items-center gap-2">
-                <Home size={16} /> Accueil
+                <Home size={16} /> {i18n.t('w.errorBoundary.k4')}
               </Link>
             </div>
           </div>

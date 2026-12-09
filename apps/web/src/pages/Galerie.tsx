@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { useScrollReveal } from '../hooks/useScrollReveal'
@@ -20,6 +21,7 @@ interface Dish {
 
 /* ─── DISH CARD ─────────────────────────────────────────── */
 function DishCard({ dish, onClick }: { dish: Dish; onClick: (d: Dish) => void }) {
+  const { t } = useTranslation()
   const isLarge = dish.size === 'large'
   return (
     <button
@@ -50,7 +52,7 @@ function DishCard({ dish, onClick }: { dish: Dish; onClick: (d: Dish) => void })
           <p className="text-white/70 text-xs mt-2 leading-relaxed line-clamp-2">{dish.description}</p>
         )}
         <div className="flex items-center gap-1 mt-3 text-white/50 text-xs font-semibold group-hover:text-white/80 transition-colors">
-          Voir les restaurants <ArrowRight size={12} className="group-hover:translate-x-0.5 transition-transform" />
+          {t('w.galerie.k1')} <ArrowRight size={12} className="group-hover:translate-x-0.5 transition-transform" />
         </div>
       </div>
     </button>
@@ -59,6 +61,7 @@ function DishCard({ dish, onClick }: { dish: Dish; onClick: (d: Dish) => void })
 
 /* ─── MODAL ──────────────────────────────────────────────── */
 function DishModal({ dish, onClose }: { dish: Dish | null; onClose: () => void }) {
+  const { t } = useTranslation()
   if (!dish) return null
   return (
     <div className="fixed inset-0 z-[999] flex items-center justify-center p-4" onClick={onClose}>
@@ -93,7 +96,7 @@ function DishModal({ dish, onClose }: { dish: Dish | null; onClose: () => void }
             onClick={onClose}
             className="btn btn-gold w-full justify-center"
           >
-            Voir les restaurants {dish.flag} <ArrowRight size={15} />
+            {t('w.galerie.k1')} {dish.flag} <ArrowRight size={15} />
           </Link>
         </div>
       </div>
@@ -103,6 +106,7 @@ function DishModal({ dish, onClose }: { dish: Dish | null; onClose: () => void }
 
 /* ─── PAGE ───────────────────────────────────────────────── */
 export default function Galerie() {
+  const { t } = useTranslation()
   const ref = useScrollReveal()
   const [dishes,       setDishes]      = useState<Dish[]>([])
   const [loading,      setLoading]     = useState(true)
@@ -151,16 +155,16 @@ export default function Galerie() {
   return (
     <>
       <div ref={ref}>
-        <PageHero variant="tall" icon={ImageIcon} eyebrow="Galerie mondiale"
-          title={<>Les Plats du <em style={{ color: '#f4a828', fontStyle: 'italic' }}>Monde</em></>}
-          subtitle={`${loading ? '…' : `${dishes.length} plats emblématiques`} disponibles ici au Maroc.`}>
+        <PageHero variant="tall" icon={ImageIcon} eyebrow={t('w.galerie.k15')}
+          title={<>{t('w.galerie.k16')} <em style={{ color: '#f4a828', fontStyle: 'italic' }}>{t('w.galerie.k17')}</em></>}
+          subtitle={t('w.tpl.gallery_sub', { count: loading ? '…' : dishes.length })}>
           <div className="relative max-w-sm">
             <Search size={17} className="absolute left-5 top-1/2 -translate-y-1/2 text-[#6b5d54]" aria-hidden="true" />
             <input
               value={search}
               onChange={e => setSearch(e.target.value)}
-              placeholder="Rechercher un plat ou un pays…"
-              aria-label="Rechercher un plat ou un pays"
+              placeholder={t('w.galerie.k18')}
+              aria-label={t('w.galerie.k19')}
               className="w-full bg-[#fffdf9] border-[1.5px] border-[#d9cfc2] rounded-full pl-12 pr-5 py-3.5 text-[#1f1a17] text-[15px]
                          placeholder:text-[#8a7b70] focus:outline-none focus:border-[#1f1a17] transition-all"
             />
@@ -207,18 +211,18 @@ export default function Galerie() {
             ) : dishes.length === 0 ? (
               <div className="text-center py-24">
                 <Utensils size={48} className="text-gold mx-auto mb-4" />
-                <p className="text-muted text-lg mb-2">Aucun plat dans la galerie.</p>
-                <p className="text-muted/60 text-sm">Ajoutez des plats via le SQL Editor Supabase.</p>
+                <p className="text-muted text-lg mb-2">{t('w.galerie.k20')}</p>
+                <p className="text-muted/60 text-sm">{t('w.galerie.k21')}</p>
               </div>
             ) : filtered.length === 0 ? (
               <div className="text-center py-24">
-                <p className="text-muted text-lg mb-4">Aucun plat trouvé pour "{search}"</p>
-                <button onClick={() => setSearch('')} className="btn btn-gold text-sm">Effacer la recherche</button>
+                <p className="text-muted text-lg mb-4">{t('w.galerie.k22')}{search}"</p>
+                <button onClick={() => setSearch('')} className="btn btn-gold text-sm">{t('w.galerie.k23')}</button>
               </div>
             ) : (
               <>
                 <p className="text-muted text-xs font-semibold uppercase tracking-widest mb-6">
-                  {filtered.length} plat{filtered.length > 1 ? 's' : ''}
+                  {filtered.length} {t('w.galerie.k24')}{filtered.length > 1 ? 's' : ''}
                   {activeCountry !== 'Tous' ? ` · ${activeCountry}` : ''}
                   {activeRegion !== 'Tous' ? ` · ${activeRegion}` : ''}
                 </p>
@@ -236,13 +240,13 @@ export default function Galerie() {
         <div className="bg-dark2 py-16 text-center border-t border-white/[0.05]">
           <div className="max-w-xl mx-auto px-6" data-reveal>
             <h2 className="t-h3 text-white mb-3">
-              Vous cuisinez l'un de ces plats ?
+              {t('w.galerie.k25')}
             </h2>
             <p className="text-muted text-sm mb-6">
-              Rejoignez DiaTable et faites découvrir votre cuisine à des milliers d'expatriés au Maroc.
+              {t('w.galerie.k26')}
             </p>
             <Link to="/inscription?role=vendor" className="btn btn-gold">
-              Devenir vendeur <ArrowRight size={15} />
+              {t('w.galerie.k27')} <ArrowRight size={15} />
             </Link>
           </div>
         </div>

@@ -1,7 +1,7 @@
 import i18n from 'i18next'
 import { initReactI18next } from 'react-i18next'
 import LanguageDetector from 'i18next-browser-languagedetector'
-import { i18nResources } from '@diatable/core'
+import { i18nResources, setValidationLanguage } from '@diatable/core'
 
 i18n
   .use(LanguageDetector)
@@ -17,5 +17,13 @@ i18n
     },
     interpolation: { escapeValue: false },
   })
+
+// Keep shared validation messages and <html lang> in the current language.
+const syncLanguage = (lng: string) => {
+  setValidationLanguage(lng)
+  if (typeof document !== 'undefined') document.documentElement.lang = lng?.startsWith('en') ? 'en' : 'fr'
+}
+syncLanguage(i18n.language)
+i18n.on('languageChanged', syncLanguage)
 
 export default i18n

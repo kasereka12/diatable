@@ -183,7 +183,7 @@ export default function Checkout() {
       if (paymentPopupRef.current?.closed) {
         clearInterval(poll)
         if (!orderSuccessRef.current) {
-          setError('La fenêtre de paiement a été fermée. Si le paiement a échoué, vous pouvez réessayer.')
+          setError(t('w.checkout.k1'))
         }
       }
     }, 800)
@@ -377,7 +377,7 @@ export default function Checkout() {
               onClick={openPaymentPopup}
               className="btn btn-gold w-full justify-center text-sm"
             >
-              Payer
+              {t('w.checkout.k3')}
             </button>
           )}
 
@@ -662,7 +662,7 @@ export default function Checkout() {
                       <p className="text-xs text-muted">{t('checkout.prep')}</p>
                     </div>
                     <div className="bg-white rounded-xl p-3">
-                      <p className="text-lg font-bold text-dark">{estimatedTime.travel} min</p>
+                      <p className="text-lg font-bold text-dark">{estimatedTime.travel} {t('w.checkout.k5')}</p>
                       <p className="text-xs text-muted">{t('checkout.travel', { distance: estimatedTime.distance })}</p>
                     </div>
                     <div className="bg-gold/20 rounded-xl p-3">

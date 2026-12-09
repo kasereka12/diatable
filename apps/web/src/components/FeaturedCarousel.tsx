@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useRef, useState, useEffect, useCallback } from 'react'
 import { Link } from 'react-router-dom'
 import { Crown, Sparkles, MapPin, ChevronLeft, ChevronRight } from 'lucide-react'
@@ -9,6 +10,7 @@ import StarRating from './ui/StarRating'
 const GAP = 20
 
 export default function FeaturedCarousel() {
+  const { t } = useTranslation()
   const { restaurants, loading } = useRestaurants()
   const featured = restaurants.filter(r => r.type === 'restaurant' && (r.plan === 'premium' || r.plan === 'pro'))
 
@@ -65,7 +67,7 @@ export default function FeaturedCarousel() {
         <div className="flex items-end justify-between mb-8">
           <div>
             <h2 className="font-serif text-3xl md:text-5xl font-black text-white leading-[1.05] tracking-[-0.015em]">
-              Nos <em className="italic text-[#f4a828]">coups de cœur</em>
+              {t('w.featuredCarousel.k1')} <em className="italic text-[#f4a828]">{t('w.featuredCarousel.k2')}</em>
             </h2>
           </div>
 
@@ -74,7 +76,7 @@ export default function FeaturedCarousel() {
             <button
               onClick={() => scrollTo(activeIdx - 1)}
               disabled={activeIdx === 0}
-              aria-label="Précédent"
+              aria-label={t('w.featuredCarousel.k3')}
               className="w-10 h-10 rounded-full border border-white/20 flex items-center justify-center
                          text-white/50 hover:border-[#c5611a] hover:text-[#c5611a]
                          disabled:opacity-25 transition-all"
@@ -84,7 +86,7 @@ export default function FeaturedCarousel() {
             <button
               onClick={() => scrollTo(activeIdx + 1)}
               disabled={activeIdx >= featured.length - 1}
-              aria-label="Suivant"
+              aria-label={t('w.featuredCarousel.k4')}
               className="w-10 h-10 rounded-full border border-white/20 flex items-center justify-center
                          text-white/50 hover:border-[#c5611a] hover:text-[#c5611a]
                          disabled:opacity-25 transition-all"
@@ -139,7 +141,7 @@ export default function FeaturedCarousel() {
                         boxShadow: '0 2px 12px rgba(197,97,26,0.55)',
                       }}
                     >
-                      <Crown size={10} /> Premium
+                      <Crown size={10} /> {t('w.featuredCarousel.k5')}
                     </div>
                   ) : (
                     <div
@@ -149,7 +151,7 @@ export default function FeaturedCarousel() {
                         boxShadow: '0 2px 12px rgba(109,40,217,0.4)',
                       }}
                     >
-                      <Sparkles size={10} /> Pro
+                      <Sparkles size={10} /> {t('w.featuredCarousel.k6')}
                     </div>
                   )}
 
@@ -175,7 +177,7 @@ export default function FeaturedCarousel() {
                         <span className="text-white/35 font-normal">({r.reviews})</span>
                       </span>
                     ) : (
-                      <span className="text-[0.72rem] text-white/35 italic">Nouveau</span>
+                      <span className="text-[0.72rem] text-white/35 italic">{t('w.featuredCarousel.k7')}</span>
                     )}
                   </div>
                 </div>
@@ -191,7 +193,7 @@ export default function FeaturedCarousel() {
               <button
                 key={i}
                 onClick={() => scrollTo(i)}
-                aria-label={`Aller au restaurant ${i + 1}`}
+                aria-label={t('w.tpl.go_to_restaurant', { n: i + 1 })}
                 className={`h-1.5 rounded-full transition-all duration-300 ${
                   i === activeIdx ? 'w-6 bg-[#c5611a]' : 'w-1.5 bg-white/20 hover:bg-white/35'
                 }`}

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useScrollReveal } from '../hooks/useScrollReveal'
@@ -25,6 +26,7 @@ const GRAD_STYLES: Record<string, string> = {
 interface RestaurantCardProps { r: RestaurantWithPlan; delay?: string }
 
 function RestaurantCard({ r, delay = '0s' }: RestaurantCardProps) {
+  const { t } = useTranslation()
   const CuisineIcon = getCuisineIcon(r.cuisine)
 
   return (
@@ -73,14 +75,14 @@ function RestaurantCard({ r, delay = '0s' }: RestaurantCardProps) {
               <span className="text-muted font-normal">({r.reviews})</span>
             </span>
           ) : (
-            <span className="text-xs text-muted italic">Aucun avis</span>
+            <span className="text-xs text-muted italic">{t('w.cuisineFilter.k1')}</span>
           )}
         </div>
         <div className="w-full py-2.5 rounded-lg text-sm font-semibold border-2 border-gold
                      text-gold-dark bg-transparent transition-all duration-200
                      group-hover:bg-gold group-hover:text-dark
                      flex items-center justify-center gap-1.5">
-          Voir le profil <ArrowRight size={14} />
+          {t('w.cuisineFilter.k2')} <ArrowRight size={14} />
         </div>
       </div>
     </Link>
@@ -88,6 +90,7 @@ function RestaurantCard({ r, delay = '0s' }: RestaurantCardProps) {
 }
 
 export default function CuisineFilter() {
+  const { t } = useTranslation()
   const [active, setActive] = useState('all')
   const { restaurants, loading } = useRestaurants()
   const ref = useScrollReveal()
@@ -99,7 +102,7 @@ export default function CuisineFilter() {
   return (
     <section id="restaurants" className="bg-cream py-24" ref={ref}>
       <div className="max-w-6xl mx-auto px-6">
-        <SectionHeader label="Découvrir" title="Explorer par <em>Cuisine</em>" />
+        <SectionHeader label={t('w.cuisineFilter.k3')} title={t('w.cuisineFilter.k4')} />
 
         {/* Filter tabs — scrollable horizontally on all screen sizes */}
         <div data-reveal className="overflow-x-auto scrollbar-hide mb-12 -mx-6 px-6 lg:-mx-[calc((100vw-72rem)/2+1.5rem)] lg:px-[calc((100vw-72rem)/2+1.5rem)]">
@@ -123,7 +126,7 @@ export default function CuisineFilter() {
 
         {/* Cards grid */}
         {loading ? (
-          <div className="text-center py-16 text-muted">Chargement des restaurants…</div>
+          <div className="text-center py-16 text-muted">{t('w.cuisineFilter.k5')}</div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">
             {filtered.map((r, i) => (
@@ -135,7 +138,7 @@ export default function CuisineFilter() {
             ))}
             {filtered.length === 0 && (
               <div className="col-span-3 text-center py-16 text-muted">
-                Aucun restaurant trouvé pour cette cuisine pour l'instant. Revenez bientôt !
+                {t('w.cuisineFilter.k6')}
               </div>
             )}
           </div>

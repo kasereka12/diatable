@@ -1,15 +1,18 @@
+import { dateLocale } from '../lib/locale'
+import i18n from 'i18next'
+import { useTranslation } from 'react-i18next'
 import { Clock, MapPin, Bike, CheckCircle, ChefHat, AlertCircle } from 'lucide-react'
 import { useDeliveryETA } from '../hooks/useDeliveryETA'
 
 const STATUS_STEPS = ['confirmed', 'preparing', 'ready', 'delivered'] as const
 
 const STATUS_LABEL: Record<string, string> = {
-  pending:    'En attente',
-  confirmed:  'Confirmée',
-  preparing:  'En préparation',
-  ready:      'Prête, en route',
-  delivered:  'Livrée',
-  cancelled:  'Annulée',
+  get pending() { return i18n.t('w.deliveryETA.k1') },
+  get confirmed() { return i18n.t('w.deliveryETA.k2') },
+  get preparing() { return i18n.t('w.deliveryETA.k3') },
+  get ready() { return i18n.t('w.deliveryETA.k4') },
+  get delivered() { return i18n.t('w.deliveryETA.k5') },
+  get cancelled() { return i18n.t('w.deliveryETA.k6') },
 }
 
 interface Props {
@@ -18,6 +21,7 @@ interface Props {
 }
 
 export default function DeliveryETA({ orderId, className = '' }: Props) {
+  const { t } = useTranslation()
   const { eta_min, prep_left_min, travel_min, distance_text,
           estimated_at, status, has_traffic, loading, error } = useDeliveryETA(orderId)
 
@@ -43,7 +47,7 @@ export default function DeliveryETA({ orderId, className = '' }: Props) {
           </div>
           <div>
             <p className="text-[0.62rem] font-bold uppercase tracking-[0.18em] text-white/40">
-              Estimation de livraison
+              {t('w.deliveryETA.k7')}
             </p>
             <p className="text-sm font-semibold text-white">
               {STATUS_LABEL[status] ?? status}
@@ -57,7 +61,7 @@ export default function DeliveryETA({ orderId, className = '' }: Props) {
             className="px-3 py-1.5 rounded-full text-dark font-bold text-sm"
             style={{ backgroundColor: '#f4a828' }}
           >
-            ~{eta_min} min
+            ~{eta_min} {t('w.deliveryETA.k8')}
           </div>
         )}
         {loading && (
@@ -71,7 +75,7 @@ export default function DeliveryETA({ orderId, className = '' }: Props) {
         </div>
       ) : isDelivered ? (
         <div className="px-5 py-4 flex items-center gap-2 text-green-600 text-sm font-semibold">
-          <CheckCircle size={16} /> Commande livrée avec succès
+          <CheckCircle size={16} /> {t('w.deliveryETA.k9')}
         </div>
       ) : (
         <>
@@ -118,16 +122,16 @@ export default function DeliveryETA({ orderId, className = '' }: Props) {
               {prep_left_min > 0 && (
                 <div className="flex items-center gap-1.5 text-[#80716a]">
                   <ChefHat size={13} className="text-[#c5611a]" />
-                  <span>Prépa <strong className="text-dark">{prep_left_min} min</strong></span>
+                  <span>{t('w.deliveryETA.k10')} <strong className="text-dark">{prep_left_min} {t('w.deliveryETA.k8')}</strong></span>
                 </div>
               )}
               {travel_min > 0 && (
                 <div className="flex items-center gap-1.5 text-[#80716a]">
                   <Bike size={13} className="text-[#c5611a]" />
-                  <span>Trajet <strong className="text-dark">{travel_min} min</strong></span>
+                  <span>{t('w.deliveryETA.k11')} <strong className="text-dark">{travel_min} {t('w.deliveryETA.k8')}</strong></span>
                   {has_traffic && (
                     <span className="text-[0.6rem] bg-orange-100 text-orange-600 px-1.5 py-0.5 rounded-full font-semibold">
-                      trafic
+                      {t('w.deliveryETA.k12')}
                     </span>
                   )}
                 </div>
@@ -144,11 +148,11 @@ export default function DeliveryETA({ orderId, className = '' }: Props) {
           {/* Heure estimée */}
           {estimated_at && !loading && (
             <p className="px-5 pb-4 text-[0.72rem] text-[#80716a]">
-              Livraison estimée à{' '}
+              {t('w.deliveryETA.k13')}{' '}
               <strong className="text-dark">
-                {new Date(estimated_at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
+                {new Date(estimated_at).toLocaleTimeString(dateLocale(), { hour: '2-digit', minute: '2-digit' })}
               </strong>
-              {has_traffic && ' (trafic pris en compte)'}
+              {has_traffic && t('w.deliveryETA.k14')}
             </p>
           )}
         </>

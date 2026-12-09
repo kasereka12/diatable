@@ -1,3 +1,6 @@
+import { dateLocale } from '../lib/locale'
+import i18n from 'i18next'
+import { useTranslation } from 'react-i18next'
 import React, { useState, useEffect, useRef, useCallback } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import Logo from '../assets/LogoBlanc.png'
@@ -75,14 +78,14 @@ interface AssignedOrder {
 
 // Deliveries by motorbike only (migration 20261220).
 const VEHICLE_OPTIONS = [
-  { value: 'moto',    label: '🛵 Moto' },
+  { value: 'moto',    get label() { return i18n.t('w.driverDashboard.k1') } },
 ]
 
 const STATUS_CONFIG: Record<string, { label: string; color: string; bg: string; icon: React.ElementType }> = {
-  confirmed: { label: 'Confirmée',      color: '#2563eb', bg: 'rgba(37,99,235,0.10)',  icon: CheckCircle },
-  preparing: { label: 'En préparation', color: '#d97706', bg: 'rgba(217,119,6,0.10)',  icon: ChefHat },
-  ready:     { label: 'Prête à récup.', color: '#7c3aed', bg: 'rgba(124,58,237,0.10)', icon: Package },
-  delivered: { label: 'Livrée',         color: '#16a34a', bg: 'rgba(22,163,74,0.10)',  icon: Truck },
+  confirmed: { get label() { return i18n.t('w.driverDashboard.k2') },      color: '#2563eb', bg: 'rgba(37,99,235,0.10)',  icon: CheckCircle },
+  preparing: { get label() { return i18n.t('w.driverDashboard.k3') }, color: '#d97706', bg: 'rgba(217,119,6,0.10)',  icon: ChefHat },
+  ready:     { get label() { return i18n.t('w.driverDashboard.k4') }, color: '#7c3aed', bg: 'rgba(124,58,237,0.10)', icon: Package },
+  delivered: { get label() { return i18n.t('w.driverDashboard.k5') },         color: '#16a34a', bg: 'rgba(22,163,74,0.10)',  icon: Truck },
 }
 
 interface DeliveryOffer {
@@ -143,6 +146,7 @@ function StatCard({ icon: Icon, value, label, accent }: {
 }
 
 export default function DriverDashboard() {
+  const { t } = useTranslation()
   const { user, signOut } = useAuth()
   const navigate           = useNavigate()
 
@@ -320,7 +324,7 @@ export default function DriverDashboard() {
     setToggling(false)
     if (error) {
       // The file (identity, deposit, rules) must be complete to take runs (migration 20261220).
-      if (String(error.message).includes('partner_not_ready')) { window.alert('Complétez votre dossier (identité, caution, règles) pour recevoir des courses.'); setSection('dossier') }
+      if (String(error.message).includes('partner_not_ready')) { window.alert(t('w.driverDashboard.k7')); setSection('dossier') }
       return
     }
     setDriver(prev => prev ? { ...prev, is_available: next } : prev)
@@ -342,22 +346,22 @@ export default function DriverDashboard() {
         if (done) setHistory(prev => [{ ...done, status: 'delivered' }, ...prev])
         setHandover(null)
       } else if (res.result === 'not_first') {
-        setHandover(h => h && { ...h, busy: false, code: '', msg: 'Remettez d\'abord la course la plus ancienne : les commandes se remettent dans l\'ordre reçu.' })
+        setHandover(h => h && { ...h, busy: false, code: '', msg: t('w.driverDashboard.k8') })
       } else if (res.result === 'locked') {
-        setHandover(h => h && { ...h, busy: false, code: '', locked: true, msg: 'Trop de codes faux : la remise est bloquée et l\'équipe DiaTable est prévenue.' })
+        setHandover(h => h && { ...h, busy: false, code: '', locked: true, msg: t('w.driverDashboard.k9') })
       } else {
         const n = res.attempts_left
         setHandover(h => h && { ...h, busy: false, code: '', msg: `Code incorrect. Il reste ${n} essai${n > 1 ? 's' : ''}.` })
       }
     } catch {
-      setHandover(h => h && { ...h, busy: false, msg: 'Impossible de valider la remise. Réessayez.' })
+      setHandover(h => h && { ...h, busy: false, msg: t('w.driverDashboard.k10') })
     }
   }
 
   async function saveProfile(e: React.FormEvent) {
     e.preventDefault()
     setEditErr('')
-    if (!editForm.full_name.trim()) return setEditErr('Le nom est requis.')
+    if (!editForm.full_name.trim()) return setEditErr(t('w.driverDashboard.k11'))
     setSaving(true)
     const { error: dbErr } = await (supabase.from('delivery_drivers') as any).update({
       full_name:    editForm.full_name.trim(),
@@ -379,7 +383,7 @@ export default function DriverDashboard() {
 
   const firstName    = driver?.full_name.split(' ')[0] ?? ''
   const todayCount   = history.filter(o => new Date(o.created_at).toDateString() === new Date().toDateString()).length
-  const today        = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })
+  const today        = new Date().toLocaleDateString(dateLocale(), { weekday: 'long', day: 'numeric', month: 'long' })
 
   if (loading) return (
     <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: C.cream }}>
@@ -411,7 +415,7 @@ export default function DriverDashboard() {
         <img src={Logo} alt="DiaTable" className="w-9 h-9 object-contain flex-shrink-0" />
         <div>
           <span className="font-serif text-2xl font-bold" style={{ color: C.terra }}>DiaTable</span>
-          <p className="text-xs mt-0.5" style={{ color: 'rgba(248,248,248,0.35)' }}>Espace livreur</p>
+          <p className="text-xs mt-0.5" style={{ color: 'rgba(248,248,248,0.35)' }}>{t('w.driverDashboard.k13')}</p>
         </div>
       </div>
 
@@ -427,7 +431,7 @@ export default function DriverDashboard() {
             <span className="text-xs px-2 py-0.5 rounded-full inline-flex items-center gap-1"
               style={{ backgroundColor: driver.is_available ? 'rgba(34,197,94,0.20)' : 'rgba(248,248,248,0.10)', color: driver.is_available ? '#4ade80' : 'rgba(248,248,248,0.5)' }}>
               <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: driver.is_available ? '#22c55e' : '#9ca3af' }} />
-              {driver.is_available ? 'Disponible' : 'Occupé'}
+              {driver.is_available ? t('w.driverDashboard.k14') : t('w.driverDashboard.k15')}
             </span>
             <span className="text-xs px-2 py-0.5 rounded-full inline-flex items-center gap-1 font-semibold"
               style={{
@@ -441,10 +445,10 @@ export default function DriverDashboard() {
       </div>
 
       <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
-        <NavItem icon={LayoutDashboard} label="Aperçu"       active={section === 'apercu'}       onClick={() => { setSection('apercu'); setSidebarOpen(false) }} badge={offers.length || undefined} />
-        <NavItem icon={Package}         label="En cours"     active={section === 'encours'}      onClick={() => { setSection('encours'); setSidebarOpen(false) }} badge={orders.length || undefined} />
-        <NavItem icon={History}         label="Historique"   active={section === 'historique'}   onClick={() => { setSection('historique'); setSidebarOpen(false) }} />
-        {driver.type !== 'restaurant' && <NavItem icon={ShieldCheck}     label="Mon dossier"  active={section === 'dossier'}      onClick={() => { setSection('dossier'); setSidebarOpen(false) }} />}
+        <NavItem icon={LayoutDashboard} label={t('w.driverDashboard.k16')}       active={section === 'apercu'}       onClick={() => { setSection('apercu'); setSidebarOpen(false) }} badge={offers.length || undefined} />
+        <NavItem icon={Package}         label={t('w.driverDashboard.k17')}     active={section === 'encours'}      onClick={() => { setSection('encours'); setSidebarOpen(false) }} badge={orders.length || undefined} />
+        <NavItem icon={History}         label={t('w.driverDashboard.k18')}   active={section === 'historique'}   onClick={() => { setSection('historique'); setSidebarOpen(false) }} />
+        {driver.type !== 'restaurant' && <NavItem icon={ShieldCheck}     label={t('w.driverDashboard.k19')}  active={section === 'dossier'}      onClick={() => { setSection('dossier'); setSidebarOpen(false) }} />}
       </nav>
 
       <div className="px-3 py-4 space-y-1" style={{ borderTop: '1px solid rgba(248,248,248,0.10)' }}>
@@ -453,14 +457,14 @@ export default function DriverDashboard() {
           style={{ color: 'rgba(248,248,248,0.65)' }}
           onMouseEnter={e => { e.currentTarget.style.backgroundColor = 'rgba(248,248,248,0.08)'; e.currentTarget.style.color = C.creamLight }}
           onMouseLeave={e => { e.currentTarget.style.backgroundColor = 'transparent'; e.currentTarget.style.color = 'rgba(248,248,248,0.65)' }}>
-          <Eye size={18} className="shrink-0" /> <span>Voir le site</span>
+          <Eye size={18} className="shrink-0" /> <span>{t('w.driverDashboard.k20')}</span>
         </Link>
         <button onClick={handleSignOut}
           className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all"
           style={{ color: 'rgba(248,248,248,0.65)' }}
           onMouseEnter={e => { e.currentTarget.style.backgroundColor = 'rgba(239,68,68,0.15)'; e.currentTarget.style.color = '#fca5a5' }}
           onMouseLeave={e => { e.currentTarget.style.backgroundColor = 'transparent'; e.currentTarget.style.color = 'rgba(248,248,248,0.65)' }}>
-          <LogOut size={18} className="shrink-0" /> <span>Déconnexion</span>
+          <LogOut size={18} className="shrink-0" /> <span>{t('w.driverDashboard.k21')}</span>
         </button>
       </div>
     </div>
@@ -472,7 +476,7 @@ export default function DriverDashboard() {
     return (
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-serif font-bold" style={{ color: C.dark }}>Bonjour {firstName} 👋</h1>
+          <h1 className="text-2xl font-serif font-bold" style={{ color: C.dark }}>{t('w.driverDashboard.k22')} {firstName} 👋</h1>
           <p className="text-sm mt-1 capitalize" style={{ color: C.muted }}>{today}</p>
         </div>
 
@@ -485,7 +489,7 @@ export default function DriverDashboard() {
                 <span className="relative inline-flex rounded-full h-2.5 w-2.5" style={{ backgroundColor: C.terra }} />
               </span>
               <h2 className="text-lg font-serif font-bold" style={{ color: C.dark }}>
-                Nouvelle{offers.length > 1 ? 's' : ''} proposition{offers.length > 1 ? 's' : ''} de course
+                {t('w.driverDashboard.k23')}{offers.length > 1 ? 's' : ''} {t('w.driverDashboard.k24')}{offers.length > 1 ? 's' : ''} {t('w.driverDashboard.k25')}
               </h2>
             </div>
             <div className="space-y-3">
@@ -509,9 +513,9 @@ export default function DriverDashboard() {
               <Power size={20} style={{ color: driver.is_available ? '#16a34a' : '#dc2626' }} />
             </div>
             <div>
-              <p className="text-xs font-medium mb-0.5" style={{ color: C.muted }}>Votre statut</p>
+              <p className="text-xs font-medium mb-0.5" style={{ color: C.muted }}>{t('w.driverDashboard.k26')}</p>
               <p className="text-sm font-bold" style={{ color: driver.is_available ? '#16a34a' : '#dc2626' }}>
-                {driver.is_available ? 'Disponible, vous recevez des commandes' : 'Occupé, aucune nouvelle commande'}
+                {driver.is_available ? t('w.driverDashboard.k27') : t('w.driverDashboard.k28')}
               </p>
             </div>
           </div>
@@ -525,9 +529,9 @@ export default function DriverDashboard() {
 
         {/* Stats */}
         <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
-          <StatCard icon={Truck}      value={history.length} label="Livraisons totales" />
-          <StatCard icon={Package}    value={orders.length}  label="En cours" accent="#7c3aed" />
-          <StatCard icon={TrendingUp} value={todayCount}     label="Aujourd'hui" accent="#16a34a" />
+          <StatCard icon={Truck}      value={history.length} label={t('w.driverDashboard.k29')} />
+          <StatCard icon={Package}    value={orders.length}  label={t('w.driverDashboard.k17')} accent="#7c3aed" />
+          <StatCard icon={TrendingUp} value={todayCount}     label={t('w.driverDashboard.k30')} accent="#16a34a" />
         </div>
 
         {/* GPS status */}
@@ -539,14 +543,14 @@ export default function DriverDashboard() {
           </div>
           <div className="flex-1">
             <p className="text-sm font-bold" style={{ color: C.dark }}>
-              {geoStatus === 'active' ? 'Localisation active' : geoStatus === 'denied' ? 'Localisation désactivée' : 'Localisation en cours…'}
+              {geoStatus === 'active' ? t('w.driverDashboard.k31') : geoStatus === 'denied' ? t('w.driverDashboard.k32') : t('w.driverDashboard.k33')}
             </p>
             <p className="text-xs mt-0.5" style={{ color: C.muted }}>
               {geoStatus === 'active'
-                ? 'Les clients suivent votre position en temps réel.'
+                ? t('w.driverDashboard.k34')
                 : geoStatus === 'denied'
-                ? 'Activez le GPS dans votre navigateur pour le suivi en direct.'
-                : 'Autorisez la localisation pour démarrer le suivi.'}
+                ? t('w.driverDashboard.k35')
+                : t('w.driverDashboard.k36')}
             </p>
           </div>
         </div>
@@ -555,9 +559,9 @@ export default function DriverDashboard() {
         {orders.length > 0 && (
           <div>
             <div className="flex items-center justify-between mb-3">
-              <h2 className="text-lg font-serif font-bold" style={{ color: C.dark }}>Commandes en cours</h2>
+              <h2 className="text-lg font-serif font-bold" style={{ color: C.dark }}>{t('w.driverDashboard.k37')}</h2>
               <button onClick={() => setSection('encours')} className="text-sm font-medium hover:underline" style={{ color: C.terra }}>
-                Tout voir
+                {t('w.driverDashboard.k38')}
               </button>
             </div>
             <div className="space-y-3">
@@ -578,10 +582,10 @@ export default function DriverDashboard() {
     return (
       <div className="space-y-6">
         <h1 className="text-2xl font-serif font-bold flex items-center gap-2" style={{ color: C.dark }}>
-          <Package size={24} style={{ color: C.terra }} /> Commandes en cours
+          <Package size={24} style={{ color: C.terra }} /> {t('w.driverDashboard.k37')}
         </h1>
         {orders.length === 0 ? (
-          <EmptyState icon={Bike} text="Aucune commande assignée pour le moment" />
+          <EmptyState icon={Bike} text={t('w.driverDashboard.k39')} />
         ) : (
           <div className="space-y-3">
             {orders.map((order, i) => (
@@ -600,10 +604,10 @@ export default function DriverDashboard() {
     return (
       <div className="space-y-6">
         <h1 className="text-2xl font-serif font-bold flex items-center gap-2" style={{ color: C.dark }}>
-          <History size={24} style={{ color: C.terra }} /> Historique des livraisons
+          <History size={24} style={{ color: C.terra }} /> {t('w.driverDashboard.k40')}
         </h1>
         {history.length === 0 ? (
-          <EmptyState icon={History} text="Aucune livraison terminée" />
+          <EmptyState icon={History} text={t('w.driverDashboard.k41')} />
         ) : (
           <div className="space-y-2">
             {history.map(order => <HistoryCard key={order.id} order={order} />)}
@@ -658,16 +662,16 @@ export default function DriverDashboard() {
           <div className="relative rounded-2xl w-full max-w-md p-6 shadow-2xl"
             style={{ backgroundColor: C.creamLight }}>
             <div className="flex items-center justify-between mb-6">
-              <h2 className="font-serif text-lg font-bold" style={{ color: C.dark }}>Modifier le profil</h2>
+              <h2 className="font-serif text-lg font-bold" style={{ color: C.dark }}>{t('w.driverDashboard.k42')}</h2>
               <button onClick={() => setEditing(false)} className="p-1.5 rounded-lg transition-all hover:bg-black/[0.05]" style={{ color: C.muted }}>
                 <XIcon size={18} />
               </button>
             </div>
             <form onSubmit={saveProfile} className="space-y-4">
               {[
-                { label: 'Nom complet', field: 'full_name', type: 'text',  ph: 'Youssef Benali',   icon: null },
-                { label: 'Téléphone',   field: 'phone',     type: 'tel',   ph: '+212 6XX XXX XXX', icon: Phone },
-                { label: 'Email',       field: 'email',     type: 'email', ph: 'votre@email.com',  icon: Mail },
+                { label: t('w.driverDashboard.k43'), field: 'full_name', type: 'text',  ph: 'Youssef Benali',   icon: null },
+                { label: t('w.driverDashboard.k45'),   field: 'phone',     type: 'tel',   ph: '+212 6XX XXX XXX', icon: Phone },
+                { label: t('w.driverDashboard.k47'),       field: 'email',     type: 'email', ph: 'votre@email.com',  icon: Mail },
               ].map(({ label, field, type, ph, icon: Icon }) => (
                 <div key={field}>
                   <label className="block text-xs font-semibold mb-1.5 uppercase tracking-wide" style={{ color: C.muted }}>{label}</label>
@@ -682,7 +686,7 @@ export default function DriverDashboard() {
                 </div>
               ))}
               <div>
-                <label className="block text-xs font-semibold mb-2 uppercase tracking-wide" style={{ color: C.muted }}>Véhicule</label>
+                <label className="block text-xs font-semibold mb-2 uppercase tracking-wide" style={{ color: C.muted }}>{t('w.driverDashboard.k48')}</label>
                 <div className="grid grid-cols-2 gap-2">
                   {VEHICLE_OPTIONS.map(v => (
                     <button key={v.value} type="button"
@@ -707,7 +711,7 @@ export default function DriverDashboard() {
                 style={{ backgroundColor: C.terra }}
                 onMouseEnter={e => { if (!saving) e.currentTarget.style.backgroundColor = C.terraLight }}
                 onMouseLeave={e => e.currentTarget.style.backgroundColor = C.terra}>
-                {saving ? 'Enregistrement…' : 'Enregistrer'}
+                {saving ? t('w.driverDashboard.k49') : t('w.driverDashboard.k50')}
               </button>
             </form>
           </div>
@@ -721,7 +725,7 @@ export default function DriverDashboard() {
           style={{ backgroundColor: C.terra }}
           onMouseEnter={e => e.currentTarget.style.backgroundColor = C.terraLight}
           onMouseLeave={e => e.currentTarget.style.backgroundColor = C.terra}>
-          <Pencil size={16} /> <span className="hidden sm:inline text-sm">Modifier le profil</span>
+          <Pencil size={16} /> <span className="hidden sm:inline text-sm">{t('w.driverDashboard.k42')}</span>
         </button>
       )}
 
@@ -729,14 +733,14 @@ export default function DriverDashboard() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" role="dialog" aria-modal="true" aria-labelledby="handover-title">
           <div className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl">
             <div className="flex items-start justify-between gap-3">
-              <h2 id="handover-title" className="text-lg font-bold" style={{ color: C.dark }}>Remettre la commande</h2>
-              <button type="button" onClick={() => setHandover(null)} aria-label="Fermer" className="text-gray-500 hover:text-gray-800"><XIcon size={18} /></button>
+              <h2 id="handover-title" className="text-lg font-bold" style={{ color: C.dark }}>{t('w.driverDashboard.k51')}</h2>
+              <button type="button" onClick={() => setHandover(null)} aria-label={t('w.driverDashboard.k52')} className="text-gray-500 hover:text-gray-800"><XIcon size={18} /></button>
             </div>
             {handover.locked ? (
               <p className="mt-4 text-sm font-semibold text-red-700">{handover.msg}</p>
             ) : (
               <form onSubmit={e => { e.preventDefault(); void submitHandover() }}>
-                <label htmlFor="handover-code" className="mt-3 block text-sm text-gray-600">Demandez au client le code à 4 chiffres affiché dans le suivi de sa commande.</label>
+                <label htmlFor="handover-code" className="mt-3 block text-sm text-gray-600">{t('w.driverDashboard.k53')}</label>
                 <input id="handover-code" autoFocus inputMode="numeric" autoComplete="one-time-code" maxLength={4}
                   value={handover.code}
                   onChange={e => { const v = e.target.value.replace(/\D/g, '').slice(0, 4); setHandover(h => h && { ...h, code: v, msg: '' }) }}
@@ -744,7 +748,7 @@ export default function DriverDashboard() {
                 {handover.msg && <p className="mt-2 text-sm font-semibold text-red-700">{handover.msg}</p>}
                 <button type="submit" disabled={handover.code.length !== 4 || handover.busy}
                   className="mt-4 w-full rounded-xl py-3 font-bold text-white disabled:opacity-50" style={{ backgroundColor: C.terra }}>
-                  {handover.busy ? '…' : 'Confirmer la remise'}
+                  {handover.busy ? '…' : t('w.driverDashboard.k54')}
                 </button>
               </form>
             )}
@@ -764,6 +768,7 @@ function OfferCard({ offer, responding, disabled, onAccept, onDecline }: {
   onAccept: () => void
   onDecline: () => void
 }) {
+  const { t } = useTranslation()
   const o = offer.order
   return (
     <div className="rounded-xl overflow-hidden shadow-sm"
@@ -773,11 +778,11 @@ function OfferCard({ offer, responding, disabled, onAccept, onDecline }: {
         style={{ backgroundColor: 'rgba(197,97,26,0.10)' }}>
         <Hand size={14} style={{ color: C.terra }} />
         <span className="text-xs font-bold uppercase tracking-wide" style={{ color: C.terra }}>
-          Course proposée
+          {t('w.driverDashboard.k55')}
         </span>
         {offer.distance_km != null && (
           <span className="ml-auto flex items-center gap-1 text-xs font-semibold" style={{ color: C.muted }}>
-            <Route size={12} /> {offer.distance_km.toFixed(1)} km du resto
+            <Route size={12} /> {offer.distance_km.toFixed(1)} {t('w.driverDashboard.k56')}
           </span>
         )}
       </div>
@@ -789,7 +794,7 @@ function OfferCard({ offer, responding, disabled, onAccept, onDecline }: {
         )}
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
-            <p className="text-sm font-bold" style={{ color: C.dark }}>{o?.customer_name || 'Client'}</p>
+            <p className="text-sm font-bold" style={{ color: C.dark }}>{o?.customer_name || t('w.driverDashboard.k57')}</p>
             {o?.delivery_address && (
               <p className="text-xs mt-0.5 flex items-start gap-1" style={{ color: C.muted }}>
                 <MapPin size={11} className="shrink-0 mt-0.5" style={{ color: C.terra }} /> {o.delivery_address}
@@ -810,14 +815,14 @@ function OfferCard({ offer, responding, disabled, onAccept, onDecline }: {
             style={{ borderColor: 'rgba(80,70,64,0.20)', color: C.muted, backgroundColor: 'transparent' }}
             onMouseEnter={e => { if (!disabled) e.currentTarget.style.backgroundColor = 'rgba(239,68,68,0.06)' }}
             onMouseLeave={e => e.currentTarget.style.backgroundColor = 'transparent'}>
-            <XIcon size={15} /> Refuser
+            <XIcon size={15} /> {t('w.driverDashboard.k58')}
           </button>
           <button onClick={onAccept} disabled={disabled}
             className="flex items-center justify-center gap-1.5 text-white text-sm font-bold py-2.5 rounded-xl transition-all disabled:opacity-60"
             style={{ backgroundColor: C.terra }}
             onMouseEnter={e => { if (!disabled) e.currentTarget.style.backgroundColor = C.terraLight }}
             onMouseLeave={e => e.currentTarget.style.backgroundColor = C.terra}>
-            {responding ? '…' : <><CheckCircle size={15} /> Accepter</>}
+            {responding ? '…' : <><CheckCircle size={15} /> {t('w.driverDashboard.k59')}</>}
           </button>
         </div>
       </div>
@@ -843,10 +848,11 @@ function ActiveOrderCard({ order, locked = false, onNavigateRestaurant, onNaviga
   onNavigateClient: () => void
   onDeliver: () => void
 }) {
+  const { t } = useTranslation()
   const cfg     = STATUS_CONFIG[order.status]
   const Icon    = cfg?.icon ?? Clock
   const isReady = order.status === 'ready'
-  const time    = new Date(order.created_at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
+  const time    = new Date(order.created_at).toLocaleTimeString(dateLocale(), { hour: '2-digit', minute: '2-digit' })
 
   return (
     <div className="rounded-xl overflow-hidden shadow-sm"
@@ -859,7 +865,7 @@ function ActiveOrderCard({ order, locked = false, onNavigateRestaurant, onNaviga
             <p className="text-xs font-bold mb-0.5" style={{ color: C.terra }}>{order.restaurant.flag} {order.restaurant.name}</p>
           )}
           <p className="text-sm font-bold" style={{ color: C.dark }}>#{order.id.slice(0, 8)}</p>
-          <p className="text-xs mt-0.5" style={{ color: C.muted }}>{order.customer_name || 'Client'} · {time}</p>
+          <p className="text-xs mt-0.5" style={{ color: C.muted }}>{order.customer_name || t('w.driverDashboard.k57')} · {time}</p>
         </div>
         {cfg && (
           <span className="flex items-center gap-1.5 text-xs font-bold px-2.5 py-1.5 rounded-full shrink-0"
@@ -872,7 +878,7 @@ function ActiveOrderCard({ order, locked = false, onNavigateRestaurant, onNaviga
       {/* Body */}
       <div className="px-5 py-4 space-y-3">
         {locked && (
-          <p className="text-xs" style={{ color: C.muted }}>Adresse et téléphone du client visibles quand ce sera le tour de cette course (remise dans l'ordre reçu).</p>
+          <p className="text-xs" style={{ color: C.muted }}>{t('w.driverDashboard.k60')}</p>
         )}
         {!locked && order.delivery_phone && (
           <div className="flex items-center justify-between">
@@ -882,7 +888,7 @@ function ActiveOrderCard({ order, locked = false, onNavigateRestaurant, onNaviga
             <a href={`tel:${order.delivery_phone}`}
               className="flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-xl transition-all"
               style={{ backgroundColor: 'rgba(22,163,74,0.10)', color: '#16a34a', border: '1px solid rgba(22,163,74,0.25)' }}>
-              <Phone size={11} /> Appeler
+              <Phone size={11} /> {t('w.driverDashboard.k61')}
             </a>
           </div>
         )}
@@ -900,7 +906,7 @@ function ActiveOrderCard({ order, locked = false, onNavigateRestaurant, onNaviga
             style={{ borderColor: 'rgba(80,70,64,0.15)', color: C.dark, backgroundColor: 'transparent' }}
             onMouseEnter={e => e.currentTarget.style.backgroundColor = 'rgba(80,70,64,0.05)'}
             onMouseLeave={e => e.currentTarget.style.backgroundColor = 'transparent'}>
-            <ChefHat size={13} style={{ color: C.terra }} /> Au restaurant
+            <ChefHat size={13} style={{ color: C.terra }} /> {t('w.driverDashboard.k62')}
           </button>
           {!locked && <button onClick={onNavigateClient}
             className="flex items-center justify-center gap-1.5 text-xs font-semibold px-3 py-2.5 rounded-xl border transition-all"
@@ -909,7 +915,7 @@ function ActiveOrderCard({ order, locked = false, onNavigateRestaurant, onNaviga
               : { borderColor: 'rgba(80,70,64,0.15)', color: C.dark, backgroundColor: 'transparent' }}
             onMouseEnter={e => { if (isReady) e.currentTarget.style.backgroundColor = C.terraLight; else e.currentTarget.style.backgroundColor = 'rgba(80,70,64,0.05)' }}
             onMouseLeave={e => { if (isReady) e.currentTarget.style.backgroundColor = C.terra; else e.currentTarget.style.backgroundColor = 'transparent' }}>
-            <Navigation2 size={13} /> Naviguer
+            <Navigation2 size={13} /> {t('w.driverDashboard.k63')}
           </button>}
         </div>
       </div>
@@ -923,7 +929,7 @@ function ActiveOrderCard({ order, locked = false, onNavigateRestaurant, onNaviga
             style={{ backgroundColor: '#16a34a' }}
             onMouseEnter={e => e.currentTarget.style.backgroundColor = '#15803d'}
             onMouseLeave={e => e.currentTarget.style.backgroundColor = '#16a34a'}>
-            <CheckCircle size={13} /> Marquer livrée
+            <CheckCircle size={13} /> {t('w.driverDashboard.k64')}
           </button>
         )}
       </div>
@@ -932,7 +938,8 @@ function ActiveOrderCard({ order, locked = false, onNavigateRestaurant, onNaviga
 }
 
 function HistoryCard({ order }: { order: AssignedOrder }) {
-  const date = new Date(order.created_at).toLocaleDateString('fr-FR', {
+  const { t } = useTranslation()
+  const date = new Date(order.created_at).toLocaleDateString(dateLocale(), {
     day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit',
   })
   return (
@@ -946,7 +953,7 @@ function HistoryCard({ order }: { order: AssignedOrder }) {
         {order.restaurant && (
           <p className="text-xs truncate" style={{ color: C.muted }}>{order.restaurant.flag} {order.restaurant.name}</p>
         )}
-        <p className="text-sm font-semibold truncate" style={{ color: C.dark }}>{order.customer_name || 'Client'}</p>
+        <p className="text-sm font-semibold truncate" style={{ color: C.dark }}>{order.customer_name || t('w.driverDashboard.k57')}</p>
         <p className="text-xs mt-0.5" style={{ color: 'rgba(80,70,64,0.6)' }}>{date}</p>
       </div>
       <div className="text-right shrink-0">
@@ -997,6 +1004,7 @@ function DriverDocsForm({ driver, onSubmitted, onSignOut }: {
   onSubmitted: (updated: DriverProfile) => void
   onSignOut: () => void
 }) {
+  const { t } = useTranslation()
   const [form, setForm] = useState({
     vehicle_brand:  driver.vehicle_brand || '',
     vehicle_plate:  driver.vehicle_plate || '',
@@ -1031,13 +1039,13 @@ function DriverDocsForm({ driver, onSubmitted, onSignOut }: {
     e.preventDefault()
     setError('')
 
-    if (!form.vehicle_brand.trim())  return setError('La marque du véhicule est requise.')
-    if (!form.vehicle_plate.trim())  return setError("La plaque d'immatriculation est requise.")
-    if (!form.license_number.trim()) return setError('Le numéro de permis est requis.')
-    if (!driver.license_photo_url && !files.license) return setError('La photo du permis de conduire est requise.')
+    if (!form.vehicle_brand.trim())  return setError(t('w.driverDashboard.k65'))
+    if (!form.vehicle_plate.trim())  return setError(t('w.driverDashboard.k66'))
+    if (!form.license_number.trim()) return setError(t('w.driverDashboard.k67'))
+    if (!driver.license_photo_url && !files.license) return setError(t('w.driverDashboard.k68'))
     if ((!driver.photo_front && !files.front) || (!driver.photo_back && !files.back) ||
         (!driver.photo_left && !files.left)   || (!driver.photo_right && !files.right)) {
-      return setError('Les 4 photos du véhicule (avant, arrière, gauche, droite) sont requises.')
+      return setError(t('w.driverDashboard.k69'))
     }
 
     setSaving(true)
@@ -1059,17 +1067,17 @@ function DriverDocsForm({ driver, onSubmitted, onSignOut }: {
       if (dbErr) throw dbErr
       onSubmitted({ ...driver, ...payload })
     } catch (err) {
-      setError((err as Error).message || 'Une erreur est survenue.')
+      setError((err as Error).message || t('w.driverDashboard.k70'))
     } finally {
       setSaving(false)
     }
   }
 
   const photoSlots: { key: 'front' | 'back' | 'left' | 'right'; label: string }[] = [
-    { key: 'front', label: 'Avant' },
-    { key: 'back',  label: 'Arrière' },
-    { key: 'left',  label: 'Gauche' },
-    { key: 'right', label: 'Droite' },
+    { key: 'front', label: t('w.driverDashboard.k71') },
+    { key: 'back',  label: t('w.driverDashboard.k72') },
+    { key: 'left',  label: t('w.driverDashboard.k73') },
+    { key: 'right', label: t('w.driverDashboard.k74') },
   ]
 
   return (
@@ -1082,47 +1090,47 @@ function DriverDocsForm({ driver, onSubmitted, onSignOut }: {
           </div>
         </div>
         <h1 className="font-serif text-2xl font-bold text-center mb-1" style={{ color: C.creamLight }}>
-          Complétez votre profil livreur
+          {t('w.driverDashboard.k75')}
         </h1>
         <p className="text-sm text-center mb-8" style={{ color: 'rgba(248,248,248,0.45)' }}>
-          Ces informations sont nécessaires pour que notre équipe valide votre compte.
+          {t('w.driverDashboard.k76')}
         </p>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-semibold mb-1.5 uppercase tracking-wide" style={{ color: 'rgba(248,248,248,0.60)' }}>
-                Marque du véhicule
+                {t('w.driverDashboard.k77')}
               </label>
               <input value={form.vehicle_brand} onChange={e => setForm(p => ({ ...p, vehicle_brand: e.target.value }))}
-                placeholder="Ex : Honda" className={inputClsDark} />
+                placeholder={t('w.driverDashboard.k78')} className={inputClsDark} />
             </div>
             <div>
               <label className="block text-xs font-semibold mb-1.5 uppercase tracking-wide" style={{ color: 'rgba(248,248,248,0.60)' }}>
-                Plaque d'immatriculation
+                {t('w.driverDashboard.k79')}
               </label>
               <input value={form.vehicle_plate} onChange={e => setForm(p => ({ ...p, vehicle_plate: e.target.value }))}
-                placeholder="Ex : 12345-A-6" className={inputClsDark} />
+                placeholder={t('w.driverDashboard.k80')} className={inputClsDark} />
             </div>
           </div>
 
           <div>
             <label className="block text-xs font-semibold mb-1.5 uppercase tracking-wide" style={{ color: 'rgba(248,248,248,0.60)' }}>
-              Numéro de permis de conduire
+              {t('w.driverDashboard.k81')}
             </label>
             <input value={form.license_number} onChange={e => setForm(p => ({ ...p, license_number: e.target.value }))}
-              placeholder="Ex : B123456" className={inputClsDark} />
+              placeholder={t('w.driverDashboard.k82')} className={inputClsDark} />
           </div>
 
           <PhotoPicker
-            label="Photo du permis de conduire"
+            label={t('w.driverDashboard.k83')}
             preview={previews.license || stored.license}
             onChange={f => pick('license', f)}
           />
 
           <div>
             <label className="block text-xs font-semibold mb-2 uppercase tracking-wide" style={{ color: 'rgba(248,248,248,0.60)' }}>
-              Photos du véhicule (4 angles)
+              {t('w.driverDashboard.k84')}
             </label>
             <div className="grid grid-cols-2 gap-3">
               {photoSlots.map(s => (
@@ -1143,13 +1151,13 @@ function DriverDocsForm({ driver, onSubmitted, onSignOut }: {
           <button type="submit" disabled={saving}
             className="w-full font-semibold py-3.5 rounded-xl transition-all text-sm disabled:opacity-60 mt-2"
             style={{ backgroundColor: C.terra, color: C.creamLight }}>
-            {saving ? 'Envoi…' : 'Envoyer pour validation'}
+            {saving ? t('w.driverDashboard.k85') : t('w.driverDashboard.k86')}
           </button>
         </form>
 
         <button onClick={onSignOut} className="w-full text-center text-sm mt-6 transition-colors"
           style={{ color: 'rgba(248,248,248,0.40)' }}>
-          Déconnexion
+          {t('w.driverDashboard.k21')}
         </button>
       </div>
     </div>
@@ -1157,6 +1165,7 @@ function DriverDocsForm({ driver, onSubmitted, onSignOut }: {
 }
 
 function DriverPendingApproval({ firstName, onSignOut, children }: { firstName: string; onSignOut: () => void; children?: React.ReactNode }) {
+  const { t } = useTranslation()
   return (
     <div className="min-h-screen flex flex-col items-center justify-center gap-6 p-4" style={{ backgroundColor: C.cream }}>
       <div className="w-full max-w-md rounded-2xl p-8 text-center shadow-sm"
@@ -1166,14 +1175,13 @@ function DriverPendingApproval({ firstName, onSignOut, children }: { firstName: 
           <Clock size={30} style={{ color: C.terra }} />
         </div>
         <h1 className="font-serif text-xl font-bold mb-2" style={{ color: C.dark }}>
-          Profil en cours de validation
+          {t('w.driverDashboard.k87')}
         </h1>
         <p className="text-sm mb-6 leading-relaxed" style={{ color: C.muted }}>
-          Merci{firstName ? ` ${firstName}` : ''} ! Vos informations et documents ont bien été envoyés.
-          Notre équipe les vérifie et activera votre compte sous peu. Vous pourrez alors recevoir des courses.
+          {t('w.driverDashboard.k88')}{firstName ? ` ${firstName}` : ''} {t('w.driverDashboard.k89')}
         </p>
         <button onClick={onSignOut} className="text-sm font-semibold" style={{ color: C.terra }}>
-          Déconnexion
+          {t('w.driverDashboard.k21')}
         </button>
       </div>
       {children && <div className="w-full max-w-2xl">{children}</div>}

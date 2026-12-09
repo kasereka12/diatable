@@ -1,3 +1,5 @@
+import i18n from 'i18next'
+import { useTranslation } from 'react-i18next'
 import type { ReactNode } from 'react'
 
 interface AdBannerProps {
@@ -13,7 +15,7 @@ interface AdBannerProps {
  * Pour intégrer AdSense, passez l'<ins> comme children.
  * Pour une bannière statique (partenaire direct), passez une <img> ou un <a>.
  */
-export default function AdBanner({ children, label = 'Annonce' }: AdBannerProps) {
+export default function AdBanner({ children, label = i18n.t('w.adBanner.k1') }: AdBannerProps) {
   return (
     <section className="bg-cream py-5 px-6">
       <div className="max-w-6xl mx-auto">
@@ -32,6 +34,7 @@ export default function AdBanner({ children, label = 'Annonce' }: AdBannerProps)
 }
 
 function AdPlaceholder() {
+  const { t } = useTranslation()
   return (
     <div className="flex items-center justify-between px-8 py-5 min-h-[100px] gap-6">
       {/* Left: logo placeholder */}
@@ -42,13 +45,13 @@ function AdPlaceholder() {
       {/* Center: copy */}
       <div className="flex-1">
         <p className="text-[0.65rem] font-bold uppercase tracking-[0.2em] text-[#c5611a] mb-0.5">
-          Partenaire DiaTable
+          {t('w.adBanner.k2')}
         </p>
         <p className="font-serif font-bold text-dark text-base leading-snug">
-          Votre marque auprès de la diaspora
+          {t('w.adBanner.k3')}
         </p>
         <p className="text-muted text-xs mt-0.5">
-          Touchez des milliers de clients passionnés de cuisine du monde.
+          {t('w.adBanner.k4')}
         </p>
       </div>
 
@@ -57,7 +60,7 @@ function AdPlaceholder() {
         href="mailto:pub@diatble.ma"
         className="shrink-0 px-5 py-2.5 rounded-xl bg-gold hover:bg-gold-light text-dark text-xs font-bold transition-all hover:shadow-[0_4px_16px_rgba(244,168,40,0.4)]"
       >
-        Nous contacter
+        {t('w.adBanner.k5')}
       </a>
     </div>
   )

@@ -1,8 +1,10 @@
+import i18n from 'i18next'
+import { useTranslation } from 'react-i18next'
 import { useState, useRef, useEffect } from 'react'
 import type React from 'react'
 import { Link } from 'react-router-dom'
 import { MessageCircle, X, Send, ArrowLeft, ShoppingBag, ChefHat, CreditCard, User, ArrowRight } from 'lucide-react'
-import { FAQ_CATEGORIES, FAQS, type FaqEntry } from '../data/faq'
+import { getFaq, type FaqEntry } from '../data/faq'
 
 const CATEGORY_ICONS: Record<string, typeof ShoppingBag> = {
   commander: ShoppingBag,
@@ -11,7 +13,6 @@ const CATEGORY_ICONS: Record<string, typeof ShoppingBag> = {
   compte:    User,
 }
 
-const ALL_FAQS = Object.values(FAQS).flat()
 
 interface Bubble { from: 'bot' | 'user'; text: string }
 
@@ -21,9 +22,12 @@ type Stage =
   | { type: 'answer' }
   | { type: 'search-results'; results: FaqEntry[] }
 
-const GREETING = 'Bonjour 👋 Comment puis-je vous aider ? Choisissez une catégorie ou décrivez votre question ci-dessous.'
 
 export default function ChatWidget() {
+  const { t } = useTranslation()
+  const { categories: FAQ_CATEGORIES, faqs: FAQS } = getFaq(i18n.language)
+  const ALL_FAQS = Object.values(FAQS).flat()
+  const GREETING = t('w.chatWidget.k1')
   const [open, setOpen] = useState(false)
   const [stage, setStage] = useState<Stage>({ type: 'categories' })
   const [history, setHistory] = useState<Bubble[]>([{ from: 'bot', text: GREETING }])
@@ -41,7 +45,7 @@ export default function ChatWidget() {
   function openCategory(id: string, label: string) {
     pick([
       { from: 'user', text: label },
-      { from: 'bot', text: `Voici les questions les plus fréquentes sur "${label}" :` },
+      { from: 'bot', text: t('w.tpl.chat_topic', { label }) },
     ])
     setStage({ type: 'questions', categoryId: id })
   }
@@ -52,7 +56,7 @@ export default function ChatWidget() {
   }
 
   function backToCategories() {
-    pick([{ from: 'bot', text: 'Autre chose ? Choisissez une catégorie ou tapez votre question.' }])
+    pick([{ from: 'bot', text: t('w.chatWidget.k2') }])
     setStage({ type: 'categories' })
   }
 
@@ -69,8 +73,8 @@ export default function ChatWidget() {
       {
         from: 'bot',
         text: results.length
-          ? 'Voici ce que j\'ai trouvé :'
-          : 'Je n\'ai pas trouvé de réponse à cette question. Écrivez à notre équipe, elle vous répond sous 24 h.',
+          ? t('w.chatWidget.k3')
+          : t('w.chatWidget.k4'),
       },
     ])
     setStage({ type: 'search-results', results })
@@ -82,7 +86,7 @@ export default function ChatWidget() {
       {open && (
         <div className="chat-panel fixed bottom-24 right-6 z-[250] w-[min(360px,calc(100vw-2.5rem))] rounded-2xl overflow-hidden flex flex-col shadow-[0_16px_48px_rgba(0,0,0,0.25)]"
           style={{ height: 480, maxHeight: 'calc(100vh - 140px)' }}
-          role="dialog" aria-modal="true" aria-label="Assistant DiaTable">
+          role="dialog" aria-modal="true" aria-label={t('w.chatWidget.k5')}>
           {/* Header */}
           <div className="flex items-center justify-between px-4 py-3.5 flex-shrink-0"
             style={{ backgroundColor: '#1f1f1f' }}>
@@ -91,11 +95,11 @@ export default function ChatWidget() {
                 <MessageCircle size={15} className="text-white" />
               </div>
               <div>
-                <p className="text-white text-sm font-semibold leading-tight">Assistant DiaTable</p>
-                <p className="text-white/40 text-[0.68rem] leading-tight">Réponses instantanées</p>
+                <p className="text-white text-sm font-semibold leading-tight">{t('w.chatWidget.k5')}</p>
+                <p className="text-white/40 text-[0.68rem] leading-tight">{t('w.chatWidget.k6')}</p>
               </div>
             </div>
-            <button onClick={() => setOpen(false)} aria-label="Fermer" className="text-white/60 hover:text-white transition-colors p-1">
+            <button onClick={() => setOpen(false)} aria-label={t('w.chatWidget.k7')} className="text-white/60 hover:text-white transition-colors p-1">
               <X size={18} />
             </button>
           </div>
@@ -137,7 +141,7 @@ export default function ChatWidget() {
                 ))}
                 <button onClick={backToCategories}
                   className="flex items-center gap-1.5 text-xs font-semibold text-muted hover:text-gold transition-all mt-1 self-start">
-                  <ArrowLeft size={12} /> Retour aux catégories
+                  <ArrowLeft size={12} /> {t('w.chatWidget.k8')}
                 </button>
               </div>
             )}
@@ -157,12 +161,12 @@ export default function ChatWidget() {
               <div className="flex flex-wrap gap-2 pt-1">
                 <button onClick={backToCategories}
                   className="px-3.5 py-2 rounded-full text-xs font-semibold bg-white border border-black/10 text-dark hover:border-gold hover:text-gold transition-all">
-                  Poser une autre question
+                  {t('w.chatWidget.k9')}
                 </button>
                 <Link to="/contact" onClick={() => setOpen(false)}
                   className="flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold text-white transition-all"
                   style={{ backgroundColor: '#c5611a' }}>
-                  Contacter un humain <ArrowRight size={12} />
+                  {t('w.chatWidget.k10')} <ArrowRight size={12} />
                 </Link>
               </div>
             )}
@@ -173,10 +177,10 @@ export default function ChatWidget() {
             <input
               value={input}
               onChange={e => setInput(e.target.value)}
-              placeholder="Tapez votre question…"
+              placeholder={t('w.chatWidget.k11')}
               className="flex-1 bg-cream rounded-full px-4 py-2.5 text-sm text-dark focus:outline-none focus:ring-1 focus:ring-gold"
             />
-            <button type="submit" aria-label="Envoyer"
+            <button type="submit" aria-label={t('w.chatWidget.k12')}
               className="w-9 h-9 rounded-full flex items-center justify-center text-white flex-shrink-0 disabled:opacity-40 transition-all"
               style={{ backgroundColor: '#c5611a' }} disabled={!input.trim()}>
               <Send size={15} />

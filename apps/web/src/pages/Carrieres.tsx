@@ -1,3 +1,5 @@
+import i18n from 'i18next'
+import { useTranslation } from 'react-i18next'
 import { useState } from 'react'
 import { useScrollReveal } from '../hooks/useScrollReveal'
 import SectionHeader from '../components/ui/SectionHeader'
@@ -6,62 +8,62 @@ import { MapPin, Clock, Briefcase, Heart, Users, Zap, Globe, ChevronDown, Chevro
 import PageHero from '../components/ui/PageHero'
 
 const PERKS = [
-  { Icon: Heart,   title: 'Mission qui a du sens',  desc: 'Contribuez à une plateforme qui soutient des entrepreneurs de la diaspora et célèbre la diversité culturelle.' },
-  { Icon: Globe,   title: 'Équipe multiculturelle', desc: 'Travaillez avec des personnes venues de plus de 10 pays. La diversité est notre ADN.' },
-  { Icon: Zap,     title: 'Startup en croissance',  desc: 'Rejoignez tôt et grandissez avec nous. Responsabilités réelles, impact visible dès le premier jour.' },
-  { Icon: Users,   title: 'Culture bienveillante',  desc: 'Flexibilité, bienveillance et autonomie. Nous faisons confiance à nos équipes.' },
+  { Icon: Heart,   get title() { return i18n.t('w.carrieres.k1') },  get desc() { return i18n.t('w.carrieres.k2') } },
+  { Icon: Globe,   get title() { return i18n.t('w.carrieres.k3') }, get desc() { return i18n.t('w.carrieres.k4') } },
+  { Icon: Zap,     get title() { return i18n.t('w.carrieres.k5') },  get desc() { return i18n.t('w.carrieres.k6') } },
+  { Icon: Users,   get title() { return i18n.t('w.carrieres.k7') },  get desc() { return i18n.t('w.carrieres.k8') } },
 ]
 
 const JOBS = [
   {
     id: 1,
-    title: 'Responsable Croissance & Marketing',
+    get title() { return i18n.t('w.carrieres.k9') },
     type: 'CDI',
     location: 'Casablanca',
-    dept: 'Marketing',
-    remote: 'Hybride',
-    desc: 'Vous pilotez notre acquisition utilisateurs et vendeurs, gérez nos campagnes digitales et développez notre présence sur les réseaux sociaux.',
-    skills: ['Growth hacking', 'SEO/SEA', 'Social media', 'Analytics'],
+    get dept() { return i18n.t('w.carrieres.k11') },
+    get remote() { return i18n.t('w.carrieres.k12') },
+    get desc() { return i18n.t('w.carrieres.k13') },
+    skills: [i18n.t('w.carrieres.k14'), 'SEO/SEA', i18n.t('w.carrieres.k15'), i18n.t('w.carrieres.k16')],
   },
   {
     id: 2,
-    title: 'Développeur(se) Fullstack React / Node',
+    get title() { return i18n.t('w.carrieres.k17') },
     type: 'CDI',
     location: 'Casablanca',
-    dept: 'Tech',
-    remote: 'Full remote possible',
-    desc: 'Vous participez au développement de la plateforme DiaTable : nouvelles fonctionnalités, performance, APIs Supabase et expérience utilisateur.',
+    get dept() { return i18n.t('w.carrieres.k18') },
+    get remote() { return i18n.t('w.carrieres.k19') },
+    get desc() { return i18n.t('w.carrieres.k20') },
     skills: ['React', 'Node.js', 'Supabase', 'PostgreSQL', 'TypeScript'],
   },
   {
     id: 3,
-    title: 'Community Manager Diaspora',
+    get title() { return i18n.t('w.carrieres.k26') },
     type: 'CDI',
-    location: 'Casablanca / Rabat',
-    dept: 'Communauté',
-    remote: 'Présentiel',
-    desc: "Vous animez notre communauté de vendeurs et d'utilisateurs, organisez des événements culinaires et êtes le visage de DiaTable sur le terrain.",
-    skills: ['Animation communauté', 'Événementiel', 'Multilingue', 'Réseaux sociaux'],
+    get location() { return i18n.t('w.carrieres.k27') },
+    get dept() { return i18n.t('w.carrieres.k28') },
+    get remote() { return i18n.t('w.carrieres.k29') },
+    get desc() { return i18n.t('w.carrieres.k30') },
+    skills: [i18n.t('w.carrieres.k31'), i18n.t('w.carrieres.k32'), i18n.t('w.carrieres.k33'), i18n.t('w.carrieres.k34')],
   },
   {
     id: 4,
-    title: 'Chargé(e) de Partenariats Vendeurs',
+    get title() { return i18n.t('w.carrieres.k35') },
     type: 'CDD 6 mois',
     location: 'Marrakech',
-    dept: 'Commercial',
-    remote: 'Présentiel',
-    desc: 'Vous recrutez et accompagnez les nouveaux vendeurs sur DiaTable dans la région de Marrakech-Tensift.',
-    skills: ['Prospection', 'Négociation', 'Compte-rendu', 'Arabe / Français'],
+    get dept() { return i18n.t('w.carrieres.k37') },
+    get remote() { return i18n.t('w.carrieres.k29') },
+    get desc() { return i18n.t('w.carrieres.k38') },
+    skills: [i18n.t('w.carrieres.k39'), i18n.t('w.carrieres.k40'), i18n.t('w.carrieres.k41'), i18n.t('w.carrieres.k42')],
   },
   {
     id: 5,
-    title: 'Stagiaire Product Design (UI/UX)',
+    get title() { return i18n.t('w.carrieres.k43') },
     type: 'Stage 4-6 mois',
     location: 'Casablanca',
-    dept: 'Design',
-    remote: 'Hybride',
-    desc: 'Vous assistez notre équipe design dans la création de nouvelles interfaces, réalisez des tests utilisateurs et contribuez à notre design system.',
-    skills: ['Figma', 'Prototypage', 'Recherche utilisateur', 'Design system'],
+    get dept() { return i18n.t('w.carrieres.k44') },
+    get remote() { return i18n.t('w.carrieres.k12') },
+    get desc() { return i18n.t('w.carrieres.k45') },
+    skills: ['Figma', i18n.t('w.carrieres.k47'), i18n.t('w.carrieres.k48'), i18n.t('w.carrieres.k49')],
   },
 ]
 
@@ -85,6 +87,7 @@ interface Job {
 }
 
 function JobCard({ job }: { job: Job }) {
+  const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   return (
     <div className="bg-white rounded-2xl shadow-sm border border-black/[0.05] overflow-hidden transition-all duration-300 hover:shadow-md">
@@ -122,7 +125,7 @@ function JobCard({ job }: { job: Job }) {
           </div>
           <Link to={`/contact`}
             className="btn btn-gold text-sm">
-            Postuler <ArrowRight size={14} />
+            {t('w.carrieres.k50')} <ArrowRight size={14} />
           </Link>
         </div>
       )}
@@ -131,19 +134,20 @@ function JobCard({ job }: { job: Job }) {
 }
 
 export default function Carrieres() {
+  const { t } = useTranslation()
   const ref = useScrollReveal()
 
   return (
     <div ref={ref}>
       {/* Header */}
-      <PageHero variant="tall" icon={Briefcase} eyebrow="Rejoignez-nous"
-        title={<>Carrières chez <em style={{ color: '#f4a828', fontStyle: 'italic' }}>DiaTable</em></>}
-        subtitle="Construisez avec nous la plus grande plateforme de cuisine de la diaspora en Afrique." />
+      <PageHero variant="tall" icon={Briefcase} eyebrow={t('w.carrieres.k51')}
+        title={<>{t('w.carrieres.k52')} <em style={{ color: '#f4a828', fontStyle: 'italic' }}>DiaTable</em></>}
+        subtitle={t('w.carrieres.k54')} />
 
       {/* Perks */}
       <section className="bg-cream py-24">
         <div className="max-w-5xl mx-auto px-6">
-          <SectionHeader label="Pourquoi nous rejoindre" title="Travailler chez <em>DiaTable</em>" />
+          <SectionHeader label={t('w.carrieres.k55')} title={t('w.carrieres.k56')} />
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {PERKS.map((p, i) => (
               <div key={p.title} data-reveal data-delay={`${i * 0.1}s`}
@@ -162,7 +166,7 @@ export default function Carrieres() {
       {/* Jobs */}
       <section className="bg-dark2 py-24">
         <div className="max-w-4xl mx-auto px-6" ref={useScrollReveal()}>
-          <SectionHeader label="Offres d'emploi" title="Postes <em>ouverts</em>" light />
+          <SectionHeader label={t('w.carrieres.k57')} title={t('w.carrieres.k58')} light />
           <div className="space-y-4">
             {JOBS.map((job, i) => (
               <div key={job.id} data-reveal data-delay={`${i * 0.07}s`}>
@@ -180,9 +184,9 @@ export default function Carrieres() {
             <div className="w-16 h-16 rounded-2xl bg-gold/10 flex items-center justify-center mx-auto mb-6">
               <Briefcase size={32} className="text-gold" />
             </div>
-            <h2 className="t-h2 text-dark mb-4">Candidature spontanée</h2>
+            <h2 className="t-h2 text-dark mb-4">{t('w.carrieres.k59')}</h2>
             <p className="text-dark/60 mb-8 max-w-md mx-auto">
-              Vous ne trouvez pas le poste qui vous correspond mais vous croyez en notre mission ? Envoyez-nous votre profil.
+              {t('w.carrieres.k60')}
             </p>
             <a href="mailto:jobs@datable.ma" className="btn btn-gold">
               <Mail size={16} /> jobs@datable.ma

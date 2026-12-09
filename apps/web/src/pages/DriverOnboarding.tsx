@@ -1,3 +1,5 @@
+import i18n from 'i18next'
+import { useTranslation } from 'react-i18next'
 import { useState } from 'react'
 import type React from 'react'
 import { Link, useNavigate } from 'react-router-dom'
@@ -10,21 +12,21 @@ const PAPER = '#f7f2ea'
 const TERRA = '#a8481c'
 
 const STEPS = [
-  { title: 'Créez votre compte', desc: 'Nom, téléphone et e-mail. Deux minutes.' },
-  { title: 'Envoyez vos documents', desc: 'Photos de votre CIN, de votre permis et de votre moto.' },
-  { title: 'Versez la caution', desc: 'Sur un des comptes indiqués, avec la photo du reçu. Elle vous est rendue quand vous arrêtez.' },
-  { title: 'Recevez des courses', desc: 'Après validation par l’équipe, en général sous 24 h.' },
+  { get title() { return i18n.t('w.driverOnboarding.k1') }, get desc() { return i18n.t('w.driverOnboarding.k2') } },
+  { get title() { return i18n.t('w.driverOnboarding.k3') }, get desc() { return i18n.t('w.driverOnboarding.k4') } },
+  { get title() { return i18n.t('w.driverOnboarding.k5') }, get desc() { return i18n.t('w.driverOnboarding.k6') } },
+  { get title() { return i18n.t('w.driverOnboarding.k7') }, get desc() { return i18n.t('w.driverOnboarding.k8') } },
 ]
 
-const NEEDS = ['Une moto en état de rouler', 'Un permis de conduire valide', 'Votre carte d’identité (CIN)', 'Un smartphone avec internet']
+const NEEDS = [i18n.t('w.driverOnboarding.k9'), i18n.t('w.driverOnboarding.k10'), i18n.t('w.driverOnboarding.k11'), i18n.t('w.driverOnboarding.k12')]
 
 const FAQ = [
-  { q: 'Combien je gagne par course ?', a: 'Vous gardez le prix complet de la course, calculé selon la distance. Le montant s’affiche avant que vous acceptiez.' },
-  { q: 'Combien de courses à la fois ?', a: 'Trois au maximum. Vous les remettez dans l’ordre où vous les avez reçues.' },
-  { q: 'À quoi sert la caution ?', a: 'Elle garantit le bon déroulement des livraisons. Une partie peut être retenue en cas de faute, avec le motif. Le solde vous est remboursé quand vous arrêtez.' },
-  { q: 'Comment se passe le paiement en espèces ?', a: 'Vous encaissez le client, gardez le prix de votre course et reversez le reste à la table. L’application fait le calcul pour vous.' },
-  { q: 'Où peut-on livrer ?', a: 'À Casablanca pour l’instant. D’autres villes suivront.' },
-  { q: 'Que se passe-t-il si mon dossier est refusé ?', a: 'Vous recevez le motif et pouvez renvoyer les documents corrigés.' },
+  { get q() { return i18n.t('w.driverOnboarding.k13') }, get a() { return i18n.t('w.driverOnboarding.k14') } },
+  { get q() { return i18n.t('w.driverOnboarding.k15') }, get a() { return i18n.t('w.driverOnboarding.k16') } },
+  { get q() { return i18n.t('w.driverOnboarding.k17') }, get a() { return i18n.t('w.driverOnboarding.k18') } },
+  { get q() { return i18n.t('w.driverOnboarding.k19') }, get a() { return i18n.t('w.driverOnboarding.k20') } },
+  { get q() { return i18n.t('w.driverOnboarding.k21') }, get a() { return i18n.t('w.driverOnboarding.k22') } },
+  { get q() { return i18n.t('w.driverOnboarding.k23') }, get a() { return i18n.t('w.driverOnboarding.k24') } },
 ]
 
 /**
@@ -34,6 +36,7 @@ const FAQ = [
  * sign-up form, the questions people actually ask.
  */
 export default function DriverOnboarding() {
+  const { t } = useTranslation()
   const { user, signUp } = useAuth()
   const navigate = useNavigate()
   // Already signed in: only the delivery profile (phone) is missing.
@@ -50,12 +53,12 @@ export default function DriverOnboarding() {
     e.preventDefault()
     setError('')
     if (!hasAccount) {
-      if (!form.full_name.trim()) return setError('Indiquez votre nom complet.')
-      if (!form.email.trim()) return setError('Indiquez votre adresse e-mail.')
-      if (form.password.length < 6) return setError('Le mot de passe doit contenir au moins 6 caractères.')
-      if (form.password !== form.confirm) return setError('Les mots de passe ne correspondent pas.')
+      if (!form.full_name.trim()) return setError(t('w.driverOnboarding.k25'))
+      if (!form.email.trim()) return setError(t('w.driverOnboarding.k26'))
+      if (form.password.length < 6) return setError(t('w.driverOnboarding.k27'))
+      if (form.password !== form.confirm) return setError(t('w.driverOnboarding.k28'))
     }
-    if (!form.phone.trim()) return setError('Indiquez votre numéro de téléphone.')
+    if (!form.phone.trim()) return setError(t('w.driverOnboarding.k29'))
 
     setLoading(true)
     let driverId: string
@@ -67,7 +70,7 @@ export default function DriverOnboarding() {
       const { error: signUpErr } = await signUp(form.email.trim(), form.password, form.full_name.trim(), 'driver')
       if (signUpErr) { setLoading(false); return setError(signUpErr.message) }
       const { data: { user: newUser } } = await supabase.auth.getUser()
-      if (!newUser) { setLoading(false); return setError('Le compte n’a pas pu être créé. Réessayez.') }
+      if (!newUser) { setLoading(false); return setError(t('w.driverOnboarding.k30')) }
       driverId = newUser.id
       driverEmail = newUser.email || form.email.trim()
     }
@@ -97,25 +100,25 @@ export default function DriverOnboarding() {
       <section className="max-w-7xl mx-auto px-6 md:px-12 pt-36 md:pt-44 pb-20 grid gap-14 lg:grid-cols-2 items-center">
         <div className="flex flex-col gap-6">
           <span className="inline-flex items-center gap-2 self-start rounded-full px-4 py-2 text-sm font-bold" style={{ backgroundColor: '#efe4d6', color: TERRA }}>
-            <Bike size={16} /> Livreurs indépendants · Casablanca
+            <Bike size={16} /> {t('w.driverOnboarding.k31')}
           </span>
           <h1 className="t-display">
-            Livrez avec DiaTable, à votre rythme
+            {t('w.driverOnboarding.k32')}
           </h1>
           <p className="text-xl leading-relaxed max-w-xl" style={{ color: '#3a302a' }}>
-            Vous livrez à moto les commandes des restaurants et des cuisiniers à domicile de la diaspora. Vous choisissez quand vous travaillez et vous gardez le prix de chaque course.
+            {t('w.driverOnboarding.k33')}
           </p>
           <div className="flex flex-wrap gap-3">
-            <a href="#inscription" className="rounded-full px-6 py-3.5 font-bold text-white transition-transform hover:-translate-y-0.5" style={{ backgroundColor: TERRA }}>Commencer l’inscription</a>
-            {!hasAccount && <Link to="/connexion-livreur" className="rounded-full px-6 py-3.5 font-bold border-[1.5px] hover:bg-black/5" style={{ borderColor: INK }}>J’ai déjà un compte</Link>}
+            <a href="#inscription" className="rounded-full px-6 py-3.5 font-bold text-white transition-transform hover:-translate-y-0.5" style={{ backgroundColor: TERRA }}>{t('w.driverOnboarding.k34')}</a>
+            {!hasAccount && <Link to="/connexion-livreur" className="rounded-full px-6 py-3.5 font-bold border-[1.5px] hover:bg-black/5" style={{ borderColor: INK }}>{t('w.driverOnboarding.k35')}</Link>}
           </div>
         </div>
 
         <div className="relative mx-auto w-full max-w-[420px]" aria-hidden="true">
           <div className="rounded-[32px] p-6 shadow-[0_30px_60px_-30px_rgba(31,26,23,0.55)]" style={{ backgroundColor: INK, color: '#fff' }}>
             <div className="flex items-center justify-between">
-              <span className="text-sm font-bold" style={{ color: '#f0a37e' }}>Nouvelle course</span>
-              <span className="text-sm" style={{ color: '#d8c9bf' }}>Expire dans 0:42</span>
+              <span className="text-sm font-bold" style={{ color: '#f0a37e' }}>{t('w.driverOnboarding.k36')}</span>
+              <span className="text-sm" style={{ color: '#d8c9bf' }}>{t('w.driverOnboarding.k37')}</span>
             </div>
             <div className="mt-5 flex gap-4">
               <div className="flex flex-col items-center pt-1.5">
@@ -124,27 +127,27 @@ export default function DriverOnboarding() {
                 <MapPin size={16} color="#fff" />
               </div>
               <div className="flex-1 flex flex-col gap-5">
-                <div><div className="font-bold">Chez Aminata</div><div className="text-sm" style={{ color: '#d8c9bf' }}>Maârif · récupération</div></div>
-                <div><div className="font-bold">Livraison · Gauthier</div><div className="text-sm" style={{ color: '#d8c9bf' }}>2,4 km · paiement en espèces</div></div>
+                <div><div className="font-bold">Chez Aminata</div><div className="text-sm" style={{ color: '#d8c9bf' }}>{t('w.driverOnboarding.k39')}</div></div>
+                <div><div className="font-bold">{t('w.driverOnboarding.k40')}</div><div className="text-sm" style={{ color: '#d8c9bf' }}>{t('w.driverOnboarding.k41')}</div></div>
               </div>
             </div>
             <div className="mt-6 flex items-center justify-between rounded-2xl px-4 py-3 bg-white/[0.07]">
-              <span style={{ color: '#d8c9bf' }}>Vous gagnez</span>
+              <span style={{ color: '#d8c9bf' }}>{t('w.driverOnboarding.k42')}</span>
               <span className="font-serif text-2xl font-black">28 MAD</span>
             </div>
             <div className="mt-4 grid grid-cols-3 gap-2">
-              <span className="col-span-1 rounded-xl py-3 text-center font-bold border border-white/30">Refuser</span>
-              <span className="col-span-2 rounded-xl py-3 text-center font-bold" style={{ backgroundColor: '#f7f2ea', color: INK }}>Accepter</span>
+              <span className="col-span-1 rounded-xl py-3 text-center font-bold border border-white/30">{t('w.driverOnboarding.k44')}</span>
+              <span className="col-span-2 rounded-xl py-3 text-center font-bold" style={{ backgroundColor: '#f7f2ea', color: INK }}>{t('w.driverOnboarding.k45')}</span>
             </div>
           </div>
-          <p className="mt-3 text-center text-sm" style={{ color: '#6b5d54' }}>Aperçu d’une course dans l’application</p>
+          <p className="mt-3 text-center text-sm" style={{ color: '#6b5d54' }}>{t('w.driverOnboarding.k46')}</p>
         </div>
       </section>
 
       {/* Steps */}
       <section style={{ backgroundColor: '#fffdf9', borderTop: '1px solid #e8dfd2', borderBottom: '1px solid #e8dfd2' }}>
         <div className="max-w-7xl mx-auto px-6 md:px-12 py-20">
-          <h2 className="t-h2 mb-10">Comment devenir livreur</h2>
+          <h2 className="t-h2 mb-10">{t('w.driverOnboarding.k47')}</h2>
           <ol className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {STEPS.map((s, i) => (
               <li key={s.title} className="rounded-[26px] p-6 border flex flex-col gap-4" style={{ borderColor: '#e8dfd2', backgroundColor: i === STEPS.length - 1 ? INK : PAPER, color: i === STEPS.length - 1 ? '#fff' : INK }}>
@@ -164,7 +167,7 @@ export default function DriverOnboarding() {
       {/* What you need + the form */}
       <section id="inscription" className="max-w-7xl mx-auto px-6 md:px-12 py-20 flex flex-wrap gap-6 items-start scroll-mt-28">
         <aside className="flex-[1_1_320px] rounded-[32px] p-7 md:p-8" style={{ backgroundColor: INK, color: '#fff' }}>
-          <h2 className="t-h2 mb-5">Il vous faut</h2>
+          <h2 className="t-h2 mb-5">{t('w.driverOnboarding.k48')}</h2>
           <ul className="flex flex-col gap-4">
             {NEEDS.map(n => (
               <li key={n} className="flex items-center gap-3 text-lg">
@@ -174,31 +177,31 @@ export default function DriverOnboarding() {
             ))}
           </ul>
           <p className="mt-7 text-[15px] leading-relaxed" style={{ color: '#d8c9bf' }}>
-            Les règles du livreur s’affichent dans l’application avant votre première course. Vous les acceptez une fois, puis à chaque mise à jour.
+            {t('w.driverOnboarding.k49')}
           </p>
         </aside>
 
         <div className="flex-[2_1_480px] rounded-[32px] p-7 md:p-9" style={{ backgroundColor: '#fffdf9', border: '1px solid #e8dfd2' }}>
-          <h2 className="t-h2">{hasAccount ? 'Votre profil livreur' : 'Créer votre compte livreur'}</h2>
+          <h2 className="t-h2">{hasAccount ? t('w.driverOnboarding.k50') : t('w.driverOnboarding.k51')}</h2>
           <p className="mt-2 mb-7" style={{ color: '#4a3f38' }}>
-            {hasAccount ? 'Ajoutez votre numéro de téléphone pour continuer.' : 'Vous ajouterez vos documents juste après.'}
+            {hasAccount ? t('w.driverOnboarding.k52') : t('w.driverOnboarding.k53')}
           </p>
           <form onSubmit={handleSubmit} className="flex flex-col gap-5" noValidate>
             {!hasAccount && (
-              <label className={label}>Nom complet
+              <label className={label}>{t('w.driverOnboarding.k54')}
                 <input value={form.full_name} onChange={e => set('full_name', e.target.value)} placeholder="Youssef Benali" autoComplete="name" className={field} style={{ borderColor: '#d9cfc2' }} />
               </label>
             )}
-            <label className={label}>Téléphone
+            <label className={label}>{t('w.driverOnboarding.k56')}
               <input type="tel" value={form.phone} onChange={e => set('phone', e.target.value)} placeholder="06 12 34 56 78" autoComplete="tel" className={field} style={{ borderColor: '#d9cfc2' }} />
             </label>
             {!hasAccount && (
               <>
-                <label className={label}>E-mail
+                <label className={label}>{t('w.driverOnboarding.k57')}
                   <input type="email" value={form.email} onChange={e => set('email', e.target.value)} placeholder="vous@exemple.com" autoComplete="email" className={field} style={{ borderColor: '#d9cfc2' }} />
                 </label>
                 <div className="grid gap-5 sm:grid-cols-2">
-                  <label className={label}>Mot de passe
+                  <label className={label}>{t('w.driverOnboarding.k58')}
                     <span className="relative">
                       <input type={showPwd ? 'text' : 'password'} value={form.password} onChange={e => set('password', e.target.value)} autoComplete="new-password" className={`${field} pr-12`} style={{ borderColor: '#d9cfc2' }} />
                       <button type="button" onClick={() => setShowPwd(v => !v)} aria-label={showPwd ? 'Masquer le mot de passe' : 'Afficher le mot de passe'} className="absolute right-3 top-1/2 -translate-y-1/2 p-1" style={{ color: '#6b5d54' }}>
@@ -206,20 +209,20 @@ export default function DriverOnboarding() {
                       </button>
                     </span>
                   </label>
-                  <label className={label}>Confirmer le mot de passe
+                  <label className={label}>{t('w.driverOnboarding.k59')}
                     <input type="password" value={form.confirm} onChange={e => set('confirm', e.target.value)} autoComplete="new-password" className={field} style={{ borderColor: form.confirm && form.confirm !== form.password ? '#dc2626' : '#d9cfc2' }} />
                   </label>
                 </div>
               </>
             )}
-            <div className="flex items-center gap-2 text-sm font-bold" style={{ color: '#4a3f38' }}><Bike size={16} /> Véhicule : moto</div>
+            <div className="flex items-center gap-2 text-sm font-bold" style={{ color: '#4a3f38' }}><Bike size={16} /> {t('w.driverOnboarding.k60')}</div>
             {error && (
               <p className="flex items-center gap-2 rounded-2xl px-4 py-3 text-sm" style={{ backgroundColor: '#fdecea', color: '#b42318' }} role="alert">
                 <AlertCircle size={16} className="flex-none" /> {error}
               </p>
             )}
             <button type="submit" disabled={loading} className="rounded-full px-7 py-4 text-base font-extrabold text-white disabled:opacity-60 transition-transform hover:-translate-y-0.5" style={{ backgroundColor: TERRA }}>
-              {loading ? (hasAccount ? 'Enregistrement…' : 'Création du compte…') : (hasAccount ? 'Continuer' : 'Créer mon compte')}
+              {loading ? (hasAccount ? t('w.driverOnboarding.k61') : t('w.driverOnboarding.k62')) : (hasAccount ? t('w.driverOnboarding.k63') : t('w.driverOnboarding.k64'))}
             </button>
           </form>
         </div>
@@ -227,7 +230,7 @@ export default function DriverOnboarding() {
 
       {/* Questions */}
       <section className="max-w-4xl mx-auto px-6 pb-24">
-        <h2 className="t-h2 mb-5">Questions fréquentes</h2>
+        <h2 className="t-h2 mb-5">{t('w.driverOnboarding.k65')}</h2>
         <div className="rounded-[26px] px-7" style={{ backgroundColor: '#fffdf9', border: '1px solid #e8dfd2' }}>
           {FAQ.map((f, i) => {
             const open = openFaq === i

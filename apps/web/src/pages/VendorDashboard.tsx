@@ -1,3 +1,5 @@
+import { dateLocale } from '../lib/locale'
+import i18n from 'i18next'
 import React, { useState, useEffect, useMemo, useRef } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -40,7 +42,7 @@ const C = {
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
-const WEEK_DAYS = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim']
+const WEEK_DAYS = [i18n.t('w.vendorDashboard.k1'), i18n.t('w.vendorDashboard.k2'), i18n.t('w.vendorDashboard.k3'), i18n.t('w.vendorDashboard.k4'), i18n.t('w.vendorDashboard.k5'), i18n.t('w.vendorDashboard.k6'), i18n.t('w.vendorDashboard.k7')]
 
 const JOURS_OPTIONS = [
   'Lundi – Vendredi',
@@ -78,14 +80,14 @@ function timeAgo(iso: string | null | undefined, t?: (key: string, opts?: Record
   if (!iso) return ''
   const diff = Date.now() - new Date(iso).getTime()
   const m = Math.floor(diff / 60000)
-  if (m < 1) return t ? t('vd.time_now') : "À l'instant"
+  if (m < 1) return t ? t('vd.time_now') : i18n.t('w.vendorDashboard.k15')
   if (m < 60) return t ? t('vd.time_min', { m }) : `Il y a ${m} min`
   const h = Math.floor(m / 60)
   if (h < 24) return t ? t('vd.time_h', { h }) : `Il y a ${h}h`
   const d = Math.floor(h / 24)
-  if (d === 1) return t ? t('vd.time_yesterday') : 'Hier'
+  if (d === 1) return t ? t('vd.time_yesterday') : i18n.t('w.vendorDashboard.k16')
   if (d < 7) return t ? t('vd.time_days', { d }) : `Il y a ${d} jours`
-  return new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })
+  return new Date(iso).toLocaleDateString(dateLocale(), { day: 'numeric', month: 'short' })
 }
 
 function svgPolyline(data: number[], w = 560, h = 120, pad = 20): string {
@@ -111,6 +113,7 @@ function Stars({ count, size = 16 }: { count: number; size?: number }) {
 }
 
 function StatCard({ icon: Icon, value, label, trend, up }: { icon: React.ElementType; value: React.ReactNode; label: string; trend?: string; up?: boolean | null }) {
+  const { t } = useTranslation()
   return (
     <div className="rounded-xl p-5 shadow-sm flex flex-col gap-3"
       style={{ backgroundColor: C.creamLight, border: `1px solid rgba(80,70,64,0.10)` }}>
@@ -132,7 +135,7 @@ function StatCard({ icon: Icon, value, label, trend, up }: { icon: React.Element
         {up === null && (
           <span className="text-xs font-semibold px-2 py-0.5 rounded-full flex items-center gap-1"
             style={{ backgroundColor: 'rgba(80,70,64,0.08)', color: C.muted }}>
-            <Minus size={12} />stable
+            <Minus size={12} />{t('w.vendorDashboard.k17')}
           </span>
         )}
       </div>
@@ -183,7 +186,7 @@ export default function VendorDashboard() {
   const confirm = useConfirm()
 
   const vendorName = profile?.full_name || user?.user_metadata?.full_name || t('vd.rest_name')
-  const today = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+  const today = new Date().toLocaleDateString(dateLocale(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
 
   const [activeSection, setActiveSection] = useState('apercu')
   const [sidebarOpen, setSidebarOpen] = useState(false)
@@ -368,9 +371,9 @@ export default function VendorDashboard() {
       setReviews((data as any[] || []).map((r: any) => ({
         ...r,
         initials: (r.profiles?.full_name || 'U').split(' ').map((n: string) => n[0]).join('').toUpperCase().slice(0, 2),
-        name: r.profiles?.full_name || 'Utilisateur',
+        name: r.profiles?.full_name || t('w.vendorDashboard.k19'),
         stars: r.rating,
-        date: new Date(r.created_at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }),
+        date: new Date(r.created_at).toLocaleDateString(dateLocale(), { day: 'numeric', month: 'long', year: 'numeric' }),
         comment: r.text || '',
       })))
       setReviewsLoading(false)
@@ -484,7 +487,7 @@ export default function VendorDashboard() {
     const { error } = await (supabase.from('restaurants') as any).update({ is_open: next }).eq('id', restaurant.id)
     if (!error) setRestaurant((prev: any) => ({ ...prev, is_open: next }))
     // Home Chef: the table opens only once the file is complete (migration 20261220).
-    else if (String(error.message).includes('partner_not_ready')) { window.alert('Complétez votre dossier (identité, caution, règles de qualité) pour ouvrir votre table.'); navigate_to('dossier') }
+    else if (String(error.message).includes('partner_not_ready')) { window.alert(t('w.vendorDashboard.k20')); navigate_to('dossier') }
   }
 
   async function createRestaurant() {
@@ -757,9 +760,9 @@ export default function VendorDashboard() {
         <NavItem icon={Crown}           label={t('vd.subscription')}    active={activeSection === 'abonnement'}  onClick={() => navigate_to('abonnement')}  collapsed={collapsed} />
         <NavItem icon={Wallet}          label={t('vd.wallet.nav')}      active={activeSection === 'wallet'}      onClick={() => navigate_to('wallet')}      collapsed={collapsed} />
         <NavItem icon={Bell}            label={t('vd.notifications')}   active={activeSection === 'notifs'}      onClick={() => navigate_to('notifs')}      badge={unreadCount > 0 ? unreadCount : undefined} collapsed={collapsed} />
-        <NavItem icon={Bike}            label="Livreurs"                active={activeSection === 'livreurs'}    onClick={() => navigate_to('livreurs')}    collapsed={collapsed} />
+        <NavItem icon={Bike}            label={t('w.vendorDashboard.k22')}                active={activeSection === 'livreurs'}    onClick={() => navigate_to('livreurs')}    collapsed={collapsed} />
         {restaurant?.type === 'homecook' && (
-          <NavItem icon={ShieldCheck}   label="Mon dossier"             active={activeSection === 'dossier'}     onClick={() => navigate_to('dossier')}     collapsed={collapsed} />
+          <NavItem icon={ShieldCheck}   label={t('w.vendorDashboard.k23')}             active={activeSection === 'dossier'}     onClick={() => navigate_to('dossier')}     collapsed={collapsed} />
         )}
       </nav>
 
@@ -859,7 +862,7 @@ export default function VendorDashboard() {
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           <StatCard icon={Eye}          value={viewsThisMonth} label={t('vd.views_this_month')}   trend={viewsThisMonth > 0 ? 'profil consulté' : 'aucune vue'} up={viewsThisMonth > 0 ? true : null} />
           <StatCard icon={Star}         value={avgRating ?? '—'} label={t('vd.avg_rating')} trend={avgRating ? 'réel' : 'aucun avis'} up={null} />
-          <StatCard icon={MessageSquare} value={reviewStats.length} label={t('vd.reviews_published')}  trend={reviewStats.length > 0 ? `+${reviewStats.filter(r => Date.now() - new Date(r.created_at).getTime() < 30 * 86400000).length} ce mois` : 'aucun'} up={reviewStats.length > 0 ? true : null} />
+          <StatCard icon={MessageSquare} value={reviewStats.length} label={t('vd.reviews_published')}  trend={reviewStats.length > 0 ? t('w.tpl.this_month', { count: reviewStats.filter(r => Date.now() - new Date(r.created_at).getTime() < 30 * 86400000).length }) : t('w.tpl.none')} up={reviewStats.length > 0 ? true : null} />
           <StatCard icon={Heart}        value={likesCount}     label={t('vd.likes')}         trend={likesCount > 0 ? 'favoris' : 'aucun like'} up={likesCount > 0 ? true : null} />
         </div>
 
@@ -997,10 +1000,10 @@ export default function VendorDashboard() {
             {/* Infos overlay */}
             <div className="absolute bottom-0 left-0 right-0 px-5 pb-5">
               <p className="text-xs font-bold tracking-widest uppercase mb-1" style={{ color: C.terra }}>
-                {restaurant?.flag} {restaurant?.cuisine_label || 'Cuisine non définie'}
+                {restaurant?.flag} {restaurant?.cuisine_label || t('w.vendorDashboard.k24')}
               </p>
               <h2 className="font-serif text-xl font-black text-white leading-tight">
-                {restaurant?.name || 'Nom du restaurant'}
+                {restaurant?.name || t('w.vendorDashboard.k25')}
               </h2>
               {restaurant?.location && (
                 <p className="text-xs mt-1 flex items-center gap-1" style={{ color: 'rgba(248,248,248,0.55)' }}>
@@ -1028,11 +1031,11 @@ export default function VendorDashboard() {
           {/* Lignes d'info */}
           <div className="bg-white px-5 pt-5 pb-4 space-y-4">
             {[
-              { icon: MapPin,        label: 'Adresse',   value: restaurant?.address || restaurant?.location },
-              { icon: Clock,         label: 'Horaires',  value: restaurant?.hours },
-              { icon: Phone,         label: 'Téléphone', value: restaurant?.phone },
-              { icon: MessageSquare, label: 'WhatsApp',  value: restaurant?.whatsapp },
-              { icon: Instagram,     label: 'Instagram', value: restaurant?.instagram },
+              { icon: MapPin,        label: t('w.vendorDashboard.k26'),   value: restaurant?.address || restaurant?.location },
+              { icon: Clock,         label: t('w.vendorDashboard.k27'),  value: restaurant?.hours },
+              { icon: Phone,         label: t('w.vendorDashboard.k28'), value: restaurant?.phone },
+              { icon: MessageSquare, label: t('w.vendorDashboard.k29'),  value: restaurant?.whatsapp },
+              { icon: Instagram,     label: t('w.vendorDashboard.k30'), value: restaurant?.instagram },
             ].map(({ icon: Icon, label, value }) => (
               <div key={label} className="flex items-center gap-3">
                 <div className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0"
@@ -1050,7 +1053,7 @@ export default function VendorDashboard() {
             ))}
             {restaurant?.description && (
               <div className="pt-3.5" style={{ borderTop: '1px solid rgba(80,70,64,0.07)' }}>
-                <p className="text-[0.65rem] font-bold uppercase tracking-widest mb-1.5" style={{ color: C.muted }}>Description</p>
+                <p className="text-[0.65rem] font-bold uppercase tracking-widest mb-1.5" style={{ color: C.muted }}>{t('w.vendorDashboard.k31')}</p>
                 <p className="text-sm leading-relaxed" style={{ color: C.dark }}>{restaurant.description}</p>
               </div>
             )}
@@ -1083,8 +1086,8 @@ export default function VendorDashboard() {
             </div>
             <div className="p-6 space-y-5" style={{ backgroundColor: C.creamLight }}>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {fi(Store,         t('vd.rest_name'),  'nom',      'text', 'Ex : Chez Mama Fatou')}
-                {fi(MapPin,        t('vd.city'),        'ville',    'text', 'Ex : Casablanca')}
+                {fi(Store,         t('vd.rest_name'),  'nom',      'text', t('w.vendorDashboard.k32'))}
+                {fi(MapPin,        t('vd.city'),        'ville',    'text', t('w.vendorDashboard.k33'))}
                 {fi(Phone,         t('vd.phone'),       'telephone','tel',  '+212 6 XX XX XX')}
                 {fi(MessageSquare, t('vd.whatsapp'),    'whatsapp', 'tel',  '+212 6 XX XX XX')}
                 {fi(Instagram,     t('vd.instagram'),   'instagram','text', '@votre.compte')}
@@ -1202,7 +1205,7 @@ export default function VendorDashboard() {
                 <label className="block text-[0.68rem] font-bold uppercase tracking-widest mb-2" style={{ color: C.muted }}>{t('vd.description')}</label>
                 <textarea rows={4} value={restaurantForm.description}
                   onChange={e => setRestaurantForm(prev => ({ ...prev, description: e.target.value }))}
-                  placeholder="Décrivez votre cuisine, votre histoire, ce qui vous rend unique…"
+                  placeholder={t('w.vendorDashboard.k46')}
                   className="w-full px-4 py-3 rounded-xl text-sm border resize-none"
                   style={{ backgroundColor: '#fff', borderColor: 'rgba(80,70,64,0.15)', color: C.dark, outline: 'none' }}
                   onFocus={e => e.target.style.borderColor = C.terra}
@@ -1245,7 +1248,7 @@ export default function VendorDashboard() {
               <div>
                 <label className="block text-[0.68rem] font-bold uppercase tracking-widest mb-2" style={{ color: C.muted }}>{t('vd.bank_name')}</label>
                 <input type="text" value={bankForm.bank_name} onChange={e => setBankForm(p => ({ ...p, bank_name: e.target.value }))}
-                  placeholder="Ex : Attijariwafa Bank"
+                  placeholder={t('w.vendorDashboard.k47')}
                   className="w-full px-4 py-3 rounded-xl text-sm border"
                   style={{ backgroundColor: '#fff', borderColor: 'rgba(80,70,64,0.15)', color: C.dark, outline: 'none' }}
                   onFocus={e => e.target.style.borderColor = C.terra}
@@ -1254,7 +1257,7 @@ export default function VendorDashboard() {
               <div>
                 <label className="block text-[0.68rem] font-bold uppercase tracking-widest mb-2" style={{ color: C.muted }}>{t('vd.account_holder')}</label>
                 <input type="text" value={bankForm.account_name} onChange={e => setBankForm(p => ({ ...p, account_name: e.target.value }))}
-                  placeholder="Nom complet du titulaire"
+                  placeholder={t('w.vendorDashboard.k48')}
                   className="w-full px-4 py-3 rounded-xl text-sm border"
                   style={{ backgroundColor: '#fff', borderColor: 'rgba(80,70,64,0.15)', color: C.dark, outline: 'none' }}
                   onFocus={e => e.target.style.borderColor = C.terra}
@@ -1398,8 +1401,8 @@ export default function VendorDashboard() {
             <h3 className="text-sm font-semibold mb-4" style={{ color: C.dark }}>{editingDish ? t('vd.edit_dish') : t('vd.new_dish')}</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {[
-                { label: t('vd.dish_name'), key: 'nom', type: 'text', placeholder: 'Ex : Thiéboudiène royal' },
-                { label: t('vd.dish_price'), key: 'prix', type: 'text', placeholder: 'Ex : 85' },
+                { label: t('vd.dish_name'), key: 'nom', type: 'text', placeholder: t('w.vendorDashboard.k50') },
+                { label: t('vd.dish_price'), key: 'prix', type: 'text', placeholder: t('w.vendorDashboard.k51') },
               ].map(({ label, key, type, placeholder }) => (
                 <div key={key}>
                   <label className="block text-xs font-medium mb-1" style={{ color: C.muted }}>{label}</label>
@@ -1409,7 +1412,7 @@ export default function VendorDashboard() {
               ))}
               <div className="md:col-span-2">
                 <label className="block text-xs font-medium mb-1" style={{ color: C.muted }}>{t('vd.dish_description')}</label>
-                <input value={newDish.description} onChange={e => setNewDish(p => ({ ...p, description: e.target.value }))} placeholder="Courte description du plat"
+                <input value={newDish.description} onChange={e => setNewDish(p => ({ ...p, description: e.target.value }))} placeholder={t('w.vendorDashboard.k52')}
                   className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#c5611a]/40" style={{ color: C.dark }} />
               </div>
               <div>
@@ -1429,7 +1432,7 @@ export default function VendorDashboard() {
                   <input type="number" min="1" max="300" required aria-label={t('vd.prep_max')} value={newDish.prepMax}
                     onChange={e => { setNewDish(p => ({ ...p, prepMax: e.target.value })); setDishError('') }} placeholder={t('vd.prep_max')}
                     className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#c5611a]/40" style={{ color: C.dark }} />
-                  <span className="text-sm" style={{ color: C.muted }}>min</span>
+                  <span className="text-sm" style={{ color: C.muted }}>{t('w.vendorDashboard.k53')}</span>
                 </div>
                 {dishError
                   ? <p className="text-xs mt-1 text-red-500">{dishError}</p>
@@ -1514,9 +1517,9 @@ export default function VendorDashboard() {
               <label className="block text-xs font-medium mb-2" style={{ color: C.muted }}>{t('vd.dish_photo')}</label>
               {dishImagePreview ? (
                 <div className="relative w-full h-40 rounded-xl overflow-hidden border border-gray-200 group">
-                  <img src={dishImagePreview} alt="aperçu" className="w-full h-full object-cover" />
+                  <img src={dishImagePreview} alt={t('w.vendorDashboard.k54')} className="w-full h-full object-cover" />
                   <button onClick={clearDishImage} className="absolute top-2 right-2 bg-black/60 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"><XIcon size={14} /></button>
-                  <label className="absolute bottom-2 right-2 bg-black/60 text-white text-xs px-2 py-1 rounded-lg cursor-pointer hover:bg-black/80 transition-colors">Changer<input type="file" accept="image/*" className="hidden" onChange={handleDishImageSelect} /></label>
+                  <label className="absolute bottom-2 right-2 bg-black/60 text-white text-xs px-2 py-1 rounded-lg cursor-pointer hover:bg-black/80 transition-colors">{t('w.vendorDashboard.k55')}<input type="file" accept="image/*" className="hidden" onChange={handleDishImageSelect} /></label>
                 </div>
               ) : (
                 <label className="flex flex-col items-center justify-center w-full h-28 border-2 border-dashed rounded-xl cursor-pointer transition-all group"
@@ -1714,7 +1717,7 @@ export default function VendorDashboard() {
 
     const sixMonthsLabels = Array.from({ length: 6 }, (_, i) => {
       const d = new Date(nowD.getFullYear(), nowD.getMonth() - 5 + i, 1)
-      return { label: d.toLocaleDateString('fr-FR', { month: 'short' }), year: d.getFullYear(), month: d.getMonth() }
+      return { label: d.toLocaleDateString(dateLocale(), { month: 'short' }), year: d.getFullYear(), month: d.getMonth() }
     })
     const viewsByMonth    = sixMonthsLabels.map(({ month, year }) =>
       viewsMonthlyRaw.filter(v => { const d = new Date(v.created_at); return d.getMonth() === month && d.getFullYear() === year }).length
@@ -1722,10 +1725,10 @@ export default function VendorDashboard() {
     const maxMonthViews   = Math.max(...viewsByMonth, 1)
 
     const revenueEstimate = avgMenuPrice && (ordersCount > 0 || reviewStats.length > 0)
-      ? (avgMenuPrice * (ordersCount || reviewStats.length)).toLocaleString('fr-FR')
+      ? (avgMenuPrice * (ordersCount || reviewStats.length)).toLocaleString(dateLocale())
       : null
 
-    const DAY_LABELS = ['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche']
+    const DAY_LABELS = [t('w.vendorDashboard.k56'),t('w.vendorDashboard.k57'),t('w.vendorDashboard.k58'),t('w.vendorDashboard.k59'),t('w.vendorDashboard.k60'),t('w.vendorDashboard.k61'),t('w.vendorDashboard.k62')]
 
     // ── Helpers locaux ───────────────────────────────────────────────────────────
     const kpiCard = (title: any, value: any, sub: any, accent = false) => (
@@ -1814,17 +1817,17 @@ export default function VendorDashboard() {
         {/* KPIs principaux — ligne 1 */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           {kpiCard(t('vd.avg_rating_stat'),    avgRating ?? '—',       `sur ${reviewStats.length} avis`)}
-          {kpiCard(t('vd.reviews_this_month'),    reviewsThisMonthCount,  reviewsLastMonthCount > 0 ? `${reviewsLastMonthCount} le mois dernier` : 'premier mois')}
-          {kpiCard(t('vd.dishes_count'),   menuItems.length,       `${menuCategories.length} catégorie${menuCategories.length !== 1 ? 's' : ''}`)}
-          {kpiCard(t('vd.popular_dishes'), popularDishes.length,  'marqués ⭐')}
+          {kpiCard(t('vd.reviews_this_month'),    reviewsThisMonthCount,  reviewsLastMonthCount > 0 ? t('w.tpl.last_month', { count: reviewsLastMonthCount }) : t('w.vendorDashboard.k65'))}
+          {kpiCard(t('vd.dishes_count'),   menuItems.length,       t('w.tpl.categories', { count: menuCategories.length }))}
+          {kpiCard(t('vd.popular_dishes'), popularDishes.length,  t('w.vendorDashboard.k66'))}
         </div>
 
         {/* KPIs menu — ligne 2 */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          {kpiCard(t('vd.price_min'),   priceMin != null ? `${priceMin} MAD` : '—', 'plat le moins cher')}
-          {kpiCard(t('vd.price_max'),   priceMax != null ? `${priceMax} MAD` : '—', 'plat le plus cher')}
-          {kpiCard(t('vd.photos_pct'),   menuItems.length > 0 ? `${menuImgPct}%` : '—', `${menuWithImage}/${menuItems.length} plats avec image`)}
-          {kpiCard(t('vd.prep_time_avg'), prepTimeLabel ?? '—', prepTimeLabel ? `${prepWindows.length}/${menuItems.length} plats` : 'non renseigné')}</div>
+          {kpiCard(t('vd.price_min'),   priceMin != null ? `${priceMin} MAD` : '—', t('w.vendorDashboard.k67'))}
+          {kpiCard(t('vd.price_max'),   priceMax != null ? `${priceMax} MAD` : '—', t('w.vendorDashboard.k68'))}
+          {kpiCard(t('vd.photos_pct'),   menuItems.length > 0 ? `${menuImgPct}%` : '—', t('w.tpl.with_image', { done: menuWithImage, total: menuItems.length }))}
+          {kpiCard(t('vd.prep_time_avg'), prepTimeLabel ?? '—', prepTimeLabel ? `${prepWindows.length}/${menuItems.length} plats` : t('w.vendorDashboard.k69'))}</div>
 
         <div className="rounded-xl p-5 shadow-sm" style={{ backgroundColor: C.creamLight, border: `1px solid rgba(80,70,64,0.10)` }}>
           <h3 className="text-sm font-semibold mb-1" style={{ color: C.dark }}>{t('vd.reviews_by_day_stat')}</h3>
@@ -1868,7 +1871,7 @@ export default function VendorDashboard() {
                   <div className="flex-1 h-2 rounded-full overflow-hidden" style={{ backgroundColor: 'rgba(80,70,64,0.12)' }}>
                     <div className="h-2 rounded-full transition-all" style={{ width: `${pct}%`, backgroundColor: C.terra }} />
                   </div>
-                  <span className="text-xs w-12 flex-shrink-0" style={{ color: C.muted }}>{count} avis</span>
+                  <span className="text-xs w-12 flex-shrink-0" style={{ color: C.muted }}>{count} {t('w.vendorDashboard.k70')}</span>
                 </div>
               ))}
             </div>
@@ -1943,7 +1946,7 @@ export default function VendorDashboard() {
                 <p className="text-xs font-medium mt-0.5" style={{ color: C.dark }}>{t('vd.views_this_month_stat')}</p>
                 {viewsMoMPct !== null && (
                   <p className="text-xs mt-0.5 font-semibold" style={{ color: viewsMoMPct >= 0 ? '#16a34a' : '#dc2626' }}>
-                    {viewsMoMPct >= 0 ? '▲' : '▼'} {Math.abs(viewsMoMPct)}% vs mois dernier
+                    {viewsMoMPct >= 0 ? '▲' : '▼'} {Math.abs(viewsMoMPct)}{t('w.vendorDashboard.k71')}
                   </p>
                 )}
               </div>
@@ -1959,7 +1962,7 @@ export default function VendorDashboard() {
               <div className="rounded-xl p-5 shadow-sm" style={{ backgroundColor: C.creamLight, border: `1px solid rgba(80,70,64,0.10)` }}>
                 <p className="text-2xl font-serif font-bold" style={{ color: C.dark }}>{likesCount}</p>
                 <p className="text-xs font-medium mt-0.5" style={{ color: C.dark }}>{t('vd.favorites')}</p>
-                {loyaltyRate && <p className="text-xs mt-0.5" style={{ color: C.muted }}>{loyaltyRate}% des visiteurs</p>}
+                {loyaltyRate && <p className="text-xs mt-0.5" style={{ color: C.muted }}>{loyaltyRate}{t('w.vendorDashboard.k72')}</p>}
               </div>
             </div>
 
@@ -1971,9 +1974,9 @@ export default function VendorDashboard() {
                 </h3>
                 <div className="space-y-3">
                   {[
-                    { label: "Taux d'engagement (ce mois)", value: engagementRate ? `${engagementRate}%` : '—', sub: 'favoris ÷ vues × 100' },
-                    { label: 'Taux de fidélisation (all-time)', value: loyaltyRate ? `${loyaltyRate}%` : '—', sub: 'favoris ÷ vues totales × 100' },
-                    { label: 'Avis avec commentaire', value: `${reviewsWithCommentCount}/${reviewStats.length}`, sub: reviewStats.length > 0 ? `${Math.round(reviewsWithCommentCount / reviewStats.length * 100)}% de retour écrit` : '' },
+                    { label: t('w.vendorDashboard.k73'), value: engagementRate ? `${engagementRate}%` : '—', sub: t('w.vendorDashboard.k74') },
+                    { label: t('w.vendorDashboard.k75'), value: loyaltyRate ? `${loyaltyRate}%` : '—', sub: t('w.vendorDashboard.k76') },
+                    { label: t('w.vendorDashboard.k77'), value: `${reviewsWithCommentCount}/${reviewStats.length}`, sub: reviewStats.length > 0 ? t('w.tpl.written_pct', { pct: Math.round(reviewsWithCommentCount / reviewStats.length * 100) }) : '' },
                   ].map(({ label, value, sub }) => (
                     <div key={label} className="flex justify-between items-start">
                       <div>
@@ -2024,7 +2027,7 @@ export default function VendorDashboard() {
                           {reviewsThisMonthCount}
                           {reviewsLastMonthCount > 0 && (
                             <span style={{ color: reviewsThisMonthCount >= reviewsLastMonthCount ? '#16a34a' : '#dc2626' }}>
-                              {' '}({reviewsThisMonthCount >= reviewsLastMonthCount ? '+' : ''}{reviewsThisMonthCount - reviewsLastMonthCount} vs M-1)
+                              {' '}({reviewsThisMonthCount >= reviewsLastMonthCount ? '+' : ''}{reviewsThisMonthCount - reviewsLastMonthCount} {t('w.vendorDashboard.k78')}
                             </span>
                           )}
                         </span>
@@ -2087,10 +2090,10 @@ export default function VendorDashboard() {
                   </div>
                   <div className="pt-3 border-t space-y-2" style={{ borderColor: 'rgba(80,70,64,0.10)' }}>
                     {[
-                      { label: 'Commandes enregistrées', value: ordersCount },
-                      { label: 'Prix moyen du menu',     value: avgMenuPrice ? `${avgMenuPrice} MAD` : '—' },
-                      { label: 'Prix min / max',          value: priceMin != null ? `${priceMin} – ${priceMax} MAD` : '—' },
-                      { label: 'Avis reçus (proxy)',      value: reviewStats.length },
+                      { label: t('w.vendorDashboard.k79'), value: ordersCount },
+                      { label: t('w.vendorDashboard.k80'),     value: avgMenuPrice ? `${avgMenuPrice} MAD` : '—' },
+                      { label: t('w.vendorDashboard.k81'),          value: priceMin != null ? `${priceMin} – ${priceMax} MAD` : '—' },
+                      { label: t('w.vendorDashboard.k82'),      value: reviewStats.length },
                     ].map(({ label, value }) => (
                       <div key={label} className="flex justify-between text-sm">
                         <span style={{ color: C.muted }}>{label}</span>
@@ -2117,7 +2120,7 @@ export default function VendorDashboard() {
                       <div key={cat}>
                         <div className="flex justify-between text-xs mb-1">
                           <span className="font-medium truncate" style={{ color: C.dark }}>{cat}</span>
-                          <span style={{ color: C.muted }}>{count} plat{count !== 1 ? 's' : ''} · {avg} MAD moy.</span>
+                          <span style={{ color: C.muted }}>{count} {t('w.vendorDashboard.k83')}{count !== 1 ? 's' : ''} · {avg} {t('w.vendorDashboard.k84')}</span>
                         </div>
                         <div className="w-full h-1.5 rounded-full overflow-hidden" style={{ backgroundColor: 'rgba(80,70,64,0.12)' }}>
                           <div className="h-1.5 rounded-full" style={{ width: `${Math.round((count / menuItems.length) * 100)}%`, backgroundColor: C.terra }} />
@@ -2161,7 +2164,7 @@ export default function VendorDashboard() {
                       <div key={label}>
                         <div className="flex justify-between text-xs mb-1">
                           <span style={{ color: C.dark }}>{label}</span>
-                          <span style={{ color: C.muted }}>{count} plat{count !== 1 ? 's' : ''}</span>
+                          <span style={{ color: C.muted }}>{count} {t('w.vendorDashboard.k83')}{count !== 1 ? 's' : ''}</span>
                         </div>
                         <div className="w-full h-2 rounded-full overflow-hidden" style={{ backgroundColor: 'rgba(80,70,64,0.12)' }}>
                           <div className="h-2 rounded-full" style={{ width: `${Math.round((count / maxBracket) * 100)}%`, backgroundColor: C.terra }} />
@@ -2178,10 +2181,10 @@ export default function VendorDashboard() {
                 </h3>
                 <div className="flex items-end gap-3">
                   {[
-                    { label: 'Vues',    value: viewsAllTime,    pct: 100,                                                                           color: C.terra },
-                    { label: 'Ce mois', value: viewsThisMonth,  pct: viewsAllTime > 0 ? Math.round(viewsThisMonth / viewsAllTime * 100) : 0,        color: C.bronze },
-                    { label: 'Favoris', value: likesCount,      pct: viewsAllTime > 0 ? Math.round(likesCount / viewsAllTime * 100) : 0,            color: '#7c3aed' },
-                    { label: 'Avis',    value: reviewStats.length,  pct: viewsAllTime > 0 ? Math.round(reviewStats.length / viewsAllTime * 100) : 0,        color: C.muted },
+                    { label: t('w.vendorDashboard.k85'),    value: viewsAllTime,    pct: 100,                                                                           color: C.terra },
+                    { label: t('w.vendorDashboard.k86'), value: viewsThisMonth,  pct: viewsAllTime > 0 ? Math.round(viewsThisMonth / viewsAllTime * 100) : 0,        color: C.bronze },
+                    { label: t('w.vendorDashboard.k87'), value: likesCount,      pct: viewsAllTime > 0 ? Math.round(likesCount / viewsAllTime * 100) : 0,            color: '#7c3aed' },
+                    { label: t('w.vendorDashboard.k88'),    value: reviewStats.length,  pct: viewsAllTime > 0 ? Math.round(reviewStats.length / viewsAllTime * 100) : 0,        color: C.muted },
                   ].map(({ label, value, pct, color }, i) => (
                     <div key={i} className="flex-1 flex flex-col items-center gap-1.5">
                       <p className="text-xs font-medium text-center" style={{ color: C.muted }}>{label}</p>
@@ -2569,7 +2572,7 @@ export default function VendorDashboard() {
                   onMouseEnter={e => e.currentTarget.style.backgroundColor = C.terraLight}
                   onMouseLeave={e => e.currentTarget.style.backgroundColor = C.terra}>
                   <CheckCircle size={14} />
-                  Payer
+                  {t('w.vendorDashboard.k89')}
                 </button>
               )}
               <button onClick={() => { setUpgradingPlan(null); setSubPaymentUrl(null); setPaymentMsg('') }}
@@ -2940,7 +2943,7 @@ export default function VendorDashboard() {
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-bold" style={{ color: C.dark }}>{money(w.amount)}</p>
-                      <p className="text-xs" style={{ color: C.muted }}>{new Date(w.created_at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
+                      <p className="text-xs" style={{ color: C.muted }}>{new Date(w.created_at).toLocaleDateString(dateLocale(), { day: 'numeric', month: 'long', year: 'numeric' })}</p>
                       {w.admin_note && <p className="text-xs mt-0.5 italic" style={{ color: C.muted }}>"{w.admin_note}"</p>}
                     </div>
                     <span className={`text-xs font-bold px-2.5 py-1 rounded-full border ${conf.cls}`}>{conf.label}</span>
@@ -2971,7 +2974,7 @@ export default function VendorDashboard() {
                   <div className="flex-1 min-w-0">
                     <p className="text-sm" style={{ color: C.dark }}>{tx.description || t('vd.wallet.credit_default')}</p>
                     <p className="text-xs" style={{ color: C.muted }}>
-                      {new Date(tx.created_at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}
+                      {new Date(tx.created_at).toLocaleDateString(dateLocale(), { day: 'numeric', month: 'long', year: 'numeric' })}
                       {tx.commission_amount != null && ` · ${t('vd.wallet.commission')} ${money(tx.commission_amount)} (${Number(tx.commission_pct || 0)}%)`}
                     </p>
                   </div>

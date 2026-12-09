@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import type { User } from '@supabase/supabase-js'
 import { supabase, callEdgeFunction } from '../lib/supabase'
@@ -26,6 +27,7 @@ interface AuthContextValue {
 const AuthContext = createContext<AuthContextValue | null>(null)
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const { t } = useTranslation()
   const [user, setUser]       = useState<User | null>(null)
   const [profile, setProfile] = useState<Profile | null>(null)
   const [loading, setLoading] = useState(true)
@@ -73,15 +75,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (res.status === 429) {
         const retryAfter = res.headers.get('Retry-After')
         return { error: { message: retryAfter
-          ? `Trop de tentatives. Réessayez dans ${retryAfter} secondes.`
-          : 'Trop de tentatives. Réessayez plus tard.' } }
+          ? t('w.tpl.too_many', { seconds: retryAfter })
+          : t('w.authContext.k1') } }
       }
       const msg = (data.error_description || data.msg || data.error || '').toLowerCase()
       if (msg.includes('invalid') || msg.includes('credentials'))
-        return { error: { message: 'Email ou mot de passe incorrect.' } }
+        return { error: { message: t('w.authContext.k2') } }
       if (msg.includes('email not confirmed'))
-        return { error: { message: 'Veuillez confirmer votre email avant de vous connecter.' } }
-      return { error: { message: data.error_description || data.msg || 'Erreur de connexion.' } }
+        return { error: { message: t('w.authContext.k3') } }
+      return { error: { message: data.error_description || data.msg || t('w.authContext.k4') } }
     }
 
     // Hydrate the Supabase JS client with the session received from the Edge Function
@@ -106,19 +108,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (res.status === 429) {
         const retryAfter = res.headers.get('Retry-After')
         return { error: { message: retryAfter
-          ? `Trop de tentatives. Réessayez dans ${retryAfter} secondes.`
-          : 'Trop de tentatives. Réessayez plus tard.' } }
+          ? t('w.tpl.too_many', { seconds: retryAfter })
+          : t('w.authContext.k1') } }
       }
       if (res.status === 500)
-        return { error: { message: "Une erreur serveur est survenue. Veuillez réessayer dans quelques instants." } }
+        return { error: { message: t('w.authContext.k5') } }
       const msg = (data.msg || data.error || '').toLowerCase()
       if (msg.includes('already registered') || msg.includes('already been registered'))
-        return { error: { message: "Cette adresse email est déjà utilisée. Essayez de vous connecter." } }
+        return { error: { message: t('w.authContext.k6') } }
       if (msg.includes('password') && msg.includes('short'))
-        return { error: { message: "Le mot de passe doit contenir au moins 6 caractères." } }
+        return { error: { message: t('w.authContext.k7') } }
       if (msg.includes('invalid') && msg.includes('email'))
-        return { error: { message: "Adresse email invalide." } }
-      return { error: { message: data.msg || data.error || "Une erreur est survenue." } }
+        return { error: { message: t('w.authContext.k8') } }
+      return { error: { message: data.msg || data.error || t('w.authContext.k9') } }
     }
 
     // If email confirmation is disabled, Supabase returns a session immediately

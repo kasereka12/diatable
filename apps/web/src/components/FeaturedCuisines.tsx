@@ -1,3 +1,4 @@
+import i18n from 'i18next'
 import { useState, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useScrollReveal } from '../hooks/useScrollReveal'
@@ -8,18 +9,18 @@ import { ArrowRight } from 'lucide-react'
 
 // UI-only metadata — not stored in DB
 const CUISINE_META = {
-  senegalaise: { bg: 'linear-gradient(160deg,#8b2500,#c5611a,#bd9f87)', country: 'Sénégal',      dish: 'Thiéboudienne',  desc: "Le plat emblématique de la diaspora sénégalaise. Riz au poisson, légumes et épices d'Afrique de l'Ouest." },
-  libanaise:   { bg: 'linear-gradient(160deg,#145a32,#1e8449,#76b041)',  country: 'Liban',         dish: 'Mezze & Grills', desc: 'Houmous, falafel, kafta grillée. La générosité libanaise à chaque bouchée.' },
-  chinoise:    { bg: 'linear-gradient(160deg,#7b0000,#c0392b,#e74c3c)',  country: 'Chine',         dish: 'Dim Sum',        desc: 'Bouchées vapeur et saveurs de Canton. Une tradition millénaire revisitée à Casablanca.' },
-  syrienne:    { bg: 'linear-gradient(160deg,#2c0042,#6c3483,#9b59b6)',  country: 'Syrie',         dish: 'Shawarma',       desc: 'Viande rôtie à la broche, marinée aux épices du Levant, servie en pita généreux.' },
-  nigeriane:   { bg: 'linear-gradient(160deg,#0a3d0a,#1e8449,#c5611a)',  country: 'Nigéria',       dish: 'Jollof Rice',    desc: "Riz fumé au feu de bois dans une sauce tomate relevée. La fierté de l'Afrique de l'Ouest." },
-  indienne:    { bg: 'linear-gradient(160deg,#7d3200,#c5611a,#bd9f87)',  country: 'Inde',          dish: 'Curry & Biryani',desc: 'Épices dorées, currys crémeux et riz basmati parfumé au safran.' },
-  francaise:   { bg: 'linear-gradient(160deg,#0a1a4a,#1565c0,#42a5f5)', country: 'France',        dish: 'Boulangerie',    desc: 'Croissants pur beurre, bœuf bourguignon et pâtisseries fines. Le savoir-faire français au Maroc.' },
-  italienne:   { bg: 'linear-gradient(160deg,#6a0000,#c62828,#1b5e20)', country: 'Italie',        dish: 'Pizza & Pasta',  desc: 'Pâte napolitaine et pasta al dente. La dolce vita à votre table.' },
-  marocaine:   { bg: 'linear-gradient(160deg,#6a0000,#b71c1c,#c5611a)', country: 'Maroc',         dish: 'Tajine',         desc: "Tajine d'agneau aux pruneaux, harira et pastilla. Les saveurs authentiques du Maroc." },
-  bresilienne: { bg: 'linear-gradient(160deg,#0a3d0a,#2e7d32,#0d47a1)', country: 'Brésil',        dish: 'Feijoada',       desc: 'Ragoût de haricots noirs, viandes fumées et caïpirinha. Le Brésil s\'invite à Casablanca.' },
-  ivoirienne:  { bg: 'linear-gradient(160deg,#7d3200,#c5611a,#bd9f87)', country: "Côte d'Ivoire", dish: 'Alloco',         desc: "Bananes plantains frites, kedjenou de poulet. Les saveurs chaleureuses d'Abidjan." },
-  turque:      { bg: 'linear-gradient(160deg,#6a0000,#b71c1c,#e53935)', country: 'Turquie',       dish: 'Kebab Adana',    desc: 'Kebab Adana, börek au fromage et baklava au miel. Istanbul dans votre assiette.' },
+  senegalaise: { bg: 'linear-gradient(160deg,#8b2500,#c5611a,#bd9f87)', get country() { return i18n.t('w.featuredCuisines.k1') },      get dish() { return i18n.t('w.featuredCuisines.k2') },  get desc() { return i18n.t('w.featuredCuisines.k3') } },
+  libanaise:   { bg: 'linear-gradient(160deg,#145a32,#1e8449,#76b041)',  get country() { return i18n.t('w.featuredCuisines.k4') },         get dish() { return i18n.t('w.featuredCuisines.k5') }, get desc() { return i18n.t('w.featuredCuisines.k6') } },
+  chinoise:    { bg: 'linear-gradient(160deg,#7b0000,#c0392b,#e74c3c)',  get country() { return i18n.t('w.featuredCuisines.k7') },         get dish() { return i18n.t('w.featuredCuisines.k8') },        get desc() { return i18n.t('w.featuredCuisines.k9') } },
+  syrienne:    { bg: 'linear-gradient(160deg,#2c0042,#6c3483,#9b59b6)',  get country() { return i18n.t('w.featuredCuisines.k10') },         get dish() { return i18n.t('w.featuredCuisines.k11') },       get desc() { return i18n.t('w.featuredCuisines.k12') } },
+  nigeriane:   { bg: 'linear-gradient(160deg,#0a3d0a,#1e8449,#c5611a)',  get country() { return i18n.t('w.featuredCuisines.k13') },       get dish() { return i18n.t('w.featuredCuisines.k14') },    get desc() { return i18n.t('w.featuredCuisines.k15') } },
+  indienne:    { bg: 'linear-gradient(160deg,#7d3200,#c5611a,#bd9f87)',  get country() { return i18n.t('w.featuredCuisines.k16') },          get dish() { return i18n.t('w.featuredCuisines.k17') },get desc() { return i18n.t('w.featuredCuisines.k18') } },
+  francaise:   { bg: 'linear-gradient(160deg,#0a1a4a,#1565c0,#42a5f5)', get country() { return i18n.t('w.featuredCuisines.k19') },        get dish() { return i18n.t('w.featuredCuisines.k20') },    get desc() { return i18n.t('w.featuredCuisines.k21') } },
+  italienne:   { bg: 'linear-gradient(160deg,#6a0000,#c62828,#1b5e20)', get country() { return i18n.t('w.featuredCuisines.k22') },        get dish() { return i18n.t('w.featuredCuisines.k23') },  get desc() { return i18n.t('w.featuredCuisines.k24') } },
+  marocaine:   { bg: 'linear-gradient(160deg,#6a0000,#b71c1c,#c5611a)', get country() { return i18n.t('w.featuredCuisines.k25') },         get dish() { return i18n.t('w.featuredCuisines.k26') },         get desc() { return i18n.t('w.featuredCuisines.k27') } },
+  bresilienne: { bg: 'linear-gradient(160deg,#0a3d0a,#2e7d32,#0d47a1)', get country() { return i18n.t('w.featuredCuisines.k28') },        get dish() { return i18n.t('w.featuredCuisines.k29') },       get desc() { return i18n.t('w.featuredCuisines.k30') } },
+  ivoirienne:  { bg: 'linear-gradient(160deg,#7d3200,#c5611a,#bd9f87)', get country() { return i18n.t('w.featuredCuisines.k31') }, get dish() { return i18n.t('w.featuredCuisines.k32') },         get desc() { return i18n.t('w.featuredCuisines.k33') } },
+  turque:      { bg: 'linear-gradient(160deg,#6a0000,#b71c1c,#e53935)', get country() { return i18n.t('w.featuredCuisines.k34') },       get dish() { return i18n.t('w.featuredCuisines.k35') },    get desc() { return i18n.t('w.featuredCuisines.k36') } },
 }
 
 const DEFAULT_BG = 'linear-gradient(160deg,#1f1f1f,#c5611a)'

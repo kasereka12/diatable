@@ -1,3 +1,4 @@
+import i18n from 'i18next'
 import { useState, useEffect } from 'react'
 import { fetchAssignableDrivers } from '@diatable/core'
 import { supabase } from '../lib/supabase'
@@ -15,10 +16,10 @@ export interface DeliveryDriver {
 }
 
 const VEHICLE_LABEL: Record<string, string> = {
-  moto:    '🛵 Moto',
-  voiture: '🚗 Voiture',
-  velo:    '🚲 Vélo',
-  pieton:  '🚶 Piéton',
+  get moto() { return i18n.t('w.useDeliveryDrivers.k1') },
+  get voiture() { return i18n.t('w.useDeliveryDrivers.k2') },
+  get velo() { return i18n.t('w.useDeliveryDrivers.k3') },
+  get pieton() { return i18n.t('w.useDeliveryDrivers.k4') },
 }
 export { VEHICLE_LABEL }
 

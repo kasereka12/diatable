@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useState, useEffect } from 'react'
 import type React from 'react'
 import { supabase, callEdgeFunction } from '../../lib/supabase'
@@ -53,6 +54,7 @@ function PhotoPicker({ label, preview, onChange, compact }: {
 }
 
 export default function VendorDrivers({ restaurantId }: { restaurantId: string }) {
+  const { t } = useTranslation()
   const confirm = useConfirm()
   const [drivers, setDrivers]   = useState<Driver[]>([])
   const [loading, setLoading]   = useState(true)
@@ -103,15 +105,15 @@ export default function VendorDrivers({ restaurantId }: { restaurantId: string }
   async function addDriver(e: React.FormEvent) {
     e.preventDefault()
     setError('')
-    if (!form.full_name.trim())      return setError('Le nom est requis.')
-    if (!form.email.trim())          return setError('L\'adresse e-mail est requise : elle sert à la connexion du livreur.')
-    if (form.password.length < 6)    return setError('Le mot de passe doit contenir au moins 6 caractères.')
-    if (!form.vehicle_brand.trim())  return setError('La marque du véhicule est requise.')
-    if (!form.vehicle_plate.trim())  return setError("La plaque d'immatriculation est requise.")
-    if (!form.license_number.trim()) return setError('Le numéro de permis est requis.')
-    if (!files.license) return setError('La photo du permis de conduire est requise.')
+    if (!form.full_name.trim())      return setError(t('w.vendorDrivers.k1'))
+    if (!form.email.trim())          return setError(t('w.vendorDrivers.k2'))
+    if (form.password.length < 6)    return setError(t('w.vendorDrivers.k3'))
+    if (!form.vehicle_brand.trim())  return setError(t('w.vendorDrivers.k4'))
+    if (!form.vehicle_plate.trim())  return setError(t('w.vendorDrivers.k5'))
+    if (!form.license_number.trim()) return setError(t('w.vendorDrivers.k6'))
+    if (!files.license) return setError(t('w.vendorDrivers.k7'))
     if (!files.front || !files.back || !files.left || !files.right) {
-      return setError('Les 4 photos du véhicule (avant, arrière, gauche, droite) sont requises.')
+      return setError(t('w.vendorDrivers.k8'))
     }
 
     setSaving(true)
@@ -150,7 +152,7 @@ export default function VendorDrivers({ restaurantId }: { restaurantId: string }
       setShowForm(false)
       load()
     } catch (err) {
-      setError((err as Error).message || 'Une erreur est survenue.')
+      setError((err as Error).message || t('w.vendorDrivers.k9'))
     } finally {
       setSaving(false)
     }
@@ -171,7 +173,7 @@ export default function VendorDrivers({ restaurantId }: { restaurantId: string }
   }
 
   async function deleteDriver(id: string, name: string) {
-    if (!(await confirm(`Supprimer définitivement ${name} ? Il ne pourra plus se connecter. Cette action est irréversible.`))) return
+    if (!(await confirm(t('w.tpl.driver_delete', { name })))) return
     setToggling(id + '_del')
     try {
       const { data: { session } } = await supabase.auth.getSession()
@@ -182,7 +184,7 @@ export default function VendorDrivers({ restaurantId }: { restaurantId: string }
       if (!res.ok) throw new Error(data.error || 'Erreur lors de la suppression.')
       setDrivers(prev => prev.filter(d => d.id !== id))
     } catch (err) {
-      setError((err as Error).message || 'Une erreur est survenue.')
+      setError((err as Error).message || t('w.vendorDrivers.k9'))
     } finally {
       setToggling(null)
     }
@@ -190,31 +192,31 @@ export default function VendorDrivers({ restaurantId }: { restaurantId: string }
 
   const inputCls = 'w-full border border-black/[0.10] rounded-xl px-4 py-2.5 text-sm bg-white focus:outline-none focus:border-[#c5611a]/60 transition-all'
   const photoSlots: { key: DocKey; label: string }[] = [
-    { key: 'front', label: 'Avant' },
-    { key: 'back',  label: 'Arrière' },
-    { key: 'left',  label: 'Gauche' },
-    { key: 'right', label: 'Droite' },
+    { key: 'front', label: t('w.vendorDrivers.k10') },
+    { key: 'back',  label: t('w.vendorDrivers.k11') },
+    { key: 'left',  label: t('w.vendorDrivers.k12') },
+    { key: 'right', label: t('w.vendorDrivers.k13') },
   ]
 
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between flex-wrap gap-3">
         <h1 className="text-2xl font-serif font-bold text-dark flex items-center gap-2">
-          <Bike size={24} className="text-[#c5611a]" /> Mes livreurs
+          <Bike size={24} className="text-[#c5611a]" /> {t('w.vendorDrivers.k14')}
         </h1>
         <button
           onClick={() => setShowForm(v => !v)}
           className="flex items-center gap-1.5 bg-[#c5611a] text-white text-sm font-semibold px-4 py-2 rounded-xl hover:bg-[#d9722a] transition-colors"
         >
           {showForm ? <X size={14} /> : <Plus size={14} />}
-          {showForm ? 'Annuler' : 'Ajouter un livreur'}
+          {showForm ? t('w.vendorDrivers.k15') : t('w.vendorDrivers.k16')}
         </button>
       </div>
 
       {/* Add form */}
       {showForm && (
         <form onSubmit={addDriver} className="bg-white rounded-xl border border-black/[0.06] p-5 space-y-4 shadow-sm">
-          <h3 className="font-semibold text-dark text-sm">Nouveau livreur rattaché</h3>
+          <h3 className="font-semibold text-dark text-sm">{t('w.vendorDrivers.k17')}</h3>
 
           {error && (
             <div className="flex items-center gap-2 bg-red-50 border border-red-200 text-red-600 text-sm rounded-xl px-3 py-2.5">
@@ -224,17 +226,17 @@ export default function VendorDrivers({ restaurantId }: { restaurantId: string }
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-dark/60 mb-1.5 uppercase tracking-wide">Nom complet *</label>
+              <label className="block text-xs font-semibold text-dark/60 mb-1.5 uppercase tracking-wide">{t('w.vendorDrivers.k18')}</label>
               <input
                 type="text"
                 value={form.full_name}
                 onChange={e => setForm(p => ({ ...p, full_name: e.target.value }))}
-                placeholder="Ex : Karim Alaoui"
+                placeholder={t('w.vendorDrivers.k19')}
                 className={inputCls}
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-dark/60 mb-1.5 uppercase tracking-wide">Téléphone</label>
+              <label className="block text-xs font-semibold text-dark/60 mb-1.5 uppercase tracking-wide">{t('w.vendorDrivers.k20')}</label>
               <input
                 type="tel"
                 value={form.phone}
@@ -246,10 +248,10 @@ export default function VendorDrivers({ restaurantId }: { restaurantId: string }
           </div>
 
           <div className="bg-black/[0.02] border border-black/[0.06] rounded-xl p-3.5 space-y-3">
-            <p className="text-xs font-semibold text-dark/60 uppercase tracking-wide">Identifiants de connexion du livreur</p>
+            <p className="text-xs font-semibold text-dark/60 uppercase tracking-wide">{t('w.vendorDrivers.k22')}</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-semibold text-dark/60 mb-1.5 uppercase tracking-wide">Email *</label>
+                <label className="block text-xs font-semibold text-dark/60 mb-1.5 uppercase tracking-wide">{t('w.vendorDrivers.k23')}</label>
                 <div className="relative">
                   <Mail size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-300" />
                   <input
@@ -262,7 +264,7 @@ export default function VendorDrivers({ restaurantId }: { restaurantId: string }
                 </div>
               </div>
               <div>
-                <label className="block text-xs font-semibold text-dark/60 mb-1.5 uppercase tracking-wide">Mot de passe *</label>
+                <label className="block text-xs font-semibold text-dark/60 mb-1.5 uppercase tracking-wide">{t('w.vendorDrivers.k24')}</label>
                 <div className="relative">
                   <Lock size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-300" />
                   <input
@@ -279,58 +281,58 @@ export default function VendorDrivers({ restaurantId }: { restaurantId: string }
                 </div>
               </div>
             </div>
-            <p className="text-[0.7rem] text-gray-400">Le livreur utilisera cet email et ce mot de passe pour se connecter à son espace livreur.</p>
+            <p className="text-[0.7rem] text-gray-400">{t('w.vendorDrivers.k25')}</p>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-dark/60 mb-2 uppercase tracking-wide">Véhicule</label>
+            <label className="block text-xs font-semibold text-dark/60 mb-2 uppercase tracking-wide">{t('w.vendorDrivers.k26')}</label>
             <div className="inline-flex items-center gap-2 py-2 px-3 rounded-lg text-sm font-medium border border-black/10 bg-black/[0.02] text-dark/60">
-              <Bike size={15} /> Moto
+              <Bike size={15} /> {t('w.vendorDrivers.k27')}
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-dark/60 mb-1.5 uppercase tracking-wide">Marque du véhicule *</label>
+              <label className="block text-xs font-semibold text-dark/60 mb-1.5 uppercase tracking-wide">{t('w.vendorDrivers.k28')}</label>
               <input
                 type="text"
                 value={form.vehicle_brand}
                 onChange={e => setForm(p => ({ ...p, vehicle_brand: e.target.value }))}
-                placeholder="Ex : Honda"
+                placeholder={t('w.vendorDrivers.k29')}
                 className={inputCls}
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-dark/60 mb-1.5 uppercase tracking-wide">Plaque d'immatriculation *</label>
+              <label className="block text-xs font-semibold text-dark/60 mb-1.5 uppercase tracking-wide">{t('w.vendorDrivers.k30')}</label>
               <input
                 type="text"
                 value={form.vehicle_plate}
                 onChange={e => setForm(p => ({ ...p, vehicle_plate: e.target.value }))}
-                placeholder="Ex : 12345-A-6"
+                placeholder={t('w.vendorDrivers.k31')}
                 className={inputCls}
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-dark/60 mb-1.5 uppercase tracking-wide">Numéro de permis de conduire *</label>
+            <label className="block text-xs font-semibold text-dark/60 mb-1.5 uppercase tracking-wide">{t('w.vendorDrivers.k32')}</label>
             <input
               type="text"
               value={form.license_number}
               onChange={e => setForm(p => ({ ...p, license_number: e.target.value }))}
-              placeholder="Ex : B123456"
+              placeholder={t('w.vendorDrivers.k33')}
               className={inputCls}
             />
           </div>
 
           <PhotoPicker
-            label="Photo du permis de conduire *"
+            label={t('w.vendorDrivers.k34')}
             preview={previews.license}
             onChange={f => pick('license', f)}
           />
 
           <div>
-            <label className="block text-xs font-semibold text-dark/60 mb-2 uppercase tracking-wide">Photos du véhicule (4 angles) *</label>
+            <label className="block text-xs font-semibold text-dark/60 mb-2 uppercase tracking-wide">{t('w.vendorDrivers.k35')}</label>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               {photoSlots.map(s => (
                 <PhotoPicker key={s.key} label={s.label} compact
@@ -342,7 +344,7 @@ export default function VendorDrivers({ restaurantId }: { restaurantId: string }
 
           <div className="flex items-start gap-2 bg-amber-50 border border-amber-200 text-amber-800 text-xs rounded-xl px-3 py-2.5">
             <AlertCircle size={13} className="shrink-0 mt-0.5" />
-            <span>Ce livreur sera créé inactif. Il recevra des courses une fois validé par l'équipe DiaTable.</span>
+            <span>{t('w.vendorDrivers.k36')}</span>
           </div>
 
           <button
@@ -350,7 +352,7 @@ export default function VendorDrivers({ restaurantId }: { restaurantId: string }
             disabled={saving}
             className="bg-[#c5611a] text-white font-semibold px-5 py-2.5 rounded-xl text-sm hover:bg-[#d9722a] transition-colors disabled:opacity-60"
           >
-            {saving ? 'Ajout…' : 'Ajouter'}
+            {saving ? t('w.vendorDrivers.k37') : t('w.vendorDrivers.k38')}
           </button>
         </form>
       )}
@@ -365,8 +367,8 @@ export default function VendorDrivers({ restaurantId }: { restaurantId: string }
       ) : drivers.length === 0 ? (
         <div className="bg-white rounded-xl p-12 text-center shadow-sm border border-black/[0.06]">
           <Bike size={36} className="text-gray-200 mx-auto mb-3" />
-          <p className="font-semibold text-dark mb-1">Aucun livreur rattaché</p>
-          <p className="text-sm text-gray-400">Ajoutez des livreurs internes à votre restaurant.</p>
+          <p className="font-semibold text-dark mb-1">{t('w.vendorDrivers.k39')}</p>
+          <p className="text-sm text-gray-400">{t('w.vendorDrivers.k40')}</p>
         </div>
       ) : (
         <div className="space-y-2">
@@ -393,17 +395,17 @@ export default function VendorDrivers({ restaurantId }: { restaurantId: string }
                   )}
                   {d.is_suspended ? (
                     <span className="text-[0.62rem] font-bold flex items-center gap-0.5 text-red-600">
-                      <PauseCircle size={9} /> Suspendu
+                      <PauseCircle size={9} /> {t('w.vendorDrivers.k41')}
                     </span>
                   ) : d.is_active ? (
                     <span className={`text-[0.62rem] font-bold flex items-center gap-0.5 ${
                       d.is_available ? 'text-green-600' : 'text-gray-400'
                     }`}>
-                      {d.is_available ? <><CheckCircle size={9} /> Disponible</> : <><Clock size={9} /> Occupé</>}
+                      {d.is_available ? <><CheckCircle size={9} /> {t('w.vendorDrivers.k42')}</> : <><Clock size={9} /> {t('w.vendorDrivers.k43')}</>}
                     </span>
                   ) : (
                     <span className="text-[0.62rem] font-bold flex items-center gap-0.5 text-amber-600">
-                      <Clock size={9} /> En attente de validation
+                      <Clock size={9} /> {t('w.vendorDrivers.k44')}
                     </span>
                   )}
                 </div>
@@ -411,7 +413,7 @@ export default function VendorDrivers({ restaurantId }: { restaurantId: string }
 
               <div className="flex items-center gap-3 shrink-0">
                 <div className="text-center">
-                  <p className="text-[0.58rem] font-semibold text-gray-400 mb-1">Dispo</p>
+                  <p className="text-[0.58rem] font-semibold text-gray-400 mb-1">{t('w.vendorDrivers.k45')}</p>
                   <button
                     onClick={() => toggleAvailable(d.id, d.is_available)}
                     disabled={!!toggling || !d.is_active || d.is_suspended}
@@ -441,7 +443,7 @@ export default function VendorDrivers({ restaurantId }: { restaurantId: string }
                 <button
                   onClick={() => deleteDriver(d.id, d.full_name)}
                   disabled={toggling === d.id + '_del'}
-                  title="Supprimer"
+                  title={t('w.vendorDrivers.k46')}
                   className="p-2 rounded-lg border border-red-200 text-red-600 hover:bg-red-50 transition-all disabled:opacity-40"
                 >
                   <Trash2 size={15} />

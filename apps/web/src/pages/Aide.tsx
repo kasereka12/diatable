@@ -1,8 +1,9 @@
+import { useTranslation } from 'react-i18next'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { CreditCard, Plus, Search, ShoppingBag, Store, UserRound, type LucideIcon } from 'lucide-react'
 import { useScrollReveal } from '../hooks/useScrollReveal'
-import { FAQ_CATEGORIES, FAQS, type FaqEntry } from '../data/faq'
+import { getFaq, type FaqEntry } from '../data/faq'
 
 const INK = '#1f1a17'
 const PAPER = '#f7f2ea'
@@ -33,6 +34,8 @@ function Question({ faq, open, onToggle }: { faq: FaqEntry; open: boolean; onTog
  * results) as an accordion, then a dark "not found?" block.
  */
 export default function Aide() {
+  const { t, i18n } = useTranslation()
+  const { categories: FAQ_CATEGORIES, faqs: FAQS } = getFaq(i18n.language)
   const ref = useScrollReveal()
   const [topic, setTopic] = useState<string>(FAQ_CATEGORIES[0].id)
   const [search, setSearch] = useState('')
@@ -52,18 +55,18 @@ export default function Aide() {
   return (
     <div ref={ref} style={{ backgroundColor: PAPER, color: INK }}>
       <section className="max-w-4xl mx-auto px-6 pt-36 md:pt-44 pb-10 flex flex-col items-center gap-6 text-center" data-reveal>
-        <h1 className="t-display">Aide</h1>
-        <p className="-mt-2 text-lg" style={{ color: '#4a3f38' }}>Trouvez une réponse ou contactez-nous.</p>
+        <h1 className="t-display">{t('w.aide.k1')}</h1>
+        <p className="-mt-2 text-lg" style={{ color: '#4a3f38' }}>{t('w.aide.k2')}</p>
         <label className="w-full max-w-2xl flex items-center gap-3 rounded-full border-[1.5px] pl-6 pr-2 py-2 bg-[#fffdf9] focus-within:border-[#1f1a17]" style={{ borderColor: '#d9cfc2' }}>
           <Search size={20} style={{ color: '#6b5d54' }} aria-hidden="true" />
           <input
             value={search}
             onChange={e => { setSearch(e.target.value); setOpen(0) }}
-            placeholder="Rechercher une question"
-            aria-label="Rechercher une question"
+            placeholder={t('w.aide.k3')}
+            aria-label={t('w.aide.k3')}
             className="flex-1 bg-transparent outline-none text-[17px] py-2.5"
           />
-          <button type="button" onClick={() => document.getElementById('questions')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} className="rounded-full px-5 py-3 font-extrabold text-white" style={{ backgroundColor: INK }}>Rechercher</button>
+          <button type="button" onClick={() => document.getElementById('questions')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} className="rounded-full px-5 py-3 font-extrabold text-white" style={{ backgroundColor: INK }}>{t('w.aide.k4')}</button>
         </label>
       </section>
 
@@ -85,7 +88,7 @@ export default function Aide() {
               <span className="w-12 h-12 rounded-2xl flex items-center justify-center" style={{ backgroundColor: tone.fg === '#fff' ? 'rgba(255,255,255,0.14)' : '#f6e6da', color: tone.fg === '#fff' ? '#fff' : TERRA }}><Icon size={22} strokeWidth={1.8} /></span>
               <span>
                 <span className="block font-serif text-[26px] font-extrabold leading-tight">{c.label}</span>
-                <span className="text-[15px]" style={{ color: tone.sub }}>{(FAQS[c.id] ?? []).length} questions</span>
+                <span className="text-[15px]" style={{ color: tone.sub }}>{(FAQS[c.id] ?? []).length} {t('w.aide.k5')}</span>
               </span>
             </button>
           )
@@ -94,25 +97,25 @@ export default function Aide() {
 
       <section id="questions" className="max-w-4xl mx-auto px-6 pb-16 scroll-mt-28">
         <h2 className="t-h2 mb-5">
-          {q ? `${items.length} résultat${items.length !== 1 ? 's' : ''} pour « ${search.trim()} »` : FAQ_CATEGORIES.find(c => c.id === topic)?.label}
+          {q ? t('w.aide.results', { count: items.length, query: search.trim() }) : FAQ_CATEGORIES.find(c => c.id === topic)?.label}
         </h2>
         {items.length > 0 ? (
           <div className="rounded-[26px] px-7" style={{ backgroundColor: '#fffdf9', border: '1px solid #e8dfd2' }}>
             {items.map((f, i) => <Question key={f.q} faq={f} open={open === i} onToggle={() => setOpen(open === i ? null : i)} />)}
           </div>
         ) : (
-          <p className="text-lg" style={{ color: '#4a3f38' }}>Aucune question ne correspond à votre recherche.</p>
+          <p className="text-lg" style={{ color: '#4a3f38' }}>{t('w.aide.k6')}</p>
         )}
       </section>
 
       <section className="max-w-4xl mx-auto px-6 pb-24">
         <div className="rounded-[30px] px-8 py-8 flex flex-wrap items-center justify-between gap-5" style={{ backgroundColor: INK, color: '#fff' }} data-reveal>
           <div>
-            <span className="block font-serif text-[26px] font-extrabold">Besoin d’aide supplémentaire ?</span>
-            <span style={{ color: '#d8c9bf' }}>Nous répondons en général sous 24 h, du lundi au vendredi.</span>
+            <span className="block font-serif text-[26px] font-extrabold">{t('w.aide.k7')}</span>
+            <span style={{ color: '#d8c9bf' }}>{t('w.aide.k8')}</span>
           </div>
           <div className="flex flex-wrap gap-2.5">
-            <Link to="/contact" className="rounded-full px-6 py-3.5 font-extrabold" style={{ backgroundColor: PAPER, color: INK }}>Écrire au support</Link>
+            <Link to="/contact" className="rounded-full px-6 py-3.5 font-extrabold" style={{ backgroundColor: PAPER, color: INK }}>{t('w.aide.k9')}</Link>
             <a href={`https://wa.me/${WHATSAPP.replace(/\D/g, '')}`} target="_blank" rel="noreferrer" className="rounded-full px-6 py-3.5 font-extrabold border-[1.5px] border-white/50 text-white hover:bg-white/10">WhatsApp</a>
           </div>
         </div>

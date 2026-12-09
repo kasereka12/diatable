@@ -1,3 +1,6 @@
+import { dateLocale } from '../../lib/locale'
+import i18n from 'i18next'
+import { useTranslation } from 'react-i18next'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Check, Plus, RefreshCw, Save, Trash2, X } from 'lucide-react'
 import { RETENTION_PRESETS, type PartnerRole } from '@diatable/core'
@@ -13,11 +16,11 @@ const db = supabase as any
 // settings and accounts, identities and deposits to check, retentions with
 // a reason, refunds. Migration 20261220.
 
-const ROLE_LABEL: Record<PartnerRole, string> = { driver: 'Livreur', homecook: 'Home Chef' }
+const ROLE_LABEL: Record<PartnerRole, string> = { get driver() { return i18n.t('w.partnerTrustSection.k1') }, get homecook() { return i18n.t('w.partnerTrustSection.k2') } }
 const input = 'w-full border border-gray-200 rounded-xl px-3 py-2 text-sm text-dark focus:outline-none focus:ring-2 focus:ring-[#c5611a]/40'
 const card = 'bg-white rounded-2xl p-5 shadow-sm border border-black/[0.05]'
 const mad = (n: number) => `${Number(n).toFixed(2)} MAD`
-const date = (iso: string) => new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+const date = (iso: string) => new Date(iso).toLocaleDateString(dateLocale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
 
 function Thumbs({ paths, labels }: { paths: (string | null)[]; labels: string[] }) {
   const urls = useDriverDocumentUrls(paths)
@@ -34,6 +37,7 @@ function Thumbs({ paths, labels }: { paths: (string | null)[]; labels: string[] 
 }
 
 function Settings() {
+  const { t } = useTranslation()
   const toast = useToast()
   const [s, setS] = useState<Record<string, any> | null>(null)
   const [saving, setSaving] = useState(false)
@@ -44,7 +48,7 @@ function Settings() {
 
   if (!s) return null
   if (!('driver_deposit_amount' in s)) {
-    return <div className={card}><p className="text-sm text-muted">Appliquez la migration 20261220 pour activer les cautions.</p></div>
+    return <div className={card}><p className="text-sm text-muted">{t('w.partnerTrustSection.k3')}</p></div>
   }
   const set = (k: string, v: unknown) => setS(prev => ({ ...prev, [k]: v }))
   const save = async (extra: Record<string, unknown> = {}) => {
@@ -57,38 +61,39 @@ function Settings() {
       ...extra,
     }).eq('id', 1)
     setSaving(false)
-    if (error) toast.error(error.message); else { toast.success('Enregistré'); setS(prev => ({ ...prev, ...extra })) }
+    if (error) toast.error(error.message); else { toast.success(t('w.partnerTrustSection.k4')); setS(prev => ({ ...prev, ...extra })) }
   }
 
   return (
     <div className={`${card} space-y-4`}>
-      <h3 className="font-bold text-dark">Réglages</h3>
+      <h3 className="font-bold text-dark">{t('w.partnerTrustSection.k5')}</h3>
       <div className="grid sm:grid-cols-3 gap-3">
-        <label className="text-xs text-gray-500">Caution livreur (MAD)
+        <label className="text-xs text-gray-500">{t('w.partnerTrustSection.k6')}
           <input type="number" min="0" className={`${input} mt-1`} value={s.driver_deposit_amount} onChange={e => set('driver_deposit_amount', e.target.value)} />
         </label>
-        <label className="text-xs text-gray-500">Caution Home Chef (MAD)
+        <label className="text-xs text-gray-500">{t('w.partnerTrustSection.k7')}
           <input type="number" min="0" className={`${input} mt-1`} value={s.homecook_deposit_amount} onChange={e => set('homecook_deposit_amount', e.target.value)} />
         </label>
-        <label className="text-xs text-gray-500">Minimum pour travailler (%)
+        <label className="text-xs text-gray-500">{t('w.partnerTrustSection.k8')}
           <input type="number" min="0" max="100" className={`${input} mt-1`} value={s.deposit_min_pct} onChange={e => set('deposit_min_pct', e.target.value)} />
         </label>
       </div>
       <label className="flex items-start gap-3 text-sm text-dark cursor-pointer">
         <input type="checkbox" className="mt-1 h-4 w-4 accent-[#c5611a]" checked={!!s.enforce_partner_checks} onChange={e => set('enforce_partner_checks', e.target.checked)} />
-        <span><strong>Rendre le dossier obligatoire.</strong> Un livreur ne peut plus se rendre disponible, ni un Home Chef ouvrir sa table, tant que son identité n'est pas validée, sa caution au minimum et les règles acceptées. À activer une fois les comptes renseignés.</span>
+        <span><strong>{t('w.partnerTrustSection.k9')}</strong> {t('w.partnerTrustSection.k10')}</span>
       </label>
       <div className="flex flex-wrap items-center gap-3">
-        <button onClick={() => void save()} disabled={saving} className="flex items-center gap-2 bg-[#c5611a] text-white text-sm font-semibold px-4 py-2 rounded-xl hover:bg-[#d9722a] disabled:opacity-50"><Save size={14} /> Enregistrer</button>
-        <span className="text-xs text-muted">Règles : livreurs v{s.driver_terms_version}, Home Chef v{s.homecook_terms_version}</span>
-        <button onClick={() => void save({ driver_terms_version: Number(s.driver_terms_version) + 1 })} className="text-xs font-semibold text-[#c5611a] hover:underline">Faire réaccepter les règles livreur</button>
-        <button onClick={() => void save({ homecook_terms_version: Number(s.homecook_terms_version) + 1 })} className="text-xs font-semibold text-[#c5611a] hover:underline">Faire réaccepter les règles Home Chef</button>
+        <button onClick={() => void save()} disabled={saving} className="flex items-center gap-2 bg-[#c5611a] text-white text-sm font-semibold px-4 py-2 rounded-xl hover:bg-[#d9722a] disabled:opacity-50"><Save size={14} /> {t('w.partnerTrustSection.k11')}</button>
+        <span className="text-xs text-muted">{t('w.partnerTrustSection.k12')}{s.driver_terms_version}{t('w.partnerTrustSection.k13')}{s.homecook_terms_version}</span>
+        <button onClick={() => void save({ driver_terms_version: Number(s.driver_terms_version) + 1 })} className="text-xs font-semibold text-[#c5611a] hover:underline">{t('w.partnerTrustSection.k14')}</button>
+        <button onClick={() => void save({ homecook_terms_version: Number(s.homecook_terms_version) + 1 })} className="text-xs font-semibold text-[#c5611a] hover:underline">{t('w.partnerTrustSection.k15')}</button>
       </div>
     </div>
   )
 }
 
 function Accounts() {
+  const { t } = useTranslation()
   const toast = useToast()
   const confirm = useConfirm()
   const [rows, setRows] = useState<any[]>([])
@@ -105,49 +110,50 @@ function Accounts() {
   }
   const toggle = async (r: any) => { await db.from('deposit_accounts').update({ is_active: !r.is_active }).eq('id', r.id); load() }
   const remove = async (r: any) => {
-    if (!(await confirm(`Supprimer le compte « ${r.label} » ?`))) return
+    if (!(await confirm(t('w.tpl.delete_account', { label: r.label })))) return
     await db.from('deposit_accounts').delete().eq('id', r.id); load()
   }
 
   return (
     <div className={`${card} space-y-3`}>
-      <h3 className="font-bold text-dark">Comptes pour la caution</h3>
-      <p className="text-xs text-muted">Affichés aux livreurs et Home Chefs pour verser leur caution (RIB, Cash Plus, Wafacash…).</p>
+      <h3 className="font-bold text-dark">{t('w.partnerTrustSection.k16')}</h3>
+      <p className="text-xs text-muted">{t('w.partnerTrustSection.k17')}</p>
       {rows.map(r => (
         <div key={r.id} className={`flex items-center gap-3 rounded-xl border border-black/[0.06] px-3 py-2 ${r.is_active ? '' : 'opacity-50'}`}>
           <div className="flex-1 min-w-0">
             <p className="text-sm font-semibold text-dark">{r.label} · {r.holder}</p>
             <p className="text-xs text-muted truncate">{r.number}{r.note ? ` · ${r.note}` : ''}</p>
           </div>
-          <button onClick={() => void toggle(r)} className="text-xs font-semibold text-[#c5611a]">{r.is_active ? 'Masquer' : 'Afficher'}</button>
-          <button onClick={() => void remove(r)} aria-label="Supprimer" className="text-red-500"><Trash2 size={15} /></button>
+          <button onClick={() => void toggle(r)} className="text-xs font-semibold text-[#c5611a]">{r.is_active ? t('w.partnerTrustSection.k18') : t('w.partnerTrustSection.k19')}</button>
+          <button onClick={() => void remove(r)} aria-label={t('w.partnerTrustSection.k20')} className="text-red-500"><Trash2 size={15} /></button>
         </div>
       ))}
       <div className="grid sm:grid-cols-4 gap-2">
-        <input className={input} placeholder="Banque / service" value={draft.label} onChange={e => setDraft({ ...draft, label: e.target.value })} />
-        <input className={input} placeholder="Titulaire" value={draft.holder} onChange={e => setDraft({ ...draft, holder: e.target.value })} />
-        <input className={input} placeholder="RIB / numéro" value={draft.number} onChange={e => setDraft({ ...draft, number: e.target.value })} />
-        <input className={input} placeholder="Note (facultatif)" value={draft.note} onChange={e => setDraft({ ...draft, note: e.target.value })} />
+        <input className={input} placeholder={t('w.partnerTrustSection.k21')} value={draft.label} onChange={e => setDraft({ ...draft, label: e.target.value })} />
+        <input className={input} placeholder={t('w.partnerTrustSection.k22')} value={draft.holder} onChange={e => setDraft({ ...draft, holder: e.target.value })} />
+        <input className={input} placeholder={t('w.partnerTrustSection.k23')} value={draft.number} onChange={e => setDraft({ ...draft, number: e.target.value })} />
+        <input className={input} placeholder={t('w.partnerTrustSection.k24')} value={draft.note} onChange={e => setDraft({ ...draft, note: e.target.value })} />
       </div>
-      <button onClick={() => void add()} className="flex items-center gap-2 text-sm font-semibold text-[#c5611a]"><Plus size={14} /> Ajouter le compte</button>
+      <button onClick={() => void add()} className="flex items-center gap-2 text-sm font-semibold text-[#c5611a]"><Plus size={14} /> {t('w.partnerTrustSection.k25')}</button>
     </div>
   )
 }
 
 function IdentityRow({ row, onDone }: { row: any; onDone: () => void }) {
+  const { t } = useTranslation()
   const toast = useToast()
   const review = async (approve: boolean) => {
     let reason: string | null = null
-    if (!approve) { reason = window.prompt('Motif du refus (visible par la personne) :') ?? null; if (reason === null) return }
+    if (!approve) { reason = window.prompt(t('w.partnerTrustSection.k26')) ?? null; if (reason === null) return }
     const { error } = await db.rpc('admin_review_identity', { p_profile: row.profile_id, p_approve: approve, p_reason: reason })
-    if (error) toast.error(error.message); else { toast.success(approve ? 'Identité validée' : 'Identité refusée'); onDone() }
+    if (error) toast.error(error.message); else { toast.success(approve ? t('w.partnerTrustSection.k27') : t('w.partnerTrustSection.k28')); onDone() }
   }
   return (
     <div className="rounded-xl border border-black/[0.06] p-3">
       <div className="flex flex-wrap items-center gap-2">
-        <p className="text-sm font-semibold text-dark flex-1">{row.profile?.full_name || row.profile?.email || row.profile_id} <span className="text-xs text-muted">· CIN {row.id_number || '—'} · {date(row.submitted_at)}</span></p>
-        <button onClick={() => void review(true)} className="flex items-center gap-1 text-xs font-semibold text-white bg-green-600 rounded-lg px-3 py-1.5"><Check size={13} /> Valider</button>
-        <button onClick={() => void review(false)} className="flex items-center gap-1 text-xs font-semibold text-red-600 border border-red-200 rounded-lg px-3 py-1.5"><X size={13} /> Refuser</button>
+        <p className="text-sm font-semibold text-dark flex-1">{row.profile?.full_name || row.profile?.email || row.profile_id} <span className="text-xs text-muted">{t('w.partnerTrustSection.k29')} {row.id_number || '—'} · {date(row.submitted_at)}</span></p>
+        <button onClick={() => void review(true)} className="flex items-center gap-1 text-xs font-semibold text-white bg-green-600 rounded-lg px-3 py-1.5"><Check size={13} /> {t('w.partnerTrustSection.k30')}</button>
+        <button onClick={() => void review(false)} className="flex items-center gap-1 text-xs font-semibold text-red-600 border border-red-200 rounded-lg px-3 py-1.5"><X size={13} /> {t('w.partnerTrustSection.k31')}</button>
       </div>
       <Thumbs paths={[row.front_path, row.back_path, row.selfie_path]} labels={['Recto', 'Verso', 'Selfie']} />
     </div>
@@ -155,21 +161,22 @@ function IdentityRow({ row, onDone }: { row: any; onDone: () => void }) {
 }
 
 function DepositRow({ row, onDone }: { row: any; onDone: () => void }) {
+  const { t } = useTranslation()
   const toast = useToast()
   const review = async (approve: boolean) => {
     let reason: string | null = null
-    if (!approve) { reason = window.prompt('Motif du refus (visible par la personne) :') ?? null; if (reason === null) return }
+    if (!approve) { reason = window.prompt(t('w.partnerTrustSection.k26')) ?? null; if (reason === null) return }
     const { error } = await db.rpc('admin_review_deposit', { p_deposit: row.id, p_approve: approve, p_reason: reason })
-    if (error) toast.error(error.message); else { toast.success(approve ? 'Dépôt validé' : 'Dépôt refusé'); onDone() }
+    if (error) toast.error(error.message); else { toast.success(approve ? t('w.partnerTrustSection.k32') : t('w.partnerTrustSection.k33')); onDone() }
   }
   return (
     <div className="rounded-xl border border-black/[0.06] p-3">
       <div className="flex flex-wrap items-center gap-2">
         <p className="text-sm font-semibold text-dark flex-1">
-          {row.profile?.full_name || row.profile?.email || row.profile_id} <span className="text-xs text-muted">· {ROLE_LABEL[row.role as PartnerRole]} · {mad(row.amount)} · réf. {row.reference} · {date(row.created_at)}</span>
+          {row.profile?.full_name || row.profile?.email || row.profile_id} <span className="text-xs text-muted">· {ROLE_LABEL[row.role as PartnerRole]} · {mad(row.amount)} {t('w.partnerTrustSection.k34')} {row.reference} · {date(row.created_at)}</span>
         </p>
-        <button onClick={() => void review(true)} className="flex items-center gap-1 text-xs font-semibold text-white bg-green-600 rounded-lg px-3 py-1.5"><Check size={13} /> Valider</button>
-        <button onClick={() => void review(false)} className="flex items-center gap-1 text-xs font-semibold text-red-600 border border-red-200 rounded-lg px-3 py-1.5"><X size={13} /> Refuser</button>
+        <button onClick={() => void review(true)} className="flex items-center gap-1 text-xs font-semibold text-white bg-green-600 rounded-lg px-3 py-1.5"><Check size={13} /> {t('w.partnerTrustSection.k30')}</button>
+        <button onClick={() => void review(false)} className="flex items-center gap-1 text-xs font-semibold text-red-600 border border-red-200 rounded-lg px-3 py-1.5"><X size={13} /> {t('w.partnerTrustSection.k31')}</button>
       </div>
       <Thumbs paths={[row.proof_path]} labels={['Reçu']} />
     </div>
@@ -177,6 +184,7 @@ function DepositRow({ row, onDone }: { row: any; onDone: () => void }) {
 }
 
 function Partners({ movements, onDone }: { movements: any[]; onDone: () => void }) {
+  const { t } = useTranslation()
   const toast = useToast()
   const confirm = useConfirm()
   const [partners, setPartners] = useState<{ id: string; role: PartnerRole; name: string }[]>([])
@@ -208,16 +216,16 @@ function Partners({ movements, onDone }: { movements: any[]; onDone: () => void 
   const apply = async (p: { id: string; role: PartnerRole; name: string }) => {
     const pct = Number(form.pct)
     if (!form.reason.trim() || !(pct > 0)) { toast.error('Pourcentage et motif requis'); return }
-    if (!(await confirm(`Retenir ${pct} % de la caution de ${p.name} ? Motif : ${form.reason}`, { title: 'Retenue sur caution', confirmLabel: 'Appliquer' }))) return
+    if (!(await confirm(t('w.tpl.retain_confirm', { pct, name: p.name, reason: form.reason }), { title: t('w.partnerTrustSection.k35'), confirmLabel: t('w.partnerTrustSection.k36') }))) return
     const { data, error } = await db.rpc('admin_apply_retention', { p_profile: p.id, p_role: p.role, p_pct: pct, p_reason: form.reason.trim(), p_reason_code: form.code, p_suspend: false })
-    if (error) toast.error(error.message); else { toast.success(`Retenue de ${mad(Number(data))} appliquée`); setForm({ ...form, reason: '' }); onDone() }
+    if (error) toast.error(error.message); else { toast.success(t('w.tpl.retain_done', { amount: mad(Number(data)) })); setForm({ ...form, reason: '' }); onDone() }
   }
 
   return (
     <div className={`${card} space-y-3`}>
       <div className="flex flex-wrap items-center gap-3">
-        <h3 className="font-bold text-dark flex-1">Partenaires et retenues</h3>
-        <input className={`${input} max-w-xs`} placeholder="Rechercher…" value={q} onChange={e => setQ(e.target.value)} />
+        <h3 className="font-bold text-dark flex-1">{t('w.partnerTrustSection.k37')}</h3>
+        <input className={`${input} max-w-xs`} placeholder={t('w.partnerTrustSection.k38')} value={q} onChange={e => setQ(e.target.value)} />
       </div>
       <div className="divide-y divide-black/[0.06]">
         {shown.map(p => {
@@ -233,7 +241,7 @@ function Partners({ movements, onDone }: { movements: any[]; onDone: () => void 
               {open === key && (
                 <div className="mt-3 space-y-3 rounded-xl bg-black/[0.02] p-3">
                   <div className="grid sm:grid-cols-[1fr_90px_2fr_auto] gap-2 items-end">
-                    <label className="text-xs text-gray-500">Type
+                    <label className="text-xs text-gray-500">{t('w.partnerTrustSection.k39')}
                       <select className={`${input} mt-1`} value={form.code} onChange={e => {
                         const pr = presets.find(x => x.code === e.target.value)
                         setForm({ ...form, code: e.target.value, pct: String(pr?.pct ?? form.pct) })
@@ -244,17 +252,17 @@ function Partners({ movements, onDone }: { movements: any[]; onDone: () => void 
                     <label className="text-xs text-gray-500">%
                       <input type="number" min="0.5" max="100" step="0.5" className={`${input} mt-1`} value={form.pct} onChange={e => setForm({ ...form, pct: e.target.value })} />
                     </label>
-                    <label className="text-xs text-gray-500">Motif (visible par la personne)
-                      <input className={`${input} mt-1`} value={form.reason} onChange={e => setForm({ ...form, reason: e.target.value })} placeholder="Ex. retard répété le 3 déc." />
+                    <label className="text-xs text-gray-500">{t('w.partnerTrustSection.k40')}
+                      <input className={`${input} mt-1`} value={form.reason} onChange={e => setForm({ ...form, reason: e.target.value })} placeholder={t('w.partnerTrustSection.k41')} />
                     </label>
-                    <button onClick={() => void apply(p)} className="bg-red-600 text-white text-sm font-semibold px-4 py-2 rounded-xl">Retenir</button>
+                    <button onClick={() => void apply(p)} className="bg-red-600 text-white text-sm font-semibold px-4 py-2 rounded-xl">{t('w.partnerTrustSection.k42')}</button>
                   </div>
-                  {form.code === 'food_poisoning' && <p className="text-xs text-red-600">Une deuxième intoxication suspend automatiquement le compte.</p>}
+                  {form.code === 'food_poisoning' && <p className="text-xs text-red-600">{t('w.partnerTrustSection.k43')}</p>}
                   <div className="space-y-1">
-                    {history.length === 0 && <p className="text-xs text-muted">Aucun mouvement.</p>}
+                    {history.length === 0 && <p className="text-xs text-muted">{t('w.partnerTrustSection.k44')}</p>}
                     {history.map(m => (
                       <p key={m.id} className="text-xs text-dark flex justify-between gap-3">
-                        <span>{date(m.created_at)} · {m.kind === 'deposit' ? 'Dépôt' : m.kind === 'retention' ? 'Retenue' : m.kind === 'refund' ? 'Remboursement' : 'Ajustement'}{m.reason ? ` · ${m.reason}` : ''}</span>
+                        <span>{date(m.created_at)} · {m.kind === 'deposit' ? t('w.partnerTrustSection.k45') : m.kind === 'retention' ? t('w.partnerTrustSection.k46') : m.kind === 'refund' ? t('w.partnerTrustSection.k47') : t('w.partnerTrustSection.k48')}{m.reason ? ` · ${m.reason}` : ''}</span>
                         <span className={`tabular-nums font-semibold ${m.amount >= 0 ? 'text-green-700' : 'text-red-600'}`}>{m.amount >= 0 ? '+' : ''}{mad(m.amount)}</span>
                       </p>
                     ))}
@@ -264,13 +272,14 @@ function Partners({ movements, onDone }: { movements: any[]; onDone: () => void 
             </div>
           )
         })}
-        {shown.length === 0 && <p className="text-sm text-muted py-2">Aucun partenaire.</p>}
+        {shown.length === 0 && <p className="text-sm text-muted py-2">{t('w.partnerTrustSection.k49')}</p>}
       </div>
     </div>
   )
 }
 
 export default function PartnerTrustSection() {
+  const { t } = useTranslation()
   const toast = useToast()
   const confirm = useConfirm()
   const [identities, setIdentities] = useState<any[]>([])
@@ -294,42 +303,42 @@ export default function PartnerTrustSection() {
   useEffect(load, [load])
 
   const pay = async (row: any) => {
-    if (!(await confirm(`Rembourser la caution de ${row.profile?.full_name || 'ce partenaire'} ? Son compte sera désactivé.`, { title: 'Remboursement', confirmLabel: 'Rembourser' }))) return
+    if (!(await confirm(t('w.tpl.refund_confirm', { name: row.profile?.full_name || t('w.partnerTrustSection.k51') }), { title: t('w.partnerTrustSection.k47'), confirmLabel: t('w.partnerTrustSection.k52') }))) return
     const { data, error } = await db.rpc('admin_pay_refund', { p_refund: row.id })
-    if (error) toast.error(error.message); else { toast.success(`${mad(Number(data))} remboursés`); load() }
+    if (error) toast.error(error.message); else { toast.success(t('w.tpl.refunded', { amount: mad(Number(data)) })); load() }
   }
 
   return (
     <div className="space-y-5">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h2 className="font-serif text-xl font-bold text-dark">Cautions et dossiers</h2>
-          <p className="text-sm text-muted mt-0.5">Livreurs et DiaTable Home Chef : identité, caution, règles, retenues.</p>
+          <h2 className="font-serif text-xl font-bold text-dark">{t('w.partnerTrustSection.k53')}</h2>
+          <p className="text-sm text-muted mt-0.5">{t('w.partnerTrustSection.k54')}</p>
         </div>
-        <button onClick={load} aria-label="Actualiser" className="p-2 rounded-lg hover:bg-black/[0.04]"><RefreshCw size={16} /></button>
+        <button onClick={load} aria-label={t('w.partnerTrustSection.k55')} className="p-2 rounded-lg hover:bg-black/[0.04]"><RefreshCw size={16} /></button>
       </div>
-      {missing && <div className={card}><p className="text-sm text-muted">Appliquez la migration 20261220 pour activer cette section.</p></div>}
+      {missing && <div className={card}><p className="text-sm text-muted">{t('w.partnerTrustSection.k56')}</p></div>}
 
       <div className={`${card} space-y-3`}>
-        <h3 className="font-bold text-dark">Identités à vérifier ({identities.length})</h3>
-        {identities.length === 0 ? <p className="text-sm text-muted">Rien à vérifier.</p> : identities.map(r => <IdentityRow key={r.profile_id} row={r} onDone={load} />)}
+        <h3 className="font-bold text-dark">{t('w.partnerTrustSection.k57')}{identities.length})</h3>
+        {identities.length === 0 ? <p className="text-sm text-muted">{t('w.partnerTrustSection.k58')}</p> : identities.map(r => <IdentityRow key={r.profile_id} row={r} onDone={load} />)}
       </div>
 
       <div className={`${card} space-y-3`}>
-        <h3 className="font-bold text-dark">Dépôts à vérifier ({deposits.length})</h3>
-        {deposits.length === 0 ? <p className="text-sm text-muted">Rien à vérifier.</p> : deposits.map(r => <DepositRow key={r.id} row={r} onDone={load} />)}
+        <h3 className="font-bold text-dark">{t('w.partnerTrustSection.k59')}{deposits.length})</h3>
+        {deposits.length === 0 ? <p className="text-sm text-muted">{t('w.partnerTrustSection.k58')}</p> : deposits.map(r => <DepositRow key={r.id} row={r} onDone={load} />)}
       </div>
 
       {refunds.length > 0 && (
         <div className={`${card} space-y-2`}>
-          <h3 className="font-bold text-dark">Remboursements demandés ({refunds.length})</h3>
+          <h3 className="font-bold text-dark">{t('w.partnerTrustSection.k60')}{refunds.length})</h3>
           {refunds.map(r => (
             <div key={r.id} className="flex items-center gap-3 rounded-xl border border-black/[0.06] px-3 py-2">
               <p className="flex-1 text-sm text-dark">{r.profile?.full_name || r.profile?.email} <span className="text-xs text-muted">· {ROLE_LABEL[r.role as PartnerRole]} · {date(r.created_at)}</span></p>
-              <button onClick={() => void pay(r)} className="text-xs font-semibold text-white bg-[#c5611a] rounded-lg px-3 py-1.5">Marquer remboursé</button>
+              <button onClick={() => void pay(r)} className="text-xs font-semibold text-white bg-[#c5611a] rounded-lg px-3 py-1.5">{t('w.partnerTrustSection.k61')}</button>
             </div>
           ))}
-          <p className="text-xs text-muted">Vérifiez d'abord qu'il ne reste pas d'argent liquide à reverser (livreurs).</p>
+          <p className="text-xs text-muted">{t('w.partnerTrustSection.k62')}</p>
         </div>
       )}
 

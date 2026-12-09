@@ -41,8 +41,8 @@ export default function Register() {
     {
       id: 'driver',
       Icon: Bike,
-      title: 'Livreur',
-      desc: 'Livrez des commandes pour les restaurants DiaTable.',
+      title: t('w.register.k1'),
+      desc: t('w.register.k2'),
     },
   ]
 
@@ -209,7 +209,7 @@ export default function Register() {
                 <p className="text-sm mb-6" style={{ color: '#80716a' }}>
                   {t('register_page.step2_title')}{' '}
                   <span className="font-semibold" style={{ color: '#c5611a' }}>
-                    {role === 'vendor' ? t('register_page.role_vendor') : role === 'driver' ? 'Livreur' : t('register_page.role_client')}
+                    {role === 'vendor' ? t('register_page.role_vendor') : role === 'driver' ? t('w.register.k1') : t('register_page.role_client')}
                   </span>
                 </p>
 

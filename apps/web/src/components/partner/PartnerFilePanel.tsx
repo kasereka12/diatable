@@ -1,3 +1,5 @@
+import { dateLocale } from '../../lib/locale'
+import { useTranslation } from 'react-i18next'
 import { useCallback, useEffect, useState } from 'react'
 import { Check, Clock, Copy, Upload } from 'lucide-react'
 import {
@@ -33,6 +35,7 @@ function FileField({ label, file, onFile }: { label: string; file: File | null; 
 }
 
 function Step({ done, review, title, children }: { done: boolean; review?: boolean; title: string; children?: React.ReactNode }) {
+  const { t } = useTranslation()
   return (
     <div className={card}>
       <div className="flex items-center gap-3">
@@ -40,7 +43,7 @@ function Step({ done, review, title, children }: { done: boolean; review?: boole
           {done ? <Check size={16} /> : review ? <Clock size={16} /> : <span className="w-2 h-2 rounded-full bg-current" />}
         </span>
         <h3 className="font-bold text-dark flex-1">{title}</h3>
-        <span className={`text-xs font-semibold ${done ? 'text-green-700' : review ? 'text-[#c5611a]' : 'text-gray-500'}`}>{done ? 'Validé' : review ? 'En vérification' : 'À faire'}</span>
+        <span className={`text-xs font-semibold ${done ? 'text-green-700' : review ? 'text-[#c5611a]' : 'text-gray-500'}`}>{done ? t('w.partnerFilePanel.k1') : review ? t('w.partnerFilePanel.k2') : t('w.partnerFilePanel.k3')}</span>
       </div>
       {children && <div className="mt-4 space-y-3">{children}</div>}
     </div>
@@ -49,13 +52,14 @@ function Step({ done, review, title, children }: { done: boolean; review?: boole
 
 /** The rules with the accept box (also used as the login gate). */
 export function PartnerRulesCard({ role, version, userId, onAccepted }: { role: PartnerRole; version: number; userId: string; onAccepted: () => void }) {
+  const { t } = useTranslation()
   const rules = partnerRules(role, 'fr')
   const [checked, setChecked] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const accept = async () => {
     setBusy(true); setError(null)
-    try { await acceptPartnerTerms(supabase, userId, role, version); onAccepted() } catch { setError('Impossible d’enregistrer. Réessayez.') } finally { setBusy(false) }
+    try { await acceptPartnerTerms(supabase, userId, role, version); onAccepted() } catch { setError(t('w.partnerFilePanel.k4')) } finally { setBusy(false) }
   }
   return (
     <div className="space-y-3">
@@ -72,7 +76,7 @@ export function PartnerRulesCard({ role, version, userId, onAccepted }: { role: 
         {rules.accept}
       </label>
       {error && <p className="text-sm text-red-600">{error}</p>}
-      <button className={btn} disabled={!checked || busy} onClick={() => void accept()}>J’accepte</button>
+      <button className={btn} disabled={!checked || busy} onClick={() => void accept()}>{t('w.partnerFilePanel.k5')}</button>
     </div>
   )
 }
@@ -94,6 +98,7 @@ export function PartnerRulesGate({ role, userId }: { role: PartnerRole; userId: 
 }
 
 export default function PartnerFilePanel({ role, userId }: { role: PartnerRole; userId: string }) {
+  const { t } = useTranslation()
   const [status, setStatus] = useState<PartnerStatus | null | undefined>(undefined)
   const [identity, setIdentity] = useState<IdentityDocuments | null>(null)
   const [accounts, setAccounts] = useState<DepositAccount[]>([])
@@ -117,46 +122,46 @@ export default function PartnerFilePanel({ role, userId }: { role: PartnerRole; 
   useEffect(load, [load])
 
   if (status === undefined) return null
-  if (status === null) return <div className={card}><p className="text-sm text-muted">Ce dossier n’est pas encore disponible.</p></div>
+  if (status === null) return <div className={card}><p className="text-sm text-muted">{t('w.partnerFilePanel.k6')}</p></div>
 
   const due = Math.max(0, Math.round((status.deposit_required - status.deposit_balance) * 100) / 100)
 
   const sendIdentity = async () => {
     setMessage(null)
-    if (!idNumber.trim()) { setMessage({ ok: false, text: 'Indiquez le numéro de votre CIN.' }); return }
+    if (!idNumber.trim()) { setMessage({ ok: false, text: t('w.partnerFilePanel.k7') }); return }
     const need = (k: 'front' | 'back' | 'selfie', stored: string | null | undefined) => files[k] || stored
-    if (!need('front', identity?.front_path) || !need('back', identity?.back_path) || !need('selfie', identity?.selfie_path)) { setMessage({ ok: false, text: 'Ajoutez les 3 photos.' }); return }
+    if (!need('front', identity?.front_path) || !need('back', identity?.back_path) || !need('selfie', identity?.selfie_path)) { setMessage({ ok: false, text: t('w.partnerFilePanel.k8') }); return }
     setBusy('identity')
     try {
       const front = files.front ? await upload(userId, 'id_front', files.front) : identity?.front_path as string
       const back = files.back ? await upload(userId, 'id_back', files.back) : identity?.back_path as string
       const selfie = files.selfie ? await upload(userId, 'id_selfie', files.selfie) : identity?.selfie_path as string
       await submitIdentity(supabase, { idNumber, front, back, selfie })
-      setMessage({ ok: true, text: 'Envoyé. Nous vérifions et revenons vers vous.' })
+      setMessage({ ok: true, text: t('w.partnerFilePanel.k9') })
       setFiles(f => ({ ...f, front: null, back: null, selfie: null }))
       load()
-    } catch { setMessage({ ok: false, text: 'Impossible d’envoyer. Réessayez.' }) } finally { setBusy(null) }
+    } catch { setMessage({ ok: false, text: t('w.partnerFilePanel.k10') }) } finally { setBusy(null) }
   }
 
   const sendDeposit = async () => {
     setMessage(null)
-    if (!reference.trim()) { setMessage({ ok: false, text: 'Indiquez la référence du versement.' }); return }
-    if (!files.proof) { setMessage({ ok: false, text: 'Ajoutez la photo du reçu.' }); return }
+    if (!reference.trim()) { setMessage({ ok: false, text: t('w.partnerFilePanel.k11') }); return }
+    if (!files.proof) { setMessage({ ok: false, text: t('w.partnerFilePanel.k12') }); return }
     setBusy('deposit')
     try {
       const path = await upload(userId, `deposit_${role}`, files.proof)
       await submitDeposit(supabase, { profileId: userId, role, amount: due, reference, proofPath: path })
-      setMessage({ ok: true, text: 'Envoyé. Nous vérifions et revenons vers vous.' })
+      setMessage({ ok: true, text: t('w.partnerFilePanel.k9') })
       setReference(''); setFiles(f => ({ ...f, proof: null }))
       load()
-    } catch { setMessage({ ok: false, text: 'Impossible d’envoyer. Réessayez.' }) } finally { setBusy(null) }
+    } catch { setMessage({ ok: false, text: t('w.partnerFilePanel.k10') }) } finally { setBusy(null) }
   }
 
   const askRefund = async () => {
     if (!window.confirm(role === 'driver'
-      ? 'Vous ne recevrez plus de courses. L’équipe vérifie qu’il ne reste pas d’argent à reverser, puis rembourse le solde de votre caution. Continuer ?'
-      : 'Votre table sera fermée. L’équipe rembourse ensuite le solde de votre caution. Continuer ?')) return
-    await requestDepositRefund(supabase, userId, role).then(load).catch(() => setMessage({ ok: false, text: 'Impossible d’envoyer. Réessayez.' }))
+      ? t('w.partnerFilePanel.k13')
+      : t('w.partnerFilePanel.k14'))) return
+    await requestDepositRefund(supabase, userId, role).then(load).catch(() => setMessage({ ok: false, text: t('w.partnerFilePanel.k10') }))
   }
 
   const pendingDeposits = deposits.filter(d => d.status === 'pending')
@@ -165,37 +170,37 @@ export default function PartnerFilePanel({ role, userId }: { role: PartnerRole; 
   return (
     <div className="space-y-4">
       <div>
-        <h2 className="font-serif text-2xl font-bold text-dark">Mon dossier</h2>
+        <h2 className="font-serif text-2xl font-bold text-dark">{t('w.partnerFilePanel.k15')}</h2>
         <p className="text-sm text-muted mt-1">
-          {role === 'driver' ? 'Identité, caution et règles du livreur. Livraison à moto uniquement.' : 'Identité, caution et règles de qualité DiaTable Home Chef.'}
-          {status.enforced && !status.ready && (role === 'driver' ? ' Obligatoire pour recevoir des courses.' : ' Obligatoire pour ouvrir votre table.')}
+          {role === 'driver' ? t('w.partnerFilePanel.k16') : t('w.partnerFilePanel.k17')}
+          {status.enforced && !status.ready && (role === 'driver' ? t('w.partnerFilePanel.k18') : t('w.partnerFilePanel.k19'))}
         </p>
       </div>
       {message && <p className={`text-sm ${message.ok ? 'text-green-700' : 'text-red-600'}`} role="status">{message.text}</p>}
 
-      <Step done={status.identity_status === 'approved'} review={status.identity_status === 'pending'} title="Identité">
+      <Step done={status.identity_status === 'approved'} review={status.identity_status === 'pending'} title={t('w.partnerFilePanel.k20')}>
         {status.identity_status !== 'approved' && (
           <>
-            {identity?.status === 'rejected' && <p className="text-sm text-red-600">Documents refusés{identity.reject_reason ? ` : ${identity.reject_reason}` : ''}</p>}
-            <p className="text-sm text-muted">Votre CIN des deux côtés, puis un selfie en la tenant à côté de votre visage. Ces photos restent privées.</p>
-            <input className={input} placeholder="Numéro de CIN" value={idNumber} onChange={e => setIdNumber(e.target.value)} />
+            {identity?.status === 'rejected' && <p className="text-sm text-red-600">{t('w.partnerFilePanel.k21')}{identity.reject_reason ? ` : ${identity.reject_reason}` : ''}</p>}
+            <p className="text-sm text-muted">{t('w.partnerFilePanel.k22')}</p>
+            <input className={input} placeholder={t('w.partnerFilePanel.k23')} value={idNumber} onChange={e => setIdNumber(e.target.value)} />
             <div className="grid sm:grid-cols-3 gap-2">
               <FileField label={identity?.front_path ? 'Recto (envoyé)' : 'Recto de la CIN'} file={files.front} onFile={f => setFiles(x => ({ ...x, front: f }))} />
               <FileField label={identity?.back_path ? 'Verso (envoyé)' : 'Verso de la CIN'} file={files.back} onFile={f => setFiles(x => ({ ...x, back: f }))} />
               <FileField label={identity?.selfie_path ? 'Selfie (envoyé)' : 'Selfie avec la CIN'} file={files.selfie} onFile={f => setFiles(x => ({ ...x, selfie: f }))} />
             </div>
-            <button className={btn} disabled={busy === 'identity'} onClick={() => void sendIdentity()}>Envoyer pour vérification</button>
+            <button className={btn} disabled={busy === 'identity'} onClick={() => void sendIdentity()}>{t('w.partnerFilePanel.k24')}</button>
           </>
         )}
       </Step>
 
-      <Step done={status.deposit_balance >= status.deposit_min} review={status.deposit_pending} title={`Caution · ${mad(status.deposit_balance)} sur ${mad(status.deposit_required)}`}>
-        {pendingDeposits.length > 0 && <p className="text-sm text-[#c5611a]">{pendingDeposits.length} dépôt(s) en cours de vérification.</p>}
-        {refusedDeposit && <p className="text-sm text-red-600">Dernier dépôt refusé{refusedDeposit.reject_reason ? ` : ${refusedDeposit.reject_reason}` : ''}</p>}
+      <Step done={status.deposit_balance >= status.deposit_min} review={status.deposit_pending} title={t('w.tpl.deposit_title', { balance: mad(status.deposit_balance), required: mad(status.deposit_required) })}>
+        {pendingDeposits.length > 0 && <p className="text-sm text-[#c5611a]">{pendingDeposits.length} {t('w.partnerFilePanel.k25')}</p>}
+        {refusedDeposit && <p className="text-sm text-red-600">{t('w.partnerFilePanel.k26')}{refusedDeposit.reject_reason ? ` : ${refusedDeposit.reject_reason}` : ''}</p>}
         {due > 0 && (
           <>
-            <p className="text-sm text-dark">Montant à verser : <strong>{mad(due)}</strong>. Remboursée quand vous arrêtez, moins les retenues éventuelles.</p>
-            {accounts.length === 0 && <p className="text-sm text-muted">Les comptes ne sont pas encore renseignés. Contactez l’équipe DiaTable.</p>}
+            <p className="text-sm text-dark">{t('w.partnerFilePanel.k27')} <strong>{mad(due)}</strong>{t('w.partnerFilePanel.k28')}</p>
+            {accounts.length === 0 && <p className="text-sm text-muted">{t('w.partnerFilePanel.k29')}</p>}
             {accounts.map(a => (
               <div key={a.id} className="flex items-center gap-3 rounded-xl border border-black/[0.06] px-3 py-2">
                 <div className="flex-1 min-w-0">
@@ -205,24 +210,24 @@ export default function PartnerFilePanel({ role, userId }: { role: PartnerRole; 
                 <button onClick={() => void navigator.clipboard?.writeText(a.number)} aria-label={`Copier ${a.number}`} className="p-2 text-[#c5611a]"><Copy size={16} /></button>
               </div>
             ))}
-            <input className={input} placeholder="N° de transaction ou référence" value={reference} onChange={e => setReference(e.target.value)} />
-            <FileField label="Photo du reçu ou du virement" file={files.proof} onFile={f => setFiles(x => ({ ...x, proof: f }))} />
-            <button className={btn} disabled={busy === 'deposit'} onClick={() => void sendDeposit()}>Envoyer pour vérification</button>
+            <input className={input} placeholder={t('w.partnerFilePanel.k30')} value={reference} onChange={e => setReference(e.target.value)} />
+            <FileField label={t('w.partnerFilePanel.k31')} file={files.proof} onFile={f => setFiles(x => ({ ...x, proof: f }))} />
+            <button className={btn} disabled={busy === 'deposit'} onClick={() => void sendDeposit()}>{t('w.partnerFilePanel.k24')}</button>
           </>
         )}
         {movements.length > 0 && (
           <div className="pt-2 border-t border-black/[0.06] space-y-1">
             {movements.map(m => (
               <p key={m.id} className="text-sm flex justify-between gap-3">
-                <span className="text-dark">{new Date(m.created_at).toLocaleDateString('fr-FR')} · {m.kind === 'deposit' ? 'Dépôt validé' : m.kind === 'retention' ? 'Retenue' : m.kind === 'refund' ? 'Remboursement' : 'Ajustement'}{m.reason ? ` · ${m.reason}` : ''}</span>
+                <span className="text-dark">{new Date(m.created_at).toLocaleDateString(dateLocale())} · {m.kind === 'deposit' ? t('w.partnerFilePanel.k32') : m.kind === 'retention' ? t('w.partnerFilePanel.k33') : m.kind === 'refund' ? t('w.partnerFilePanel.k34') : t('w.partnerFilePanel.k35')}{m.reason ? ` · ${m.reason}` : ''}</span>
                 <span className={`tabular-nums font-semibold ${m.amount >= 0 ? 'text-green-700' : 'text-red-600'}`}>{m.amount >= 0 ? '+' : ''}{mad(m.amount)}</span>
               </p>
             ))}
           </div>
         )}
         {status.deposit_balance > 0 && (refundOpen
-          ? <p className="text-sm text-[#c5611a]">Demande de remboursement en cours.</p>
-          : <button onClick={() => void askRefund()} className="text-sm font-semibold text-gray-600 hover:underline">J’arrête : demander le remboursement</button>)}
+          ? <p className="text-sm text-[#c5611a]">{t('w.partnerFilePanel.k36')}</p>
+          : <button onClick={() => void askRefund()} className="text-sm font-semibold text-gray-600 hover:underline">{t('w.partnerFilePanel.k37')}</button>)}
       </Step>
 
       <Step done={status.terms_accepted} title={partnerRules(role, 'fr').title}>
