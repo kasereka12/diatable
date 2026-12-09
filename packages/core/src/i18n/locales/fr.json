@@ -317,7 +317,10 @@
     "period_noon": "Ce midi, cuisine",
     "period_afternoon": "Cet après-midi, cuisine",
     "period_evening": "Ce soir, cuisine",
-    "period_night": "Cette nuit, cuisine"
+    "period_night": "Cette nuit, cuisine",
+    "featured": "À la une",
+    "see_table": "Voir la table",
+    "slide": "Image {{n}}"
   },
   "common": {
     "page_of": "Page {{page}} sur {{total}}",
