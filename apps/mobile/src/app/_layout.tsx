@@ -1,3 +1,5 @@
+// First: crash reports cover everything that follows.
+import { setSentryUser, wrapRoot } from '@/lib/sentry'
 import { useCallback, useEffect, useState } from 'react'
 import { View } from 'react-native'
 import { Stack, SplashScreen } from 'expo-router'
@@ -30,7 +32,7 @@ void SplashScreen.preventAutoHideAsync()
 // app is reloaded on one of them or reached by a deep link.
 export const unstable_settings = { anchor: '(client)' }
 
-export default function RootLayout() {
+function RootLayout() {
   useSupabaseAutoRefresh()
   useAppStateFocus()
 
@@ -52,6 +54,8 @@ export default function RootLayout() {
   )
 }
 
+export default wrapRoot(RootLayout)
+
 /** Refreshes the public catalogue when a restaurant changes something. */
 function LiveCatalog() {
   useLiveCatalog()
@@ -62,7 +66,9 @@ function RootStack() {
   const { colors, scheme, ready: themeReady } = useTheme()
   const fontsReady = useAppFonts()
   const languageReady = useSavedLanguage()
-  const { ready: sessionReady } = useSession()
+  const { ready: sessionReady, session } = useSession()
+  const userId = session?.user.id ?? null
+  useEffect(() => { setSentryUser(userId) }, [userId])
   const ready = fontsReady && sessionReady && languageReady
   const [launching, setLaunching] = useState(true)
   const onLaunchDone = useCallback(() => setLaunching(false), [])
@@ -116,6 +122,7 @@ function RootStack() {
           <Stack.Screen name="origine" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
           <Stack.Screen name="auth/callback" />
           <Stack.Screen name="paiement/retour" />
+          <Stack.Screen name="plat/[id]" />
         </Stack>
       )}
       {ready && <PushNotifications />}

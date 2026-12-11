@@ -41,12 +41,145 @@ export interface VendorDish {
   id: string
   name: string
   category: string
+  /** The vendor's own price (vendor_price), not the customer price. */
   price: number
   is_available: boolean
   image_url: string | null
+  description?: string | null
+  is_popular?: boolean
+  prep_time_min?: number | null
+  prep_time_max?: number | null
+  promo_price?: number | null
+  dietary_tags?: string[] | null
+  allergens?: string[] | null
+  explanation?: string | null
+  eaten_with?: string | null
+  weekly_day?: number | null
+  daily_portions?: number | null
 }
 
-type Upd = { update: (row: Record<string, unknown>) => { eq: (c: string, v: string) => PromiseLike<{ error: Error | null }> } }
+/** Dish form as typed by the vendor (strings straight from the fields). */
+export interface DishDraft {
+  name: string
+  category: string
+  price: string
+  promoPrice: string
+  description: string
+  prepMin: string
+  prepMax: string
+  isPopular: boolean
+  dietaryTags: string[]
+  allergens: string[]
+  explanation: string
+  eatenWith: string
+  /** '' = every day, '0'…'6' = that weekday (0 = Sunday). */
+  weeklyDay: string
+  portions: string
+}
+
+export const DEFAULT_DISH_CATEGORY = 'Plats Principaux'
+/** Dishes allowed on the free plan (same rule as the web dashboard). */
+export const FREE_PLAN_DISH_LIMIT = 3
+export const DISH_IMAGE_BUCKET = 'menuimages'
+
+export function dishDraftFrom(d?: VendorDish | null, category = DEFAULT_DISH_CATEGORY): DishDraft {
+  const num = (v: number | null | undefined) => (v == null ? '' : String(v))
+  return {
+    name: d?.name ?? '',
+    category: d?.category || category,
+    price: d ? String(d.price) : '',
+    promoPrice: num(d?.promo_price),
+    description: d?.description ?? '',
+    prepMin: d?.prep_time_max != null ? num(d.prep_time_min) : '',
+    prepMax: num(d?.prep_time_max),
+    isPopular: !!d?.is_popular,
+    dietaryTags: d?.dietary_tags ?? [],
+    allergens: d?.allergens ?? [],
+    explanation: d?.explanation ?? '',
+    eatenWith: d?.eaten_with ?? '',
+    weeklyDay: num(d?.weekly_day),
+    portions: num(d?.daily_portions),
+  }
+}
+
+const toNumber = (s: string) => Number(s.trim().replace(',', '.'))
+
+/**
+ * Checks the form like the web dashboard does. Returns the columns to write,
+ * or the i18n key of the first problem.
+ */
+export function dishRowFromDraft(d: DishDraft): { row: Record<string, unknown> } | { error: string } {
+  if (!d.name.trim()) return { error: 'mobile.vendor_menu.name_required' }
+  const price = toNumber(d.price)
+  if (!d.price.trim() || !Number.isFinite(price) || price <= 0) return { error: 'mobile.vendor_menu.price_invalid' }
+  if (!d.prepMin.trim() || !d.prepMax.trim()) return { error: 'vd.prep_required' }
+  const prepMin = toNumber(d.prepMin)
+  const prepMax = toNumber(d.prepMax)
+  if (!Number.isInteger(prepMin) || !Number.isInteger(prepMax) || prepMin < 1 || prepMax > 300 || prepMax < prepMin) return { error: 'vd.prep_invalid' }
+  const promo = d.promoPrice.trim() ? toNumber(d.promoPrice) : null
+  if (promo != null && !(Number.isFinite(promo) && promo >= 0 && promo < price)) return { error: 'vd.promo_price_invalid' }
+  const portions = d.portions.trim() ? toNumber(d.portions) : null
+  if (portions != null && !(Number.isInteger(portions) && portions >= 1 && portions <= 500)) return { error: 'vd.portions_invalid' }
+  return {
+    row: {
+      name: d.name.trim().slice(0, 120),
+      category: d.category.trim().slice(0, 60) || DEFAULT_DISH_CATEGORY,
+      // Both columns: the markup trigger recomputes the customer price from vendor_price.
+      price,
+      vendor_price: price,
+      promo_price: promo,
+      description: d.description.trim() || null,
+      prep_time_min: prepMin,
+      prep_time_max: prepMax,
+      is_popular: d.isPopular,
+      dietary_tags: d.dietaryTags,
+      allergens: d.allergens,
+      explanation: d.explanation.trim().slice(0, 300) || null,
+      eaten_with: d.eatenWith.trim().slice(0, 120) || null,
+      weekly_day: d.weeklyDay === '' ? null : Number(d.weeklyDay),
+      daily_portions: portions,
+    },
+  }
+}
+
+/** Creates (dishId null) or updates a dish of the vendor's table; returns its id. */
+export async function saveVendorDish(client: DiaTableClient, restaurantId: string, dishId: string | null, row: Record<string, unknown>): Promise<string> {
+  if (dishId) {
+    const { error } = await writes(client, 'menu_items').update(row).eq('id', dishId)
+    if (error) throw error
+    return dishId
+  }
+  const table = client.from('menu_items') as unknown as {
+    insert: (r: Record<string, unknown>) => { select: (c: string) => { single: () => PromiseLike<{ data: { id: string } | null; error: Error | null }> } }
+  }
+  const { data, error } = await table.insert({ ...row, restaurant_id: restaurantId, is_available: true }).select('id').single()
+  if (error || !data) throw error ?? new Error('insert failed')
+  return data.id
+}
+
+export async function setDishImage(client: DiaTableClient, dishId: string, imageUrl: string | null): Promise<void> {
+  const { error } = await writes(client, 'menu_items').update({ image_url: imageUrl }).eq('id', dishId)
+  if (error) throw error
+}
+
+export async function deleteVendorDish(client: DiaTableClient, dishId: string): Promise<void> {
+  const table = client.from('menu_items') as unknown as { delete: () => { eq: (c: string, v: string) => PromiseLike<{ error: Error | null }> } }
+  const { error } = await table.delete().eq('id', dishId)
+  if (error) throw error
+}
+
+/** Storage path of a dish photo (same layout as the web: <restaurant>/<dish>.<ext>). */
+export function dishImagePath(restaurantId: string, dishId: string): string {
+  return `${restaurantId}/${dishId}.jpg`
+}
+
+/** The vendor's plan ('free' without an active subscription). */
+export async function fetchVendorPlan(client: DiaTableClient, userId: string): Promise<'free' | 'pro' | 'premium'> {
+  const { data } = await client.from('subscriptions').select('plan').eq('vendor_id', userId).eq('status', 'active').limit(1)
+  return ((data as { plan?: 'free' | 'pro' | 'premium' }[] | null)?.[0]?.plan) ?? 'free'
+}
+
+type Upd ={ update: (row: Record<string, unknown>) => { eq: (c: string, v: string) => PromiseLike<{ error: Error | null }> } }
 const writes = (client: DiaTableClient, t: 'orders' | 'menu_items' | 'restaurants') => client.from(t) as unknown as Upd
 
 export async function fetchMyRestaurants(client: DiaTableClient, userId: string): Promise<VendorRestaurant[]> {

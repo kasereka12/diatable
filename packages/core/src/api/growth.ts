@@ -233,3 +233,47 @@ export async function buildReorder(
   }
   return { items, skipped }
 }
+
+// ─── Option groups being edited (web + app) ─────────────────────────────────
+
+/** A group as typed in the form (strings straight from the fields). */
+export interface OptionGroupDraft {
+  name: string
+  required: boolean
+  /** How many options the customer may pick (1 = single choice). */
+  max: string
+  options: { name: string; price: string; is_available: boolean }[]
+}
+
+export function draftsFromOptionGroups(groups: MenuOptionGroup[]): OptionGroupDraft[] {
+  return sortOptionGroups(groups).map(g => ({
+    name: g.name,
+    required: g.min_select > 0,
+    max: String(g.max_select),
+    options: g.menu_options.map(o => ({ name: o.name, price: String(o.price_delta), is_available: o.is_available })),
+  }))
+}
+
+/**
+ * Checks the drafts (same rules as the web dashboard): blank groups are
+ * dropped, a group needs a name and at least one option, extra prices are
+ * numbers ≥ 0, max is between 1 and the number of options. Returns the
+ * groups to save or the i18n key of the problem.
+ */
+export function toOptionGroups(drafts: OptionGroupDraft[]): { groups: OptionGroupInput[] } | { error: string } {
+  const groups: OptionGroupInput[] = []
+  for (const d of drafts) {
+    const options = d.options.filter(o => o.name.trim())
+    if (!d.name.trim() && options.length === 0) continue
+    if (!d.name.trim() || options.length === 0) return { error: 'vd.options_incomplete' }
+    const prices = options.map(o => (o.price.trim() === '' ? 0 : Number(o.price.trim().replace(',', '.'))))
+    if (prices.some(p => !(p >= 0))) return { error: 'vd.options_price' }
+    groups.push({
+      name: d.name.trim(),
+      min_select: d.required ? 1 : 0,
+      max_select: Math.max(1, Math.min(options.length, parseInt(d.max) || 1)),
+      options: options.map((o, i) => ({ name: o.name.trim(), price_delta: Math.round(prices[i] * 100) / 100, is_available: o.is_available })),
+    })
+  }
+  return { groups }
+}
