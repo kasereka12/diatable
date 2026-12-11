@@ -3690,5 +3690,12 @@
     "necessary_body": "Sign-in, cart, language, site cache. Always on.",
     "analytics": "Audience measurement",
     "analytics_body": "Google Analytics: pages viewed, where visits come from, device. No advertising."
+  },
+  "address_search": {
+    "placeholder": "e.g. 12 rue Mohammed V, Maârif",
+    "searching": "Searching…",
+    "none": "No address found. You can type it as it is.",
+    "by_google": "Suggestions by Google",
+    "label": "Address suggestions"
   }
 }
