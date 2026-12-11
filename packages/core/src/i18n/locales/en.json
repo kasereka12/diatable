@@ -1972,6 +1972,32 @@
       "limit_title": "Free plan limit",
       "limit_body": "The free plan allows {{count}} dishes. Upgrade from your dashboard to add more.",
       "limit_cta": "See the plans"
+    },
+    "assign": {
+      "open": "Assign a driver",
+      "change": "Change driver",
+      "title": "Driver for this order",
+      "auto": "Find a driver",
+      "auto_hint": "Your nearest available driver is assigned. Otherwise the run is offered to nearby DiaTable drivers: the first to accept takes it.",
+      "auto_done": "{{name}} takes the run",
+      "offered_one": "Run offered to {{count}} driver. You will be told as soon as they accept.",
+      "offered_other": "Run offered to {{count}} drivers. The first to accept takes it.",
+      "none": "No driver available right now. Try again in a few minutes.",
+      "assigned": "{{name}} is delivering this order",
+      "removed": "Driver removed from the order",
+      "remove": "Remove the driver",
+      "error": "The assignment did not go through. Try again.",
+      "load_error": "Could not load the drivers.",
+      "empty": "No drivers yet",
+      "empty_body": "Active drivers of your table and of DiaTable will show here.",
+      "free": "Available ({{count}})",
+      "busy": "Busy or offline ({{count}})",
+      "own": "your driver",
+      "external": "DiaTable",
+      "km": "{{km}} km",
+      "runs": "{{count}}/{{max}} runs",
+      "full": "Full",
+      "choose": "Choose"
     }
   },
   "home_page": {

@@ -3,6 +3,9 @@ import { createContext, useContext, useEffect, useRef } from 'react'
 import { Vibration } from 'react-native'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
+  assignOrderDriver,
+  autoAssignDriver,
+  fetchAssignableDrivers,
   deleteVendorDish,
   DISH_IMAGE_BUCKET,
   dishImagePath,
@@ -21,7 +24,7 @@ import {
 } from '@diatable/core'
 import { useSession } from '@/auth/SessionProvider'
 import { alertIfNotReady } from '@/features/trust/notReady'
-import { supabase } from '@/lib/supabase'
+import { callEdgeFunction, supabase } from '@/lib/supabase'
 
 export const vendorKeys = {
   restaurants: (userId: string | undefined) => ['vendor-restaurants', userId] as const,
@@ -171,5 +174,45 @@ export function useDeleteDish(restaurantId: string) {
   return useMutation({
     mutationFn: (dishId: string) => deleteVendorDish(supabase, dishId),
     onSettled: () => queryClient.invalidateQueries({ queryKey: vendorKeys.menu(restaurantId) }),
+  })
+}
+
+/** Drivers the table can call on (own + external), with distance and load; loaded when the sheet opens. */
+export function useAssignableDrivers(restaurantId: string, enabled: boolean) {
+  return useQuery({
+    queryKey: ['assignable-drivers', restaurantId],
+    queryFn: () => fetchAssignableDrivers(supabase, restaurantId),
+    enabled,
+    staleTime: 15_000,
+  })
+}
+
+const estimate = (orderId: string) => () => callEdgeFunction('estimate-delivery', { order_id: orderId })
+
+/** Manual choice (driver) or removal (null) of the driver of an order. */
+export function useAssignDriver(restaurantId: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async ({ orderId, driver }: { orderId: string; driver: { id: string; full_name: string } | null }) => {
+      await assignOrderDriver(supabase, orderId, driver)
+      // New driver: the delivery time is recomputed (best effort).
+      if (driver) await estimate(orderId)().catch(() => undefined)
+    },
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: vendorKeys.orders(restaurantId) })
+      void queryClient.invalidateQueries({ queryKey: ['assignable-drivers', restaurantId] })
+    },
+  })
+}
+
+/** Automatic assignment: own nearest driver, else offers to the nearest external ones. */
+export function useAutoAssign(restaurantId: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (orderId: string) => autoAssignDriver(supabase, orderId, restaurantId, estimate(orderId)),
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: vendorKeys.orders(restaurantId) })
+      void queryClient.invalidateQueries({ queryKey: ['assignable-drivers', restaurantId] })
+    },
   })
 }

@@ -429,3 +429,76 @@ export async function fetchAssignableDrivers(client: DiaTableClient, restaurantI
   if (error) throw error
   return ((data ?? []) as AssignableDriver[]).map(d => ({ ...d, distance_km: d.distance_km == null ? null : Number(d.distance_km) }))
 }
+
+// ── Vendor: give a delivery run to a driver ─────────────────────────────────
+// Same algorithm as the web dashboard (apps/web lib/driverAssignment):
+// 1. the restaurant's own available drivers → the nearest is assigned;
+// 2. otherwise the nearest available external drivers get an offer, the
+//    first to accept takes the run;
+// 3. otherwise nobody is free.
+
+export type AutoAssignResult =
+  | { method: 'restaurant'; driver: { id: string; full_name: string }; distanceKm: number | null }
+  | { method: 'external_offer'; offered: number }
+  | { method: 'none' }
+
+/** A driver can take one more run: available, not suspended, under MAX_ACTIVE_RUNS. */
+export function driverIsFree(d: Pick<AssignableDriver, 'is_available' | 'is_suspended' | 'active_runs'>): boolean {
+  return d.is_available && !d.is_suspended && (d.active_runs ?? 0) < MAX_ACTIVE_RUNS
+}
+
+/** Nearest first; drivers without a recent position last. */
+export function byProximity<T extends { distance_km: number | null }>(drivers: T[]): T[] {
+  return [...drivers].sort((a, b) => (a.distance_km ?? Infinity) - (b.distance_km ?? Infinity))
+}
+
+type OrdersWrite = { update: (row: Record<string, unknown>) => { eq: (c: string, v: string) => PromiseLike<{ error: Error | null }> } }
+
+/** Assigns (or, with null, removes) the driver of an order. */
+export async function assignOrderDriver(client: DiaTableClient, orderId: string, driver: { id: string; full_name: string } | null): Promise<void> {
+  const { error } = await (client.from('orders') as unknown as OrdersWrite)
+    .update({ driver_id: driver?.id ?? null, driver_name: driver?.full_name ?? null })
+    .eq('id', orderId)
+  if (error) throw error
+}
+
+/**
+ * Automatic assignment. `estimate` recomputes the delivery time (Edge
+ * Function estimate-delivery); it runs before the assignment so the
+ * customer's notification shows the estimated time. Best effort.
+ */
+export async function autoAssignDriver(
+  client: DiaTableClient,
+  orderId: string,
+  restaurantId: string,
+  estimate: () => Promise<unknown>,
+  maxOffers = 5,
+): Promise<AutoAssignResult> {
+  const free = (await fetchAssignableDrivers(client, restaurantId)).filter(driverIsFree)
+
+  const own = byProximity(free.filter(d => d.type === 'restaurant' && d.restaurant_id === restaurantId))
+  if (own.length > 0) {
+    const best = own[0]
+    await estimate().catch(() => undefined)
+    await assignOrderDriver(client, orderId, best)
+    return { method: 'restaurant', driver: { id: best.id, full_name: best.full_name }, distanceKm: best.distance_km }
+  }
+
+  const external = byProximity(free.filter(d => d.type === 'external')).slice(0, maxOffers)
+  if (external.length > 0) {
+    const offers = client.from('delivery_offers') as unknown as {
+      update: (row: Record<string, unknown>) => { eq: (c: string, v: string) => { eq: (c: string, v: string) => PromiseLike<{ error: Error | null }> } }
+      upsert: (rows: Record<string, unknown>[], opts: { onConflict: string }) => PromiseLike<{ error: Error | null }>
+    }
+    // Older pending offers for this order expire, then the new ones are sent.
+    await offers.update({ status: 'expired' }).eq('order_id', orderId).eq('status', 'pending')
+    const { error } = await offers.upsert(
+      external.map(d => ({ order_id: orderId, driver_id: d.id, status: 'pending', distance_km: d.distance_km != null ? Number(d.distance_km.toFixed(2)) : null })),
+      { onConflict: 'order_id,driver_id' },
+    )
+    if (error) throw error
+    return { method: 'external_offer', offered: external.length }
+  }
+
+  return { method: 'none' }
+}
