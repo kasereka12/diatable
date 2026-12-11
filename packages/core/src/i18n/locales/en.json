@@ -2021,7 +2021,6 @@
       "photo_add": "Add a photo",
       "photo_change": "Change",
       "photo_hint": "A good photo, taken in daylight, makes people want to order.",
-      "options_web": "Options (size, sides…) are edited on the website for now. They are kept.",
       "delete": "Delete this dish",
       "delete_title": "Delete “{{name}}”?",
       "delete_body": "It disappears from your menu. To stop it for today only, use the “sold out” switch instead.",
@@ -2032,7 +2031,8 @@
       "plan_count": "Free plan: {{count}}/{{max}} dishes",
       "limit_title": "Free plan limit",
       "limit_body": "The free plan allows {{count}} dishes. Upgrade from your dashboard to add more.",
-      "limit_cta": "See the plans"
+      "limit_cta": "See the plans",
+      "options_error": "Could not load this dish's options. They stay unchanged if you save."
     },
     "assign": {
       "open": "Assign a driver",

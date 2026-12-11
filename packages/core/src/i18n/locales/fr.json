@@ -2021,7 +2021,6 @@
       "photo_add": "Ajouter une photo",
       "photo_change": "Changer",
       "photo_hint": "Une belle photo, prise à la lumière du jour, donne envie de commander.",
-      "options_web": "Les options (taille, accompagnement…) se modifient sur le site pour l’instant. Elles sont conservées.",
       "delete": "Supprimer ce plat",
       "delete_title": "Supprimer « {{name}} » ?",
       "delete_body": "Il disparaît de votre carte. Pour l’arrêter seulement aujourd’hui, utilisez plutôt l’interrupteur « épuisé ».",
@@ -2032,7 +2031,8 @@
       "plan_count": "Formule gratuite : {{count}}/{{max}} plats",
       "limit_title": "Limite de la formule gratuite",
       "limit_body": "La formule gratuite permet {{count}} plats. Passez à une formule supérieure depuis votre tableau de bord pour en ajouter d’autres.",
-      "limit_cta": "Voir les formules"
+      "limit_cta": "Voir les formules",
+      "options_error": "Impossible de charger les options de ce plat. Elles restent inchangées si vous enregistrez."
     },
     "assign": {
       "open": "Attribuer un livreur",
