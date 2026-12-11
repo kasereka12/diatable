@@ -11,12 +11,16 @@ import {
   DIETARY_TAGS,
   dishDraftFrom,
   dishRowFromDraft,
+  draftsFromOptionGroups,
   fetchOptionGroups,
+  toOptionGroups,
   type DishDraft,
+  type OptionGroupDraft,
 } from '@diatable/core'
 import { useSession } from '@/auth/SessionProvider'
 import { choosePhoto } from '@/features/trust/photo'
-import { DishPhotoError, useDeleteDish, useSaveDish, useVendorMenu } from '@/features/vendor/useVendor'
+import { DishOptionsEditor } from '@/features/vendor/DishOptionsEditor'
+import { DishOptionsError, DishPhotoError, useDeleteDish, useSaveDish, useVendorMenu } from '@/features/vendor/useVendor'
 import { goBack } from '@/lib/navigation'
 import { supabase } from '@/lib/supabase'
 import { layout, makeStyles, MAX_FONT_SCALE, radii, space, typeScale, useColors } from '@/theme'
@@ -34,7 +38,7 @@ const WEEK = ['1', '2', '3', '4', '5', '6', '0'] // Monday first
  * Add or edit a dish of the vendor's table: /plat/nouveau?table=… or
  * /plat/<dish id>?table=…. Same fields and rules as the web dashboard
  * (vendor price, prep window required, promo, diet, allergens, weekly day,
- * portions). Option groups are edited on the web for now; they are kept.
+ * portions, option groups). Options are saved only when edited.
  */
 export default function DishEditorScreen() {
   const styles = useStyles()
@@ -66,6 +70,9 @@ export default function DishEditorScreen() {
     queryFn: () => fetchOptionGroups(supabase, params.id),
     enabled: !isNew && !!params.id,
   })
+  // Option groups: null until the vendor changes them (then they are saved).
+  const [optionEdits, setOptionEdits] = useState<OptionGroupDraft[] | null>(null)
+  const optionDrafts = optionEdits ?? (isNew ? [] : options.data ? draftsFromOptionGroups(options.data) : null)
 
   const categories = useMemo(() => {
     const set = new Set((menu.data ?? []).map(d => d.category).filter(Boolean))
@@ -89,12 +96,17 @@ export default function DishEditorScreen() {
     setError(null)
     const checked = dishRowFromDraft(draft)
     if ('error' in checked) { setError(t(checked.error)); return }
+    const parsedOptions = optionEdits ? toOptionGroups(optionEdits) : null
+    if (parsedOptions && 'error' in parsedOptions) { setError(t(parsedOptions.error)); return }
     try {
-      await save.mutateAsync({ dishId: isNew ? null : params.id, row: checked.row, photoUri: photo })
+      await save.mutateAsync({ dishId: isNew ? null : params.id, row: checked.row, photoUri: photo, optionGroups: parsedOptions?.groups })
       showToast({ text: t(isNew ? 'mobile.vendor_menu.added' : 'mobile.vendor_menu.saved') })
       goBack('/carte')
     } catch (e) {
-      if (e instanceof DishPhotoError) {
+      if (e instanceof DishOptionsError) {
+        showToast({ text: t('vd.options_save_error') })
+        goBack('/carte')
+      } else if (e instanceof DishPhotoError) {
         showToast({ text: t('mobile.vendor_menu.photo_error') })
         goBack('/carte')
       } else {
@@ -138,7 +150,6 @@ export default function DishEditorScreen() {
   }
 
   const preview = photo ?? dish?.image_url ?? null
-  const optionCount = options.data?.length ?? 0
 
   return (
     <SafeAreaView edges={['top', 'bottom']} style={styles.screen}>
@@ -262,12 +273,20 @@ export default function DishEditorScreen() {
             />
           </View>
 
-          {optionCount > 0 && (
-            <View style={styles.note}>
-              <Text variant="bodyStrong">{t('vd.options_count', { count: optionCount })}</Text>
-              <Text variant="caption" color="inkSecondary">{t('mobile.vendor_menu.options_web')}</Text>
-            </View>
-          )}
+          <View style={styles.block}>
+            <Text variant="title">{t('vd.options_title')}</Text>
+            <Text variant="caption" color="inkMuted">{t('vd.options_hint')}</Text>
+            {optionDrafts ? (
+              <DishOptionsEditor value={optionDrafts} onChange={setOptionEdits} />
+            ) : options.isError ? (
+              <View style={styles.note}>
+                <Text variant="meta" color="inkSecondary">{t('mobile.vendor_menu.options_error')}</Text>
+                <Button block={false} variant="secondary" label={t('mobile.home.retry')} onPress={() => void options.refetch()} />
+              </View>
+            ) : (
+              <Text variant="meta" color="inkMuted">{t('common.loading')}</Text>
+            )}
+          </View>
 
           {!isNew && dish && (
             <Pressable onPress={confirmDelete} accessibilityRole="button" style={styles.delete} hitSlop={6}>

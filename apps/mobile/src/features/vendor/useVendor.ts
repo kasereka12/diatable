@@ -13,11 +13,13 @@ import {
   fetchVendorPlan,
   fetchVendorMenu,
   fetchVendorOrders,
+  saveOptionGroups,
   saveVendorDish,
   setDishAvailable,
   setDishImage,
   setRestaurantOpen,
   setVendorOrderStatus,
+  type OptionGroupInput,
   type VendorDish,
   type VendorOrder,
   type VendorRestaurant,
@@ -146,16 +148,32 @@ async function uploadDishPhoto(restaurantId: string, dishId: string, uri: string
 }
 
 export class DishPhotoError extends Error {}
+export class DishOptionsError extends Error {}
 
 /**
- * Saves a dish, then its new photo if one was picked. A failed photo keeps
- * the saved dish and throws DishPhotoError so the screen can say so.
+ * Saves a dish, then its option groups (only when edited: undefined keeps
+ * them), then its new photo if one was picked. A failed step after the dish
+ * keeps the saved dish and throws DishOptionsError / DishPhotoError so the
+ * screen can say so.
  */
 export function useSaveDish(restaurantId: string) {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: async ({ dishId, row, photoUri }: { dishId: string | null; row: Record<string, unknown>; photoUri: string | null }) => {
+    mutationFn: async ({ dishId, row, photoUri, optionGroups }: {
+      dishId: string | null
+      row: Record<string, unknown>
+      photoUri: string | null
+      optionGroups?: OptionGroupInput[]
+    }) => {
       const id = await saveVendorDish(supabase, restaurantId, dishId, row)
+      if (optionGroups) {
+        try {
+          await saveOptionGroups(supabase, id, optionGroups)
+        } catch {
+          throw new DishOptionsError(id)
+        }
+        void queryClient.invalidateQueries({ queryKey: ['dish-options', id] })
+      }
       if (photoUri) {
         try {
           await setDishImage(supabase, id, await uploadDishPhoto(restaurantId, id, photoUri))
