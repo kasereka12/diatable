@@ -2033,6 +2033,32 @@
       "limit_title": "Limite de la formule gratuite",
       "limit_body": "La formule gratuite permet {{count}} plats. Passez à une formule supérieure depuis votre tableau de bord pour en ajouter d’autres.",
       "limit_cta": "Voir les formules"
+    },
+    "assign": {
+      "open": "Attribuer un livreur",
+      "change": "Changer de livreur",
+      "title": "Livreur de la commande",
+      "auto": "Trouver un livreur",
+      "auto_hint": "Votre livreur disponible le plus proche est attribué. Sinon, la course est proposée aux livreurs DiaTable proches : le premier qui accepte la prend.",
+      "auto_done": "{{name}} prend la course",
+      "offered_one": "Course proposée à {{count}} livreur. Vous serez prévenu dès qu’il accepte.",
+      "offered_other": "Course proposée à {{count}} livreurs. Le premier qui accepte la prend.",
+      "none": "Aucun livreur disponible pour le moment. Réessayez dans quelques minutes.",
+      "assigned": "{{name}} est le livreur de cette commande",
+      "removed": "Livreur retiré de la commande",
+      "remove": "Retirer le livreur",
+      "error": "L’attribution n’a pas abouti. Réessayez.",
+      "load_error": "Impossible de charger les livreurs.",
+      "empty": "Aucun livreur pour l’instant",
+      "empty_body": "Les livreurs actifs de votre table et de DiaTable apparaîtront ici.",
+      "free": "Disponibles ({{count}})",
+      "busy": "Occupés ou hors ligne ({{count}})",
+      "own": "votre livreur",
+      "external": "DiaTable",
+      "km": "{{km}} km",
+      "runs": "{{count}}/{{max}} courses",
+      "full": "Complet",
+      "choose": "Choisir"
     }
   },
   "home_page": {
