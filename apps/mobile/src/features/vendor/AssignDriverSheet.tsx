@@ -14,11 +14,12 @@ import { useAssignableDrivers, useAssignDriver, useAutoAssign } from './useVendo
 /**
  * Bottom sheet to give a delivery run to a driver, like the web dashboard:
  * "Find a driver" (own nearest driver, else offers to the nearest external
- * ones), or a manual choice in the list (free drivers first, then busy
- * ones), or removing the current driver.
+ * ones), or a manual choice among the restaurant's OWN drivers only (those
+ * it created; DiaTable drivers are reached only through the automatic
+ * assignment, enforced by migration 20261230), or removing the driver.
  */
 export function AssignDriverSheet({ order, restaurantId, onClose }: {
-  order: { id: string; driver_id: string | null } | null
+  order: { id: string; driver_id: string | null; driver_name: string | null } | null
   restaurantId: string
   onClose: () => void
 }) {
@@ -30,12 +31,18 @@ export function AssignDriverSheet({ order, restaurantId, onClose }: {
   const busy = assign.isPending || auto.isPending
   const pulse = useSkeletonPulse()
 
-  const list = byProximity(drivers.data ?? [])
+  // Manual choice: the restaurant's own drivers only.
+  const list = byProximity((drivers.data ?? []).filter(d => d.type === 'restaurant' && d.restaurant_id === restaurantId))
   const free = list.filter(driverIsFree)
   const others = list.filter(d => !driverIsFree(d))
   const current = order?.driver_id ?? null
+  // Current driver from DiaTable (took the run through an offer): not in the list.
+  const currentExternal = current && !list.some(d => d.id === current) ? order?.driver_name ?? null : null
 
-  const fail = () => showToast({ text: t('mobile.assign.error') })
+  const fail = (e: unknown) => {
+    const msg = e instanceof Error ? e.message : ''
+    showToast({ text: msg.includes('own_driver_only') ? t('mobile.assign.own_only') : msg.includes('driver_full') ? t('mobile.assign.full_error') : t('mobile.assign.error') })
+  }
 
   const runAuto = () => {
     if (!order) return
@@ -68,7 +75,6 @@ export function AssignDriverSheet({ order, restaurantId, onClose }: {
       d.vehicle_type ? t(`mobile.driver.vehicle_${d.vehicle_type}`) : null,
       d.distance_km != null ? t('mobile.assign.km', { km: d.distance_km.toFixed(1) }) : null,
       t('mobile.assign.runs', { count: d.active_runs ?? 0, max: MAX_ACTIVE_RUNS }),
-      d.type === 'restaurant' ? t('mobile.assign.own') : t('mobile.assign.external'),
     ].filter(Boolean).join(' · ')
     return (
       <Pressable
@@ -103,6 +109,18 @@ export function AssignDriverSheet({ order, restaurantId, onClose }: {
             <Text variant="caption" color="inkMuted" align="center">{t('mobile.assign.auto_hint')}</Text>
           </View>
         )}
+
+        {currentExternal && (
+          <View style={[styles.driver, styles.driverCurrent]}>
+            <Icon icon={Bike} size="md" color="accent" />
+            <View style={styles.flex}>
+              <Text variant="bodyStrong" numberOfLines={1}>{currentExternal}</Text>
+              <Text variant="caption" color="inkMuted">{t('mobile.assign.current_external')}</Text>
+            </View>
+          </View>
+        )}
+
+        <Text variant="title">{t('mobile.assign.own_title')}</Text>
 
         {drivers.isPending ? (
           <View style={styles.list}>{[0, 1, 2].map(i => <SkeletonBlock key={i} height={64} radius={radii.md} opacity={pulse} />)}</View>
