@@ -50,7 +50,7 @@ export default function AssignDriverModal({ orderId, restaurantId, currentDriver
         .update({ driver_id: driverId })
         .eq('id', orderId)
 
-      if (dbErr) throw new Error(dbErr.message)
+      if (dbErr) throw new Error(dbErr.message.includes('own_driver_only') ? t('mobile.assign.own_only') : dbErr.message.includes('driver_full') ? t('mobile.assign.full_error') : dbErr.message)
 
       // Recalcule l'ETA avec le nouveau livreur
       await callEdgeFunction('estimate-delivery', { order_id: orderId })
@@ -79,8 +79,12 @@ export default function AssignDriverModal({ orderId, restaurantId, currentDriver
   }
 
   const isFree = (d: (typeof drivers)[number]) => d.is_available && (d.active_runs ?? 0) < MAX_ACTIVE_RUNS
-  const available = drivers.filter(isFree)
-  const busy      = drivers.filter(d => !isFree(d))
+  // Manual choice: the restaurant's own drivers only (created from its
+  // dashboard). DiaTable drivers are reached through the automatic
+  // assignment (offers); the database enforces it (migration 20261230).
+  const own       = drivers.filter(d => d.type === 'restaurant' && d.restaurant_id === restaurantId)
+  const available = own.filter(isFree)
+  const busy      = own.filter(d => !isFree(d))
 
   return (
     <div className="fixed inset-0 z-[200] flex items-center justify-center p-4">
@@ -166,11 +170,11 @@ export default function AssignDriverModal({ orderId, restaurantId, currentDriver
                 <div key={i} className="h-16 bg-black/[0.04] rounded-xl animate-pulse" />
               ))}
             </div>
-          ) : drivers.length === 0 ? (
+          ) : own.length === 0 ? (
             <div className="text-center py-8">
               <Bike size={36} className="text-black/20 mx-auto mb-2" />
-              <p className="text-sm font-semibold text-[#1f1a17] mb-1">{t('w.assignDriverModal.k13')}</p>
-              <p className="text-xs text-muted">{t('w.assignDriverModal.k14')}</p>
+              <p className="text-sm font-semibold text-[#1f1a17] mb-1">{t('mobile.assign.empty')}</p>
+              <p className="text-xs text-muted">{t('mobile.assign.empty_body')}</p>
             </div>
           ) : (
             <div className="space-y-4">

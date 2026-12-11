@@ -2049,16 +2049,18 @@
       "remove": "Retirer le livreur",
       "error": "L’attribution n’a pas abouti. Réessayez.",
       "load_error": "Impossible de charger les livreurs.",
-      "empty": "Aucun livreur pour l’instant",
-      "empty_body": "Les livreurs actifs de votre table et de DiaTable apparaîtront ici.",
+      "empty": "Vous n’avez pas encore de livreur",
+      "empty_body": "Les livreurs que vous ajoutez depuis votre tableau de bord apparaissent ici et peuvent être choisis à la main. Les livreurs DiaTable s’attribuent uniquement avec « Trouver un livreur ».",
       "free": "Disponibles ({{count}})",
       "busy": "Occupés ou hors ligne ({{count}})",
-      "own": "votre livreur",
-      "external": "DiaTable",
       "km": "{{km}} km",
       "runs": "{{count}}/{{max}} courses",
       "full": "Complet",
-      "choose": "Choisir"
+      "choose": "Choisir",
+      "own_title": "Vos livreurs",
+      "current_external": "Livreur DiaTable, a accepté la course",
+      "own_only": "Seuls vos propres livreurs peuvent être choisis à la main. Utilisez « Trouver un livreur ».",
+      "full_error": "Ce livreur a déjà 3 courses en cours."
     }
   },
   "home_page": {

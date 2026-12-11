@@ -2049,16 +2049,18 @@
       "remove": "Remove the driver",
       "error": "The assignment did not go through. Try again.",
       "load_error": "Could not load the drivers.",
-      "empty": "No drivers yet",
-      "empty_body": "Active drivers of your table and of DiaTable will show here.",
+      "empty": "You have no driver yet",
+      "empty_body": "Drivers you add from your dashboard show here and can be picked by hand. DiaTable drivers are assigned only with “Find a driver”.",
       "free": "Available ({{count}})",
       "busy": "Busy or offline ({{count}})",
-      "own": "your driver",
-      "external": "DiaTable",
       "km": "{{km}} km",
       "runs": "{{count}}/{{max}} runs",
       "full": "Full",
-      "choose": "Choose"
+      "choose": "Choose",
+      "own_title": "Your drivers",
+      "current_external": "DiaTable driver, accepted the run",
+      "own_only": "Only your own drivers can be picked by hand. Use “Find a driver”.",
+      "full_error": "This driver already has 3 runs in progress."
     }
   },
   "home_page": {
