@@ -3,10 +3,16 @@ import { createContext, useContext, useEffect, useRef } from 'react'
 import { Vibration } from 'react-native'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
+  deleteVendorDish,
+  DISH_IMAGE_BUCKET,
+  dishImagePath,
   fetchMyRestaurants,
+  fetchVendorPlan,
   fetchVendorMenu,
   fetchVendorOrders,
+  saveVendorDish,
   setDishAvailable,
+  setDishImage,
   setRestaurantOpen,
   setVendorOrderStatus,
   type VendorDish,
@@ -110,5 +116,60 @@ export function useRestaurantOpenSwitch() {
       alertIfNotReady(e, 'homecook', t)
       void queryClient.invalidateQueries({ queryKey: key })
     },
+  })
+}
+
+/** The vendor's plan: the free plan is limited to FREE_PLAN_DISH_LIMIT dishes. */
+export function useVendorPlan() {
+  const { session } = useSession()
+  const userId = session?.user.id
+  return useQuery({
+    queryKey: ['vendor-plan', userId],
+    queryFn: () => fetchVendorPlan(supabase, userId as string),
+    enabled: !!userId,
+    staleTime: 10 * 60_000,
+  })
+}
+
+/** Uploads a dish photo to the public menu bucket and returns its URL. */
+async function uploadDishPhoto(restaurantId: string, dishId: string, uri: string): Promise<string> {
+  const body = await (await fetch(uri)).arrayBuffer()
+  const path = dishImagePath(restaurantId, dishId)
+  const { error } = await supabase.storage.from(DISH_IMAGE_BUCKET).upload(path, body, { contentType: 'image/jpeg', upsert: true })
+  if (error) throw error
+  const { data } = supabase.storage.from(DISH_IMAGE_BUCKET).getPublicUrl(path)
+  // Same path on every change: a version makes caches load the new photo.
+  return `${data.publicUrl}?v=${Date.now()}`
+}
+
+export class DishPhotoError extends Error {}
+
+/**
+ * Saves a dish, then its new photo if one was picked. A failed photo keeps
+ * the saved dish and throws DishPhotoError so the screen can say so.
+ */
+export function useSaveDish(restaurantId: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async ({ dishId, row, photoUri }: { dishId: string | null; row: Record<string, unknown>; photoUri: string | null }) => {
+      const id = await saveVendorDish(supabase, restaurantId, dishId, row)
+      if (photoUri) {
+        try {
+          await setDishImage(supabase, id, await uploadDishPhoto(restaurantId, id, photoUri))
+        } catch {
+          throw new DishPhotoError(id)
+        }
+      }
+      return id
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: vendorKeys.menu(restaurantId) }),
+  })
+}
+
+export function useDeleteDish(restaurantId: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (dishId: string) => deleteVendorDish(supabase, dishId),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: vendorKeys.menu(restaurantId) }),
   })
 }

@@ -116,6 +116,7 @@ function RootStack() {
           <Stack.Screen name="origine" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
           <Stack.Screen name="auth/callback" />
           <Stack.Screen name="paiement/retour" />
+          <Stack.Screen name="plat/[id]" />
         </Stack>
       )}
       {ready && <PushNotifications />}
