@@ -1994,5 +1994,12 @@
     "open": "Ouvert",
     "reviews_count_one": "({{count}} avis)",
     "reviews_count_other": "({{count}} avis)"
+  },
+  "address_search": {
+    "placeholder": "Ex : 12 rue Mohammed V, Maârif",
+    "searching": "Recherche…",
+    "none": "Aucune adresse trouvée. Vous pouvez la saisir telle quelle.",
+    "by_google": "Suggestions Google",
+    "label": "Suggestions d’adresses"
   }
 }
