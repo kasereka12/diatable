@@ -13,6 +13,10 @@ module.exports = ({ config }) => {
     plugins: [
       ...(config.plugins ?? []),
       ['react-native-maps', androidKey ? { androidGoogleMapsApiKey: androidKey } : {}],
+      // Crash reports (src/lib/sentry.ts). Source map upload is off
+      // (SENTRY_DISABLE_AUTO_UPLOAD in eas.json) until a Sentry auth token
+      // is set as an EAS secret.
+      '@sentry/react-native',
     ],
   }
 }
