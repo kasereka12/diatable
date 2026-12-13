@@ -23,6 +23,7 @@ import { useAppFonts } from '@/theme/useAppFonts'
 import { LaunchScreen } from '@/ui/LaunchScreen'
 import { InAppBanner } from '@/features/notifications/InAppBanner'
 import { Toast } from '@/ui/Toast'
+import { OfflineBanner } from '@/ui/OfflineBanner'
 
 // The native splash stays until the theme is known, then the in-app
 // LaunchScreen (DiaTable logo) takes over while fonts and session load.
@@ -128,6 +129,7 @@ function RootStack() {
       {ready && <PushNotifications />}
       {ready && <InAppBanner />}
       {ready && <Toast />}
+      {ready && <OfflineBanner />}
       {launching && <LaunchScreen ready={ready} onDone={onLaunchDone} />}
     </View>
   )
