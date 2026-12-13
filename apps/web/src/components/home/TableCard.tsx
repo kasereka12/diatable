@@ -5,6 +5,7 @@ import { getEffectivelyOpen, prepWindow, type RestaurantWithPlan } from '@diatab
 import { getGradient } from '../../lib/gradients'
 import { getCuisineIcon } from '../../lib/cuisineIcons'
 import { plainCuisineLabel } from '../../lib/cuisineLabel'
+import { restaurantPrefetchProps } from '../../lib/prefetch'
 
 /**
  * A table as a desktop "fiche": a framed card with a 4:3 photo and its badge,
@@ -22,6 +23,7 @@ export default function TableCard({ restaurant: r }: { restaurant: RestaurantWit
   return (
     <Link
       to={`/restaurants/${r.id}`}
+      {...restaurantPrefetchProps(r.id)}
       className="group flex flex-col overflow-hidden rounded-[14px] border border-[#e7e5e4] bg-white transition-[transform,box-shadow] duration-200 hover:-translate-y-[3px] hover:shadow-[0_12px_28px_rgba(0,0,0,0.08)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c5611a]"
     >
       <div className="relative aspect-[4/3] overflow-hidden bg-[#f4f4f5]" style={!r.image_url ? { background: getGradient(r.gradient) } : undefined}>

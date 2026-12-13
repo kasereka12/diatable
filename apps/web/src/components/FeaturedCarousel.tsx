@@ -6,6 +6,7 @@ import { useRestaurants } from '../hooks/useRestaurants'
 import { getGradient } from '../lib/gradients'
 import { getCuisineIcon } from '../lib/cuisineIcons'
 import StarRating from './ui/StarRating'
+import { restaurantPrefetchProps } from '../lib/prefetch'
 
 const GAP = 20
 
@@ -110,6 +111,7 @@ export default function FeaturedCarousel() {
               <Link
                 key={r.id}
                 to={`/restaurants/${r.id}`}
+                {...restaurantPrefetchProps(r.id)}
                 className="snap-start shrink-0 w-[82vw] sm:w-[290px] md:w-[320px] rounded-2xl overflow-hidden group
                            transition-transform duration-300 hover:-translate-y-1.5"
                 style={{ boxShadow: '0 8px 32px rgba(0,0,0,0.45)' }}

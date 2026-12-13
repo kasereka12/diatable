@@ -1,11 +1,8 @@
 import { useState, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
-import { useQueryClient } from '@tanstack/react-query'
 import { useScrollReveal } from '../hooks/useScrollReveal'
 import { useRestaurantListings, PAGE_SIZE } from '../hooks/useRestaurantListings'
-import { fetchVendeurDetail, queryKeys } from '@diatable/core'
-import { supabase } from '../lib/supabase'
 import { TABS } from '../data/restaurants'
 import StarRating from '../components/ui/StarRating'
 import { getCuisineIcon } from '../lib/cuisineIcons'
@@ -14,10 +11,10 @@ import HomeChefLoader from '../components/HomeChefLoader'
 import { Search, MapPin, ShieldCheck, ArrowRight, ChefHat, ChevronRight } from 'lucide-react'
 import { getGradient } from '../lib/gradients'
 import { getEffectivelyOpen } from '@diatable/core'
+import { restaurantPrefetchProps } from '../lib/prefetch'
 
 export default function HomeChef() {
   const { t } = useTranslation()
-  const queryClient = useQueryClient()
   const [cuisine, setCuisine]   = useState('all')
   const [ville,   setVille]     = useState('')
   const [note,    setNote]      = useState(0)
@@ -182,10 +179,7 @@ export default function HomeChef() {
                   className="relative flex flex-col items-center text-center rounded-[1.75rem] pt-14 pb-6 px-5
                              transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_16px_40px_rgba(0,0,0,0.12)]"
                   style={{ backgroundColor: '#fff', border: '1.5px dashed rgba(197,97,26,0.35)' }}
-                  onMouseEnter={() => queryClient.prefetchQuery({
-                    queryKey: queryKeys.vendeurDetail(r.id),
-                    queryFn:  () => fetchVendeurDetail(supabase, r.id),
-                  })}
+                  {...restaurantPrefetchProps(r.id)}
                 >
                   {/* Chef "portrait" avatar, overlapping the card top — the defining visual break from the rectangular restaurant photo cards */}
                   <div className="absolute -top-10 left-1/2 -translate-x-1/2 w-24 h-24 rounded-full overflow-hidden flex items-center justify-center"

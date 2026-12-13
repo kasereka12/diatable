@@ -8,6 +8,7 @@ import { TABS } from '../data/restaurants'
 import SectionHeader from './ui/SectionHeader'
 import StarRating from './ui/StarRating'
 import { getCuisineIcon } from '../lib/cuisineIcons'
+import { restaurantPrefetchProps } from '../lib/prefetch'
 import { MapPin, ArrowRight } from 'lucide-react'
 
 // Tailwind gradient class → inline style fallback map
@@ -32,6 +33,7 @@ function RestaurantCard({ r, delay = '0s' }: RestaurantCardProps) {
   return (
     <Link
       to={`/restaurants/${r.id}`}
+      {...restaurantPrefetchProps(r.id)}
       data-reveal
       data-delay={delay}
       className="bg-white rounded-2xl overflow-hidden shadow-[0_4px_24px_rgba(0,0,0,0.10)]

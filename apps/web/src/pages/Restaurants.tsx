@@ -2,11 +2,8 @@ import { useState, useEffect } from 'react'
 import FeaturedCarousel from '../components/FeaturedCarousel'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
-import { useQueryClient } from '@tanstack/react-query'
 import { useScrollReveal } from '../hooks/useScrollReveal'
 import { useRestaurantListings, PAGE_SIZE } from '../hooks/useRestaurantListings'
-import { fetchVendeurDetail, queryKeys } from '@diatable/core'
-import { supabase } from '../lib/supabase'
 import { TABS } from '../data/restaurants'
 import StarRating from '../components/ui/StarRating'
 import { getCuisineIcon } from '../lib/cuisineIcons'
@@ -14,10 +11,10 @@ import PaginationControls from '../components/ui/PaginationControls'
 import { Search, MapPin, Utensils, Clock, ChevronRight } from 'lucide-react'
 import { getGradient } from '../lib/gradients'
 import { getEffectivelyOpen, prepWindow } from '@diatable/core'
+import { restaurantPrefetchProps } from '../lib/prefetch'
 
 export default function Restaurants() {
   const { t } = useTranslation()
-  const queryClient = useQueryClient()
   const [cuisine, setCuisine]   = useState('all')
   const [ville,   setVille]     = useState('')
   const [note,    setNote]      = useState(0)
@@ -186,10 +183,7 @@ export default function Restaurants() {
                   data-reveal data-delay={`${(i % 3) * 0.08}s`}
                   className="bg-white rounded-xl overflow-hidden border border-black/[0.08] transition-all duration-300 block
                              hover:-translate-y-1 hover:shadow-[0_12px_32px_rgba(0,0,0,0.10)]"
-                  onMouseEnter={() => queryClient.prefetchQuery({
-                    queryKey: queryKeys.vendeurDetail(r.id),
-                    queryFn:  () => fetchVendeurDetail(supabase, r.id),
-                  })}
+                  {...restaurantPrefetchProps(r.id)}
                 >
                   <div className="relative">
                     <div className="h-36 relative overflow-hidden" style={!r.image_url ? { background: getGradient(r.gradient) } : {}}>
