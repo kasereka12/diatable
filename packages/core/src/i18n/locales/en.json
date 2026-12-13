@@ -2061,6 +2061,9 @@
       "current_external": "DiaTable driver, accepted the run",
       "own_only": "Only your own drivers can be picked by hand. Use “Find a driver”.",
       "full_error": "This driver already has 3 runs in progress."
+    },
+    "offline": {
+      "banner": "Offline · last saved data"
     }
   },
   "home_page": {

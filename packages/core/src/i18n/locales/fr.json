@@ -2061,6 +2061,9 @@
       "current_external": "Livreur DiaTable, a accepté la course",
       "own_only": "Seuls vos propres livreurs peuvent être choisis à la main. Utilisez « Trouver un livreur ».",
       "full_error": "Ce livreur a déjà 3 courses en cours."
+    },
+    "offline": {
+      "banner": "Hors ligne · dernières données enregistrées"
     }
   },
   "home_page": {
