@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { AppState, Platform } from 'react-native'
 import NetInfo from '@react-native-community/netinfo'
 import AsyncStorage from '@react-native-async-storage/async-storage'
-import { QueryClient, focusManager, onlineManager, type Query } from '@tanstack/react-query'
+import { QueryClient, focusManager, onlineManager, type Mutation, type Query } from '@tanstack/react-query'
 import { createAsyncStoragePersister } from '@tanstack/query-async-storage-persister'
 
 const DAY = 24 * 60 * 60 * 1000
@@ -94,6 +94,8 @@ function isSavedQuery(query: Query): boolean {
 export function clearPrivateCache(): void {
   void queryClient.cancelQueries({ predicate: q => !isPublicQuery(q) })
   queryClient.removeQueries({ predicate: q => !isPublicQuery(q) })
+  // Actions waiting for the network belong to that account too.
+  queryClient.getMutationCache().clear()
 }
 
 export const persistOptions = {
@@ -101,5 +103,9 @@ export const persistOptions = {
   maxAge: DAY,
   // Bump to throw away every saved cache after a data-shape change.
   buster: 'v2',
-  dehydrateOptions: { shouldDehydrateQuery: isSavedQuery },
+  dehydrateOptions: {
+    shouldDehydrateQuery: isSavedQuery,
+    // Actions made offline (lib/offlineActions) wait on the phone until sent.
+    shouldDehydrateMutation: (m: Mutation) => m.state.isPaused,
+  },
 }

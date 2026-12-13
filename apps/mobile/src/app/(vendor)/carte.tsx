@@ -115,7 +115,7 @@ export default function VendorMenuScreen() {
               </Pressable>
               <Switch
                 value={item.is_available}
-                onValueChange={v => toggle.mutate({ dish: item, available: v })}
+                onValueChange={v => toggle.mutate({ dishId: item.id, available: v })}
                 trackColor={{ true: colors.success, false: colors.surfacePressed }}
                 accessibilityLabel={t('mobile.vendor.available_a11y', { name: item.name })}
               />

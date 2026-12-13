@@ -15,9 +15,7 @@ import {
   fetchVendorOrders,
   saveOptionGroups,
   saveVendorDish,
-  setDishAvailable,
   setDishImage,
-  setRestaurantOpen,
   setVendorOrderStatus,
   type OptionGroupInput,
   type VendorDish,
@@ -26,6 +24,7 @@ import {
 } from '@diatable/core'
 import { useSession } from '@/auth/SessionProvider'
 import { alertIfNotReady } from '@/features/trust/notReady'
+import { OFFLINE_ACTIONS } from '@/lib/offlineActions'
 import { callEdgeFunction, supabase } from '@/lib/supabase'
 
 export const vendorKeys = {
@@ -101,9 +100,10 @@ export function useVendorMenu(restaurantId: string | undefined) {
   const queryClient = useQueryClient()
   const key = vendorKeys.menu(restaurantId)
   const menu = useQuery({ queryKey: key, queryFn: () => fetchVendorMenu(supabase, restaurantId as string), enabled: !!restaurantId })
-  const toggle = useMutation({
-    mutationFn: ({ dish, available }: { dish: VendorDish; available: boolean }) => setDishAvailable(supabase, dish.id, available),
-    onMutate: ({ dish, available }) => queryClient.setQueryData<VendorDish[]>(key, old => old?.map(d => (d.id === dish.id ? { ...d, is_available: available } : d))),
+  // Works offline: shown at once, sent when the network returns (lib/offlineActions).
+  const toggle = useMutation<void, Error, { dishId: string; available: boolean }>({
+    mutationKey: OFFLINE_ACTIONS.dishAvailable,
+    onMutate: ({ dishId, available }) => { queryClient.setQueryData<VendorDish[]>(key, old => old?.map(d => (d.id === dishId ? { ...d, is_available: available } : d))) },
     onError: () => queryClient.invalidateQueries({ queryKey: key }),
   })
   return { menu, toggle }
@@ -114,9 +114,10 @@ export function useRestaurantOpenSwitch() {
   const { t } = useTranslation()
   const { session } = useSession()
   const key = vendorKeys.restaurants(session?.user.id)
-  return useMutation({
-    mutationFn: ({ id, open }: { id: string; open: boolean }) => setRestaurantOpen(supabase, id, open),
-    onMutate: ({ id, open }) => queryClient.setQueryData<VendorRestaurant[]>(key, old => old?.map(r => (r.id === id ? { ...r, is_open: open } : r))),
+  // Works offline: shown at once, sent when the network returns (lib/offlineActions).
+  return useMutation<void, Error, { id: string; open: boolean }>({
+    mutationKey: OFFLINE_ACTIONS.tableOpen,
+    onMutate: ({ id, open }) => { queryClient.setQueryData<VendorRestaurant[]>(key, old => old?.map(r => (r.id === id ? { ...r, is_open: open } : r))) },
     onError: e => {
       alertIfNotReady(e, 'homecook', t)
       void queryClient.invalidateQueries({ queryKey: key })

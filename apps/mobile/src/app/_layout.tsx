@@ -16,6 +16,8 @@ import '@/features/driver/backgroundLocation'
 import { useSavedLanguage } from '@/lib/i18n'
 import { LocationProvider } from '@/location/LocationProvider'
 import { persistOptions, queryClient, useAppStateFocus } from '@/lib/queryClient'
+// Before the cache is restored: saved offline actions need their functions.
+import { resumeOfflineActions } from '@/lib/offlineActions'
 import { useLiveCatalog } from '@/lib/liveCatalog'
 import { useSupabaseAutoRefresh } from '@/lib/supabase'
 import { ThemeProvider, useTheme } from '@/theme'
@@ -38,7 +40,7 @@ function RootLayout() {
   useAppStateFocus()
 
   return (
-    <PersistQueryClientProvider client={queryClient} persistOptions={persistOptions}>
+    <PersistQueryClientProvider client={queryClient} persistOptions={persistOptions} onSuccess={resumeOfflineActions}>
       <LiveCatalog />
       <SafeAreaProvider>
         <ThemeProvider>
