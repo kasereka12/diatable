@@ -2063,7 +2063,7 @@
       "full_error": "This driver already has 3 runs in progress."
     },
     "offline": {
-      "banner": "Offline · last saved data"
+      "banner": "No internet connection"
     }
   },
   "home_page": {
