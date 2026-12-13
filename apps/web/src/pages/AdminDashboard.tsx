@@ -1,4 +1,5 @@
 import { dateLocale } from '../lib/locale'
+import { keepSnapshot, peekSnapshot } from '../lib/memorySnapshot'
 import i18n from 'i18next'
 import { useTranslation } from 'react-i18next'
 import React, { useState, useEffect, useCallback } from 'react'
@@ -284,7 +285,11 @@ function SectionOverview({ access }: { access: AdminAccess }) {
 
   useEffect(() => {
     async function load() {
-      setLoading(true)
+      // Seen before in this tab: shown at once, refreshed silently.
+      const snapKey = "[]"
+      const known = peekSnapshot<any>('admin-SectionOverview', snapKey)
+      if (known) { setCounts(known.setCounts); setStats({ profilesCount: null, restaurantsCount: null, ordersCount: null, reviewsCount: null }); setLatestUsers(known.setLatestUsers); setLatestRestaurants(known.setLatestRestaurants); setLatestOrders(known.setLatestOrders); setLoading(false) } else setLoading(true)
+
       setError(null)
       try {
         const results = await Promise.all(kpiList.map(k => k.count()))
@@ -302,6 +307,7 @@ function SectionOverview({ access }: { access: AdminAccess }) {
         setLatestUsers(users || [])
         setLatestRestaurants(restaurants || [])
         setLatestOrders(orders || [])
+        keepSnapshot('admin-SectionOverview', snapKey, { setCounts: Object.fromEntries(kpiList.map((k, i) => [k.key, results[i].count ?? 0])), setLatestUsers: users || [], setLatestRestaurants: restaurants || [], setLatestOrders: orders || [] })
       } catch (err) {
         setError((err as Error).message || t('w.adminDashboard.k1'))
       } finally {
@@ -608,7 +614,11 @@ function SectionUsers() {
   useEffect(() => { setPage(0) }, [roleFilter, debouncedSearch])
 
   const fetchUsers = useCallback(async () => {
-    setLoading(true)
+    // Seen before in this tab: shown at once, refreshed silently.
+    const snapKey = JSON.stringify([page, roleFilter, debouncedSearch])
+    const known = peekSnapshot<any>('admin-SectionUsers', snapKey)
+    if (known) { setUsers(known.setUsers); setTotal(known.setTotal); setLoading(false) } else setLoading(true)
+
     setError(null)
     try {
       const from = page * USERS_PAGE_SIZE
@@ -623,6 +633,7 @@ function SectionUsers() {
       if (err) throw err
       setUsers(data || [])
       setTotal(count ?? 0)
+      keepSnapshot('admin-SectionUsers', snapKey, { setUsers: data || [], setTotal: count ?? 0 })
     } catch (err) {
       setError((err as Error).message || t('w.adminDashboard.k1'))
     } finally {
@@ -1173,7 +1184,11 @@ function SectionRestaurants({ access }: { access: AdminAccess }) {
   useEffect(() => { setPage(0) }, [statusFilter, debouncedSearch])
 
   const fetchRestaurants = useCallback(async () => {
-    setLoading(true)
+    // Seen before in this tab: shown at once, refreshed silently.
+    const snapKey = JSON.stringify([page, statusFilter, debouncedSearch])
+    const known = peekSnapshot<any>('admin-SectionRestaurants', snapKey)
+    if (known) { setRestaurants(known.setRestaurants); setTotal(known.setTotal); setLoading(false) } else setLoading(true)
+
     setError(null)
     try {
       const from = page * RESTAURANTS_PAGE_SIZE
@@ -1190,6 +1205,7 @@ function SectionRestaurants({ access }: { access: AdminAccess }) {
       if (err) throw err
       setRestaurants(data || [])
       setTotal(count ?? 0)
+      keepSnapshot('admin-SectionRestaurants', snapKey, { setRestaurants: data || [], setTotal: count ?? 0 })
     } catch (err) {
       setError((err as Error).message || t('w.adminDashboard.k1'))
     } finally {
@@ -1341,7 +1357,11 @@ function SectionOrders({ canEdit = true }: { canEdit?: boolean }) {
   useEffect(() => { setPage(0) }, [statusFilter, debouncedSearch])
 
   const fetchOrders = useCallback(async () => {
-    setLoading(true)
+    // Seen before in this tab: shown at once, refreshed silently.
+    const snapKey = JSON.stringify([page, statusFilter, debouncedSearch])
+    const known = peekSnapshot<any>('admin-SectionOrders', snapKey)
+    if (known) { setOrders(known.setOrders); setTotal(known.setTotal); setLoading(false) } else setLoading(true)
+
     setError(null)
     try {
       const from = page * ORDERS_PAGE_SIZE
@@ -1360,6 +1380,7 @@ function SectionOrders({ canEdit = true }: { canEdit?: boolean }) {
       if (err) throw err
       setOrders(data || [])
       setTotal(count ?? 0)
+      keepSnapshot('admin-SectionOrders', snapKey, { setOrders: data || [], setTotal: count ?? 0 })
     } catch (err) {
       setError((err as Error).message || t('w.adminDashboard.k1'))
     } finally {
@@ -1494,7 +1515,11 @@ function SectionReviews() {
   const [page, setPage] = useState(0)
 
   const fetchReviews = useCallback(async () => {
-    setLoading(true)
+    // Seen before in this tab: shown at once, refreshed silently.
+    const snapKey = JSON.stringify([page, lowOnly])
+    const known = peekSnapshot<any>('admin-SectionReviews', snapKey)
+    if (known) { setReviews(known.setReviews); setTotal(known.setTotal); setLoading(false) } else setLoading(true)
+
     setError(null)
     try {
       const from = page * REVIEWS_PAGE_SIZE
@@ -1508,6 +1533,7 @@ function SectionReviews() {
       if (err) throw err
       setReviews(data || [])
       setTotal(count ?? 0)
+      keepSnapshot('admin-SectionReviews', snapKey, { setReviews: data || [], setTotal: count ?? 0 })
     } catch (err) {
       setError((err as Error).message || t('w.adminDashboard.k1'))
     } finally {
@@ -1607,7 +1633,11 @@ function SectionMessages() {
   const [expanded, setExpanded] = useState<string | null>(null)
 
   const fetchMessages = useCallback(async () => {
-    setLoading(true)
+    // Seen before in this tab: shown at once, refreshed silently.
+    const snapKey = JSON.stringify([page, statusFilter, prospectsOnly])
+    const known = peekSnapshot<any>('admin-SectionMessages', snapKey)
+    if (known) { setMessages(known.setMessages); setTotal(known.setTotal); setLoading(false) } else setLoading(true)
+
     setError(null)
     try {
       const from = page * MESSAGES_PAGE_SIZE
@@ -1619,6 +1649,7 @@ function SectionMessages() {
       if (err) throw err
       setMessages(data || [])
       setTotal(count ?? 0)
+      keepSnapshot('admin-SectionMessages', snapKey, { setMessages: data || [], setTotal: count ?? 0 })
     } catch (err) {
       setError((err as Error).message || t('w.adminDashboard.k1'))
     } finally {
@@ -1752,7 +1783,11 @@ function SectionTeam() {
   const [saving, setSaving] = useState(false)
 
   const fetchMembers = useCallback(async () => {
-    setLoading(true)
+    // Seen before in this tab: shown at once, refreshed silently.
+    const snapKey = JSON.stringify([page])
+    const known = peekSnapshot<any>('admin-SectionTeam', snapKey)
+    if (known) { setMembers(known.setMembers); setTotal(known.setTotal); setLoading(false) } else setLoading(true)
+
     setError(null)
     try {
       const from = page * TEAM_PAGE_SIZE
@@ -1761,6 +1796,7 @@ function SectionTeam() {
       if (err) throw err
       setMembers(data || [])
       setTotal(count ?? 0)
+      keepSnapshot('admin-SectionTeam', snapKey, { setMembers: data || [], setTotal: count ?? 0 })
     } catch (err) {
       setError((err as Error).message || t('w.adminDashboard.k1'))
     } finally {
@@ -1934,7 +1970,11 @@ function SectionSubscriptions() {
   const [error, setError] = useState<string | null>(null)
 
   const load = useCallback(async () => {
-    setLoading(true)
+    // Seen before in this tab: shown at once, refreshed silently.
+    const snapKey = JSON.stringify([page])
+    const known = peekSnapshot<any>('admin-SectionSubscriptions', snapKey)
+    if (known) { setPending(known.setPending); setReviewed(known.setReviewed); setReviewedTotal(known.setReviewedTotal); setLoading(false) } else setLoading(true)
+
     setError(null)
     try {
       const from = page * SUBSCRIPTIONS_PAGE_SIZE
@@ -1949,6 +1989,7 @@ function SectionSubscriptions() {
       setPending(pendingRes.data || [])
       setReviewed(reviewedRes.data || [])
       setReviewedTotal(reviewedRes.count ?? 0)
+      keepSnapshot('admin-SectionSubscriptions', snapKey, { setPending: pendingRes.data || [], setReviewed: reviewedRes.data || [], setReviewedTotal: reviewedRes.count ?? 0 })
     } catch (e) {
       setError((e as Error).message || t('w.adminDashboard.k137'))
     } finally {
@@ -2139,7 +2180,11 @@ function SectionWallets() {
   const [acting, setActing] = useState<string | null>(null)
 
   const load = useCallback(async () => {
-    setLoading(true)
+    // Seen before in this tab: shown at once, refreshed silently.
+    const snapKey = JSON.stringify([])
+    const known = peekSnapshot<any>('admin-SectionWallets', snapKey)
+    if (known) { setWallets(known.setWallets); setWithdrawals(known.setWithdrawals); setTxns(known.setTxns); setProfiles(known.setProfiles); setLoading(false) } else setLoading(true)
+
     setError('')
     try {
       const [wRes, wdRes, txRes] = await Promise.all([
@@ -2167,6 +2212,7 @@ function SectionWallets() {
         const map: Record<string, any> = {}
         ;(profData as any[] || []).forEach(p => { map[p.id] = p })
         setProfiles(map)
+        keepSnapshot('admin-SectionWallets', snapKey, { setWallets: walletRows, setWithdrawals: wdRows, setTxns: (txRes.data as any[]) || [], setProfiles: map })
       }
     } catch (e) {
       setError((e as Error).message || t('w.adminDashboard.k137'))
@@ -2494,7 +2540,11 @@ function SectionVitrineAccueil() {
   useEffect(() => { setPage(0) }, [debouncedSearch])
 
   const load = useCallback(async () => {
-    setLoading(true)
+    // Seen before in this tab: shown at once, refreshed silently.
+    const snapKey = JSON.stringify([page, debouncedSearch])
+    const known = peekSnapshot<any>('admin-SectionVitrineAccueil', snapKey)
+    if (known) { setFeatured(known.setFeatured); setOthers(known.setOthers); setOthersTotal(known.setOthersTotal); setLoading(false) } else setLoading(true)
+
     const from = page * VITRINE_PAGE_SIZE
     const to = from + VITRINE_PAGE_SIZE - 1
     const select = 'id, name, image_url, flag, cuisine_label, location, is_home_featured'
@@ -2510,6 +2560,7 @@ function SectionVitrineAccueil() {
     setFeatured(featuredData || [])
     setOthers(othersData || [])
     setOthersTotal(count ?? 0)
+    keepSnapshot('admin-SectionVitrineAccueil', snapKey, { setFeatured: featuredData || [], setOthers: othersData || [], setOthersTotal: count ?? 0 })
     setLoading(false)
   }, [page, debouncedSearch])
 
@@ -2685,7 +2736,11 @@ function SectionDrivers({ canManageFleet }: { canManageFleet: boolean }) {
   useEffect(() => { setPage(0) }, [debouncedSearch])
 
   const load = useCallback(async () => {
-    setLoading(true)
+    // Seen before in this tab: shown at once, refreshed silently.
+    const snapKey = JSON.stringify([page, debouncedSearch])
+    const known = peekSnapshot<any>('admin-SectionDrivers', snapKey)
+    if (known) { setDrivers(known.setDrivers); setTotal(known.setTotal); setLoading(false) } else setLoading(true)
+
     const from = page * DRIVERS_PAGE_SIZE
     const to = from + DRIVERS_PAGE_SIZE - 1
     let query = supabase
@@ -2698,6 +2753,7 @@ function SectionDrivers({ canManageFleet }: { canManageFleet: boolean }) {
     const { data, count } = await query.order('is_active', { ascending: false }).order('created_at', { ascending: false }).range(from, to)
     setDrivers(data || [])
     setTotal(count ?? 0)
+    keepSnapshot('admin-SectionDrivers', snapKey, { setDrivers: data || [], setTotal: count ?? 0 })
     setLoading(false)
   }, [page, debouncedSearch])
 
