@@ -104,7 +104,7 @@ export default function DriverCashScreen() {
                 </View>
               </View>
         )}
-        ListEmptyComponent={cash.isPending ? null : (
+        ListEmptyComponent={cash.isPending ? undefined : (
           <View style={styles.empty}>
             <View style={styles.badge}><Icon icon={Wallet} size="lg" color="inkSecondary" /></View>
             <Text variant="bodyStrong" align="center">{t('mobile.driver.cash_empty')}</Text>
