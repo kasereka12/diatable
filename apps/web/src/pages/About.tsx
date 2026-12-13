@@ -182,7 +182,7 @@ export default function About() {
             {team.map((m, i) => (
               <div key={m.id} data-reveal data-delay={`${i * 0.08}s`}>
                 {m.photo_url ? (
-                  <img src={m.photo_url} alt={m.name} className="w-full aspect-[4/5] object-cover rounded-3xl" />
+                  <img loading="lazy" decoding="async" src={m.photo_url} alt={m.name} className="w-full aspect-[4/5] object-cover rounded-3xl" />
                 ) : (
                   <div className="w-full aspect-[4/5] rounded-3xl flex items-center justify-center font-serif font-black text-5xl text-white" style={{ background: m.avatar_bg || TERRA }}>
                     {m.initials}

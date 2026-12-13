@@ -28,7 +28,7 @@ function Thumbs({ paths, labels }: { paths: (string | null)[]; labels: string[] 
     <div className="flex flex-wrap gap-2 mt-2">
       {labels.map((label, i) => urls[i] ? (
         <a key={label} href={urls[i] as string} target="_blank" rel="noreferrer" className="block w-24 rounded-lg overflow-hidden border border-black/[0.08] hover:border-[#a8481c]/50">
-          <img src={urls[i] as string} alt={label} className="w-full h-16 object-cover" />
+          <img loading="lazy" decoding="async" src={urls[i] as string} alt={label} className="w-full h-16 object-cover" />
           <p className="text-[0.65rem] text-center py-0.5 text-muted">{label}</p>
         </a>
       ) : <span key={label} className="w-24 h-[84px] rounded-lg bg-black/[0.04] text-[0.65rem] text-muted flex items-center justify-center">{label}</span>)}

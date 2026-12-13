@@ -14,7 +14,8 @@ import {
   BarChart2, ShoppingBag, Heart, Crown, Sparkles, Zap, CreditCard, Monitor, Bike, FileText, Truck, Save,
   Wallet, Banknote, Download, ArrowUpRight
 } from 'lucide-react'
-import ExcelJS from 'exceljs'
+// Excel export library (~900 kB): loaded only when an export is clicked.
+import type ExcelJS from 'exceljs'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
@@ -2262,7 +2263,8 @@ function SectionWallets() {
 
   // Export 1 : résumé par restaurant + retraits à virer.
   async function exportResume() {
-    const wb = new ExcelJS.Workbook()
+    const { default: Excel } = await import('exceljs')
+    const wb = new Excel.Workbook()
     const ws = wb.addWorksheet(t('w.adminDashboard.k149'))
     ws.columns = [
       { header: t('w.adminDashboard.k83'), key: 'name', width: 28 },
@@ -2316,7 +2318,8 @@ function SectionWallets() {
 
   // Export 2 : détail complet (toutes les transactions + tous les retraits).
   async function exportDetail() {
-    const wb = new ExcelJS.Workbook()
+    const { default: Excel } = await import('exceljs')
+    const wb = new Excel.Workbook()
     const ws = wb.addWorksheet(t('w.adminDashboard.k160'))
     ws.columns = [
       { header: t('w.adminDashboard.k86'), key: 'date', width: 16 },
@@ -2613,7 +2616,7 @@ function SectionVitrineAccueil() {
               {/* Thumbnail */}
               <div className="w-14 h-14 rounded-xl overflow-hidden shrink-0 bg-cream flex items-center justify-center">
                 {r.image_url
-                  ? <img src={r.image_url} alt={r.name} className="w-full h-full object-cover" />
+                  ? <img loading="lazy" decoding="async" src={r.image_url} alt={r.name} className="w-full h-full object-cover" />
                   : <span className="text-2xl">{r.flag}</span>
                 }
               </div>
@@ -2672,7 +2675,7 @@ function SectionVitrineAccueil() {
             <div key={r.id} className="bg-white rounded-2xl p-4 flex items-center gap-4 border border-black/[0.05]">
               <div className="w-14 h-14 rounded-xl overflow-hidden shrink-0 bg-cream flex items-center justify-center">
                 {r.image_url
-                  ? <img src={r.image_url} alt={r.name} className="w-full h-full object-cover" />
+                  ? <img loading="lazy" decoding="async" src={r.image_url} alt={r.name} className="w-full h-full object-cover" />
                   : <span className="text-2xl">{r.flag}</span>
                 }
               </div>
@@ -2718,7 +2721,7 @@ function DriverDocThumbs({ driver: d }: { driver: { license_photo_url: string | 
         return url ? (
           <a key={label} href={url} target="_blank" rel="noreferrer"
             className="block rounded-lg overflow-hidden border border-black/[0.08] hover:border-[#a8481c]/50 transition-all">
-            <img src={url} alt={label} className="w-full h-16 object-cover" />
+            <img loading="lazy" decoding="async" src={url} alt={label} className="w-full h-16 object-cover" />
             <p className="text-[0.6rem] text-center py-1 bg-black/[0.02] text-muted flex items-center justify-center gap-1">
               <FileText size={9} /> {label}
             </p>

@@ -3,6 +3,20 @@ import { createSyncStoragePersister } from '@tanstack/query-sync-storage-persist
 
 const DAY = 24 * 60 * 60 * 1000
 
+/**
+ * Exponential backoff: a failed read is retried only when it may succeed
+ * later (network cut, server error), up to 3 times, waiting 1 s, 2 s, 4 s
+ * (at most 15 s). A refusal (rights, not found, bad request) is not retried.
+ */
+function shouldRetry(failureCount: number, error: unknown): boolean {
+  if (failureCount >= 3) return false
+  const e = error as { status?: number; code?: string } | null
+  if (typeof e?.status === 'number' && e.status >= 400 && e.status < 500) return false
+  if (typeof e?.code === 'string' && /^(PGRST|42|23|22)/.test(e.code)) return false
+  return true
+}
+const retryDelay = (attempt: number) => Math.min(1000 * 2 ** attempt, 15_000)
+
 export const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
@@ -11,7 +25,8 @@ export const queryClient = new QueryClient({
       // Kept 24 h so it can be saved and reused on the next visit.
       gcTime:    DAY,
       refetchOnWindowFocus: false,
-      retry: 1,
+      retry: shouldRetry,
+      retryDelay,
     },
   },
 })

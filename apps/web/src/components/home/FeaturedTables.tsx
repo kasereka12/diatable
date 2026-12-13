@@ -76,7 +76,7 @@ export default function FeaturedTables({ tables }: { tables: FeaturedTable[] }) 
           className="relative block aspect-[4/3] overflow-hidden rounded-[20px] bg-[#f4f4f5]"
           style={!r.image_url ? { background: getGradient(r.gradient) } : undefined}>
           {r.image_url
-            ? <img src={r.image_url} alt="" className="h-full w-full object-cover" />
+            ? <img loading="lazy" decoding="async" src={r.image_url} alt="" className="h-full w-full object-cover" />
             : <span className="absolute inset-0 flex items-center justify-center"><CuisineIcon size={64} className="text-white/90" /></span>}
         </Link>
         <div>
