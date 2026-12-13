@@ -1,4 +1,5 @@
-import { useEffect } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { randomUUID } from 'expo-crypto'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   fetchConversation,
@@ -67,6 +68,9 @@ export function useInboxRealtime() {
   }, [queryClient, userId])
 }
 
+/** A message of the chat; mine and not yet confirmed by the server: 'sending' or 'failed'. */
+export type ChatMessage = MessageRow & { status?: 'sending' | 'failed' }
+
 /**
  * One conversation: header data, messages (oldest first) kept live through a
  * realtime channel on this conversation, read receipts, and sending.
@@ -120,13 +124,51 @@ export function useChat(conversationId: string) {
     return () => { void supabase.removeChannel(channel) }
   }, [conversationId, queryClient, userId])
 
-  const send = useMutation({
-    mutationFn: (text: string) => sendMessage(supabase, conversationId, userId as string, text),
-    // Realtime normally delivers the new message; refetch covers a dropped socket.
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: messagesKey }),
-  })
+  // Optimistic sending: the bubble shows at once ('sending'), joins the list
+  // when the server confirms, or stays as 'failed' with a retry.
+  const [outbox, setOutbox] = useState<ChatMessage[]>([])
 
-  return { userId, conversation, messages, send }
+  const deliver = useCallback((message: ChatMessage) => {
+    setOutbox(list => list.map(m => (m.id === message.id ? { ...m, status: 'sending' } : m)))
+    sendMessage(supabase, conversationId, message.sender_id as string, message.content, message.id)
+      .then(() => {
+        queryClient.setQueryData<MessageRow[]>(messagesKey, (old = []) =>
+          old.some(m => m.id === message.id) ? old : [...old, { ...message, status: undefined } as MessageRow])
+        setOutbox(list => list.filter(m => m.id !== message.id))
+        // Realtime normally delivers it too; a refetch covers a dropped socket.
+        void queryClient.invalidateQueries({ queryKey: messagesKey })
+      })
+      .catch(() => setOutbox(list => list.map(m => (m.id === message.id ? { ...m, status: 'failed' } : m))))
+  }, [conversationId, messagesKey, queryClient])
+
+  const send = useCallback((text: string) => {
+    const content = text.trim()
+    if (!content || !userId) return
+    const message = {
+      id: randomUUID(),
+      conversation_id: conversationId,
+      sender_id: userId,
+      content,
+      is_read: false,
+      created_at: new Date().toISOString(),
+      status: 'sending',
+    } as ChatMessage
+    setOutbox(list => [...list, message])
+    deliver(message)
+  }, [conversationId, deliver, userId])
+
+  const retry = useCallback((id: string) => {
+    const message = outbox.find(m => m.id === id)
+    if (message) deliver(message)
+  }, [deliver, outbox])
+
+  /** Server messages, then mine still on their way (oldest first). */
+  const list = useMemo<ChatMessage[]>(() => {
+    const stored = messages.data ?? []
+    return [...stored, ...outbox.filter(o => !stored.some(m => m.id === o.id))]
+  }, [messages.data, outbox])
+
+  return { userId, conversation, messages, list, send, retry }
 }
 
 /** Opens (or creates) the customer's conversation with a table. */

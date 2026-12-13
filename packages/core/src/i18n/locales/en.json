@@ -300,7 +300,8 @@
     "error": "An error occurred.",
     "close": "Close",
     "lang_fr": "FR",
-    "lang_en": "EN"
+    "lang_en": "EN",
+    "action_failed": "That did not go through. Try again."
   },
   "cart": {
     "title": "My cart",
@@ -1523,7 +1524,10 @@
       "read": "Read",
       "quick_thanks": "Thank you!",
       "quick_eta": "How long until it’s ready?",
-      "quick_allergy": "Is it possible without allergens?"
+      "quick_allergy": "Is it possible without allergens?",
+      "sending": "Sending…",
+      "failed": "Not sent · Tap to retry",
+      "failed_web": "Not sent · Click to retry"
     },
     "reviews": {
       "title": "Reviews",
