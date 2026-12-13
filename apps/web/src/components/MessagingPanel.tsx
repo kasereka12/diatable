@@ -3,6 +3,7 @@ import i18n from 'i18next'
 import { useTranslation } from 'react-i18next'
 import React, { useState, useEffect, useRef, useCallback } from 'react'
 import { useAuth } from '../context/AuthContext'
+import { keepSnapshot, peekSnapshot } from '../lib/memorySnapshot'
 import { useMessages } from '../context/MessageContext'
 import { supabase } from '../lib/supabase'
 import { messageSchema } from '@diatable/core'
@@ -31,16 +32,19 @@ export default function MessagingPanel({ heightClass = 'h-[calc(100vh-240px)] mi
   const isVendor = profile?.role === 'vendor'
   const [searchParams, setSearchParams] = useSearchParams()
 
-  const [conversations, setConversations] = useState<any[]>([])
-  const [conversationsHasMore, setConversationsHasMore] = useState(false)
+  // Last inbox seen in this tab: shown at once, refreshed silently.
+  type Inbox = { conversations: any[]; hasMore: boolean; unread: Record<string, number> }
+  const cachedInbox = peekSnapshot<Inbox>('inbox', user?.id)
+  const [conversations, setConversations] = useState<any[]>(() => cachedInbox?.conversations ?? [])
+  const [conversationsHasMore, setConversationsHasMore] = useState(() => cachedInbox?.hasMore ?? false)
   const [loadingMoreConvs, setLoadingMoreConvs] = useState(false)
   const [activeConv, setActiveConv] = useState<any | null>(null)
   const [messages, setMessages] = useState<any[]>([])
   const [newMessage, setNewMessage] = useState('')
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(!cachedInbox)
   const [sending, setSending] = useState(false)
   const [search, setSearch] = useState('')
-  const [unreadCounts, setUnreadCounts] = useState<Record<string, number>>({})
+  const [unreadCounts, setUnreadCounts] = useState<Record<string, number>>(() => cachedInbox?.unread ?? {})
   const messagesEndRef = useRef<HTMLDivElement | null>(null)
 
   const CONV_SELECT = `
@@ -87,6 +91,7 @@ export default function MessagingPanel({ heightClass = 'h-[calc(100vh-240px)] mi
       setConversationsHasMore(convs.length === CONV_PAGE_SIZE)
 
       // Fetch unread message counts per conversation
+      const counts: Record<string, number> = {}
       if (convs.length > 0) {
         const convIds = convs.map((c: any) => c.id)
         const { data: unreadData } = await supabase
@@ -96,13 +101,13 @@ export default function MessagingPanel({ heightClass = 'h-[calc(100vh-240px)] mi
           .neq('sender_id', user!.id)
           .eq('is_read', false)
         if (unreadData) {
-          const counts: Record<string, number> = {}
           ;(unreadData as any[]).forEach((msg: any) => {
             counts[msg.conversation_id] = (counts[msg.conversation_id] || 0) + 1
           })
           setUnreadCounts(counts)
         }
       }
+      keepSnapshot<Inbox>('inbox', user!.id, { conversations: convs, hasMore: convs.length === CONV_PAGE_SIZE, unread: counts })
 
       // Auto-open conversation if conv param is present
       const convId = searchParams.get('conv')
@@ -123,12 +128,15 @@ export default function MessagingPanel({ heightClass = 'h-[calc(100vh-240px)] mi
   // Fetch messages for active conversation
   const loadMessages = useCallback(async (convId: string) => {
     if (!convId) return
+    const seen = peekSnapshot<any[]>('chat-' + convId, user?.id)
+    if (seen) setMessages(seen)
     const { data } = await supabase
       .from('messages')
       .select('*, sender:profiles!messages_sender_id_fkey(full_name)')
       .eq('conversation_id', convId)
       .order('created_at', { ascending: true })
     setMessages((data || []) as any[])
+    keepSnapshot('chat-' + convId, user?.id, (data || []) as any[])
 
     // Mark unread messages as read
     await (supabase.from('messages') as any)
