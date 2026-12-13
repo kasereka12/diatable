@@ -172,9 +172,10 @@ export default function VendorDrivers({ restaurantId }: { restaurantId: string }
 
   async function toggleSuspend(id: string, current: boolean) {
     setToggling(id + '_susp')
-    await (supabase.from('delivery_drivers') as any).update({ is_suspended: !current }).eq('id', id)
-    setDrivers(prev => prev.map(d => d.id === id ? { ...d, is_suspended: !current } : d))
+    const { error } = await (supabase.from('delivery_drivers') as any).update({ is_suspended: !current }).eq('id', id)
     setToggling(null)
+    if (error) { toast.error(t('common.action_failed')); return }
+    setDrivers(prev => prev.map(d => d.id === id ? { ...d, is_suspended: !current } : d))
   }
 
   async function deleteDriver(id: string, name: string) {

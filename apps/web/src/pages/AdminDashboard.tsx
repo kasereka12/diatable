@@ -917,8 +917,9 @@ function RestaurantDetailPanel({ r, access, onClose, onUpdate }: { r: any; acces
 
   async function toggle(field: string) {
     setUpdating(true)
-    await (supabase.from('restaurants') as any).update({ [field]: !r[field] }).eq('id', r.id)
+    const { error } = await (supabase.from('restaurants') as any).update({ [field]: !r[field] }).eq('id', r.id)
     setUpdating(false)
+    if (error) toast.error(t('common.action_failed'))
     onUpdate()
   }
 
@@ -1340,6 +1341,7 @@ const ORDERS_PAGE_SIZE = 20
 
 function SectionOrders({ canEdit = true }: { canEdit?: boolean }) {
   const { t } = useTranslation()
+  const toast = useToast()
   const [orders, setOrders] = useState<any[]>([])
   const [total, setTotal] = useState(0)
   const [loading, setLoading] = useState(true)
@@ -1392,7 +1394,8 @@ function SectionOrders({ canEdit = true }: { canEdit?: boolean }) {
   const totalPages = Math.max(1, Math.ceil(total / ORDERS_PAGE_SIZE))
 
   const updateStatus = async (orderId: string, status: string) => {
-    await (supabase.from('orders') as any).update({ status }).eq('id', orderId)
+    const { error } = await (supabase.from('orders') as any).update({ status }).eq('id', orderId)
+    if (error) toast.error(t('common.action_failed'))
     fetchOrders()
   }
 
@@ -1506,6 +1509,7 @@ const REVIEWS_PAGE_SIZE = 20
 
 function SectionReviews() {
   const { t } = useTranslation()
+  const toast = useToast()
   const confirm = useConfirm()
   const [lowOnly, setLowOnly] = useState(false)
   const [reviews, setReviews] = useState<any[]>([])
@@ -1547,7 +1551,8 @@ function SectionReviews() {
 
   const deleteReview = async (id: string) => {
     if (!(await confirm(t('w.adminDashboard.k91')))) return
-    await supabase.from('reviews').delete().eq('id', id)
+    const { error } = await supabase.from('reviews').delete().eq('id', id)
+    if (error) toast.error(t('common.action_failed'))
     fetchReviews()
   }
 
@@ -1665,20 +1670,23 @@ function SectionMessages() {
     const next = expanded === m.id ? null : m.id
     setExpanded(next)
     if (next && m.status === 'new') {
-      await (supabase.from('contact_messages') as any).update({ status: 'read' }).eq('id', m.id)
+      const { error } = await (supabase.from('contact_messages') as any).update({ status: 'read' }).eq('id', m.id)
+      if (error) return
       setMessages(prev => prev.map(x => x.id === m.id ? { ...x, status: 'read' } : x))
     }
   }
 
   async function archiveMessage(id: string) {
-    await (supabase.from('contact_messages') as any).update({ status: 'archived' }).eq('id', id)
+    const { error } = await (supabase.from('contact_messages') as any).update({ status: 'archived' }).eq('id', id)
+    if (error) { toast.error(t('common.action_failed')); return }
     setMessages(prev => prev.map(x => x.id === id ? { ...x, status: 'archived' } : x))
     toast.success(t('w.adminDashboard.k96'))
   }
 
   async function deleteMessage(id: string) {
     if (!(await confirm(t('w.adminDashboard.k97')))) return
-    await supabase.from('contact_messages').delete().eq('id', id)
+    const { error } = await supabase.from('contact_messages').delete().eq('id', id)
+    if (error) { toast.error(t('common.action_failed')); return }
     setMessages(prev => prev.filter(x => x.id !== id))
     setTotal(t => Math.max(0, t - 1))
     toast.success(t('w.adminDashboard.k98'))
@@ -1851,7 +1859,8 @@ function SectionTeam() {
 
   const deleteMember = async (m: any) => {
     if (!(await confirm(t('w.tpl.member_delete', { name: m.name })))) return
-    await supabase.from('team').delete().eq('id', m.id)
+    const { error } = await supabase.from('team').delete().eq('id', m.id)
+    if (error) toast.error(t('common.action_failed'))
     fetchMembers()
   }
 
@@ -2521,6 +2530,7 @@ const VITRINE_PAGE_SIZE = 20
 
 function SectionVitrineAccueil() {
   const { t } = useTranslation()
+  const toast = useToast()
   // "En vitrine" stays unbounded — a curated highlight list is small by
   // design. "Autres" is the full active catalog to pick new entries from,
   // so it's the one that needs search + pagination as the catalog grows.
@@ -2569,7 +2579,8 @@ function SectionVitrineAccueil() {
 
   async function toggleFeatured(id: string, current: boolean) {
     setToggling(id)
-    await (supabase.from('restaurants') as any).update({ is_home_featured: !current }).eq('id', id)
+    const { error } = await (supabase.from('restaurants') as any).update({ is_home_featured: !current }).eq('id', id)
+    if (error) toast.error(t('common.action_failed'))
     await load()
     setToggling(null)
   }
@@ -2763,9 +2774,10 @@ function SectionDrivers({ canManageFleet }: { canManageFleet: boolean }) {
 
   async function toggleActive(id: string, current: boolean) {
     setToggling(id)
-    await (supabase.from('delivery_drivers') as any).update({ is_active: !current }).eq('id', id)
-    setDrivers(prev => prev.map(d => d.id === id ? { ...d, is_active: !current } : d))
+    const { error } = await (supabase.from('delivery_drivers') as any).update({ is_active: !current }).eq('id', id)
     setToggling(null)
+    if (error) { toast.error(t('common.action_failed')); return }
+    setDrivers(prev => prev.map(d => d.id === id ? { ...d, is_active: !current } : d))
   }
 
   async function toggleAvailable(id: string, current: boolean) {
@@ -2950,6 +2962,7 @@ function SectionDrivers({ canManageFleet }: { canManageFleet: boolean }) {
 
 function SectionDeliverySettings() {
   const { t } = useTranslation()
+  const toast = useToast()
   const [baseFee, setBaseFee]       = useState('')
   const [pricePerKm, setPricePerKm] = useState('')
   const [maxFee, setMaxFee]         = useState('')
@@ -2984,7 +2997,7 @@ function SectionDeliverySettings() {
   async function handleSave() {
     setSaving(true)
     setSaved(false)
-    await (supabase.from('platform_settings') as any)
+    const { error } = await (supabase.from('platform_settings') as any)
       .update({
         delivery_base_fee:     parseFloat(baseFee) || 0,
         delivery_price_per_km: parseFloat(pricePerKm) || 0,
@@ -2998,6 +3011,7 @@ function SectionDeliverySettings() {
       })
       .eq('id', 1)
     setSaving(false)
+    if (error) { toast.error(t('common.action_failed')); return }
     setSaved(true)
     setTimeout(() => setSaved(false), 2500)
   }

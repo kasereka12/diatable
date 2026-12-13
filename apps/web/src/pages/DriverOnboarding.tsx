@@ -86,8 +86,9 @@ export default function DriverOnboarding() {
       is_available: true,
     })
     if (dbErr) { setLoading(false); return setError(dbErr.message) }
-    await (supabase.from('profiles') as any).update({ role: 'driver' }).eq('id', driverId) // eslint-disable-line @typescript-eslint/no-explicit-any
+    const { error: roleErr } = await (supabase.from('profiles') as any).update({ role: 'driver' }).eq('id', driverId) // eslint-disable-line @typescript-eslint/no-explicit-any
     setLoading(false)
+    if (roleErr) return setError(roleErr.message)
     navigate('/livreur', { replace: true })
   }
 

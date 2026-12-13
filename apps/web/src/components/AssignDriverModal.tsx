@@ -68,7 +68,8 @@ export default function AssignDriverModal({ orderId, restaurantId, currentDriver
     setAssigning('unassign')
     setError(null)
     try {
-      await (supabase.from('orders') as any).update({ driver_id: null }).eq('id', orderId)
+      const { error: dbErr } = await (supabase.from('orders') as any).update({ driver_id: null }).eq('id', orderId)
+      if (dbErr) throw new Error(t('mobile.assign.error'))
       onAssigned('', '')
       onClose()
     } catch (e) {

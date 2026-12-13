@@ -299,18 +299,20 @@ export default function RestaurantDetail() {
 
   async function startConversation() {
     if (!user || !restaurant) return
-    const { data: existingRaw } = await supabase
+    const { data: existingRaw, error: findError } = await supabase
       .from('conversations').select('id')
       .eq('customer_id', user.id).eq('restaurant_id', restaurant.id).maybeSingle()
+    if (findError) { toast.error(t('common.action_failed')); return }
     const existing = existingRaw as { id: string } | null
     if (existing) { navigate('/messages?conv=' + existing.id); return }
-    const { data: createdRaw } = await (supabase.from('conversations') as any).insert({ // eslint-disable-line @typescript-eslint/no-explicit-any
+    const { data: createdRaw, error: createError } = await (supabase.from('conversations') as any).insert({ // eslint-disable-line @typescript-eslint/no-explicit-any
       customer_id: user.id,
       vendor_id: restaurant.owner_id,
       restaurant_id: restaurant.id,
     }).select('id').single()
     const created = createdRaw as { id: string } | null
-    navigate('/messages?conv=' + (created?.id || ''))
+    if (createError || !created) { toast.error(t('common.action_failed')); return }
+    navigate('/messages?conv=' + created.id)
   }
 
   // ── Mutations ─────────────────────────────────────────────────────────────
@@ -399,6 +401,7 @@ export default function RestaurantDetail() {
       setReviewsPage(0)
       invalidateAvis()
     },
+    onError: () => toast.error(t('common.action_failed')),
   })
 
   const submitting  = submitReviewMutation.isPending
