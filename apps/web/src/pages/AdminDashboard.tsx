@@ -1196,7 +1196,7 @@ function SectionRestaurants({ access }: { access: AdminAccess }) {
     try {
       const from = page * RESTAURANTS_PAGE_SIZE
       const to = from + RESTAURANTS_PAGE_SIZE - 1
-      let query = supabase.from('restaurants').select('*, profiles(full_name, email)', { count: 'exact' })
+      let query = supabase.from('restaurants').select('*, profiles!owner_id(full_name, email)', { count: 'exact' })
       if (statusFilter === 'pending') query = query.eq('is_verified', false)
       else if (statusFilter === 'verified') query = query.eq('is_verified', true)
       else if (statusFilter === 'inactive') query = query.eq('is_active', false)
@@ -1989,7 +1989,7 @@ function SectionSubscriptions() {
     try {
       const from = page * SUBSCRIPTIONS_PAGE_SIZE
       const to = from + SUBSCRIPTIONS_PAGE_SIZE - 1
-      const select = '*, profiles:vendor_id(full_name, email, restaurants(name))'
+      const select = '*, profiles:vendor_id(full_name, email, restaurants!owner_id(name))'
       const [pendingRes, reviewedRes] = await Promise.all([
         supabase.from('subscription_payments').select(select).eq('status', 'pending').order('created_at', { ascending: false }),
         supabase.from('subscription_payments').select(select, { count: 'exact' }).neq('status', 'pending').order('created_at', { ascending: false }).range(from, to),
