@@ -24,6 +24,7 @@ import AddressAutocomplete from '../components/AddressAutocomplete'
 import { ALLERGENS, DIETARY_TAGS, fetchOptionGroups, getEffectivelyOpen, getClosedReason, parseSchedule, prepWindow, promoPercent, saveOptionGroups, sortOptionGroups } from '@diatable/core'
 import DishOptionsEditor, { toOptionGroups, type OptionGroupDraft } from '../components/vendor/DishOptionsEditor'
 import { openPaymentWindow } from '../lib/paymentWindow'
+import { useCachedSnapshot } from '../lib/useCachedSnapshot'
 import PaginationControls from '../components/ui/PaginationControls'
 
 const REVIEWS_PAGE_SIZE = 10
@@ -237,7 +238,6 @@ export default function VendorDashboard() {
   const [reviewsTotal, setReviewsTotal] = useState(0)
   const [reviewsPage, setReviewsPage] = useState(0)
   const [reviewsLoading, setReviewsLoading] = useState(false)
-  const [dbLoading, setDbLoading] = useState(true)
   const [savingRest, setSavingRest] = useState(false)
   const [saveMsg, setSaveMsg] = useState('')
   const [editingRestInfo, setEditingRestInfo] = useState(false)
@@ -288,22 +288,16 @@ export default function VendorDashboard() {
 
   const unreadCount = vendorNotifs.filter(n => !n.is_read).length
 
-  useEffect(() => {
-    if (!user) { setDbLoading(false); return }
-    async function load() {
-      setDbLoading(true)
-
+  // Whole dashboard load as one snapshot: shown at once when coming back to
+  // the dashboard, refreshed silently (lib/useCachedSnapshot).
+  const { loading: dbLoading } = useCachedSnapshot(
+    ['vendor-dashboard', user?.id],
+    async () => {
       // 1re requête : restaurant (son id est requis pour les suivantes)
       const { data: rest } = await (supabase.from('restaurants') as any).select('*').eq('owner_id', user!.id).maybeSingle()
 
       if (rest) {
-        setRestaurant(rest)
-        if (rest.image_url) setRestImagePreview(rest.image_url)
-        setRestaurantForm({ nom: rest.name || '', cuisine: rest.cuisine_label || '', ville: rest.location || '', adresse: rest.address || '', telephone: rest.phone || '', whatsapp: rest.whatsapp || '', instagram: rest.instagram || '', description: rest.description || '', horaires: rest.hours || '' })
-        setRestaurantCoords(rest.latitude && rest.longitude ? { lat: Number(rest.latitude), lng: Number(rest.longitude) } : null)
-        setHoursForm(parseHoursForm(rest.hours))
-
-        const now           = new Date()
+        const now          = new Date()
         const monthStart    = new Date(now.getFullYear(), now.getMonth(), 1).toISOString()
         const lastMonthStart = new Date(now.getFullYear(), now.getMonth() - 1, 1).toISOString()
         const sixMonthsAgo  = new Date(now.getFullYear(), now.getMonth() - 5, 1).toISOString()
@@ -333,33 +327,44 @@ export default function VendorDashboard() {
           (supabase.from('subscriptions') as any).select('*').eq('vendor_id', user!.id).maybeSingle(),
         ])
 
+        return { rest, menu, revs, vCount, vLastMonth, vAllTime, vMonthlyRaw, lCount, oCount, prof, sub }
+      }
+      // Pas de restaurant — profile et subscription en parallèle quand même
+      const [{ data: prof }, { data: sub }] = await Promise.all([
+        (supabase.from('profiles') as any).select('rib, bank_name, account_name').eq('id', user!.id).maybeSingle(),
+        (supabase.from('subscriptions') as any).select('*').eq('vendor_id', user!.id).maybeSingle(),
+      ])
+      return { rest: null, prof, sub } as any
+    },
+    (s, first) => {
+      const rest = s.rest
+      if (rest) {
+        setRestaurant(rest)
+        if (rest.image_url) setRestImagePreview(rest.image_url)
+        setRestaurantCoords(rest.latitude && rest.longitude ? { lat: Number(rest.latitude), lng: Number(rest.longitude) } : null)
+        // Later snapshots leave the forms alone: the vendor may be typing.
+        if (first) {
+          setRestaurantForm({ nom: rest.name || '', cuisine: rest.cuisine_label || '', ville: rest.location || '', adresse: rest.address || '', telephone: rest.phone || '', whatsapp: rest.whatsapp || '', instagram: rest.instagram || '', description: rest.description || '', horaires: rest.hours || '' })
+          setHoursForm(parseHoursForm(rest.hours))
+        }
         // The vendor works with their own prices; customers see them with the
         // platform markup (menu_items.price, migration 20261220).
-        setMenuItems(((menu || []) as any[]).map(m => ({ ...m, price: m.vendor_price ?? m.price })))
-        if (menu && menu.length > 0) { setMenuCategory(menu[0].category || 'Plats Principaux'); setNewDish(prev => ({ ...prev, categorie: menu[0].category || 'Plats Principaux' })) }
-        setReviewStats((revs as any[]) || [])
-        setViewsThisMonth(vCount || 0)
-        setViewsLastMonth(vLastMonth || 0)
-        setViewsAllTime(vAllTime || 0)
-        setViewsMonthlyRaw(vMonthlyRaw || [])
-        setOrdersCount(oCount || 0)
-        setLikesCount(lCount || 0)
-        if (prof) setBankForm({ rib: prof.rib || '', bank_name: prof.bank_name || '', account_name: prof.account_name || '' })
-        if (sub) setSubscription(sub)
-      } else {
-        // Pas de restaurant — profile et subscription en parallèle quand même
-        const [{ data: prof }, { data: sub }] = await Promise.all([
-          (supabase.from('profiles') as any).select('rib, bank_name, account_name').eq('id', user!.id).maybeSingle(),
-          (supabase.from('subscriptions') as any).select('*').eq('vendor_id', user!.id).maybeSingle(),
-        ])
-        if (prof) setBankForm({ rib: prof.rib || '', bank_name: prof.bank_name || '', account_name: prof.account_name || '' })
-        if (sub) setSubscription(sub)
+        const menu = s.menu
+        setMenuItems(((menu || []) as any[]).map((m: any) => ({ ...m, price: m.vendor_price ?? m.price })))
+        if (first && menu && menu.length > 0) { setMenuCategory(menu[0].category || 'Plats Principaux'); setNewDish(prev => ({ ...prev, categorie: menu[0].category || 'Plats Principaux' })) }
+        setReviewStats((s.revs as any[]) || [])
+        setViewsThisMonth(s.vCount || 0)
+        setViewsLastMonth(s.vLastMonth || 0)
+        setViewsAllTime(s.vAllTime || 0)
+        setViewsMonthlyRaw(s.vMonthlyRaw || [])
+        setOrdersCount(s.oCount || 0)
+        setLikesCount(s.lCount || 0)
       }
-
-      setDbLoading(false)
-    }
-    load()
-  }, [user])
+      if (first && s.prof) setBankForm({ rib: s.prof.rib || '', bank_name: s.prof.bank_name || '', account_name: s.prof.account_name || '' })
+      if (s.sub) setSubscription(s.sub)
+    },
+    !!user,
+  )
 
   // Paginated review details (name/comment) shown in the "Avis" list —
   // separate from reviewStats above, which holds every review for accurate

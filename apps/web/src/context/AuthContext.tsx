@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import type { User } from '@supabase/supabase-js'
 import { supabase, callEdgeFunction } from '../lib/supabase'
+import { clearPrivateCache } from '../lib/queryClient'
 import { PHONE_OTP_CHANNEL, type Profile } from '@diatable/core'
 
 type AuthResult = { data?: unknown; error: { message: string } | null }
@@ -42,7 +43,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setLoading(false)
     })
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      // Signed out: the previous account's data leaves memory.
+      if (event === 'SIGNED_OUT') clearPrivateCache()
       setUser(session?.user ?? null)
       if (session?.user) fetchProfile(session.user.id)
       else setProfile(null)

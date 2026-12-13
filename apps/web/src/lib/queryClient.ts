@@ -25,12 +25,20 @@ export const queryClient = new QueryClient({
 const PUBLIC_ROOTS = new Set(['restaurant-listings', 'vendeurs', 'home-featured-tables', 'delivery-pricing', 'delivery-time-slots', 'public'])
 const PUBLIC_VENDEUR_PARTS = new Set(['detail', 'listing', 'plats', 'avis'])
 
-function isPublicQuery(query: Query): boolean {
+export function isPublicQuery(query: Query): boolean {
   if (query.state.status !== 'success') return false
   const [root, , part] = query.queryKey as unknown[]
   if (typeof root !== 'string') return false
   if (root === 'vendeur') return typeof part === 'string' && PUBLIC_VENDEUR_PARTS.has(part)
   return PUBLIC_ROOTS.has(root)
+}
+
+/**
+ * Drops everything tied to an account from memory (dashboards, orders,
+ * profile…), keeping the public catalogue. Called at sign-out.
+ */
+export function clearPrivateCache(): void {
+  queryClient.removeQueries({ predicate: q => !isPublicQuery(q) })
 }
 
 export const queryPersister = createSyncStoragePersister({

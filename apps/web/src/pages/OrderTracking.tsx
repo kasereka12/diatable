@@ -5,6 +5,7 @@ import { useState, useEffect, useCallback } from 'react'
 import { Link } from 'react-router-dom'
 import type { LucideIcon } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
+import { keepSnapshot, peekSnapshot } from '../lib/memorySnapshot'
 import { useToast } from '../context/ToastContext'
 import { useConfirm } from '../context/ConfirmContext'
 import { supabase } from '../lib/supabase'
@@ -241,11 +242,13 @@ export default function OrderTracking() {
   // Active orders are always shown in full (naturally small — only what's
   // currently in progress). Past orders accumulate forever, so that tab is
   // paginated separately.
-  const [activeOrders, setActiveOrders] = useState<TrackOrder[]>([])
+  // Last list seen in this tab: shown at once, refreshed silently.
+  const cachedActive = peekSnapshot<TrackOrder[]>('track-active', user?.id)
+  const [activeOrders, setActiveOrders] = useState<TrackOrder[]>(() => cachedActive ?? [])
   const [pastOrders, setPastOrders]     = useState<TrackOrder[]>([])
   const [pastTotal, setPastTotal]       = useState(0)
   const [pastPage, setPastPage]         = useState(0)
-  const [loading, setLoading]           = useState(true)
+  const [loading, setLoading]           = useState(!cachedActive)
   const [pastLoading, setPastLoading]   = useState(false)
   const [selectedOrder, setSelectedOrder] = useState<TrackOrder | null>(null)
   const [activeTab, setActiveTab]     = useState('active')
@@ -263,6 +266,7 @@ export default function OrderTracking() {
     if (!error) {
       const rows = (data || []) as unknown as TrackOrder[]
       setActiveOrders(rows)
+      keepSnapshot('track-active', user.id, rows)
       // Keep the open order in step (it may also have just been delivered).
       setSelectedOrder(prev => (prev ? rows.find(o => o.id === prev.id) ?? prev : prev))
     }
@@ -288,7 +292,7 @@ export default function OrderTracking() {
 
   useEffect(() => {
     if (!user) { setLoading(false); return }
-    loadActive()
+    loadActive(peekSnapshot('track-active', user.id) !== undefined)
 
     const channel = supabase
       .channel('orders-realtime')

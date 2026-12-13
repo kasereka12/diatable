@@ -13,6 +13,7 @@ import {
 import PartnerFilePanel, { PartnerRulesGate } from '../components/partner/PartnerFilePanel'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
+import { keepSnapshot, peekSnapshot } from '../lib/memorySnapshot'
 import { VEHICLE_LABEL } from '../hooks/useDeliveryDrivers'
 import { acceptOffer, declineOffer } from '../lib/driverAssignment'
 import { useDriverDocumentUrls } from '../hooks/useDriverDocumentUrls'
@@ -150,14 +151,17 @@ export default function DriverDashboard() {
   const { user, signOut } = useAuth()
   const navigate           = useNavigate()
 
-  const [driver,   setDriver]   = useState<DriverProfile | null>(null)
-  const [orders,   setOrders]   = useState<AssignedOrder[]>([])
-  const [history,  setHistory]  = useState<AssignedOrder[]>([])
-  const [offers,   setOffers]   = useState<DeliveryOffer[]>([])
+  // Last dashboard seen in this tab: shown at once, refreshed silently.
+  type Snapshot = { driver: DriverProfile; orders: AssignedOrder[]; history: AssignedOrder[]; offers: DeliveryOffer[] }
+  const cached = peekSnapshot<Snapshot>('driver-dashboard', user?.id)
+  const [driver,   setDriver]   = useState<DriverProfile | null>(() => cached?.driver ?? null)
+  const [orders,   setOrders]   = useState<AssignedOrder[]>(() => cached?.orders ?? [])
+  const [history,  setHistory]  = useState<AssignedOrder[]>(() => cached?.history ?? [])
+  const [offers,   setOffers]   = useState<DeliveryOffer[]>(() => cached?.offers ?? [])
   // Hand-over: the customer's 4-digit code closes the run (confirm_delivery).
   const [handover, setHandover] = useState<{ orderId: string; code: string; msg: string; busy: boolean; locked: boolean } | null>(null)
   const [respondingOffer, setRespondingOffer] = useState<string | null>(null)
-  const [loading,  setLoading]  = useState(true)
+  const [loading,  setLoading]  = useState(!cached)
   const [toggling, setToggling] = useState(false)
   const [section,  setSection]  = useState<Section>('apercu')
   const [sidebarOpen, setSidebarOpen] = useState(false)
@@ -179,7 +183,7 @@ export default function DriverDashboard() {
   }, [user])
 
   async function load() {
-    setLoading(true)
+    if (!peekSnapshot('driver-dashboard', user?.id)) setLoading(true)
 
     const byId = await supabase
       .from('delivery_drivers')
@@ -230,9 +234,12 @@ export default function DriverDashboard() {
     ])
 
     const queueKey = (o: AssignedOrder) => new Date((o as AssignedOrder & { handover_deferred_at?: string | null }).handover_deferred_at ?? o.created_at).getTime()
-    setOrders(((activeRes.data || []) as AssignedOrder[]).sort((a, b) => queueKey(a) - queueKey(b) || a.id.localeCompare(b.id)))
-    setHistory((historyRes.data || []) as AssignedOrder[])
-    await loadOffers(driverData.id)
+    const activeRuns = ((activeRes.data || []) as AssignedOrder[]).sort((a, b) => queueKey(a) - queueKey(b) || a.id.localeCompare(b.id))
+    const pastRuns = (historyRes.data || []) as AssignedOrder[]
+    setOrders(activeRuns)
+    setHistory(pastRuns)
+    const pending = await loadOffers(driverData.id)
+    keepSnapshot<Snapshot>('driver-dashboard', user!.id, { driver: driverData, orders: activeRuns, history: pastRuns, offers: pending })
     setLoading(false)
     if ((driverData as any).is_active && ((driverData as any).type === 'restaurant' || isDriverProfileComplete(driverData as DriverProfile))) startGps()
   }
@@ -244,7 +251,9 @@ export default function DriverDashboard() {
       .eq('driver_id', driverId)
       .eq('status', 'pending')
       .order('created_at', { ascending: true })
-    setOffers((data || []) as DeliveryOffer[])
+    const pending = (data || []) as DeliveryOffer[]
+    setOffers(pending)
+    return pending
   }
 
   // Realtime : nouvelles propositions poussées au livreur
