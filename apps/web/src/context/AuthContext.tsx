@@ -30,6 +30,27 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | null>(null)
 
+// The profile (and so the role) of the signed-in user, kept for this tab
+// (sessionStorage: gone when the tab closes). Protected pages open at once
+// on a reload instead of waiting for the profile request, which still runs
+// behind and replaces it.
+const PROFILE_KEY = 'diatable-profile'
+
+function readCachedProfile(userId: string): Profile | null {
+  try {
+    const raw = window.sessionStorage.getItem(PROFILE_KEY)
+    const cached = raw ? (JSON.parse(raw) as Profile) : null
+    return cached && cached.id === userId ? cached : null
+  } catch { return null }
+}
+
+function writeCachedProfile(profile: Profile | null): void {
+  try {
+    if (profile) window.sessionStorage.setItem(PROFILE_KEY, JSON.stringify(profile))
+    else window.sessionStorage.removeItem(PROFILE_KEY)
+  } catch { /* storage unavailable: nothing kept */ }
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const { t } = useTranslation()
   const [user, setUser]       = useState<User | null>(null)
@@ -39,6 +60,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     supabase.auth.getSession().then(async ({ data: { session } }) => {
       setUser(session?.user ?? null)
+      const cached = session?.user ? readCachedProfile(session.user.id) : null
+      if (cached) {
+        // Known profile: the page shows now, the fresh one follows.
+        setProfile(cached)
+        setLoading(false)
+        void fetchProfile(session!.user.id)
+        return
+      }
       if (session?.user) await fetchProfile(session.user.id)
       setLoading(false)
     })
@@ -48,18 +77,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (event === 'SIGNED_OUT') clearPrivateCache()
       setUser(session?.user ?? null)
       if (session?.user) fetchProfile(session.user.id)
-      else setProfile(null)
+      else { setProfile(null); writeCachedProfile(null) }
     })
 
     return () => subscription.unsubscribe()
   }, [])
 
   async function fetchProfile(userId: string) {
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from('profiles')
       .select('*')
       .eq('id', userId)
       .single()
+
+    // Network failure: keep the profile already shown (from this tab's cache)
+    // rather than dropping the user's role. A missing row (PGRST116) still
+    // clears it, as before.
+    if (error && error.code !== 'PGRST116' && readCachedProfile(userId)) return
 
     // Session issued before a suspension/ban (auth-login already blocks new
     // logins) — kill it client-side too rather than leaving a dead profile.
@@ -67,10 +101,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await supabase.auth.signOut()
       setUser(null)
       setProfile(null)
+      writeCachedProfile(null)
       return
     }
 
     setProfile(data)
+    writeCachedProfile(data)
   }
 
   async function signIn(email: string, password: string): Promise<AuthResult> {
@@ -143,6 +179,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   async function signOut(): Promise<void> {
     setUser(null)
     setProfile(null)
+    writeCachedProfile(null)
     await supabase.auth.signOut()
   }
 
