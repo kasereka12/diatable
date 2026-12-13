@@ -5,7 +5,7 @@ import { conversationsQuery, useInboxRealtime, useUnreadMessages } from '@/featu
 import { useNotificationsRealtime } from '@/features/notifications/useNotifications'
 import { fonts, useColors } from '@/theme'
 import { CircleUserRound, House, MessageCircle, ReceiptText } from '@/ui/icons'
-import { tabIcon, useTabScreenOptions } from '@/ui/tabBar'
+import { TAB_SAFE_AREA, tabIcon, useTabScreenOptions } from '@/ui/tabBar'
 import { useEffect } from 'react'
 import { useOrigin } from '@/features/origin/useOrigin'
 import { addressesQuery } from '@/features/addresses/useAddresses'
@@ -44,7 +44,7 @@ export default function ClientLayout() {
   if (profile && !profile.full_name?.trim()) return <Redirect href="/bienvenue" />
 
   return (
-    <Tabs screenOptions={tabScreenOptions}>
+    <Tabs screenOptions={tabScreenOptions} safeAreaInsets={TAB_SAFE_AREA}>
       <Tabs.Screen name="index" options={{ title: t('mobile.tabs.home'), tabBarIcon: tabIcon(House) }} />
       {/* Orders only exist for a signed-in customer: the tab is hidden otherwise. */}
       <Tabs.Screen name="commandes" options={{ title: t('mobile.tabs.orders'), tabBarIcon: tabIcon(ReceiptText), href: session ? undefined : null }} />

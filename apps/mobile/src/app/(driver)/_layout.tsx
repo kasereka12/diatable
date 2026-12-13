@@ -13,7 +13,7 @@ import { useNotificationsRealtime } from '@/features/notifications/useNotificati
 import { useColors } from '@/theme'
 import { Button } from '@/ui/Button'
 import { Bike, CircleUserRound, History, Wallet } from '@/ui/icons'
-import { tabIcon, useTabScreenOptions } from '@/ui/tabBar'
+import { TAB_SAFE_AREA, tabIcon, useTabScreenOptions } from '@/ui/tabBar'
 import { Text } from '@/ui/Text'
 import { ScreenLoading } from '@/ui/ScreenLoading'
 
@@ -60,7 +60,7 @@ export default function DriverLayout() {
   if (!d.is_active) return <DriverPending driver={d} status={external ? trust.data : null} refreshing={driver.isRefetching} onRefresh={() => void Promise.all([driver.refetch(), trust.refetch()])} />
 
   return (
-    <Tabs screenOptions={tabScreenOptions}>
+    <Tabs screenOptions={tabScreenOptions} safeAreaInsets={TAB_SAFE_AREA}>
       <Tabs.Screen name="courses" options={{ title: t('mobile.driver.tab_runs'), tabBarIcon: tabIcon(Bike) }} />
       <Tabs.Screen name="caisse" options={{ title: t('mobile.driver.tab_cash'), tabBarIcon: tabIcon(Wallet) }} />
       <Tabs.Screen name="historique" options={{ title: t('mobile.driver.tab_history'), tabBarIcon: tabIcon(History) }} />
