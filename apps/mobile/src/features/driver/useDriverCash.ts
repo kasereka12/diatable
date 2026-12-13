@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { confirmDelivery, fetchDeliveryCode, fetchDriverCash, queryKeys, summarizeCash } from '@diatable/core'
+import { confirmDelivery, fetchDeliveryCode, fetchDriverCash, fetchDriverRatingSummary, queryKeys, summarizeCash } from '@diatable/core'
 import { supabase } from '@/lib/supabase'
 
 export type CashPeriod = 'today' | 'week' | 'month'
@@ -13,11 +13,20 @@ function since(period: CashPeriod): string {
   return d.toISOString()
 }
 
+/** Keys + fetchers, shared with the tab prefetch (driver layout). */
+export const driverCashQuery = (driverId: string | undefined, period: CashPeriod) => ({
+  queryKey: ['driver-cash', driverId, period],
+  queryFn: () => fetchDriverCash(supabase, driverId as string, since(period)),
+})
+export const driverRatingQuery = (driverId: string | undefined) => ({
+  queryKey: ['driver-rating', driverId],
+  queryFn: () => fetchDriverRatingSummary(supabase, driverId as string),
+})
+
 /** Delivered runs of the period and their cash summary (collected, owed to restaurants, earned). */
 export function useDriverCash(driverId: string | undefined, period: CashPeriod) {
   const query = useQuery({
-    queryKey: ['driver-cash', driverId, period],
-    queryFn: () => fetchDriverCash(supabase, driverId as string, since(period)),
+    ...driverCashQuery(driverId, period),
     enabled: !!driverId,
   })
   return { ...query, summary: summarizeCash(query.data ?? []) }

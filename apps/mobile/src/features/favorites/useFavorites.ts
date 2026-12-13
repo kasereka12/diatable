@@ -3,6 +3,12 @@ import { fetchFavoriteIds, fetchFavoriteRestaurants, queryKeys, setFavorite } fr
 import { useSession } from '@/auth/SessionProvider'
 import { supabase } from '@/lib/supabase'
 
+/** Key + fetcher, shared with the tab prefetch (client layout). */
+export const favoriteIdsQuery = (userId: string | undefined) => ({
+  queryKey: queryKeys.favoriteIds(userId),
+  queryFn: () => fetchFavoriteIds(supabase, userId as string),
+})
+
 /** Liked table ids for the signed-in user, plus a toggle with an optimistic update. */
 export function useFavoriteIds() {
   const queryClient = useQueryClient()
@@ -11,8 +17,7 @@ export function useFavoriteIds() {
   const key = queryKeys.favoriteIds(userId)
 
   const ids = useQuery({
-    queryKey: key,
-    queryFn: () => fetchFavoriteIds(supabase, userId as string),
+    ...favoriteIdsQuery(userId),
     enabled: !!userId,
   })
 

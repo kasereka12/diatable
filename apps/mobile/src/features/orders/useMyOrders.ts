@@ -6,6 +6,12 @@ import { supabase } from '@/lib/supabase'
 
 const LIVE_REFRESH_MS = 30_000
 
+/** Key + fetcher, shared with the tab prefetch (client layout). */
+export const myOrdersQuery = (userId: string | undefined) => ({
+  queryKey: queryKeys.myOrders(userId),
+  queryFn: () => fetchMyOrders(supabase, userId as string),
+})
+
 /**
  * The signed-in customer's orders, split into ongoing and history.
  * While an order is ongoing the list refreshes every 30 s (and on focus /
@@ -16,8 +22,7 @@ export function useMyOrders() {
   const userId = session?.user.id
 
   const query = useQuery({
-    queryKey: queryKeys.myOrders(userId),
-    queryFn: () => fetchMyOrders(supabase, userId as string),
+    ...myOrdersQuery(userId),
     enabled: !!userId,
     staleTime: 15_000,
     refetchInterval: q => (q.state.data?.some(o => isOrderActive(o.status)) ? LIVE_REFRESH_MS : false),

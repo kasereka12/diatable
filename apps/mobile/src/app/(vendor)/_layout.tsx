@@ -6,7 +6,8 @@ import { signOut } from '@/auth/signIn'
 import { SITE_URL } from '@/lib/env'
 import { useSession } from '@/auth/SessionProvider'
 import { useNotificationsRealtime } from '@/features/notifications/useNotifications'
-import { useMyRestaurants, useVendorOrders, VendorContext } from '@/features/vendor/useVendor'
+import { useMyRestaurants, useVendorOrders, vendorMenuQuery, vendorPlanQuery, VendorContext } from '@/features/vendor/useVendor'
+import { usePrefetchQueries } from '@/lib/prefetch'
 import { RulesView } from '@/features/trust/TrustViews'
 import { usePartnerStatus } from '@/features/trust/useTrust'
 import { fonts, layout, space, useColors } from '@/theme'
@@ -37,6 +38,8 @@ export default function VendorLayout() {
   // Home cooks accept the quality rules (current version) when they log in.
   const isHomecook = list.some(r => r.type === 'homecook')
   const trust = usePartnerStatus('homecook', isHomecook)
+  // The Carte tab loads in the background while the vendor is on the orders.
+  usePrefetchQueries(restaurant && role === 'vendor' ? [vendorMenuQuery(restaurant.id), vendorPlanQuery(session?.user.id)] : [])
 
   if (!session) return <Redirect href="/connexion" />
   if (roleLoading || restaurants.isPending) return <View style={{ flex: 1, backgroundColor: colors.background }} />

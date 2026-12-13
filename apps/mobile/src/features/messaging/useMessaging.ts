@@ -14,13 +14,18 @@ import {
 import { useSession } from '@/auth/SessionProvider'
 import { supabase } from '@/lib/supabase'
 
+/** Key + fetcher of the inbox, shared with the tab prefetch (client layout). */
+export const conversationsQuery = (userId: string | undefined) => ({
+  queryKey: queryKeys.conversations(userId),
+  queryFn: () => fetchConversations(supabase, userId as string),
+})
+
 /** The signed-in user's conversations, most recent first. */
 export function useConversations() {
   const { session } = useSession()
   const userId = session?.user.id
   return useQuery({
-    queryKey: queryKeys.conversations(userId),
-    queryFn: () => fetchConversations(supabase, userId as string),
+    ...conversationsQuery(userId),
     enabled: !!userId,
   })
 }

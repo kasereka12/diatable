@@ -33,6 +33,17 @@ export const vendorKeys = {
   menu: (restaurantId: string | undefined) => ['vendor-menu', restaurantId] as const,
 }
 
+/** Keys + fetchers of the Carte tab, shared with the tab prefetch (vendor layout). */
+export const vendorMenuQuery = (restaurantId: string | undefined) => ({
+  queryKey: vendorKeys.menu(restaurantId),
+  queryFn: () => fetchVendorMenu(supabase, restaurantId as string),
+})
+export const vendorPlanQuery = (userId: string | undefined) => ({
+  queryKey: ['vendor-plan', userId],
+  queryFn: () => fetchVendorPlan(supabase, userId as string),
+  staleTime: 10 * 60_000,
+})
+
 /** The signed-in vendor's tables. */
 export function useMyRestaurants() {
   const { session } = useSession()
@@ -99,7 +110,7 @@ export function useVendorOrderStatus(restaurantId: string | undefined) {
 export function useVendorMenu(restaurantId: string | undefined) {
   const queryClient = useQueryClient()
   const key = vendorKeys.menu(restaurantId)
-  const menu = useQuery({ queryKey: key, queryFn: () => fetchVendorMenu(supabase, restaurantId as string), enabled: !!restaurantId })
+  const menu = useQuery({ ...vendorMenuQuery(restaurantId), enabled: !!restaurantId })
   // Works offline: shown at once, sent when the network returns (lib/offlineActions).
   const toggle = useMutation<void, Error, { dishId: string; available: boolean }>({
     mutationKey: OFFLINE_ACTIONS.dishAvailable,
@@ -130,10 +141,8 @@ export function useVendorPlan() {
   const { session } = useSession()
   const userId = session?.user.id
   return useQuery({
-    queryKey: ['vendor-plan', userId],
-    queryFn: () => fetchVendorPlan(supabase, userId as string),
+    ...vendorPlanQuery(userId),
     enabled: !!userId,
-    staleTime: 10 * 60_000,
   })
 }
 

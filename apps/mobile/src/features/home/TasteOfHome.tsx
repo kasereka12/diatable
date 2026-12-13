@@ -7,6 +7,7 @@ import { dishPrice, fetchPortionsLeft, fetchRestaurantListings, fetchTodayRendez
 import { formatRating } from '@/features/home/format'
 import { useOrigin } from '@/features/origin/useOrigin'
 import { RestaurantPhoto } from '@/features/restaurants/RestaurantPhoto'
+import { prefetchRestaurant } from '@/lib/prefetch'
 import { supabase } from '@/lib/supabase'
 import { layout, makeStyles, radii, space } from '@/theme'
 import { Reveal } from '@/ui/Reveal'
@@ -56,7 +57,7 @@ export function TasteOfHome() {
         const soldOut = left === 0
         return (
           <Reveal>
-            <Pressable onPress={() => d.restaurant && router.push(`/restaurant/${d.restaurant.id}`)} accessibilityRole="button" style={styles.hero}>
+            <Pressable onPressIn={() => d.restaurant && prefetchRestaurant(d.restaurant.id)} onPress={() => d.restaurant && router.push(`/restaurant/${d.restaurant.id}`)} accessibilityRole="button" style={styles.hero}>
               <RestaurantPhoto uri={d.image_url ?? d.restaurant?.image_url ?? null} name={d.name} style={styles.heroPhoto} initialSize={40} closed={soldOut} closedLabel={t('mobile.rendezvous.sold_out')} />
               <LinearGradient colors={['rgba(10,8,6,0.05)', 'rgba(10,8,6,0.85)']} style={styles.heroShade} />
               <View style={styles.heroText}>
@@ -78,7 +79,7 @@ export function TasteOfHome() {
               const left = portions.data?.[d.id]
               const soldOut = left === 0
               return (
-                <Pressable key={d.id} onPress={() => d.restaurant && router.push(`/restaurant/${d.restaurant.id}`)} style={styles.dish} accessibilityRole="button">
+                <Pressable key={d.id} onPressIn={() => d.restaurant && prefetchRestaurant(d.restaurant.id)} onPress={() => d.restaurant && router.push(`/restaurant/${d.restaurant.id}`)} style={styles.dish} accessibilityRole="button">
                   <RestaurantPhoto uri={d.image_url ?? d.restaurant?.image_url ?? null} name={d.name} style={styles.dishPhoto} initialSize={22} closed={soldOut} closedLabel={t('mobile.rendezvous.sold_out')} />
                   <View style={styles.tag}><Text variant="caption" color="accent">{t('mobile.rendezvous.tag', { day: t(`mobile.rendezvous.day_${weekday}`) })}</Text></View>
                   <Text variant="bodyStrong" numberOfLines={1}>{d.name}</Text>
@@ -97,7 +98,7 @@ export function TasteOfHome() {
           </View>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.rail}>
             {tables.map(r => (
-              <Pressable key={r.id} onPress={() => router.push(`/restaurant/${r.id}`)} style={styles.tile} accessibilityRole="button">
+              <Pressable key={r.id} onPressIn={() => prefetchRestaurant(r.id)} onPress={() => router.push(`/restaurant/${r.id}`)} style={styles.tile} accessibilityRole="button">
                 <RestaurantPhoto uri={r.image_url} name={r.name} style={styles.tilePhoto} initialSize={22} />
                 <Text variant="bodyStrong" numberOfLines={1}>{r.name.trim()}</Text>
                 <Text variant="meta" color="inkMuted" numberOfLines={1}>

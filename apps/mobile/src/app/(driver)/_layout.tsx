@@ -5,6 +5,8 @@ import { isDriverProfileComplete } from '@diatable/core'
 import { useSession } from '@/auth/SessionProvider'
 import { DriverApplication, DriverDocuments, DriverPending } from '@/features/driver/Onboarding'
 import { useDriver } from '@/features/driver/useDriver'
+import { driverCashQuery, driverRatingQuery } from '@/features/driver/useDriverCash'
+import { usePrefetchQueries } from '@/lib/prefetch'
 import { RulesView } from '@/features/trust/TrustViews'
 import { usePartnerStatus } from '@/features/trust/useTrust'
 import { useNotificationsRealtime } from '@/features/notifications/useNotifications'
@@ -31,6 +33,9 @@ export default function DriverLayout() {
   const driver = useDriver()
   const trust = usePartnerStatus('driver', role === 'driver')
   useNotificationsRealtime()
+  // Cash (today) and history come with the runs; the profile's month and rating load in the background.
+  const active = role === 'driver' && driver.data?.is_active ? driver.data.id : undefined
+  usePrefetchQueries(active ? [driverCashQuery(active, 'month'), driverRatingQuery(active)] : [])
 
   if (!session) return <Redirect href="/connexion" />
   if (roleLoading || (driver.isPending && role === 'driver')) return <View style={{ flex: 1, backgroundColor: colors.background }} />
