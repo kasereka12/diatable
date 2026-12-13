@@ -13,7 +13,7 @@ import { usePartnerStatus } from '@/features/trust/useTrust'
 import { fonts, layout, space, useColors } from '@/theme'
 import { Button } from '@/ui/Button'
 import { ReceiptText, Store, UtensilsCrossed } from '@/ui/icons'
-import { tabIcon, useTabScreenOptions } from '@/ui/tabBar'
+import { TAB_SAFE_AREA, tabIcon, useTabScreenOptions } from '@/ui/tabBar'
 import { Text } from '@/ui/Text'
 import { ScreenLoading } from '@/ui/ScreenLoading'
 
@@ -63,7 +63,7 @@ export default function VendorLayout() {
 
   return (
     <VendorContext.Provider value={{ restaurant, restaurants: list, select: setSelected }}>
-      <Tabs screenOptions={tabScreenOptions}>
+      <Tabs screenOptions={tabScreenOptions} safeAreaInsets={TAB_SAFE_AREA}>
         <Tabs.Screen
           name="vendeur"
           options={{
