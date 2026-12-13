@@ -12,6 +12,7 @@ import { editProfileSchema, changePasswordSchema, flattenErrors } from '@diatabl
 import { FormInput } from '../components/ui/FormInput'
 import PaginationControls from '../components/ui/PaginationControls'
 import { Package, Heart, Settings, MapPin, MessageCircle, ChevronRight, Camera, X, LogOut, LayoutDashboard } from 'lucide-react'
+import { plainCuisineLabel } from '../lib/cuisineLabel'
 
 const INK = '#1f1a17'
 const PAPER = '#f7f2ea'
@@ -230,7 +231,7 @@ export default function Profile() {
                         <Link to="/mes-commandes" className="flex items-center gap-4 px-5 py-4 hover:bg-black/[0.015] transition-colors">
                           <span className="w-12 h-12 rounded-2xl flex items-center justify-center flex-none" style={{ backgroundColor: '#f6e6da', color: TERRA }}><Icon size={22} /></span>
                           <span className="flex-1 min-w-0">
-                            <span className="block font-bold truncate">{o.restaurant?.flag} {o.restaurant?.name || t('w.orderTracking.k11')}</span>
+                            <span className="block font-bold truncate">{o.restaurant?.name || t('w.orderTracking.k11')}</span>
                             <span className="block text-sm" style={{ color: MUTED }}>
                               {new Date(o.created_at).toLocaleDateString(dateLocale(), { day: 'numeric', month: 'long', year: 'numeric' })} · #{o.id.slice(0, 8).toUpperCase()}
                             </span>
@@ -272,7 +273,7 @@ export default function Profile() {
                               : <div className="absolute inset-0 flex items-center justify-center"><Icon size={44} className="text-white/90" /></div>}
                           </div>
                           <p className="mt-3 t-h4 truncate">{r.name}</p>
-                          <p className="text-sm flex items-center gap-1" style={{ color: MUTED }}><MapPin size={13} /> {[r.cuisine_label, r.location].filter(Boolean).join(' · ')}</p>
+                          <p className="text-sm flex items-center gap-1" style={{ color: MUTED }}><MapPin size={13} /> {[plainCuisineLabel(r.cuisine_label), r.location].filter(Boolean).join(' · ')}</p>
                         </Link>
                         <button type="button" onClick={() => void removeFavorite(r.id)} aria-label={t('profile.remove_favorite')} title={t('profile.remove_favorite')}
                           className="absolute top-3 right-3 w-10 h-10 rounded-full flex items-center justify-center" style={{ backgroundColor: CARD }}>

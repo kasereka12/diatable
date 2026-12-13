@@ -3,6 +3,7 @@ import i18n from 'i18next'
 import React, { useState, useEffect, useMemo, useRef } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { plainCuisineLabel } from '../lib/cuisineLabel'
 import Logo from '../assets/LogoBlanc.png'
 import LogoDark from '../assets/Logo.png'
 import {
@@ -248,7 +249,7 @@ export default function VendorDashboard() {
   const [editingRestInfo, setEditingRestInfo] = useState(false)
   const [hoursForm, setHoursForm] = useState({ jours: 'Lundi – Samedi', open: '11h00', close: '22h00' })
   const [creatingRest, setCreatingRest] = useState(false)
-  const [createForm, setCreateForm] = useState({ nom: '', cuisine: '', cuisine_label: '', flag: '🍽️', ville: '', description: '' })
+  const [createForm, setCreateForm] = useState({ nom: '', cuisine: '', cuisine_label: '', flag: '', ville: '', description: '' })
   const [dishImageFile, setDishImageFile] = useState<File | null>(null)
   const [dishImagePreview, setDishImagePreview] = useState<string | null>(null)
   const [uploadingImage, setUploadingImage] = useState(false)
@@ -354,7 +355,7 @@ export default function VendorDashboard() {
         setRestaurantCoords(rest.latitude && rest.longitude ? { lat: Number(rest.latitude), lng: Number(rest.longitude) } : null)
         // Later snapshots leave the forms alone: the vendor may be typing.
         if (first) {
-          setRestaurantForm({ nom: rest.name || '', cuisine: rest.cuisine_label || '', ville: rest.location || '', adresse: rest.address || '', telephone: rest.phone || '', whatsapp: rest.whatsapp || '', instagram: rest.instagram || '', description: rest.description || '', horaires: rest.hours || '' })
+          setRestaurantForm({ nom: rest.name || '', cuisine: plainCuisineLabel(rest.cuisine_label) || '', ville: rest.location || '', adresse: rest.address || '', telephone: rest.phone || '', whatsapp: rest.whatsapp || '', instagram: rest.instagram || '', description: rest.description || '', horaires: rest.hours || '' })
           setHoursForm(parseHoursForm(rest.hours))
         }
         // The vendor works with their own prices; customers see them with the
@@ -529,7 +530,7 @@ export default function VendorDashboard() {
     const { data, error } = await (supabase.from('restaurants') as any).insert({ owner_id: user!.id, name: createForm.nom, cuisine: createForm.cuisine.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ''), cuisine_label: createForm.cuisine, flag: createForm.flag, emoji: createForm.flag, gradient: 'linear-gradient(135deg,#a8481c,#8f3d17)', location: createForm.ville, description: createForm.description, is_active: false }).select().single()
     setCreatingRest(false)
     if (error || !data) { toast.error(t('common.action_failed')); return }
-    { setRestaurant(data); setRestaurantForm({ nom: data.name || '', cuisine: data.cuisine_label || '', ville: data.location || '', adresse: data.address || '', telephone: data.phone || '', whatsapp: data.whatsapp || '', instagram: data.instagram || '', description: data.description || '', horaires: data.hours || '' }); setActiveSection('restaurant') }
+    { setRestaurant(data); setRestaurantForm({ nom: data.name || '', cuisine: plainCuisineLabel(data.cuisine_label) || '', ville: data.location || '', adresse: data.address || '', telephone: data.phone || '', whatsapp: data.whatsapp || '', instagram: data.instagram || '', description: data.description || '', horaires: data.hours || '' }); setActiveSection('restaurant') }
   }
 
   async function uploadRestaurantImage() {
@@ -1042,7 +1043,7 @@ export default function VendorDashboard() {
             {/* Infos overlay */}
             <div className="absolute bottom-0 left-0 right-0 px-5 pb-5">
               <p className="text-xs font-bold tracking-widest uppercase mb-1" style={{ color: C.terra }}>
-                {restaurant?.flag} {restaurant?.cuisine_label || t('w.vendorDashboard.k24')}
+                {plainCuisineLabel(restaurant?.cuisine_label) || t('w.vendorDashboard.k24')}
               </p>
               <h2 className="font-serif text-xl font-black text-white leading-tight">
                 {restaurant?.name || t('w.vendorDashboard.k25')}
@@ -1194,7 +1195,7 @@ export default function VendorDashboard() {
                     className="w-full pl-10 pr-4 py-3 rounded-xl text-sm border appearance-none"
                     style={{ backgroundColor: '#fff', borderColor: 'rgba(80,70,64,0.15)', color: C.dark, outline: 'none' }}>
                     <option value="">{t('vd.choose_cuisine')}</option>
-                    {['🇸🇳 Sénégalaise','🇨🇳 Chinoise','🇱🇧 Libanaise','🇸🇾 Syrienne','🇫🇷 Française','🇮🇹 Italienne','🇳🇬 Nigériane','🇮🇳 Indienne','🇧🇷 Brésilienne','🌍 Internationale / Fusion','🍽️ Autre'].map(v => (
+                    {['Sénégalaise','Chinoise','Libanaise','Syrienne','Française','Italienne','Nigériane','Indienne','Brésilienne','Internationale / Fusion','Autre'].map(v => (
                       <option key={v} value={v}>{v}</option>
                     ))}
                   </select>

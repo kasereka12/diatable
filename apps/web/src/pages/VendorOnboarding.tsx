@@ -83,8 +83,7 @@ const HEURE_OPTIONS = [
 // Map cuisine id → { label, flag }
 const CUISINE_MAP = Object.fromEntries(
   TABS.filter(t => t.id !== 'all').map(t => {
-    const parts = t.label.split(' ')
-    return [t.id, { flag: parts[0], label: parts.slice(1).join(' ') }]
+    return [t.id, { flag: '', label: t.label }]
   })
 )
 
@@ -153,8 +152,8 @@ export default function VendorOnboarding() {
     const isCustom = form.cuisine === '__custom__'
     const cuisineId = isCustom ? 'internationale' : form.cuisine
     const meta = isCustom
-      ? { flag: '🌍', label: form.cuisineCustom || 'Internationale' }
-      : (CUISINE_MAP[form.cuisine] || { flag: '🍽️', label: form.cuisine })
+      ? { flag: '', label: form.cuisineCustom || 'Internationale' }
+      : (CUISINE_MAP[form.cuisine] || { flag: '', label: form.cuisine })
     const { error: tableError } = await (supabase.from('restaurants') as any).insert({
       owner_id:      user.id,
       type:          form.type,

@@ -9,6 +9,7 @@ import FeaturedCuisines from '../components/FeaturedCuisines'
 import CuisineFilter from '../components/CuisineFilter'
 import FeaturedCarousel from '../components/FeaturedCarousel'
 import PageHero from '../components/ui/PageHero'
+import { plainCuisineLabel } from '../lib/cuisineLabel'
 
 // Visual mapping — UI-only, not stored in DB
 const CUISINE_META: Record<string, { bg: string; dish: string }> = {
@@ -36,7 +37,7 @@ export default function Cuisines() {
     const map: Record<string, CuisineEntry> = {}
     for (const r of rows) {
       if (!r.cuisine) continue
-      if (!map[r.cuisine]) map[r.cuisine] = { id: r.cuisine, label: r.cuisine_label ?? r.cuisine, flag: r.flag ?? '', vendors: 0 }
+      if (!map[r.cuisine]) map[r.cuisine] = { id: r.cuisine, label: plainCuisineLabel(r.cuisine_label) || r.cuisine, flag: r.flag ?? '', vendors: 0 }
       map[r.cuisine].vendors++
     }
     return Object.values(map).sort((x, y) => y.vendors - x.vendors)
@@ -88,7 +89,6 @@ export default function Cuisines() {
                     <div className="absolute inset-0 flex items-center justify-center">
                       <Icon size={48} className="text-white/80 drop-shadow-lg" />
                     </div>
-                    <div className="absolute top-2.5 right-3 text-xl">{c.flag}</div>
                   </div>
                   <div className="p-4">
                     <h3 className="t-h4 text-dark">{c.label}</h3>

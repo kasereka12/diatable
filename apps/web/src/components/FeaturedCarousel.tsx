@@ -7,6 +7,7 @@ import { getGradient } from '../lib/gradients'
 import { getCuisineIcon } from '../lib/cuisineIcons'
 import StarRating from './ui/StarRating'
 import { restaurantPrefetchProps } from '../lib/prefetch'
+import { plainCuisineLabel } from '../lib/cuisineLabel'
 
 const GAP = 20
 
@@ -159,7 +160,7 @@ export default function FeaturedCarousel() {
 
                   {/* Cuisine tag */}
                   <div className="absolute bottom-3 left-3 bg-black/65 backdrop-blur-sm text-white text-[0.68rem] font-semibold px-2.5 py-1 rounded-full">
-                    {r.flag} {r.cuisine_label}
+                    {plainCuisineLabel(r.cuisine_label)}
                   </div>
                 </div>
 

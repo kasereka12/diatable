@@ -799,7 +799,7 @@ function OfferCard({ offer, responding, disabled, onAccept, onDecline }: {
       {/* Contenu */}
       <div className="px-5 py-4">
         {o?.restaurant && (
-          <p className="text-xs font-bold mb-1" style={{ color: C.terra }}>{o.restaurant.flag} {o.restaurant.name}</p>
+          <p className="text-xs font-bold mb-1" style={{ color: C.terra }}>{o.restaurant.name}</p>
         )}
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
@@ -871,7 +871,7 @@ function ActiveOrderCard({ order, locked = false, onNavigateRestaurant, onNaviga
         style={{ borderBottom: '1px solid rgba(80,70,64,0.08)' }}>
         <div>
           {order.restaurant && (
-            <p className="text-xs font-bold mb-0.5" style={{ color: C.terra }}>{order.restaurant.flag} {order.restaurant.name}</p>
+            <p className="text-xs font-bold mb-0.5" style={{ color: C.terra }}>{order.restaurant.name}</p>
           )}
           <p className="text-sm font-bold" style={{ color: C.dark }}>#{order.id.slice(0, 8)}</p>
           <p className="text-xs mt-0.5" style={{ color: C.muted }}>{order.customer_name || t('w.driverDashboard.k57')} · {time}</p>
@@ -960,7 +960,7 @@ function HistoryCard({ order }: { order: AssignedOrder }) {
       </div>
       <div className="flex-1 min-w-0">
         {order.restaurant && (
-          <p className="text-xs truncate" style={{ color: C.muted }}>{order.restaurant.flag} {order.restaurant.name}</p>
+          <p className="text-xs truncate" style={{ color: C.muted }}>{order.restaurant.name}</p>
         )}
         <p className="text-sm font-semibold truncate" style={{ color: C.dark }}>{order.customer_name || t('w.driverDashboard.k57')}</p>
         <p className="text-xs mt-0.5" style={{ color: 'rgba(80,70,64,0.6)' }}>{date}</p>

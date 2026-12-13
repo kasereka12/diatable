@@ -8,7 +8,7 @@ import { TABS } from '../data/restaurants'
 import StarRating from '../components/ui/StarRating'
 import { getCuisineIcon } from '../lib/cuisineIcons'
 import PaginationControls from '../components/ui/PaginationControls'
-import { Search, MapPin, Utensils, Clock, ChevronRight } from 'lucide-react'
+import { Search, MapPin, Utensils, Clock, ChevronRight, Globe } from 'lucide-react'
 import { getGradient } from '../lib/gradients'
 import { getEffectivelyOpen, prepWindow } from '@diatable/core'
 import { restaurantPrefetchProps } from '../lib/prefetch'
@@ -87,8 +87,8 @@ export default function Restaurants() {
         {/* Cuisine — circular icon rail, Glovo-style category strip */}
         <div className="flex gap-5 overflow-x-auto scrollbar-hide pb-2 mb-5" data-reveal data-delay="0.12s">
           {TABS.map(tab => {
-            const [flag, ...rest] = tab.label.split(' ')
-            const name = rest.join(' ')
+            const TabIcon = tab.id === 'all' ? Globe : getCuisineIcon(tab.id)
+            const name = tab.label
             const active = cuisine === tab.id
             return (
               <button key={tab.id} onClick={() => setCuisine(tab.id)}
@@ -98,7 +98,7 @@ export default function Restaurants() {
                     backgroundColor: '#f2f2f2',
                     boxShadow: active ? '0 0 0 2px #c5611a' : 'none',
                   }}>
-                  {flag}
+                  <TabIcon size={24} className="text-dark/80" />
                 </div>
                 <span className={`text-[0.7rem] text-center leading-tight ${active ? 'text-dark font-bold' : 'text-muted font-medium'}`}>
                   {name}
@@ -206,7 +206,7 @@ export default function Restaurants() {
                     </div>
                     {/* Cuisine "logo bug" — overlaps the bottom-left corner like a store's own logo */}
                     <div className="absolute -bottom-4 left-3 w-10 h-10 rounded-full bg-white border-2 border-white shadow-[0_2px_8px_rgba(0,0,0,0.20)] flex items-center justify-center text-lg">
-                      {r.flag}
+                      <CuisineIcon size={18} className="text-[#c5611a]" />
                     </div>
                   </div>
                   <div className="p-3.5 pt-6">

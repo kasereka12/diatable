@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useParams, Link, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { plainCuisineLabel } from '../lib/cuisineLabel'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useScrollReveal } from '../hooks/useScrollReveal'
 import { useRestaurantDetail } from '../hooks/useRestaurantDetail'
@@ -476,7 +477,7 @@ export default function RestaurantDetail() {
         <div className="grid gap-8 lg:gap-12 lg:grid-cols-[1.05fr_1fr] items-center">
           <div className="order-2 lg:order-1">
             <p className="text-sm font-bold" style={{ color: TERRA }}>
-              {restaurant.flag} {restaurant.cuisine_label}{restaurant.location ? ` · ${restaurant.location}` : ''}
+              {plainCuisineLabel(restaurant.cuisine_label)}{restaurant.location ? ` · ${restaurant.location}` : ''}
             </p>
             <h1 className="t-display mt-3">{restaurant.name}</h1>
             {isHomecook && (

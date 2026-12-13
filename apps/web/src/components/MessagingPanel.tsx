@@ -9,6 +9,7 @@ import { supabase } from '../lib/supabase'
 import { messageSchema } from '@diatable/core'
 import { MessageCircle, Send, ArrowLeft, Search } from 'lucide-react'
 import { useSearchParams } from 'react-router-dom'
+import { plainCuisineLabel } from '../lib/cuisineLabel'
 
 function timeAgo(iso: string | null | undefined) {
   if (!iso) return ''
@@ -338,7 +339,7 @@ export default function MessagingPanel({ heightClass = 'h-[calc(100vh-240px)] mi
                         </span>
                       </div>
                       {!isVendor && conv.restaurant && (
-                        <p className="text-[0.65rem] text-muted">{conv.restaurant.flag} {conv.restaurant.cuisine_label}</p>
+                        <p className="text-[0.65rem] text-muted">{plainCuisineLabel(conv.restaurant.cuisine_label)}</p>
                       )}
                       <p className={`text-xs truncate mt-0.5 ${unread > 0 ? 'text-dark font-medium' : 'text-muted'}`}>{conv.last_message || t('w.messagingPanel.k11')}</p>
                     </div>
@@ -385,7 +386,7 @@ export default function MessagingPanel({ heightClass = 'h-[calc(100vh-240px)] mi
                 <div>
                   <p className="text-sm font-semibold text-dark">{getConvName(activeConv)}</p>
                   {activeConv.restaurant && (
-                    <p className="text-xs text-muted">{activeConv.restaurant.flag} {activeConv.restaurant.name}</p>
+                    <p className="text-xs text-muted">{activeConv.restaurant.name}</p>
                   )}
                 </div>
               </div>

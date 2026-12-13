@@ -8,10 +8,11 @@ import StarRating from '../components/ui/StarRating'
 import { getCuisineIcon } from '../lib/cuisineIcons'
 import PaginationControls from '../components/ui/PaginationControls'
 import HomeChefLoader from '../components/HomeChefLoader'
-import { Search, MapPin, ShieldCheck, ArrowRight, ChefHat, ChevronRight } from 'lucide-react'
+import { Search, MapPin, ShieldCheck, ArrowRight, ChefHat, ChevronRight, Globe } from 'lucide-react'
 import { getGradient } from '../lib/gradients'
 import { getEffectivelyOpen } from '@diatable/core'
 import { restaurantPrefetchProps } from '../lib/prefetch'
+import { plainCuisineLabel } from '../lib/cuisineLabel'
 
 export default function HomeChef() {
   const { t } = useTranslation()
@@ -103,15 +104,15 @@ export default function HomeChef() {
         {/* Cuisine — circular icon rail, same pattern as /restaurants */}
         <div className="flex gap-5 overflow-x-auto scrollbar-hide pb-2 mb-5" data-reveal data-delay="0.12s">
           {TABS.map(tab => {
-            const [flag, ...rest] = tab.label.split(' ')
-            const name = rest.join(' ')
+            const TabIcon = tab.id === 'all' ? Globe : getCuisineIcon(tab.id)
+            const name = tab.label
             const active = cuisine === tab.id
             return (
               <button key={tab.id} onClick={() => setCuisine(tab.id)}
                 className="flex flex-col items-center gap-1.5 flex-shrink-0 w-16">
                 <div className="w-14 h-14 rounded-full bg-white flex items-center justify-center text-2xl transition-all"
                   style={{ boxShadow: active ? '0 0 0 2px #c5611a' : 'none' }}>
-                  {flag}
+                  <TabIcon size={24} className="text-dark/80" />
                 </div>
                 <span className={`text-[0.7rem] text-center leading-tight ${active ? 'text-dark font-bold' : 'text-muted font-medium'}`}>
                   {name}
@@ -211,7 +212,7 @@ export default function HomeChef() {
                   <h3 className="t-h3 text-dark mt-1">{r.name}</h3>
 
                   <div className="flex flex-wrap items-center justify-center gap-1.5 mt-2 text-xs" style={{ color: '#80716a' }}>
-                    <span>{r.flag} {r.cuisine_label}</span>
+                    <span>{plainCuisineLabel(r.cuisine_label)}</span>
                     <span>·</span>
                     <span className="flex items-center gap-1"><MapPin size={11} /> {r.location}</span>
                   </div>

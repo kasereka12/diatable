@@ -2,6 +2,7 @@ import { dateLocale } from '../lib/locale'
 import { keepSnapshot, peekSnapshot } from '../lib/memorySnapshot'
 import i18n from 'i18next'
 import { useTranslation } from 'react-i18next'
+import { plainCuisineLabel } from '../lib/cuisineLabel'
 import React, { useState, useEffect, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Logo from '../assets/Logo.png'
@@ -390,8 +391,8 @@ function SectionOverview({ access }: { access: AdminAccess }) {
                   {latestRestaurants.map((r) => (
                     <li key={r.id} className="flex items-center justify-between py-3 gap-3">
                       <div className="min-w-0">
-                        <p className="text-sm text-dark truncate font-medium">{r.flag} {r.name || '—'}</p>
-                        <p className="text-xs text-muted">{r.cuisine_label || '—'} · {r.location || '—'}</p>
+                        <p className="text-sm text-dark truncate font-medium">{r.name || '—'}</p>
+                        <p className="text-xs text-muted">{plainCuisineLabel(r.cuisine_label) || '—'} · {r.location || '—'}</p>
                       </div>
                       {r.is_verified
                         ? <span className="text-[0.65rem] px-2 py-0.5 rounded-full bg-green-100 text-green-700 font-semibold shrink-0">{t('w.adminDashboard.k12')}</span>
@@ -524,8 +525,8 @@ function UserDetailPanel({ user: u, onClose }: { user: any; onClose: () => void 
                     {restaurants.map(r => (
                       <div key={r.id} className="bg-cream rounded-xl px-4 py-3 flex items-center justify-between">
                         <div>
-                          <p className="text-sm font-semibold text-dark">{r.flag} {r.name}</p>
-                          <p className="text-xs text-muted">{r.cuisine_label} · {r.location}</p>
+                          <p className="text-sm font-semibold text-dark">{r.name}</p>
+                          <p className="text-xs text-muted">{plainCuisineLabel(r.cuisine_label)} · {r.location}</p>
                         </div>
                         {r.is_verified
                           ? <span className="text-[0.65rem] px-2 py-0.5 rounded-full bg-green-100 text-green-700 font-semibold">{t('w.adminDashboard.k12')}</span>
@@ -938,7 +939,7 @@ function RestaurantDetailPanel({ r, access, onClose, onUpdate }: { r: any; acces
   }
 
   const INFO_ROWS = [
-    { Icon: Store, label: t('w.adminDashboard.k51'), value: `${r.flag || ''} ${r.cuisine_label || '—'}` },
+    { Icon: Store, label: t('w.adminDashboard.k51'), value: plainCuisineLabel(r.cuisine_label) || '—' },
     { Icon: MapPin, label: t('w.adminDashboard.k52'), value: r.location || '—' },
     { Icon: MapPin, label: t('w.adminDashboard.k21'), value: r.address || <span className="text-red-500 text-xs">{t('w.adminDashboard.k58')}</span> },
     { Icon: Clock, label: t('w.adminDashboard.k53'), value: r.hours || <span className="text-red-500 text-xs">{t('w.adminDashboard.k58')}</span> },
@@ -1269,11 +1270,10 @@ function SectionRestaurants({ access }: { access: AdminAccess }) {
             >
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 mb-0.5">
-                  <span className="text-lg leading-none">{r.flag}</span>
                   <span className="text-dark font-semibold text-sm truncate">{r.name}</span>
                 </div>
                 <p className="text-muted text-xs truncate">
-                  {r.cuisine_label} · {r.location || '—'} · {r.profiles?.full_name || r.profiles?.email || '—'}
+                  {plainCuisineLabel(r.cuisine_label)} · {r.location || '—'} · {r.profiles?.full_name || r.profiles?.email || '—'}
                 </p>
               </div>
 
@@ -1471,7 +1471,7 @@ function SectionOrders({ canEdit = true }: { canEdit?: boolean }) {
             <tbody className="divide-y divide-black/[0.05]">
               {orders.map((o) => (
                 <tr key={o.id} className="bg-white hover:bg-cream/50 transition-colors">
-                  <td className="px-4 py-3 text-dark font-medium">{o.restaurant?.flag} {o.restaurant?.name || '—'}</td>
+                  <td className="px-4 py-3 text-dark font-medium">{o.restaurant?.name || '—'}</td>
                   <td className="px-4 py-3 text-muted">{o.customer?.full_name || o.customer?.email || '—'}</td>
                   <td className="px-4 py-3 text-dark font-semibold whitespace-nowrap">{Number(o.total ?? 0).toFixed(2)} MAD</td>
                   <td className="px-4 py-3">
@@ -1586,7 +1586,7 @@ function SectionReviews() {
                     </div>
                     <div>
                       <p className="text-sm font-semibold text-dark">{r.user?.full_name || r.user?.email || '—'}</p>
-                      <p className="text-xs text-muted">{r.restaurant?.flag} {r.restaurant?.name || '—'} · {formatDate(r.created_at)}</p>
+                      <p className="text-xs text-muted">{r.restaurant?.name || '—'} · {formatDate(r.created_at)}</p>
                     </div>
                   </div>
                   <div className="flex items-center gap-1 mb-2">
@@ -2617,14 +2617,14 @@ function SectionVitrineAccueil() {
               <div className="w-14 h-14 rounded-xl overflow-hidden shrink-0 bg-cream flex items-center justify-center">
                 {r.image_url
                   ? <img loading="lazy" decoding="async" src={r.image_url} alt={r.name} className="w-full h-full object-cover" />
-                  : <span className="text-2xl">{r.flag}</span>
+                  : <Store size={22} className="text-muted" />
                 }
               </div>
 
               {/* Info */}
               <div className="flex-1 min-w-0">
                 <p className="font-semibold text-dark text-sm truncate">{r.name}</p>
-                <p className="text-xs text-muted truncate">{r.flag} {r.cuisine_label} · {r.location}</p>
+                <p className="text-xs text-muted truncate">{plainCuisineLabel(r.cuisine_label)} · {r.location}</p>
               </div>
 
               {r.is_home_featured && (
@@ -2676,12 +2676,12 @@ function SectionVitrineAccueil() {
               <div className="w-14 h-14 rounded-xl overflow-hidden shrink-0 bg-cream flex items-center justify-center">
                 {r.image_url
                   ? <img loading="lazy" decoding="async" src={r.image_url} alt={r.name} className="w-full h-full object-cover" />
-                  : <span className="text-2xl">{r.flag}</span>
+                  : <Store size={22} className="text-muted" />
                 }
               </div>
               <div className="flex-1 min-w-0">
                 <p className="font-semibold text-dark text-sm truncate">{r.name}</p>
-                <p className="text-xs text-muted truncate">{r.flag} {r.cuisine_label} · {r.location}</p>
+                <p className="text-xs text-muted truncate">{plainCuisineLabel(r.cuisine_label)} · {r.location}</p>
               </div>
               <button
                 onClick={() => toggleFeatured(r.id, r.is_home_featured)}
@@ -2869,7 +2869,7 @@ function SectionDrivers({ canManageFleet }: { canManageFleet: boolean }) {
                             ? 'bg-sky-50 text-sky-700'
                             : 'bg-violet-50 text-violet-700'
                         }`}>
-                          {d.type === 'external' ? t('w.adminDashboard.k210') : `Restaurant${d.restaurant ? ` · ${d.restaurant.flag} ${d.restaurant.name}` : ''}`}
+                          {d.type === 'external' ? t('w.adminDashboard.k210') : `Restaurant${d.restaurant ? ` · ${d.restaurant.name}` : ''}`}
                         </span>
                         {!d.is_active && (
                           <span className="text-[0.65rem] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700">
