@@ -16,6 +16,9 @@ import {
 import PartnerFilePanel, { PartnerRulesGate } from '../components/partner/PartnerFilePanel'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
+
+/** Public photos are cached one year; their URL changes when the photo does. */
+const PHOTO_CACHE_SECONDS = '31536000'
 import { useConfirm } from '../context/ConfirmContext'
 import { supabase, callEdgeFunction } from '../lib/supabase'
 import VendorOrders from '../components/vendor/VendorOrders'
@@ -529,11 +532,12 @@ export default function VendorDashboard() {
     setUploadingRestImage(true)
     const ext = restImageFile.name.split('.').pop()
     const path = `${restaurant.id}/cover.${ext}`
-    const { error } = await supabase.storage.from('restaurant-images').upload(path, restImageFile, { upsert: true })
+    // Cached one year (browsers, CDN): a new photo gets a new ?v= in its URL.
+    const { error } = await supabase.storage.from('restaurant-images').upload(path, restImageFile, { upsert: true, cacheControl: PHOTO_CACHE_SECONDS })
     if (error) toast.error(t('common.action_failed'))
     else {
       const { data } = supabase.storage.from('restaurant-images').getPublicUrl(path)
-      const url = data?.publicUrl
+      const url = data?.publicUrl ? `${data.publicUrl}?v=${Date.now()}` : null
       const saved = url ? await (supabase.from('restaurants') as any).update({ image_url: url }).eq('id', restaurant.id) : null
       if (saved?.error) toast.error(t('common.action_failed'))
       else if (url) { setRestaurant((prev: any) => ({ ...prev, image_url: url })); setRestImagePreview(url); setRestImageFile(null) }
@@ -671,11 +675,12 @@ export default function VendorDashboard() {
     setUploadingImage(true)
     const ext = dishImageFile.name.split('.').pop()
     const path = `${restaurant.id}/${dishId}.${ext}`
-    const { error } = await supabase.storage.from('menuimages').upload(path, dishImageFile, { upsert: true })
+    const { error } = await supabase.storage.from('menuimages').upload(path, dishImageFile, { upsert: true, cacheControl: PHOTO_CACHE_SECONDS })
     setUploadingImage(false)
     if (error) { setSaveMsg(`Erreur upload : ${error.message}`); setTimeout(() => setSaveMsg(''), 4000); return null }
     const { data } = supabase.storage.from('menuimages').getPublicUrl(path)
-    return data?.publicUrl || null
+    // Same path on every change: the version makes browsers and the CDN load the new photo.
+    return data?.publicUrl ? `${data.publicUrl}?v=${Date.now()}` : null
   }
 
   async function saveDish() {

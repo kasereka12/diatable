@@ -110,7 +110,7 @@ export default function Profile() {
     setUploading(true)
     const ext = (file.name.split('.').pop() || 'jpg').toLowerCase()
     const path = `${user.id}/avatar_${Date.now()}.${ext}`
-    const up = await supabase.storage.from(AVATAR_BUCKET).upload(path, file, { contentType: file.type, upsert: true })
+    const up = await supabase.storage.from(AVATAR_BUCKET).upload(path, file, { contentType: file.type, upsert: true, cacheControl: '31536000' })
     if (up.error) { setUploading(false); toast.error(t('profile.photo_error')); return }
     const url = supabase.storage.from(AVATAR_BUCKET).getPublicUrl(path).data.publicUrl
     const { error } = await (supabase.from('profiles') as any).update({ avatar_url: url }).eq('id', user.id)
