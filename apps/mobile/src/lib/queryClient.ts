@@ -8,6 +8,20 @@ import { createAsyncStoragePersister } from '@tanstack/query-async-storage-persi
 const DAY = 24 * 60 * 60 * 1000
 
 // Same defaults as the web (apps/web/src/lib/queryClient.ts).
+/**
+ * Exponential backoff: a failed read is retried only when it may succeed
+ * later (network cut, server error), up to 3 times, waiting 1 s, 2 s, 4 s
+ * (at most 15 s). A refusal (rights, not found, bad request) is not retried.
+ */
+function shouldRetry(failureCount: number, error: unknown): boolean {
+  if (failureCount >= 3) return false
+  const e = error as { status?: number; code?: string } | null
+  if (typeof e?.status === 'number' && e.status >= 400 && e.status < 500) return false
+  if (typeof e?.code === 'string' && /^(PGRST|42|23|22)/.test(e.code)) return false
+  return true
+}
+const retryDelay = (attempt: number) => Math.min(1000 * 2 ** attempt, 15_000)
+
 export const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
@@ -15,7 +29,8 @@ export const queryClient = new QueryClient({
       staleTime: 5 * 60 * 1000,
       // Kept 24 h so it can be saved on the phone and reused at the next launch.
       gcTime:    DAY,
-      retry: 1,
+      retry: shouldRetry,
+      retryDelay,
     },
   },
 })

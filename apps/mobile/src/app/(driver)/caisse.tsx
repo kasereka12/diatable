@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import { Pressable, RefreshControl, ScrollView, View } from 'react-native'
+import { FlatList, Pressable, RefreshControl, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
-import { driverEarning } from '@diatable/core'
+import { driverEarning, type CashRun } from '@diatable/core'
 import { useDriver } from '@/features/driver/useDriver'
 import { useDriverCash, type CashPeriod } from '@/features/driver/useDriverCash'
 import { layout, makeStyles, radii, space, useColors } from '@/theme'
@@ -33,10 +33,16 @@ export default function DriverCashScreen() {
 
   return (
     <View style={styles.screen}>
-      <ScrollView
+      {/* Virtualised: a month can hold hundreds of runs, only the visible rows are drawn. */}
+      <FlatList<CashRun>
+        data={cash.data ?? []}
+        keyExtractor={run => run.id}
         contentContainerStyle={styles.content}
+        initialNumToRender={15}
+        windowSize={7}
         refreshControl={<RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} tintColor={colors.accent} colors={[colors.accent]} />}
-      >
+        ListHeaderComponent={
+        <View style={styles.header}>
         <View style={[styles.band, { paddingTop: insets.top + space[4] }]}>
           <View style={styles.overscroll} />
           <Text variant="display" style={styles.white} accessibilityRole="header">{t('mobile.driver.cash_title')}</Text>
@@ -77,11 +83,15 @@ export default function DriverCashScreen() {
           </View>
         )}
 
-        {cash.data && cash.data.length > 0 ? (
+        {cash.data && cash.data.length > 0 && (
           <View style={styles.block}>
             <Text variant="bodyStrong">{t('mobile.driver.cash_runs_title')}</Text>
-            {cash.data.map(run => (
-              <View key={run.id} style={styles.line}>
+          </View>
+        )}
+        </View>
+        }
+        renderItem={({ item: run }) => (
+              <View style={styles.line}>
                 <View style={styles.flex}>
                   <Text variant="body" numberOfLines={1}>#{run.id.slice(0, 8).toUpperCase()} · {run.restaurant?.name ?? '—'}</Text>
                   <Text variant="caption" color="inkMuted">
@@ -93,17 +103,15 @@ export default function DriverCashScreen() {
                   <Text variant="caption" color="success" tabular>+{mad(driverEarning(run))}</Text>
                 </View>
               </View>
-            ))}
-          </View>
-        ) : !cash.isPending ? (
+        )}
+        ListEmptyComponent={cash.isPending ? null : (
           <View style={styles.empty}>
             <View style={styles.badge}><Icon icon={Wallet} size="lg" color="inkSecondary" /></View>
             <Text variant="bodyStrong" align="center">{t('mobile.driver.cash_empty')}</Text>
           </View>
-        ) : null}
-
-        <Text variant="caption" color="inkMuted">{t('mobile.driver.cash_rule')}</Text>
-      </ScrollView>
+        )}
+        ListFooterComponent={<Text variant="caption" color="inkMuted" style={styles.rule}>{t('mobile.driver.cash_rule')}</Text>}
+      />
     </View>
   )
 }
@@ -112,7 +120,9 @@ const HEADER = '#1d1410'
 
 const useStyles = makeStyles(colors => ({
   screen: { flex: 1, backgroundColor: colors.background },
-  content: { paddingHorizontal: layout.gutter, paddingBottom: space[10], gap: space[4] },
+  content: { paddingHorizontal: layout.gutter, paddingBottom: space[10] },
+  header: { gap: space[4] },
+  rule: { paddingTop: space[4] },
   band: { marginHorizontal: -layout.gutter, backgroundColor: HEADER, paddingHorizontal: layout.gutter, paddingBottom: space[5], gap: space[4], borderBottomLeftRadius: radii.sheet, borderBottomRightRadius: radii.sheet },
   overscroll: { position: 'absolute', left: 0, right: 0, top: -1000, height: 1000, backgroundColor: HEADER },
   white: { color: '#ffffff' },
