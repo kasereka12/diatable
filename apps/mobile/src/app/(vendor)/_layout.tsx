@@ -15,6 +15,7 @@ import { Button } from '@/ui/Button'
 import { ReceiptText, Store, UtensilsCrossed } from '@/ui/icons'
 import { tabIcon, useTabScreenOptions } from '@/ui/tabBar'
 import { Text } from '@/ui/Text'
+import { ScreenLoading } from '@/ui/ScreenLoading'
 
 /**
  * Vendor space: signed-in users with profiles.role = 'vendor'. Orders of the
@@ -42,7 +43,7 @@ export default function VendorLayout() {
   usePrefetchQueries(restaurant && role === 'vendor' ? [vendorMenuQuery(restaurant.id), vendorPlanQuery(session?.user.id)] : [])
 
   if (!session) return <Redirect href="/connexion" />
-  if (roleLoading || restaurants.isPending) return <View style={{ flex: 1, backgroundColor: colors.background }} />
+  if (roleLoading || restaurants.isPending) return <ScreenLoading />
   if (role !== 'vendor') return <Redirect href="/" />
 
   if (!restaurant) {

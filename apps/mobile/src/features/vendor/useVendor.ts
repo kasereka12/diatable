@@ -151,7 +151,7 @@ export function useVendorPlan() {
 async function uploadDishPhoto(restaurantId: string, dishId: string, uri: string): Promise<string> {
   const body = await (await fetch(uri)).arrayBuffer()
   const path = dishImagePath(restaurantId, dishId)
-  const { error } = await supabase.storage.from(DISH_IMAGE_BUCKET).upload(path, body, { contentType: 'image/jpeg', upsert: true })
+  const { error } = await supabase.storage.from(DISH_IMAGE_BUCKET).upload(path, body, { contentType: 'image/jpeg', upsert: true, cacheControl: '31536000' })
   if (error) throw error
   const { data } = supabase.storage.from(DISH_IMAGE_BUCKET).getPublicUrl(path)
   // Same path on every change: a version makes caches load the new photo.

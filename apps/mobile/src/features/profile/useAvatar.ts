@@ -27,7 +27,7 @@ export function useAvatar() {
       if (uri) {
         const body = await (await fetch(uri)).arrayBuffer()
         const path = `${userId}/avatar_${Date.now()}.jpg`
-        const { error } = await supabase.storage.from(BUCKET).upload(path, body, { contentType: 'image/jpeg', upsert: true })
+        const { error } = await supabase.storage.from(BUCKET).upload(path, body, { contentType: 'image/jpeg', upsert: true, cacheControl: '31536000' })
         if (error) throw error
         url = supabase.storage.from(BUCKET).getPublicUrl(path).data.publicUrl
       }

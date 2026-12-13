@@ -5,6 +5,7 @@ import { View } from 'react-native'
 import { Stack, SplashScreen } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
+import { useIsRestoring } from '@tanstack/react-query'
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client'
 import { SessionProvider, useSession } from '@/auth/SessionProvider'
 import { CartProvider } from '@/cart/CartProvider'
@@ -33,6 +34,9 @@ void SplashScreen.preventAutoHideAsync()
 
 // Modals (cart, sign-in) always open above the client tabs, even when the
 // app is reloaded on one of them or reached by a deep link.
+/** Longest the launch logo waits for saved data before showing the app anyway. */
+const LAUNCH_MAX_MS = 4000
+
 export const unstable_settings = { anchor: '(client)' }
 
 function RootLayout() {
@@ -69,10 +73,20 @@ function RootStack() {
   const { colors, scheme, ready: themeReady } = useTheme()
   const fontsReady = useAppFonts()
   const languageReady = useSavedLanguage()
-  const { ready: sessionReady, session } = useSession()
+  const { ready: sessionReady, session, roleLoading } = useSession()
+  const restoring = useIsRestoring()
   const userId = session?.user.id ?? null
   useEffect(() => { setSentryUser(userId) }, [userId])
   const ready = fontsReady && sessionReady && languageReady
+  // The logo stays until the saved data is back on screen (cache restored,
+  // role known), so the app opens on content, not on a blank page. A slow
+  // network (no saved profile yet) does not hold it more than LAUNCH_MAX_MS.
+  const [waitedEnough, setWaitedEnough] = useState(false)
+  useEffect(() => {
+    const id = setTimeout(() => setWaitedEnough(true), LAUNCH_MAX_MS)
+    return () => clearTimeout(id)
+  }, [])
+  const contentReady = ready && ((!restoring && !roleLoading) || waitedEnough)
   const [launching, setLaunching] = useState(true)
   const onLaunchDone = useCallback(() => setLaunching(false), [])
 
@@ -132,7 +146,7 @@ function RootStack() {
       {ready && <InAppBanner />}
       {ready && <Toast />}
       {ready && <OfflineBanner />}
-      {launching && <LaunchScreen ready={ready} onDone={onLaunchDone} />}
+      {launching && <LaunchScreen ready={contentReady} onDone={onLaunchDone} />}
     </View>
   )
 }

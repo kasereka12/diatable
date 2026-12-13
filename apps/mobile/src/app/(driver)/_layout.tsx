@@ -15,6 +15,7 @@ import { Button } from '@/ui/Button'
 import { Bike, CircleUserRound, History, Wallet } from '@/ui/icons'
 import { tabIcon, useTabScreenOptions } from '@/ui/tabBar'
 import { Text } from '@/ui/Text'
+import { ScreenLoading } from '@/ui/ScreenLoading'
 
 /**
  * Driver space: signed-in users with profiles.role = 'driver' only. Same
@@ -38,7 +39,7 @@ export default function DriverLayout() {
   usePrefetchQueries(active ? [driverCashQuery(active, 'month'), driverRatingQuery(active)] : [])
 
   if (!session) return <Redirect href="/connexion" />
-  if (roleLoading || (driver.isPending && role === 'driver')) return <View style={{ flex: 1, backgroundColor: colors.background }} />
+  if (roleLoading || (driver.isPending && role === 'driver')) return <ScreenLoading />
   if (role !== 'driver') return <Redirect href="/" />
 
   if (driver.isError && !driver.data) {

@@ -1,4 +1,3 @@
-import { View } from 'react-native'
 import { Redirect, router, Tabs } from 'expo-router'
 import { useTranslation } from 'react-i18next'
 import { useSession } from '@/auth/SessionProvider'
@@ -13,6 +12,7 @@ import { addressesQuery } from '@/features/addresses/useAddresses'
 import { favoriteIdsQuery } from '@/features/favorites/useFavorites'
 import { myOrdersQuery } from '@/features/orders/useMyOrders'
 import { usePrefetchQueries } from '@/lib/prefetch'
+import { ScreenLoading } from '@/ui/ScreenLoading'
 
 /**
  * Client space. Open without an account (Home lists the tables publicly);
@@ -38,7 +38,7 @@ export default function ClientLayout() {
     if (origin.ready && !origin.asked && !roleLoading && role !== 'driver' && role !== 'vendor') router.push('/origine')
   }, [origin.ready, origin.asked, roleLoading, role])
 
-  if (roleLoading) return <View style={{ flex: 1, backgroundColor: colors.background }} />
+  if (roleLoading) return <ScreenLoading />
   if (role === 'driver') return <Redirect href="/courses" />
   if (role === 'vendor') return <Redirect href="/vendeur" />
   if (profile && !profile.full_name?.trim()) return <Redirect href="/bienvenue" />
