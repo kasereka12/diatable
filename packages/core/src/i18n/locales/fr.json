@@ -338,7 +338,8 @@
     "error": "Une erreur s'est produite.",
     "close": "Fermer",
     "lang_fr": "FR",
-    "lang_en": "EN"
+    "lang_en": "EN",
+    "action_failed": "L’action n’a pas abouti. Réessayez."
   },
   "cart": {
     "title": "Mon panier",
@@ -1584,7 +1585,10 @@
       "read": "Lu",
       "quick_thanks": "Merci !",
       "quick_eta": "C’est prêt dans combien de temps ?",
-      "quick_allergy": "Est-ce possible sans allergène ?"
+      "quick_allergy": "Est-ce possible sans allergène ?",
+      "sending": "Envoi…",
+      "failed": "Non envoyé · Touchez pour réessayer",
+      "failed_web": "Non envoyé · Cliquez pour réessayer"
     },
     "reviews": {
       "title": "Avis",

@@ -7,6 +7,7 @@ import { useRestaurantDetail } from '../hooks/useRestaurantDetail'
 import { useAvis } from '../hooks/useAvis'
 import { useAuth } from '../context/AuthContext'
 import { useCart } from '../context/CartContext'
+import { useToast } from '../context/ToastContext'
 import { supabase } from '../lib/supabase'
 import { getGradient } from '../lib/gradients'
 import StarRating from '../components/ui/StarRating'
@@ -215,6 +216,7 @@ export default function RestaurantDetail() {
   const navigate = useNavigate()
   const { restaurant, menuByCategory, loading } = useRestaurantDetail(id)
   const queryClient = useQueryClient()
+  const toast = useToast()
   const ref = useScrollReveal()
   const [activeCategory, setActiveCategory] = useState(0)
   const [lightbox, setLightbox] = useState<LightboxData | null>(null)
@@ -320,9 +322,11 @@ export default function RestaurantDetail() {
     queryClient.invalidateQueries({ queryKey: queryKeys.vendeur(id) })
   }
 
+  // Optimistic: the heart and the count change at once; a refusal puts them back.
+  const likesKey = ['vendeur', id, 'likes', user?.id ?? null]
   const toggleLikeMutation = useMutation({
-    mutationFn: async () => {
-      if (userLiked) {
+    mutationFn: async (liked: boolean) => {
+      if (liked) {
         const { error } = await supabase.from('restaurant_likes').delete()
           .eq('restaurant_id', id ?? '').eq('user_id', user!.id)
         if (error) throw error
@@ -332,7 +336,20 @@ export default function RestaurantDetail() {
         if (error) throw error
       }
     },
-    onSuccess: () => {
+    onMutate: async (liked: boolean) => {
+      await queryClient.cancelQueries({ queryKey: likesKey })
+      const previous = queryClient.getQueryData<{ count: number; userLiked: boolean }>(likesKey)
+      queryClient.setQueryData(likesKey, {
+        count: Math.max(0, (previous?.count ?? 0) + (liked ? -1 : 1)),
+        userLiked: !liked,
+      })
+      return { previous }
+    },
+    onError: (_error, _liked, context) => {
+      if (context?.previous) queryClient.setQueryData(likesKey, context.previous)
+      toast.error(t('common.action_failed'))
+    },
+    onSettled: () => {
       invalidateLikes()
       queryClient.invalidateQueries({ queryKey: ['profile', 'favorites'] })
     },
@@ -384,10 +401,9 @@ export default function RestaurantDetail() {
     },
   })
 
-  const likeLoading = toggleLikeMutation.isPending
   const submitting  = submitReviewMutation.isPending
 
-  function toggleLike()    { if (user) toggleLikeMutation.mutate(); else navigate('/connexion') }
+  function toggleLike()    { if (user) toggleLikeMutation.mutate(userLiked); else navigate('/connexion') }
   function submitReview()  { if (reviewForm.rating === 0) return; submitReviewMutation.mutate({ isEditing: editingReview }) }
   function deleteReview()  { if (userReview) deleteReviewMutation.mutate() }
   function changeReviewsPage(p: number) {
@@ -501,7 +517,6 @@ export default function RestaurantDetail() {
               )}
               <button
                 onClick={toggleLike}
-                disabled={likeLoading}
                 className="rounded-full px-5 py-3 text-sm font-bold flex items-center gap-2 border-[1.5px] transition-colors hover:bg-black/[0.04]"
                 style={{ borderColor: userLiked ? TERRA : '#d9cfc2', color: userLiked ? TERRA : INK }}
                 aria-label={user ? (userLiked ? t('rd.unlike') : t('rd.like')) : t('rd.login_to_like')}

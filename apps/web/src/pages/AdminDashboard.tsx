@@ -2719,6 +2719,7 @@ function DriverDocThumbs({ driver: d }: { driver: { license_photo_url: string | 
 }
 
 function SectionDrivers({ canManageFleet }: { canManageFleet: boolean }) {
+  const toast = useToast()
   const { t } = useTranslation()
   const [drivers, setDrivers] = useState<any[]>([])
   const [total, setTotal] = useState(0)
@@ -2768,10 +2769,11 @@ function SectionDrivers({ canManageFleet }: { canManageFleet: boolean }) {
   }
 
   async function toggleAvailable(id: string, current: boolean) {
-    setToggling(id + '_avail')
-    await (supabase.from('delivery_drivers') as any).update({ is_available: !current }).eq('id', id)
-    setDrivers(prev => prev.map(d => d.id === id ? { ...d, is_available: !current } : d))
-    setToggling(null)
+    // Optimistic: switched at once, put back if the server refuses.
+    const set = (value: boolean) => setDrivers(prev => prev.map(d => d.id === id ? { ...d, is_available: value } : d))
+    set(!current)
+    const { error } = await (supabase.from('delivery_drivers') as any).update({ is_available: !current }).eq('id', id)
+    if (error) { set(current); toast.error(t('common.action_failed')) }
   }
 
   const filtered = drivers

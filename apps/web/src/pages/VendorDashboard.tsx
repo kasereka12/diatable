@@ -15,6 +15,7 @@ import {
 } from 'lucide-react'
 import PartnerFilePanel, { PartnerRulesGate } from '../components/partner/PartnerFilePanel'
 import { useAuth } from '../context/AuthContext'
+import { useToast } from '../context/ToastContext'
 import { useConfirm } from '../context/ConfirmContext'
 import { supabase, callEdgeFunction } from '../lib/supabase'
 import VendorOrders from '../components/vendor/VendorOrders'
@@ -185,6 +186,7 @@ const inputStyle = { color: C.dark }
 // ─── Main component ───────────────────────────────────────────────────────────
 
 export default function VendorDashboard() {
+  const toast = useToast()
   const { user, profile, signOut } = useAuth()
   const navigate = useNavigate()
   const { t } = useTranslation()
@@ -491,17 +493,23 @@ export default function VendorDashboard() {
   async function toggleActive() {
     if (!restaurant) return
     const next = !restaurant.is_active
+    // Optimistic: switched at once, put back if the server refuses.
+    setRestaurant((prev: any) => ({ ...prev, is_active: next }))
     const { error } = await (supabase.from('restaurants') as any).update({ is_active: next }).eq('id', restaurant.id)
-    if (!error) setRestaurant((prev: any) => ({ ...prev, is_active: next }))
+    if (error) { setRestaurant((prev: any) => ({ ...prev, is_active: !next })); toast.error(t('common.action_failed')) }
   }
 
   async function toggleOpen() {
     if (!restaurant) return
     const next = !(restaurant.is_open !== false)
+    // Optimistic: switched at once, put back if the server refuses.
+    setRestaurant((prev: any) => ({ ...prev, is_open: next }))
     const { error } = await (supabase.from('restaurants') as any).update({ is_open: next }).eq('id', restaurant.id)
-    if (!error) setRestaurant((prev: any) => ({ ...prev, is_open: next }))
+    if (!error) return
+    setRestaurant((prev: any) => ({ ...prev, is_open: !next }))
     // Home Chef: the table opens only once the file is complete (migration 20261220).
-    else if (String(error.message).includes('partner_not_ready')) { window.alert(t('w.vendorDashboard.k20')); navigate_to('dossier') }
+    if (String(error.message).includes('partner_not_ready')) { window.alert(t('w.vendorDashboard.k20')); navigate_to('dossier') }
+    else toast.error(t('common.action_failed'))
   }
 
   async function createRestaurant() {

@@ -42,7 +42,6 @@ export default function MessagingPanel({ heightClass = 'h-[calc(100vh-240px)] mi
   const [messages, setMessages] = useState<any[]>([])
   const [newMessage, setNewMessage] = useState('')
   const [loading, setLoading] = useState(!cachedInbox)
-  const [sending, setSending] = useState(false)
   const [search, setSearch] = useState('')
   const [unreadCounts, setUnreadCounts] = useState<Record<string, number>>(() => cachedInbox?.unread ?? {})
   const messagesEndRef = useRef<HTMLDivElement | null>(null)
@@ -174,7 +173,10 @@ export default function MessagingPanel({ heightClass = 'h-[calc(100vh-240px)] mi
           filter: `conversation_id=eq.${activeConv.id}`,
         },
         (payload) => {
-          setMessages(prev => [...prev, payload.new])
+          // Mine sent from here is already shown (optimistic): replace it, never add it twice.
+          setMessages(prev => prev.some(m => m.id === (payload.new as any).id)
+            ? prev.map(m => (m.id === (payload.new as any).id ? payload.new : m))
+            : [...prev, payload.new])
           // Mark as read if not from us
           if ((payload.new as any).sender_id !== user!.id) {
             ;(supabase.from('messages') as any)
@@ -230,15 +232,34 @@ export default function MessagingPanel({ heightClass = 'h-[calc(100vh-240px)] mi
     const result = messageSchema.safeParse({ text: newMessage })
     if (!result.success) return
 
-    setSending(true)
-    await (supabase.from('messages') as any).insert({
+    // Optimistic: the bubble shows at once ("Envoi…"), then is confirmed by
+    // the server, or stays "Non envoyé" with a click to retry.
+    const message = {
+      id: crypto.randomUUID(),
       conversation_id: activeConv.id,
       sender_id: user!.id,
       content: result.data.text,
-    })
-
+      is_read: false,
+      created_at: new Date().toISOString(),
+      _status: 'sending' as const,
+    }
+    setMessages(prev => [...prev, message])
     setNewMessage('')
-    setSending(false)
+    void deliver(message)
+  }
+
+  async function deliver(message: { id: string; conversation_id: string; sender_id: string; content: string }) {
+    const mark = (status: 'sending' | 'failed' | undefined) =>
+      setMessages(prev => prev.map(m => (m.id === message.id ? { ...m, _status: status } : m)))
+    mark('sending')
+    const { error } = await (supabase.from('messages') as any).insert({
+      id: message.id,
+      conversation_id: message.conversation_id,
+      sender_id: message.sender_id,
+      content: message.content,
+    })
+    // 23505: already stored (an earlier try did arrive).
+    mark(error && error.code !== '23505' ? 'failed' : undefined)
   }
 
   const filtered = conversations.filter(c => {
@@ -378,16 +399,27 @@ export default function MessagingPanel({ heightClass = 'h-[calc(100vh-240px)] mi
                 )}
                 {messages.map(msg => {
                   const isMe = msg.sender_id === user!.id
+                  if (msg._status === 'failed') {
+                    return (
+                      <div key={msg.id} className="flex justify-end">
+                        <button type="button" onClick={() => void deliver(msg)}
+                          className="max-w-[75%] rounded-2xl rounded-br-md px-4 py-2.5 text-left bg-gold/50 text-dark">
+                          <p className="text-sm leading-relaxed">{msg.content}</p>
+                          <p className="text-[0.6rem] mt-1 font-semibold text-red-700">{t('mobile.messages.failed_web')}</p>
+                        </button>
+                      </div>
+                    )
+                  }
                   return (
                     <div key={msg.id} className={`flex ${isMe ? 'justify-end' : 'justify-start'}`}>
-                      <div className={`max-w-[75%] rounded-2xl px-4 py-2.5 ${
+                      <div className={`max-w-[75%] rounded-2xl px-4 py-2.5 ${msg._status === 'sending' ? 'opacity-60 ' : ''}${
                         isMe
                           ? 'bg-gold text-dark rounded-br-md'
                           : 'bg-white text-dark border border-black/[0.06] rounded-bl-md'
                       }`}>
                         <p className="text-sm leading-relaxed">{msg.content}</p>
                         <p className={`text-[0.6rem] mt-1 ${isMe ? 'text-dark/50' : 'text-muted'}`}>
-                          {timeAgo(msg.created_at)}
+                          {msg._status === 'sending' ? t('mobile.messages.sending') : timeAgo(msg.created_at)}
                         </p>
                       </div>
                     </div>
@@ -407,7 +439,7 @@ export default function MessagingPanel({ heightClass = 'h-[calc(100vh-240px)] mi
                 />
                 <button
                   type="submit"
-                  disabled={sending || !newMessage.trim()}
+                  disabled={!newMessage.trim()}
                   className="btn btn-gold px-4 py-2.5 disabled:opacity-50"
                   aria-label={t('w.messagingPanel.k18')}
                 >

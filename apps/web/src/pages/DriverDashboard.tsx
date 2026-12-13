@@ -12,6 +12,7 @@ import {
 } from 'lucide-react'
 import PartnerFilePanel, { PartnerRulesGate } from '../components/partner/PartnerFilePanel'
 import { supabase } from '../lib/supabase'
+import { useToast } from '../context/ToastContext'
 import { useAuth } from '../context/AuthContext'
 import { keepSnapshot, peekSnapshot } from '../lib/memorySnapshot'
 import { VEHICLE_LABEL } from '../hooks/useDeliveryDrivers'
@@ -147,6 +148,7 @@ function StatCard({ icon: Icon, value, label, accent }: {
 }
 
 export default function DriverDashboard() {
+  const toast = useToast()
   const { t } = useTranslation()
   const { user, signOut } = useAuth()
   const navigate           = useNavigate()
@@ -162,7 +164,6 @@ export default function DriverDashboard() {
   const [handover, setHandover] = useState<{ orderId: string; code: string; msg: string; busy: boolean; locked: boolean } | null>(null)
   const [respondingOffer, setRespondingOffer] = useState<string | null>(null)
   const [loading,  setLoading]  = useState(!cached)
-  const [toggling, setToggling] = useState(false)
   const [section,  setSection]  = useState<Section>('apercu')
   const [sidebarOpen, setSidebarOpen] = useState(false)
 
@@ -327,16 +328,15 @@ export default function DriverDashboard() {
   // ── Actions ───────────────────────────────────────────────────────────────────
   async function toggleAvailability() {
     if (!driver) return
-    setToggling(true)
     const next = !driver.is_available
-    const { error } = await (supabase.from('delivery_drivers') as any).update({ is_available: next }).eq('id', driver.id)
-    setToggling(false)
-    if (error) {
-      // The file (identity, deposit, rules) must be complete to take runs (migration 20261220).
-      if (String(error.message).includes('partner_not_ready')) { window.alert(t('w.driverDashboard.k7')); setSection('dossier') }
-      return
-    }
+    // Optimistic: switched at once, put back if the server refuses.
     setDriver(prev => prev ? { ...prev, is_available: next } : prev)
+    const { error } = await (supabase.from('delivery_drivers') as any).update({ is_available: next }).eq('id', driver.id)
+    if (!error) return
+    setDriver(prev => prev ? { ...prev, is_available: !next } : prev)
+    // The file (identity, deposit, rules) must be complete to take runs (migration 20261220).
+    if (String(error.message).includes('partner_not_ready')) { window.alert(t('w.driverDashboard.k7')); setSection('dossier') }
+    else toast.error(t('common.action_failed'))
   }
 
   function markDelivered(orderId: string) {
@@ -528,7 +528,7 @@ export default function DriverDashboard() {
               </p>
             </div>
           </div>
-          <button onClick={toggleAvailability} disabled={toggling}
+          <button onClick={toggleAvailability}
             className="relative w-14 h-7 rounded-full transition-all disabled:opacity-50 shrink-0"
             style={{ backgroundColor: driver.is_available ? '#22c55e' : 'rgba(80,70,64,0.25)' }}>
             <span className="absolute top-0.5 w-6 h-6 bg-white rounded-full shadow transition-all"

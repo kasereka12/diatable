@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { useState, useEffect } from 'react'
 import type React from 'react'
 import { supabase, callEdgeFunction } from '../../lib/supabase'
+import { useToast } from '../../context/ToastContext'
 import { Bike, Plus, Phone, CheckCircle, Clock, X, AlertCircle, Camera, FileText, PauseCircle, PlayCircle, Trash2, Mail, Lock, Eye, EyeOff } from 'lucide-react'
 import { VEHICLE_LABEL } from '../../hooks/useDeliveryDrivers'
 import { useConfirm } from '../../context/ConfirmContext'
@@ -55,6 +56,7 @@ function PhotoPicker({ label, preview, onChange, compact }: {
 }
 
 export default function VendorDrivers({ restaurantId }: { restaurantId: string }) {
+  const toast = useToast()
   const { t } = useTranslation()
   const confirm = useConfirm()
   const [drivers, setDrivers]   = useState<Driver[]>([])
@@ -161,10 +163,11 @@ export default function VendorDrivers({ restaurantId }: { restaurantId: string }
   }
 
   async function toggleAvailable(id: string, current: boolean) {
-    setToggling(id)
-    await (supabase.from('delivery_drivers') as any).update({ is_available: !current }).eq('id', id)
-    setDrivers(prev => prev.map(d => d.id === id ? { ...d, is_available: !current } : d))
-    setToggling(null)
+    // Optimistic: switched at once, put back if the server refuses.
+    const set = (value: boolean) => setDrivers(prev => prev.map(d => d.id === id ? { ...d, is_available: value } : d))
+    set(!current)
+    const { error } = await (supabase.from('delivery_drivers') as any).update({ is_available: !current }).eq('id', id)
+    if (error) { set(current); toast.error(t('common.action_failed')) }
   }
 
   async function toggleSuspend(id: string, current: boolean) {
