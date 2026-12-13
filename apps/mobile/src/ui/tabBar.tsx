@@ -1,15 +1,29 @@
 import { useMemo } from 'react'
-import { StyleSheet, type ColorValue } from 'react-native'
-import { fonts, icons, useColors } from '@/theme'
+import { Platform, StyleSheet, type ColorValue } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { fonts, icons, useColors, useTheme } from '@/theme'
 import type { LucideIcon } from './icons'
 
+/** Floating tab bar: height of the pill and its gap to the screen edges. */
+const BAR_HEIGHT = 64
+const BAR_MARGIN = 14
+
 /**
- * Tab bar (Net): background colour, hairline on top, the active tab (filled
- * icon and label) in the DiaTable accent, inactive ones outlined in muted grey. No system
- * blue, no shadow. Follows light / dark.
+ * The navigator handles the bottom safe area itself (the pill floats above
+ * the system bar): pass as `safeAreaInsets` on <Tabs>.
+ */
+export const TAB_SAFE_AREA = { bottom: 0 }
+
+/**
+ * Tab bar: a floating rounded pill (like Instagram or Facebook) above the
+ * system bar, with a soft shadow; the active tab (filled icon and label) in
+ * the DiaTable accent, inactive ones outlined in muted grey. Follows light / dark.
  */
 export function useTabScreenOptions() {
   const colors = useColors()
+  const { scheme } = useTheme()
+  const insets = useSafeAreaInsets()
+  const bottom = Math.max(insets.bottom, 8) + 6
   return useMemo(() => ({
     headerShown: false,
     // Switching tabs slides the content slightly instead of a hard cut.
@@ -17,15 +31,27 @@ export function useTabScreenOptions() {
     tabBarActiveTintColor: colors.accent,
     tabBarInactiveTintColor: colors.inkMuted,
     tabBarStyle: {
-      backgroundColor: colors.background,
-      borderTopColor: colors.line,
+      height: BAR_HEIGHT,
+      marginHorizontal: BAR_MARGIN,
+      marginBottom: bottom,
+      paddingTop: 6,
+      paddingBottom: 8,
+      borderRadius: BAR_HEIGHT / 2,
+      backgroundColor: scheme === 'dark' ? colors.surface : colors.background,
+      // Hairline all around instead of only on top: the pill keeps its edge on any background.
       borderTopWidth: StyleSheet.hairlineWidth,
-      elevation: 0,
-      shadowOpacity: 0,
+      borderWidth: StyleSheet.hairlineWidth,
+      borderTopColor: colors.line,
+      borderColor: colors.line,
+      ...Platform.select({
+        android: { elevation: 10 },
+        default: { shadowColor: '#000', shadowOpacity: scheme === 'dark' ? 0.4 : 0.1, shadowRadius: 18, shadowOffset: { width: 0, height: 6 } },
+      }),
     },
+    tabBarItemStyle: { borderRadius: BAR_HEIGHT / 2 },
     tabBarLabelStyle: { fontFamily: fonts.bold, fontSize: 11 },
     sceneStyle: { backgroundColor: colors.background },
-  }), [colors])
+  }), [colors, scheme, bottom])
 }
 
 /**

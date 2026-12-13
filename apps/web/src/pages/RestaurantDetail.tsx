@@ -1,12 +1,14 @@
 import { useState, useEffect } from 'react'
 import { useParams, Link, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { plainCuisineLabel } from '../lib/cuisineLabel'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useScrollReveal } from '../hooks/useScrollReveal'
 import { useRestaurantDetail } from '../hooks/useRestaurantDetail'
 import { useAvis } from '../hooks/useAvis'
 import { useAuth } from '../context/AuthContext'
 import { useCart } from '../context/CartContext'
+import { useToast } from '../context/ToastContext'
 import { supabase } from '../lib/supabase'
 import { getGradient } from '../lib/gradients'
 import StarRating from '../components/ui/StarRating'
@@ -215,6 +217,7 @@ export default function RestaurantDetail() {
   const navigate = useNavigate()
   const { restaurant, menuByCategory, loading } = useRestaurantDetail(id)
   const queryClient = useQueryClient()
+  const toast = useToast()
   const ref = useScrollReveal()
   const [activeCategory, setActiveCategory] = useState(0)
   const [lightbox, setLightbox] = useState<LightboxData | null>(null)
@@ -297,18 +300,20 @@ export default function RestaurantDetail() {
 
   async function startConversation() {
     if (!user || !restaurant) return
-    const { data: existingRaw } = await supabase
+    const { data: existingRaw, error: findError } = await supabase
       .from('conversations').select('id')
       .eq('customer_id', user.id).eq('restaurant_id', restaurant.id).maybeSingle()
+    if (findError) { toast.error(t('common.action_failed')); return }
     const existing = existingRaw as { id: string } | null
     if (existing) { navigate('/messages?conv=' + existing.id); return }
-    const { data: createdRaw } = await (supabase.from('conversations') as any).insert({ // eslint-disable-line @typescript-eslint/no-explicit-any
+    const { data: createdRaw, error: createError } = await (supabase.from('conversations') as any).insert({ // eslint-disable-line @typescript-eslint/no-explicit-any
       customer_id: user.id,
       vendor_id: restaurant.owner_id,
       restaurant_id: restaurant.id,
     }).select('id').single()
     const created = createdRaw as { id: string } | null
-    navigate('/messages?conv=' + (created?.id || ''))
+    if (createError || !created) { toast.error(t('common.action_failed')); return }
+    navigate('/messages?conv=' + created.id)
   }
 
   // ── Mutations ─────────────────────────────────────────────────────────────
@@ -320,9 +325,11 @@ export default function RestaurantDetail() {
     queryClient.invalidateQueries({ queryKey: queryKeys.vendeur(id) })
   }
 
+  // Optimistic: the heart and the count change at once; a refusal puts them back.
+  const likesKey = ['vendeur', id, 'likes', user?.id ?? null]
   const toggleLikeMutation = useMutation({
-    mutationFn: async () => {
-      if (userLiked) {
+    mutationFn: async (liked: boolean) => {
+      if (liked) {
         const { error } = await supabase.from('restaurant_likes').delete()
           .eq('restaurant_id', id ?? '').eq('user_id', user!.id)
         if (error) throw error
@@ -332,7 +339,20 @@ export default function RestaurantDetail() {
         if (error) throw error
       }
     },
-    onSuccess: () => {
+    onMutate: async (liked: boolean) => {
+      await queryClient.cancelQueries({ queryKey: likesKey })
+      const previous = queryClient.getQueryData<{ count: number; userLiked: boolean }>(likesKey)
+      queryClient.setQueryData(likesKey, {
+        count: Math.max(0, (previous?.count ?? 0) + (liked ? -1 : 1)),
+        userLiked: !liked,
+      })
+      return { previous }
+    },
+    onError: (_error, _liked, context) => {
+      if (context?.previous) queryClient.setQueryData(likesKey, context.previous)
+      toast.error(t('common.action_failed'))
+    },
+    onSettled: () => {
       invalidateLikes()
       queryClient.invalidateQueries({ queryKey: ['profile', 'favorites'] })
     },
@@ -382,12 +402,12 @@ export default function RestaurantDetail() {
       setReviewsPage(0)
       invalidateAvis()
     },
+    onError: () => toast.error(t('common.action_failed')),
   })
 
-  const likeLoading = toggleLikeMutation.isPending
   const submitting  = submitReviewMutation.isPending
 
-  function toggleLike()    { if (user) toggleLikeMutation.mutate(); else navigate('/connexion') }
+  function toggleLike()    { if (user) toggleLikeMutation.mutate(userLiked); else navigate('/connexion') }
   function submitReview()  { if (reviewForm.rating === 0) return; submitReviewMutation.mutate({ isEditing: editingReview }) }
   function deleteReview()  { if (userReview) deleteReviewMutation.mutate() }
   function changeReviewsPage(p: number) {
@@ -457,7 +477,7 @@ export default function RestaurantDetail() {
         <div className="grid gap-8 lg:gap-12 lg:grid-cols-[1.05fr_1fr] items-center">
           <div className="order-2 lg:order-1">
             <p className="text-sm font-bold" style={{ color: TERRA }}>
-              {restaurant.flag} {restaurant.cuisine_label}{restaurant.location ? ` · ${restaurant.location}` : ''}
+              {plainCuisineLabel(restaurant.cuisine_label)}{restaurant.location ? ` · ${restaurant.location}` : ''}
             </p>
             <h1 className="t-display mt-3">{restaurant.name}</h1>
             {isHomecook && (
@@ -501,7 +521,6 @@ export default function RestaurantDetail() {
               )}
               <button
                 onClick={toggleLike}
-                disabled={likeLoading}
                 className="rounded-full px-5 py-3 text-sm font-bold flex items-center gap-2 border-[1.5px] transition-colors hover:bg-black/[0.04]"
                 style={{ borderColor: userLiked ? TERRA : '#d9cfc2', color: userLiked ? TERRA : INK }}
                 aria-label={user ? (userLiked ? t('rd.unlike') : t('rd.like')) : t('rd.login_to_like')}

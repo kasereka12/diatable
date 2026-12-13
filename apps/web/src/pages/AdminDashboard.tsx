@@ -1,6 +1,8 @@
 import { dateLocale } from '../lib/locale'
+import { keepSnapshot, peekSnapshot } from '../lib/memorySnapshot'
 import i18n from 'i18next'
 import { useTranslation } from 'react-i18next'
+import { plainCuisineLabel } from '../lib/cuisineLabel'
 import React, { useState, useEffect, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Logo from '../assets/Logo.png'
@@ -13,7 +15,8 @@ import {
   BarChart2, ShoppingBag, Heart, Crown, Sparkles, Zap, CreditCard, Monitor, Bike, FileText, Truck, Save,
   Wallet, Banknote, Download, ArrowUpRight
 } from 'lucide-react'
-import ExcelJS from 'exceljs'
+// Excel export library (~900 kB): loaded only when an export is clicked.
+import type ExcelJS from 'exceljs'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
@@ -284,7 +287,11 @@ function SectionOverview({ access }: { access: AdminAccess }) {
 
   useEffect(() => {
     async function load() {
-      setLoading(true)
+      // Seen before in this tab: shown at once, refreshed silently.
+      const snapKey = "[]"
+      const known = peekSnapshot<any>('admin-SectionOverview', snapKey)
+      if (known) { setCounts(known.setCounts); setStats({ profilesCount: null, restaurantsCount: null, ordersCount: null, reviewsCount: null }); setLatestUsers(known.setLatestUsers); setLatestRestaurants(known.setLatestRestaurants); setLatestOrders(known.setLatestOrders); setLoading(false) } else setLoading(true)
+
       setError(null)
       try {
         const results = await Promise.all(kpiList.map(k => k.count()))
@@ -302,6 +309,7 @@ function SectionOverview({ access }: { access: AdminAccess }) {
         setLatestUsers(users || [])
         setLatestRestaurants(restaurants || [])
         setLatestOrders(orders || [])
+        keepSnapshot('admin-SectionOverview', snapKey, { setCounts: Object.fromEntries(kpiList.map((k, i) => [k.key, results[i].count ?? 0])), setLatestUsers: users || [], setLatestRestaurants: restaurants || [], setLatestOrders: orders || [] })
       } catch (err) {
         setError((err as Error).message || t('w.adminDashboard.k1'))
       } finally {
@@ -383,8 +391,8 @@ function SectionOverview({ access }: { access: AdminAccess }) {
                   {latestRestaurants.map((r) => (
                     <li key={r.id} className="flex items-center justify-between py-3 gap-3">
                       <div className="min-w-0">
-                        <p className="text-sm text-dark truncate font-medium">{r.flag} {r.name || '—'}</p>
-                        <p className="text-xs text-muted">{r.cuisine_label || '—'} · {r.location || '—'}</p>
+                        <p className="text-sm text-dark truncate font-medium">{r.name || '—'}</p>
+                        <p className="text-xs text-muted">{plainCuisineLabel(r.cuisine_label) || '—'} · {r.location || '—'}</p>
                       </div>
                       {r.is_verified
                         ? <span className="text-[0.65rem] px-2 py-0.5 rounded-full bg-green-100 text-green-700 font-semibold shrink-0">{t('w.adminDashboard.k12')}</span>
@@ -517,8 +525,8 @@ function UserDetailPanel({ user: u, onClose }: { user: any; onClose: () => void 
                     {restaurants.map(r => (
                       <div key={r.id} className="bg-cream rounded-xl px-4 py-3 flex items-center justify-between">
                         <div>
-                          <p className="text-sm font-semibold text-dark">{r.flag} {r.name}</p>
-                          <p className="text-xs text-muted">{r.cuisine_label} · {r.location}</p>
+                          <p className="text-sm font-semibold text-dark">{r.name}</p>
+                          <p className="text-xs text-muted">{plainCuisineLabel(r.cuisine_label)} · {r.location}</p>
                         </div>
                         {r.is_verified
                           ? <span className="text-[0.65rem] px-2 py-0.5 rounded-full bg-green-100 text-green-700 font-semibold">{t('w.adminDashboard.k12')}</span>
@@ -608,7 +616,11 @@ function SectionUsers() {
   useEffect(() => { setPage(0) }, [roleFilter, debouncedSearch])
 
   const fetchUsers = useCallback(async () => {
-    setLoading(true)
+    // Seen before in this tab: shown at once, refreshed silently.
+    const snapKey = JSON.stringify([page, roleFilter, debouncedSearch])
+    const known = peekSnapshot<any>('admin-SectionUsers', snapKey)
+    if (known) { setUsers(known.setUsers); setTotal(known.setTotal); setLoading(false) } else setLoading(true)
+
     setError(null)
     try {
       const from = page * USERS_PAGE_SIZE
@@ -623,6 +635,7 @@ function SectionUsers() {
       if (err) throw err
       setUsers(data || [])
       setTotal(count ?? 0)
+      keepSnapshot('admin-SectionUsers', snapKey, { setUsers: data || [], setTotal: count ?? 0 })
     } catch (err) {
       setError((err as Error).message || t('w.adminDashboard.k1'))
     } finally {
@@ -906,8 +919,9 @@ function RestaurantDetailPanel({ r, access, onClose, onUpdate }: { r: any; acces
 
   async function toggle(field: string) {
     setUpdating(true)
-    await (supabase.from('restaurants') as any).update({ [field]: !r[field] }).eq('id', r.id)
+    const { error } = await (supabase.from('restaurants') as any).update({ [field]: !r[field] }).eq('id', r.id)
     setUpdating(false)
+    if (error) toast.error(t('common.action_failed'))
     onUpdate()
   }
 
@@ -925,7 +939,7 @@ function RestaurantDetailPanel({ r, access, onClose, onUpdate }: { r: any; acces
   }
 
   const INFO_ROWS = [
-    { Icon: Store, label: t('w.adminDashboard.k51'), value: `${r.flag || ''} ${r.cuisine_label || '—'}` },
+    { Icon: Store, label: t('w.adminDashboard.k51'), value: plainCuisineLabel(r.cuisine_label) || '—' },
     { Icon: MapPin, label: t('w.adminDashboard.k52'), value: r.location || '—' },
     { Icon: MapPin, label: t('w.adminDashboard.k21'), value: r.address || <span className="text-red-500 text-xs">{t('w.adminDashboard.k58')}</span> },
     { Icon: Clock, label: t('w.adminDashboard.k53'), value: r.hours || <span className="text-red-500 text-xs">{t('w.adminDashboard.k58')}</span> },
@@ -1173,7 +1187,11 @@ function SectionRestaurants({ access }: { access: AdminAccess }) {
   useEffect(() => { setPage(0) }, [statusFilter, debouncedSearch])
 
   const fetchRestaurants = useCallback(async () => {
-    setLoading(true)
+    // Seen before in this tab: shown at once, refreshed silently.
+    const snapKey = JSON.stringify([page, statusFilter, debouncedSearch])
+    const known = peekSnapshot<any>('admin-SectionRestaurants', snapKey)
+    if (known) { setRestaurants(known.setRestaurants); setTotal(known.setTotal); setLoading(false) } else setLoading(true)
+
     setError(null)
     try {
       const from = page * RESTAURANTS_PAGE_SIZE
@@ -1190,6 +1208,7 @@ function SectionRestaurants({ access }: { access: AdminAccess }) {
       if (err) throw err
       setRestaurants(data || [])
       setTotal(count ?? 0)
+      keepSnapshot('admin-SectionRestaurants', snapKey, { setRestaurants: data || [], setTotal: count ?? 0 })
     } catch (err) {
       setError((err as Error).message || t('w.adminDashboard.k1'))
     } finally {
@@ -1251,11 +1270,10 @@ function SectionRestaurants({ access }: { access: AdminAccess }) {
             >
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 mb-0.5">
-                  <span className="text-lg leading-none">{r.flag}</span>
                   <span className="text-dark font-semibold text-sm truncate">{r.name}</span>
                 </div>
                 <p className="text-muted text-xs truncate">
-                  {r.cuisine_label} · {r.location || '—'} · {r.profiles?.full_name || r.profiles?.email || '—'}
+                  {plainCuisineLabel(r.cuisine_label)} · {r.location || '—'} · {r.profiles?.full_name || r.profiles?.email || '—'}
                 </p>
               </div>
 
@@ -1324,6 +1342,7 @@ const ORDERS_PAGE_SIZE = 20
 
 function SectionOrders({ canEdit = true }: { canEdit?: boolean }) {
   const { t } = useTranslation()
+  const toast = useToast()
   const [orders, setOrders] = useState<any[]>([])
   const [total, setTotal] = useState(0)
   const [loading, setLoading] = useState(true)
@@ -1341,7 +1360,11 @@ function SectionOrders({ canEdit = true }: { canEdit?: boolean }) {
   useEffect(() => { setPage(0) }, [statusFilter, debouncedSearch])
 
   const fetchOrders = useCallback(async () => {
-    setLoading(true)
+    // Seen before in this tab: shown at once, refreshed silently.
+    const snapKey = JSON.stringify([page, statusFilter, debouncedSearch])
+    const known = peekSnapshot<any>('admin-SectionOrders', snapKey)
+    if (known) { setOrders(known.setOrders); setTotal(known.setTotal); setLoading(false) } else setLoading(true)
+
     setError(null)
     try {
       const from = page * ORDERS_PAGE_SIZE
@@ -1360,6 +1383,7 @@ function SectionOrders({ canEdit = true }: { canEdit?: boolean }) {
       if (err) throw err
       setOrders(data || [])
       setTotal(count ?? 0)
+      keepSnapshot('admin-SectionOrders', snapKey, { setOrders: data || [], setTotal: count ?? 0 })
     } catch (err) {
       setError((err as Error).message || t('w.adminDashboard.k1'))
     } finally {
@@ -1371,7 +1395,8 @@ function SectionOrders({ canEdit = true }: { canEdit?: boolean }) {
   const totalPages = Math.max(1, Math.ceil(total / ORDERS_PAGE_SIZE))
 
   const updateStatus = async (orderId: string, status: string) => {
-    await (supabase.from('orders') as any).update({ status }).eq('id', orderId)
+    const { error } = await (supabase.from('orders') as any).update({ status }).eq('id', orderId)
+    if (error) toast.error(t('common.action_failed'))
     fetchOrders()
   }
 
@@ -1446,7 +1471,7 @@ function SectionOrders({ canEdit = true }: { canEdit?: boolean }) {
             <tbody className="divide-y divide-black/[0.05]">
               {orders.map((o) => (
                 <tr key={o.id} className="bg-white hover:bg-cream/50 transition-colors">
-                  <td className="px-4 py-3 text-dark font-medium">{o.restaurant?.flag} {o.restaurant?.name || '—'}</td>
+                  <td className="px-4 py-3 text-dark font-medium">{o.restaurant?.name || '—'}</td>
                   <td className="px-4 py-3 text-muted">{o.customer?.full_name || o.customer?.email || '—'}</td>
                   <td className="px-4 py-3 text-dark font-semibold whitespace-nowrap">{Number(o.total ?? 0).toFixed(2)} MAD</td>
                   <td className="px-4 py-3">
@@ -1485,6 +1510,7 @@ const REVIEWS_PAGE_SIZE = 20
 
 function SectionReviews() {
   const { t } = useTranslation()
+  const toast = useToast()
   const confirm = useConfirm()
   const [lowOnly, setLowOnly] = useState(false)
   const [reviews, setReviews] = useState<any[]>([])
@@ -1494,7 +1520,11 @@ function SectionReviews() {
   const [page, setPage] = useState(0)
 
   const fetchReviews = useCallback(async () => {
-    setLoading(true)
+    // Seen before in this tab: shown at once, refreshed silently.
+    const snapKey = JSON.stringify([page, lowOnly])
+    const known = peekSnapshot<any>('admin-SectionReviews', snapKey)
+    if (known) { setReviews(known.setReviews); setTotal(known.setTotal); setLoading(false) } else setLoading(true)
+
     setError(null)
     try {
       const from = page * REVIEWS_PAGE_SIZE
@@ -1508,6 +1538,7 @@ function SectionReviews() {
       if (err) throw err
       setReviews(data || [])
       setTotal(count ?? 0)
+      keepSnapshot('admin-SectionReviews', snapKey, { setReviews: data || [], setTotal: count ?? 0 })
     } catch (err) {
       setError((err as Error).message || t('w.adminDashboard.k1'))
     } finally {
@@ -1521,7 +1552,8 @@ function SectionReviews() {
 
   const deleteReview = async (id: string) => {
     if (!(await confirm(t('w.adminDashboard.k91')))) return
-    await supabase.from('reviews').delete().eq('id', id)
+    const { error } = await supabase.from('reviews').delete().eq('id', id)
+    if (error) toast.error(t('common.action_failed'))
     fetchReviews()
   }
 
@@ -1554,7 +1586,7 @@ function SectionReviews() {
                     </div>
                     <div>
                       <p className="text-sm font-semibold text-dark">{r.user?.full_name || r.user?.email || '—'}</p>
-                      <p className="text-xs text-muted">{r.restaurant?.flag} {r.restaurant?.name || '—'} · {formatDate(r.created_at)}</p>
+                      <p className="text-xs text-muted">{r.restaurant?.name || '—'} · {formatDate(r.created_at)}</p>
                     </div>
                   </div>
                   <div className="flex items-center gap-1 mb-2">
@@ -1607,7 +1639,11 @@ function SectionMessages() {
   const [expanded, setExpanded] = useState<string | null>(null)
 
   const fetchMessages = useCallback(async () => {
-    setLoading(true)
+    // Seen before in this tab: shown at once, refreshed silently.
+    const snapKey = JSON.stringify([page, statusFilter, prospectsOnly])
+    const known = peekSnapshot<any>('admin-SectionMessages', snapKey)
+    if (known) { setMessages(known.setMessages); setTotal(known.setTotal); setLoading(false) } else setLoading(true)
+
     setError(null)
     try {
       const from = page * MESSAGES_PAGE_SIZE
@@ -1619,6 +1655,7 @@ function SectionMessages() {
       if (err) throw err
       setMessages(data || [])
       setTotal(count ?? 0)
+      keepSnapshot('admin-SectionMessages', snapKey, { setMessages: data || [], setTotal: count ?? 0 })
     } catch (err) {
       setError((err as Error).message || t('w.adminDashboard.k1'))
     } finally {
@@ -1634,20 +1671,23 @@ function SectionMessages() {
     const next = expanded === m.id ? null : m.id
     setExpanded(next)
     if (next && m.status === 'new') {
-      await (supabase.from('contact_messages') as any).update({ status: 'read' }).eq('id', m.id)
+      const { error } = await (supabase.from('contact_messages') as any).update({ status: 'read' }).eq('id', m.id)
+      if (error) return
       setMessages(prev => prev.map(x => x.id === m.id ? { ...x, status: 'read' } : x))
     }
   }
 
   async function archiveMessage(id: string) {
-    await (supabase.from('contact_messages') as any).update({ status: 'archived' }).eq('id', id)
+    const { error } = await (supabase.from('contact_messages') as any).update({ status: 'archived' }).eq('id', id)
+    if (error) { toast.error(t('common.action_failed')); return }
     setMessages(prev => prev.map(x => x.id === id ? { ...x, status: 'archived' } : x))
     toast.success(t('w.adminDashboard.k96'))
   }
 
   async function deleteMessage(id: string) {
     if (!(await confirm(t('w.adminDashboard.k97')))) return
-    await supabase.from('contact_messages').delete().eq('id', id)
+    const { error } = await supabase.from('contact_messages').delete().eq('id', id)
+    if (error) { toast.error(t('common.action_failed')); return }
     setMessages(prev => prev.filter(x => x.id !== id))
     setTotal(t => Math.max(0, t - 1))
     toast.success(t('w.adminDashboard.k98'))
@@ -1752,7 +1792,11 @@ function SectionTeam() {
   const [saving, setSaving] = useState(false)
 
   const fetchMembers = useCallback(async () => {
-    setLoading(true)
+    // Seen before in this tab: shown at once, refreshed silently.
+    const snapKey = JSON.stringify([page])
+    const known = peekSnapshot<any>('admin-SectionTeam', snapKey)
+    if (known) { setMembers(known.setMembers); setTotal(known.setTotal); setLoading(false) } else setLoading(true)
+
     setError(null)
     try {
       const from = page * TEAM_PAGE_SIZE
@@ -1761,6 +1805,7 @@ function SectionTeam() {
       if (err) throw err
       setMembers(data || [])
       setTotal(count ?? 0)
+      keepSnapshot('admin-SectionTeam', snapKey, { setMembers: data || [], setTotal: count ?? 0 })
     } catch (err) {
       setError((err as Error).message || t('w.adminDashboard.k1'))
     } finally {
@@ -1815,7 +1860,8 @@ function SectionTeam() {
 
   const deleteMember = async (m: any) => {
     if (!(await confirm(t('w.tpl.member_delete', { name: m.name })))) return
-    await supabase.from('team').delete().eq('id', m.id)
+    const { error } = await supabase.from('team').delete().eq('id', m.id)
+    if (error) toast.error(t('common.action_failed'))
     fetchMembers()
   }
 
@@ -1934,7 +1980,11 @@ function SectionSubscriptions() {
   const [error, setError] = useState<string | null>(null)
 
   const load = useCallback(async () => {
-    setLoading(true)
+    // Seen before in this tab: shown at once, refreshed silently.
+    const snapKey = JSON.stringify([page])
+    const known = peekSnapshot<any>('admin-SectionSubscriptions', snapKey)
+    if (known) { setPending(known.setPending); setReviewed(known.setReviewed); setReviewedTotal(known.setReviewedTotal); setLoading(false) } else setLoading(true)
+
     setError(null)
     try {
       const from = page * SUBSCRIPTIONS_PAGE_SIZE
@@ -1949,6 +1999,7 @@ function SectionSubscriptions() {
       setPending(pendingRes.data || [])
       setReviewed(reviewedRes.data || [])
       setReviewedTotal(reviewedRes.count ?? 0)
+      keepSnapshot('admin-SectionSubscriptions', snapKey, { setPending: pendingRes.data || [], setReviewed: reviewedRes.data || [], setReviewedTotal: reviewedRes.count ?? 0 })
     } catch (e) {
       setError((e as Error).message || t('w.adminDashboard.k137'))
     } finally {
@@ -2139,7 +2190,11 @@ function SectionWallets() {
   const [acting, setActing] = useState<string | null>(null)
 
   const load = useCallback(async () => {
-    setLoading(true)
+    // Seen before in this tab: shown at once, refreshed silently.
+    const snapKey = JSON.stringify([])
+    const known = peekSnapshot<any>('admin-SectionWallets', snapKey)
+    if (known) { setWallets(known.setWallets); setWithdrawals(known.setWithdrawals); setTxns(known.setTxns); setProfiles(known.setProfiles); setLoading(false) } else setLoading(true)
+
     setError('')
     try {
       const [wRes, wdRes, txRes] = await Promise.all([
@@ -2167,6 +2222,7 @@ function SectionWallets() {
         const map: Record<string, any> = {}
         ;(profData as any[] || []).forEach(p => { map[p.id] = p })
         setProfiles(map)
+        keepSnapshot('admin-SectionWallets', snapKey, { setWallets: walletRows, setWithdrawals: wdRows, setTxns: (txRes.data as any[]) || [], setProfiles: map })
       }
     } catch (e) {
       setError((e as Error).message || t('w.adminDashboard.k137'))
@@ -2207,7 +2263,8 @@ function SectionWallets() {
 
   // Export 1 : résumé par restaurant + retraits à virer.
   async function exportResume() {
-    const wb = new ExcelJS.Workbook()
+    const { default: Excel } = await import('exceljs')
+    const wb = new Excel.Workbook()
     const ws = wb.addWorksheet(t('w.adminDashboard.k149'))
     ws.columns = [
       { header: t('w.adminDashboard.k83'), key: 'name', width: 28 },
@@ -2261,7 +2318,8 @@ function SectionWallets() {
 
   // Export 2 : détail complet (toutes les transactions + tous les retraits).
   async function exportDetail() {
-    const wb = new ExcelJS.Workbook()
+    const { default: Excel } = await import('exceljs')
+    const wb = new Excel.Workbook()
     const ws = wb.addWorksheet(t('w.adminDashboard.k160'))
     ws.columns = [
       { header: t('w.adminDashboard.k86'), key: 'date', width: 16 },
@@ -2475,6 +2533,7 @@ const VITRINE_PAGE_SIZE = 20
 
 function SectionVitrineAccueil() {
   const { t } = useTranslation()
+  const toast = useToast()
   // "En vitrine" stays unbounded — a curated highlight list is small by
   // design. "Autres" is the full active catalog to pick new entries from,
   // so it's the one that needs search + pagination as the catalog grows.
@@ -2494,7 +2553,11 @@ function SectionVitrineAccueil() {
   useEffect(() => { setPage(0) }, [debouncedSearch])
 
   const load = useCallback(async () => {
-    setLoading(true)
+    // Seen before in this tab: shown at once, refreshed silently.
+    const snapKey = JSON.stringify([page, debouncedSearch])
+    const known = peekSnapshot<any>('admin-SectionVitrineAccueil', snapKey)
+    if (known) { setFeatured(known.setFeatured); setOthers(known.setOthers); setOthersTotal(known.setOthersTotal); setLoading(false) } else setLoading(true)
+
     const from = page * VITRINE_PAGE_SIZE
     const to = from + VITRINE_PAGE_SIZE - 1
     const select = 'id, name, image_url, flag, cuisine_label, location, is_home_featured'
@@ -2510,6 +2573,7 @@ function SectionVitrineAccueil() {
     setFeatured(featuredData || [])
     setOthers(othersData || [])
     setOthersTotal(count ?? 0)
+    keepSnapshot('admin-SectionVitrineAccueil', snapKey, { setFeatured: featuredData || [], setOthers: othersData || [], setOthersTotal: count ?? 0 })
     setLoading(false)
   }, [page, debouncedSearch])
 
@@ -2518,7 +2582,8 @@ function SectionVitrineAccueil() {
 
   async function toggleFeatured(id: string, current: boolean) {
     setToggling(id)
-    await (supabase.from('restaurants') as any).update({ is_home_featured: !current }).eq('id', id)
+    const { error } = await (supabase.from('restaurants') as any).update({ is_home_featured: !current }).eq('id', id)
+    if (error) toast.error(t('common.action_failed'))
     await load()
     setToggling(null)
   }
@@ -2551,15 +2616,15 @@ function SectionVitrineAccueil() {
               {/* Thumbnail */}
               <div className="w-14 h-14 rounded-xl overflow-hidden shrink-0 bg-cream flex items-center justify-center">
                 {r.image_url
-                  ? <img src={r.image_url} alt={r.name} className="w-full h-full object-cover" />
-                  : <span className="text-2xl">{r.flag}</span>
+                  ? <img loading="lazy" decoding="async" src={r.image_url} alt={r.name} className="w-full h-full object-cover" />
+                  : <Store size={22} className="text-muted" />
                 }
               </div>
 
               {/* Info */}
               <div className="flex-1 min-w-0">
                 <p className="font-semibold text-dark text-sm truncate">{r.name}</p>
-                <p className="text-xs text-muted truncate">{r.flag} {r.cuisine_label} · {r.location}</p>
+                <p className="text-xs text-muted truncate">{plainCuisineLabel(r.cuisine_label)} · {r.location}</p>
               </div>
 
               {r.is_home_featured && (
@@ -2610,13 +2675,13 @@ function SectionVitrineAccueil() {
             <div key={r.id} className="bg-white rounded-2xl p-4 flex items-center gap-4 border border-black/[0.05]">
               <div className="w-14 h-14 rounded-xl overflow-hidden shrink-0 bg-cream flex items-center justify-center">
                 {r.image_url
-                  ? <img src={r.image_url} alt={r.name} className="w-full h-full object-cover" />
-                  : <span className="text-2xl">{r.flag}</span>
+                  ? <img loading="lazy" decoding="async" src={r.image_url} alt={r.name} className="w-full h-full object-cover" />
+                  : <Store size={22} className="text-muted" />
                 }
               </div>
               <div className="flex-1 min-w-0">
                 <p className="font-semibold text-dark text-sm truncate">{r.name}</p>
-                <p className="text-xs text-muted truncate">{r.flag} {r.cuisine_label} · {r.location}</p>
+                <p className="text-xs text-muted truncate">{plainCuisineLabel(r.cuisine_label)} · {r.location}</p>
               </div>
               <button
                 onClick={() => toggleFeatured(r.id, r.is_home_featured)}
@@ -2656,7 +2721,7 @@ function DriverDocThumbs({ driver: d }: { driver: { license_photo_url: string | 
         return url ? (
           <a key={label} href={url} target="_blank" rel="noreferrer"
             className="block rounded-lg overflow-hidden border border-black/[0.08] hover:border-[#a8481c]/50 transition-all">
-            <img src={url} alt={label} className="w-full h-16 object-cover" />
+            <img loading="lazy" decoding="async" src={url} alt={label} className="w-full h-16 object-cover" />
             <p className="text-[0.6rem] text-center py-1 bg-black/[0.02] text-muted flex items-center justify-center gap-1">
               <FileText size={9} /> {label}
             </p>
@@ -2668,6 +2733,7 @@ function DriverDocThumbs({ driver: d }: { driver: { license_photo_url: string | 
 }
 
 function SectionDrivers({ canManageFleet }: { canManageFleet: boolean }) {
+  const toast = useToast()
   const { t } = useTranslation()
   const [drivers, setDrivers] = useState<any[]>([])
   const [total, setTotal] = useState(0)
@@ -2685,7 +2751,11 @@ function SectionDrivers({ canManageFleet }: { canManageFleet: boolean }) {
   useEffect(() => { setPage(0) }, [debouncedSearch])
 
   const load = useCallback(async () => {
-    setLoading(true)
+    // Seen before in this tab: shown at once, refreshed silently.
+    const snapKey = JSON.stringify([page, debouncedSearch])
+    const known = peekSnapshot<any>('admin-SectionDrivers', snapKey)
+    if (known) { setDrivers(known.setDrivers); setTotal(known.setTotal); setLoading(false) } else setLoading(true)
+
     const from = page * DRIVERS_PAGE_SIZE
     const to = from + DRIVERS_PAGE_SIZE - 1
     let query = supabase
@@ -2698,6 +2768,7 @@ function SectionDrivers({ canManageFleet }: { canManageFleet: boolean }) {
     const { data, count } = await query.order('is_active', { ascending: false }).order('created_at', { ascending: false }).range(from, to)
     setDrivers(data || [])
     setTotal(count ?? 0)
+    keepSnapshot('admin-SectionDrivers', snapKey, { setDrivers: data || [], setTotal: count ?? 0 })
     setLoading(false)
   }, [page, debouncedSearch])
 
@@ -2706,16 +2777,18 @@ function SectionDrivers({ canManageFleet }: { canManageFleet: boolean }) {
 
   async function toggleActive(id: string, current: boolean) {
     setToggling(id)
-    await (supabase.from('delivery_drivers') as any).update({ is_active: !current }).eq('id', id)
-    setDrivers(prev => prev.map(d => d.id === id ? { ...d, is_active: !current } : d))
+    const { error } = await (supabase.from('delivery_drivers') as any).update({ is_active: !current }).eq('id', id)
     setToggling(null)
+    if (error) { toast.error(t('common.action_failed')); return }
+    setDrivers(prev => prev.map(d => d.id === id ? { ...d, is_active: !current } : d))
   }
 
   async function toggleAvailable(id: string, current: boolean) {
-    setToggling(id + '_avail')
-    await (supabase.from('delivery_drivers') as any).update({ is_available: !current }).eq('id', id)
-    setDrivers(prev => prev.map(d => d.id === id ? { ...d, is_available: !current } : d))
-    setToggling(null)
+    // Optimistic: switched at once, put back if the server refuses.
+    const set = (value: boolean) => setDrivers(prev => prev.map(d => d.id === id ? { ...d, is_available: value } : d))
+    set(!current)
+    const { error } = await (supabase.from('delivery_drivers') as any).update({ is_available: !current }).eq('id', id)
+    if (error) { set(current); toast.error(t('common.action_failed')) }
   }
 
   const filtered = drivers
@@ -2796,7 +2869,7 @@ function SectionDrivers({ canManageFleet }: { canManageFleet: boolean }) {
                             ? 'bg-sky-50 text-sky-700'
                             : 'bg-violet-50 text-violet-700'
                         }`}>
-                          {d.type === 'external' ? t('w.adminDashboard.k210') : `Restaurant${d.restaurant ? ` · ${d.restaurant.flag} ${d.restaurant.name}` : ''}`}
+                          {d.type === 'external' ? t('w.adminDashboard.k210') : `Restaurant${d.restaurant ? ` · ${d.restaurant.name}` : ''}`}
                         </span>
                         {!d.is_active && (
                           <span className="text-[0.65rem] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700">
@@ -2892,6 +2965,7 @@ function SectionDrivers({ canManageFleet }: { canManageFleet: boolean }) {
 
 function SectionDeliverySettings() {
   const { t } = useTranslation()
+  const toast = useToast()
   const [baseFee, setBaseFee]       = useState('')
   const [pricePerKm, setPricePerKm] = useState('')
   const [maxFee, setMaxFee]         = useState('')
@@ -2926,7 +3000,7 @@ function SectionDeliverySettings() {
   async function handleSave() {
     setSaving(true)
     setSaved(false)
-    await (supabase.from('platform_settings') as any)
+    const { error } = await (supabase.from('platform_settings') as any)
       .update({
         delivery_base_fee:     parseFloat(baseFee) || 0,
         delivery_price_per_km: parseFloat(pricePerKm) || 0,
@@ -2940,6 +3014,7 @@ function SectionDeliverySettings() {
       })
       .eq('id', 1)
     setSaving(false)
+    if (error) { toast.error(t('common.action_failed')); return }
     setSaved(true)
     setTimeout(() => setSaved(false), 2500)
   }

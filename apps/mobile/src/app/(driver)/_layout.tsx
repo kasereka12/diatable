@@ -5,14 +5,17 @@ import { isDriverProfileComplete } from '@diatable/core'
 import { useSession } from '@/auth/SessionProvider'
 import { DriverApplication, DriverDocuments, DriverPending } from '@/features/driver/Onboarding'
 import { useDriver } from '@/features/driver/useDriver'
+import { driverCashQuery, driverRatingQuery } from '@/features/driver/useDriverCash'
+import { usePrefetchQueries } from '@/lib/prefetch'
 import { RulesView } from '@/features/trust/TrustViews'
 import { usePartnerStatus } from '@/features/trust/useTrust'
 import { useNotificationsRealtime } from '@/features/notifications/useNotifications'
 import { useColors } from '@/theme'
 import { Button } from '@/ui/Button'
 import { Bike, CircleUserRound, History, Wallet } from '@/ui/icons'
-import { tabIcon, useTabScreenOptions } from '@/ui/tabBar'
+import { TAB_SAFE_AREA, tabIcon, useTabScreenOptions } from '@/ui/tabBar'
 import { Text } from '@/ui/Text'
+import { ScreenLoading } from '@/ui/ScreenLoading'
 
 /**
  * Driver space: signed-in users with profiles.role = 'driver' only. Same
@@ -31,9 +34,12 @@ export default function DriverLayout() {
   const driver = useDriver()
   const trust = usePartnerStatus('driver', role === 'driver')
   useNotificationsRealtime()
+  // Cash (today) and history come with the runs; the profile's month and rating load in the background.
+  const active = role === 'driver' && driver.data?.is_active ? driver.data.id : undefined
+  usePrefetchQueries(active ? [driverCashQuery(active, 'month'), driverRatingQuery(active)] : [])
 
   if (!session) return <Redirect href="/connexion" />
-  if (roleLoading || (driver.isPending && role === 'driver')) return <View style={{ flex: 1, backgroundColor: colors.background }} />
+  if (roleLoading || (driver.isPending && role === 'driver')) return <ScreenLoading />
   if (role !== 'driver') return <Redirect href="/" />
 
   if (driver.isError && !driver.data) {
@@ -54,7 +60,7 @@ export default function DriverLayout() {
   if (!d.is_active) return <DriverPending driver={d} status={external ? trust.data : null} refreshing={driver.isRefetching} onRefresh={() => void Promise.all([driver.refetch(), trust.refetch()])} />
 
   return (
-    <Tabs screenOptions={tabScreenOptions}>
+    <Tabs screenOptions={tabScreenOptions} safeAreaInsets={TAB_SAFE_AREA}>
       <Tabs.Screen name="courses" options={{ title: t('mobile.driver.tab_runs'), tabBarIcon: tabIcon(Bike) }} />
       <Tabs.Screen name="caisse" options={{ title: t('mobile.driver.tab_cash'), tabBarIcon: tabIcon(Wallet) }} />
       <Tabs.Screen name="historique" options={{ title: t('mobile.driver.tab_history'), tabBarIcon: tabIcon(History) }} />

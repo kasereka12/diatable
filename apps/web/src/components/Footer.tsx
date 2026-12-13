@@ -76,7 +76,7 @@ export default function Footer() {
           {/* Brand */}
           <div>
             <Link to="/" className="flex items-center" aria-label={t('w.footer.k6')}>
-              <img src={Logo} alt="DiaTable" className="h-20 w-auto object-contain" />
+              <img loading="lazy" decoding="async" src={Logo} alt="DiaTable" className="h-20 w-auto object-contain" />
             </Link>
             <p className="text-muted text-sm leading-[1.7] max-w-[260px] mb-6">
               {t('footer.tagline')}

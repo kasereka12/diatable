@@ -1,6 +1,7 @@
 import * as Linking from 'expo-linking'
 import { isAuthApiError, isAuthRetryableFetchError, isAuthWeakPasswordError } from '@supabase/supabase-js'
-import { fetchProfile, PHONE_OTP_CHANNEL } from '@diatable/core'
+import { fetchProfile, PHONE_OTP_CHANNEL, queryKeys } from '@diatable/core'
+import { queryClient } from '@/lib/queryClient'
 import { supabase } from '@/lib/supabase'
 import { toMoroccanE164 } from './phone'
 import { unregisterPushToken } from '@/features/notifications/push'
@@ -87,9 +88,17 @@ function normalise(credentials: Credentials): Credentials {
   return { email, password: credentials.password }
 }
 
-/** Same rule as the web: a suspended or banned profile gets no session. */
+/**
+ * Same rule as the web: a suspended or banned profile gets no session.
+ * Read through the query cache with SessionProvider's key: the two reads made
+ * right after sign-in (this check and the role) share one request.
+ */
 async function endSessionIfBlocked(userId: string): Promise<void> {
-  const profile = await fetchProfile(supabase, userId)
+  const profile = await queryClient.fetchQuery({
+    queryKey: queryKeys.profile(userId),
+    queryFn: () => fetchProfile(supabase, userId),
+    staleTime: 0,
+  })
   if (profile && profile.status !== 'active') {
     await supabase.auth.signOut()
     throw new AuthFormError(profile.status === 'banned' ? 'account_banned' : 'account_suspended')

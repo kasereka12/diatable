@@ -31,6 +31,8 @@ import AdminRoute     from './components/AdminRoute'
 import ErrorBoundary  from './components/ErrorBoundary'
 import CartDrawer       from './components/CartDrawer'
 import CartSwitchDialog from './components/CartSwitchDialog'
+import { pageChunks } from './lib/pageChunks'
+import { PrefetchPages } from './lib/prefetch'
 
 // Eager-loaded pages (critical path)
 import Home              from './pages/Home'
@@ -40,14 +42,14 @@ import Restaurants       from './pages/Restaurants'
 import RestaurantDetail  from './pages/RestaurantDetail'
 
 // Lazy-loaded pages (non-critical)
-const Profile           = lazy(() => import('./pages/Profile'))
-const VendorDashboard   = lazy(() => import('./pages/VendorDashboard'))
+const Profile           = lazy(pageChunks.profile)
+const VendorDashboard   = lazy(pageChunks.vendorDashboard)
 const VendorOnboarding  = lazy(() => import('./pages/VendorOnboarding'))
-const AdminDashboard    = lazy(() => import('./pages/AdminDashboard'))
-const Checkout          = lazy(() => import('./pages/Checkout'))
+const AdminDashboard    = lazy(pageChunks.adminDashboard)
+const Checkout          = lazy(pageChunks.checkout)
 const PaymentReturn     = lazy(() => import('./pages/PaymentReturn'))
-const OrderTracking     = lazy(() => import('./pages/OrderTracking'))
-const Messages          = lazy(() => import('./pages/Messages'))
+const OrderTracking     = lazy(pageChunks.orderTracking)
+const Messages          = lazy(pageChunks.messages)
 const About             = lazy(() => import('./pages/About'))
 const Confidentialite   = lazy(() => import('./pages/Confidentialite'))
 const Contact           = lazy(() => import('./pages/Contact'))
@@ -61,7 +63,7 @@ const ForgotPassword    = lazy(() => import('./pages/ForgotPassword'))
 const ResetPassword     = lazy(() => import('./pages/ResetPassword'))
 const DriverOnboarding  = lazy(() => import('./pages/DriverOnboarding'))
 const DriverLogin       = lazy(() => import('./pages/DriverLogin'))
-const DriverDashboard   = lazy(() => import('./pages/DriverDashboard'))
+const DriverDashboard   = lazy(pageChunks.driverDashboard)
 const NotFound          = lazy(() => import('./pages/NotFound'))
 
 function PageLoader() {
@@ -99,6 +101,8 @@ export default function App() {
               {/* Cart drawer + switch confirmation (always available) */}
               <CartDrawer />
               <CartSwitchDialog />
+              {/* Code of the signed-in user's next pages, fetched while idle. */}
+              <PrefetchPages />
 
               <Routes>
                 {/* Public pages with shared Layout (Navbar + Footer) */}

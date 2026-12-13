@@ -9,6 +9,7 @@ import {
 } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
+import { useToast } from '../context/ToastContext'
 import {
   vendorStep0Schema, vendorStep1Schema, vendorStep2Schema, vendorStep3Schema,
   flattenErrors,
@@ -82,8 +83,7 @@ const HEURE_OPTIONS = [
 // Map cuisine id → { label, flag }
 const CUISINE_MAP = Object.fromEntries(
   TABS.filter(t => t.id !== 'all').map(t => {
-    const parts = t.label.split(' ')
-    return [t.id, { flag: parts[0], label: parts.slice(1).join(' ') }]
+    return [t.id, { flag: '', label: t.label }]
   })
 )
 
@@ -102,6 +102,7 @@ export default function VendorOnboarding() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const { user, refreshProfile } = useAuth()
+  const toast = useToast()
   const [step,        setStep]       = useState(0)
   const [submitting,  setSubmitting] = useState(false)
   const [stepErrors,  setStepErrors] = useState<Record<string, string>>({})
@@ -151,9 +152,9 @@ export default function VendorOnboarding() {
     const isCustom = form.cuisine === '__custom__'
     const cuisineId = isCustom ? 'internationale' : form.cuisine
     const meta = isCustom
-      ? { flag: '🌍', label: form.cuisineCustom || 'Internationale' }
-      : (CUISINE_MAP[form.cuisine] || { flag: '🍽️', label: form.cuisine })
-    await (supabase.from('restaurants') as any).insert({
+      ? { flag: '', label: form.cuisineCustom || 'Internationale' }
+      : (CUISINE_MAP[form.cuisine] || { flag: '', label: form.cuisine })
+    const { error: tableError } = await (supabase.from('restaurants') as any).insert({
       owner_id:      user.id,
       type:          form.type,
       name:          form.name,
@@ -172,7 +173,12 @@ export default function VendorOnboarding() {
       is_active:     false,
       is_verified:   false,
     })
-    await (supabase.from('profiles') as any).update({ role: 'vendor' }).eq('id', user.id)
+    const roleResult = tableError ? null : await (supabase.from('profiles') as any).update({ role: 'vendor' }).eq('id', user.id)
+    if (tableError || roleResult?.error) {
+      setSubmitting(false)
+      toast.error(t('common.action_failed'))
+      return
+    }
     await refreshProfile()
     setSubmitting(false)
     setStep(s => s + 1)

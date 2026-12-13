@@ -13,6 +13,10 @@ import { supabase } from '@/lib/supabase'
  * the app's redirect URL (diatable://auth/callback in a build,
  * exp://…/--/auth/callback in Expo Go); that URL must be in Supabase →
  * Authentication → URL Configuration → Redirect URLs.
+ * Expo Go on the LAN (exp://192.168.x.x:8081/…) is always refused by
+ * Supabase (private network address, even with exp://** listed) and the user
+ * lands on the Site URL instead: test Google with `expo start --tunnel`
+ * (exp://….exp.direct is accepted) or with a build (diatable://).
  *
  * Apple (iOS only): the native Sign in with Apple sheet, then the identity
  * token is exchanged with Supabase (signInWithIdToken). Apple only sends the

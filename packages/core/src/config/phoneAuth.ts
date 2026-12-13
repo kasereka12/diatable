@@ -4,4 +4,7 @@
  * switch back to 'sms' here if WhatsApp delivery has to be turned off.
  * The code is checked the same way for both (verifyOtp type 'sms').
  */
-export const PHONE_OTP_CHANNEL: 'sms' | 'whatsapp' = 'whatsapp'
+// SMS until the WhatsApp sender is approved by Meta (owner, 2026-12-09).
+export const PHONE_OTP_CHANNEL = 'sms' as 'sms' | 'whatsapp'
+/** Shown in the texts ({{otpChannel}}): "par SMS" / "par WhatsApp". */
+export const PHONE_OTP_CHANNEL_LABEL = PHONE_OTP_CHANNEL === 'whatsapp' ? 'WhatsApp' : 'SMS'

@@ -53,18 +53,21 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
     return () => { supabase.removeChannel(channel) }
   }, [user])
 
+  // Optimistic: read at once; if the server refuses, the list is reloaded as it really is.
   const markAsRead = useCallback(async (notifId: string) => {
-    await (supabase.from('notifications') as any).update({ is_read: true }).eq('id', notifId)
     setNotifications(prev => prev.map(n => n.id === notifId ? { ...n, is_read: true } : n))
     setUnreadCount(prev => Math.max(0, prev - 1))
-  }, [])
+    const { error } = await (supabase.from('notifications') as any).update({ is_read: true }).eq('id', notifId)
+    if (error) void fetchNotifications()
+  }, [fetchNotifications])
 
   const markAllAsRead = useCallback(async () => {
     if (!user) return
-    await (supabase.from('notifications') as any).update({ is_read: true }).eq('user_id', user.id).eq('is_read', false)
     setNotifications(prev => prev.map(n => ({ ...n, is_read: true })))
     setUnreadCount(0)
-  }, [user])
+    const { error } = await (supabase.from('notifications') as any).update({ is_read: true }).eq('user_id', user.id).eq('is_read', false)
+    if (error) void fetchNotifications()
+  }, [user, fetchNotifications])
 
   return (
     <NotificationContext.Provider value={{ notifications, unreadCount, loading, fetchNotifications, markAsRead, markAllAsRead }}>

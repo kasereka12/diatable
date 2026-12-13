@@ -6,14 +6,16 @@ import { signOut } from '@/auth/signIn'
 import { SITE_URL } from '@/lib/env'
 import { useSession } from '@/auth/SessionProvider'
 import { useNotificationsRealtime } from '@/features/notifications/useNotifications'
-import { useMyRestaurants, useVendorOrders, VendorContext } from '@/features/vendor/useVendor'
+import { useMyRestaurants, useVendorOrders, vendorMenuQuery, vendorPlanQuery, VendorContext } from '@/features/vendor/useVendor'
+import { usePrefetchQueries } from '@/lib/prefetch'
 import { RulesView } from '@/features/trust/TrustViews'
 import { usePartnerStatus } from '@/features/trust/useTrust'
 import { fonts, layout, space, useColors } from '@/theme'
 import { Button } from '@/ui/Button'
 import { ReceiptText, Store, UtensilsCrossed } from '@/ui/icons'
-import { tabIcon, useTabScreenOptions } from '@/ui/tabBar'
+import { TAB_SAFE_AREA, tabIcon, useTabScreenOptions } from '@/ui/tabBar'
 import { Text } from '@/ui/Text'
+import { ScreenLoading } from '@/ui/ScreenLoading'
 
 /**
  * Vendor space: signed-in users with profiles.role = 'vendor'. Orders of the
@@ -37,9 +39,11 @@ export default function VendorLayout() {
   // Home cooks accept the quality rules (current version) when they log in.
   const isHomecook = list.some(r => r.type === 'homecook')
   const trust = usePartnerStatus('homecook', isHomecook)
+  // The Carte tab loads in the background while the vendor is on the orders.
+  usePrefetchQueries(restaurant && role === 'vendor' ? [vendorMenuQuery(restaurant.id), vendorPlanQuery(session?.user.id)] : [])
 
   if (!session) return <Redirect href="/connexion" />
-  if (roleLoading || restaurants.isPending) return <View style={{ flex: 1, backgroundColor: colors.background }} />
+  if (roleLoading || restaurants.isPending) return <ScreenLoading />
   if (role !== 'vendor') return <Redirect href="/" />
 
   if (!restaurant) {
@@ -59,7 +63,7 @@ export default function VendorLayout() {
 
   return (
     <VendorContext.Provider value={{ restaurant, restaurants: list, select: setSelected }}>
-      <Tabs screenOptions={tabScreenOptions}>
+      <Tabs screenOptions={tabScreenOptions} safeAreaInsets={TAB_SAFE_AREA}>
         <Tabs.Screen
           name="vendeur"
           options={{

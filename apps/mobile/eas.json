@@ -8,16 +8,44 @@
       "developmentClient": true,
       "distribution": "internal",
       "environment": "development",
-      "ios": { "simulator": false }
+      "ios": {
+        "simulator": false
+      },
+      "env": {
+        "EXPO_PUBLIC_SUPABASE_URL": "https://bdkvaytsxqjfowqsvvbn.supabase.co",
+        "EXPO_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_w96FOXS9P6J80fR6R1z1wQ_jtfsXmJP",
+        "EXPO_PUBLIC_SITE_URL": "https://diatable.com",
+        "EXPO_PUBLIC_SENTRY_ENV": "development",
+        "SENTRY_DISABLE_AUTO_UPLOAD": "true",
+        "SENTRY_DISABLE_NATIVE_DEBUG_UPLOAD": "true"
+      }
     },
     "preview": {
       "distribution": "internal",
       "environment": "preview",
-      "android": { "buildType": "apk" }
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_SUPABASE_URL": "https://bdkvaytsxqjfowqsvvbn.supabase.co",
+        "EXPO_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_w96FOXS9P6J80fR6R1z1wQ_jtfsXmJP",
+        "EXPO_PUBLIC_SITE_URL": "https://diatable.com",
+        "EXPO_PUBLIC_SENTRY_ENV": "preview",
+        "SENTRY_DISABLE_AUTO_UPLOAD": "true",
+        "SENTRY_DISABLE_NATIVE_DEBUG_UPLOAD": "true"
+      }
     },
     "production": {
       "environment": "production",
-      "autoIncrement": true
+      "autoIncrement": true,
+      "env": {
+        "EXPO_PUBLIC_SUPABASE_URL": "https://bdkvaytsxqjfowqsvvbn.supabase.co",
+        "EXPO_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_w96FOXS9P6J80fR6R1z1wQ_jtfsXmJP",
+        "EXPO_PUBLIC_SITE_URL": "https://diatable.com",
+        "EXPO_PUBLIC_SENTRY_ENV": "production",
+        "SENTRY_DISABLE_AUTO_UPLOAD": "true",
+        "SENTRY_DISABLE_NATIVE_DEBUG_UPLOAD": "true"
+      }
     }
   },
   "submit": {

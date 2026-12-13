@@ -3,6 +3,7 @@ import i18n from 'i18next'
 import React, { useState, useEffect, useMemo, useRef } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { plainCuisineLabel } from '../lib/cuisineLabel'
 import Logo from '../assets/LogoBlanc.png'
 import LogoDark from '../assets/Logo.png'
 import {
@@ -15,6 +16,10 @@ import {
 } from 'lucide-react'
 import PartnerFilePanel, { PartnerRulesGate } from '../components/partner/PartnerFilePanel'
 import { useAuth } from '../context/AuthContext'
+import { useToast } from '../context/ToastContext'
+
+/** Public photos are cached one year; their URL changes when the photo does. */
+const PHOTO_CACHE_SECONDS = '31536000'
 import { useConfirm } from '../context/ConfirmContext'
 import { supabase, callEdgeFunction } from '../lib/supabase'
 import VendorOrders from '../components/vendor/VendorOrders'
@@ -24,6 +29,7 @@ import AddressAutocomplete from '../components/AddressAutocomplete'
 import { ALLERGENS, DIETARY_TAGS, fetchOptionGroups, getEffectivelyOpen, getClosedReason, parseSchedule, prepWindow, promoPercent, saveOptionGroups, sortOptionGroups } from '@diatable/core'
 import DishOptionsEditor, { toOptionGroups, type OptionGroupDraft } from '../components/vendor/DishOptionsEditor'
 import { openPaymentWindow } from '../lib/paymentWindow'
+import { useCachedSnapshot } from '../lib/useCachedSnapshot'
 import PaginationControls from '../components/ui/PaginationControls'
 
 const REVIEWS_PAGE_SIZE = 10
@@ -184,6 +190,7 @@ const inputStyle = { color: C.dark }
 // ─── Main component ───────────────────────────────────────────────────────────
 
 export default function VendorDashboard() {
+  const toast = useToast()
   const { user, profile, signOut } = useAuth()
   const navigate = useNavigate()
   const { t } = useTranslation()
@@ -237,13 +244,12 @@ export default function VendorDashboard() {
   const [reviewsTotal, setReviewsTotal] = useState(0)
   const [reviewsPage, setReviewsPage] = useState(0)
   const [reviewsLoading, setReviewsLoading] = useState(false)
-  const [dbLoading, setDbLoading] = useState(true)
   const [savingRest, setSavingRest] = useState(false)
   const [saveMsg, setSaveMsg] = useState('')
   const [editingRestInfo, setEditingRestInfo] = useState(false)
   const [hoursForm, setHoursForm] = useState({ jours: 'Lundi – Samedi', open: '11h00', close: '22h00' })
   const [creatingRest, setCreatingRest] = useState(false)
-  const [createForm, setCreateForm] = useState({ nom: '', cuisine: '', cuisine_label: '', flag: '🍽️', ville: '', description: '' })
+  const [createForm, setCreateForm] = useState({ nom: '', cuisine: '', cuisine_label: '', flag: '', ville: '', description: '' })
   const [dishImageFile, setDishImageFile] = useState<File | null>(null)
   const [dishImagePreview, setDishImagePreview] = useState<string | null>(null)
   const [uploadingImage, setUploadingImage] = useState(false)
@@ -253,7 +259,8 @@ export default function VendorDashboard() {
   const [viewsThisMonth, setViewsThisMonth] = useState(0)
   const [viewsLastMonth, setViewsLastMonth] = useState(0)
   const [viewsAllTime, setViewsAllTime] = useState(0)
-  const [viewsMonthlyRaw, setViewsMonthlyRaw] = useState<any[]>([])
+  // Views of each of the last 6 months, oldest first.
+  const [viewsMonthlyRaw, setViewsMonthlyRaw] = useState<number[]>([])
   const [ordersCount, setOrdersCount] = useState(0)
   const [likesCount, setLikesCount] = useState(0)
 
@@ -288,25 +295,18 @@ export default function VendorDashboard() {
 
   const unreadCount = vendorNotifs.filter(n => !n.is_read).length
 
-  useEffect(() => {
-    if (!user) { setDbLoading(false); return }
-    async function load() {
-      setDbLoading(true)
-
+  // Whole dashboard load as one snapshot: shown at once when coming back to
+  // the dashboard, refreshed silently (lib/useCachedSnapshot).
+  const { loading: dbLoading } = useCachedSnapshot(
+    ['vendor-dashboard', user?.id],
+    async () => {
       // 1re requête : restaurant (son id est requis pour les suivantes)
       const { data: rest } = await (supabase.from('restaurants') as any).select('*').eq('owner_id', user!.id).maybeSingle()
 
       if (rest) {
-        setRestaurant(rest)
-        if (rest.image_url) setRestImagePreview(rest.image_url)
-        setRestaurantForm({ nom: rest.name || '', cuisine: rest.cuisine_label || '', ville: rest.location || '', adresse: rest.address || '', telephone: rest.phone || '', whatsapp: rest.whatsapp || '', instagram: rest.instagram || '', description: rest.description || '', horaires: rest.hours || '' })
-        setRestaurantCoords(rest.latitude && rest.longitude ? { lat: Number(rest.latitude), lng: Number(rest.longitude) } : null)
-        setHoursForm(parseHoursForm(rest.hours))
-
-        const now           = new Date()
+        const now          = new Date()
         const monthStart    = new Date(now.getFullYear(), now.getMonth(), 1).toISOString()
         const lastMonthStart = new Date(now.getFullYear(), now.getMonth() - 1, 1).toISOString()
-        const sixMonthsAgo  = new Date(now.getFullYear(), now.getMonth() - 5, 1).toISOString()
 
         // Toutes les requêtes en parallèle
         const [
@@ -326,40 +326,56 @@ export default function VendorDashboard() {
           (supabase.from('restaurant_views') as any).select('*', { count: 'exact', head: true }).eq('restaurant_id', rest.id).gte('created_at', monthStart),
           (supabase.from('restaurant_views') as any).select('*', { count: 'exact', head: true }).eq('restaurant_id', rest.id).gte('created_at', lastMonthStart).lt('created_at', monthStart),
           (supabase.from('restaurant_views') as any).select('*', { count: 'exact', head: true }).eq('restaurant_id', rest.id),
-          (supabase.from('restaurant_views') as any).select('created_at').eq('restaurant_id', rest.id).gte('created_at', sixMonthsAgo),
+          // Views per month for the chart: 6 counts (index restaurant_id, created_at) instead of every visit row.
+          Promise.all(Array.from({ length: 6 }, (_, i) => (supabase.from('restaurant_views') as any)
+            .select('*', { count: 'exact', head: true }).eq('restaurant_id', rest.id)
+            .gte('created_at', new Date(now.getFullYear(), now.getMonth() - 5 + i, 1).toISOString())
+            .lt('created_at', new Date(now.getFullYear(), now.getMonth() - 4 + i, 1).toISOString())))
+            .then((rs: { count: number | null }[]) => ({ data: rs.map(r => r.count ?? 0) })),
           (supabase.from('restaurant_likes') as any).select('*', { count: 'exact', head: true }).eq('restaurant_id', rest.id),
           (supabase.from('orders') as any).select('*', { count: 'exact', head: true }).eq('restaurant_id', rest.id),
           (supabase.from('profiles') as any).select('rib, bank_name, account_name').eq('id', user!.id).maybeSingle(),
           (supabase.from('subscriptions') as any).select('*').eq('vendor_id', user!.id).maybeSingle(),
         ])
 
+        return { rest, menu, revs, vCount, vLastMonth, vAllTime, vMonthlyRaw, lCount, oCount, prof, sub }
+      }
+      // Pas de restaurant — profile et subscription en parallèle quand même
+      const [{ data: prof }, { data: sub }] = await Promise.all([
+        (supabase.from('profiles') as any).select('rib, bank_name, account_name').eq('id', user!.id).maybeSingle(),
+        (supabase.from('subscriptions') as any).select('*').eq('vendor_id', user!.id).maybeSingle(),
+      ])
+      return { rest: null, prof, sub } as any
+    },
+    (s, first) => {
+      const rest = s.rest
+      if (rest) {
+        setRestaurant(rest)
+        if (rest.image_url) setRestImagePreview(rest.image_url)
+        setRestaurantCoords(rest.latitude && rest.longitude ? { lat: Number(rest.latitude), lng: Number(rest.longitude) } : null)
+        // Later snapshots leave the forms alone: the vendor may be typing.
+        if (first) {
+          setRestaurantForm({ nom: rest.name || '', cuisine: plainCuisineLabel(rest.cuisine_label) || '', ville: rest.location || '', adresse: rest.address || '', telephone: rest.phone || '', whatsapp: rest.whatsapp || '', instagram: rest.instagram || '', description: rest.description || '', horaires: rest.hours || '' })
+          setHoursForm(parseHoursForm(rest.hours))
+        }
         // The vendor works with their own prices; customers see them with the
         // platform markup (menu_items.price, migration 20261220).
-        setMenuItems(((menu || []) as any[]).map(m => ({ ...m, price: m.vendor_price ?? m.price })))
-        if (menu && menu.length > 0) { setMenuCategory(menu[0].category || 'Plats Principaux'); setNewDish(prev => ({ ...prev, categorie: menu[0].category || 'Plats Principaux' })) }
-        setReviewStats((revs as any[]) || [])
-        setViewsThisMonth(vCount || 0)
-        setViewsLastMonth(vLastMonth || 0)
-        setViewsAllTime(vAllTime || 0)
-        setViewsMonthlyRaw(vMonthlyRaw || [])
-        setOrdersCount(oCount || 0)
-        setLikesCount(lCount || 0)
-        if (prof) setBankForm({ rib: prof.rib || '', bank_name: prof.bank_name || '', account_name: prof.account_name || '' })
-        if (sub) setSubscription(sub)
-      } else {
-        // Pas de restaurant — profile et subscription en parallèle quand même
-        const [{ data: prof }, { data: sub }] = await Promise.all([
-          (supabase.from('profiles') as any).select('rib, bank_name, account_name').eq('id', user!.id).maybeSingle(),
-          (supabase.from('subscriptions') as any).select('*').eq('vendor_id', user!.id).maybeSingle(),
-        ])
-        if (prof) setBankForm({ rib: prof.rib || '', bank_name: prof.bank_name || '', account_name: prof.account_name || '' })
-        if (sub) setSubscription(sub)
+        const menu = s.menu
+        setMenuItems(((menu || []) as any[]).map((m: any) => ({ ...m, price: m.vendor_price ?? m.price })))
+        if (first && menu && menu.length > 0) { setMenuCategory(menu[0].category || 'Plats Principaux'); setNewDish(prev => ({ ...prev, categorie: menu[0].category || 'Plats Principaux' })) }
+        setReviewStats((s.revs as any[]) || [])
+        setViewsThisMonth(s.vCount || 0)
+        setViewsLastMonth(s.vLastMonth || 0)
+        setViewsAllTime(s.vAllTime || 0)
+        setViewsMonthlyRaw(s.vMonthlyRaw || [])
+        setOrdersCount(s.oCount || 0)
+        setLikesCount(s.lCount || 0)
       }
-
-      setDbLoading(false)
-    }
-    load()
-  }, [user])
+      if (first && s.prof) setBankForm({ rib: s.prof.rib || '', bank_name: s.prof.bank_name || '', account_name: s.prof.account_name || '' })
+      if (s.sub) setSubscription(s.sub)
+    },
+    !!user,
+  )
 
   // Paginated review details (name/comment) shown in the "Avis" list —
   // separate from reviewStats above, which holds every review for accurate
@@ -465,20 +481,23 @@ export default function VendorDashboard() {
   function handleSignOut() { signOut(); navigate('/') }
 
   async function markRead(id: any) {
-    await (supabase.from('notifications') as any).update({ is_read: true }).eq('id', id)
+    const { error } = await (supabase.from('notifications') as any).update({ is_read: true }).eq('id', id)
+    if (error) { toast.error(t('common.action_failed')); return }
     setVendorNotifs(prev => prev.map(n => n.id === id ? { ...n, is_read: true } : n))
   }
 
   async function markAllNotifsRead() {
     if (!user) return
-    await (supabase.from('notifications') as any).update({ is_read: true }).eq('user_id', user.id).eq('is_read', false)
+    const { error } = await (supabase.from('notifications') as any).update({ is_read: true }).eq('user_id', user.id).eq('is_read', false)
+    if (error) { toast.error(t('common.action_failed')); return }
     setVendorNotifs(prev => prev.map(n => ({ ...n, is_read: true })))
   }
 
   async function deleteAllNotifs() {
     if (!user || vendorNotifs.length === 0) return
     if (!(await confirm(t('vd.confirm_delete_all_notifs')))) return
-    await (supabase.from('notifications') as any).delete().eq('user_id', user.id)
+    const { error } = await (supabase.from('notifications') as any).delete().eq('user_id', user.id)
+    if (error) { toast.error(t('common.action_failed')); return }
     setVendorNotifs([])
     setNotifsHasMore(false)
   }
@@ -486,17 +505,23 @@ export default function VendorDashboard() {
   async function toggleActive() {
     if (!restaurant) return
     const next = !restaurant.is_active
+    // Optimistic: switched at once, put back if the server refuses.
+    setRestaurant((prev: any) => ({ ...prev, is_active: next }))
     const { error } = await (supabase.from('restaurants') as any).update({ is_active: next }).eq('id', restaurant.id)
-    if (!error) setRestaurant((prev: any) => ({ ...prev, is_active: next }))
+    if (error) { setRestaurant((prev: any) => ({ ...prev, is_active: !next })); toast.error(t('common.action_failed')) }
   }
 
   async function toggleOpen() {
     if (!restaurant) return
     const next = !(restaurant.is_open !== false)
+    // Optimistic: switched at once, put back if the server refuses.
+    setRestaurant((prev: any) => ({ ...prev, is_open: next }))
     const { error } = await (supabase.from('restaurants') as any).update({ is_open: next }).eq('id', restaurant.id)
-    if (!error) setRestaurant((prev: any) => ({ ...prev, is_open: next }))
+    if (!error) return
+    setRestaurant((prev: any) => ({ ...prev, is_open: !next }))
     // Home Chef: the table opens only once the file is complete (migration 20261220).
-    else if (String(error.message).includes('partner_not_ready')) { window.alert(t('w.vendorDashboard.k20')); navigate_to('dossier') }
+    if (String(error.message).includes('partner_not_ready')) { window.alert(t('w.vendorDashboard.k20')); navigate_to('dossier') }
+    else toast.error(t('common.action_failed'))
   }
 
   async function createRestaurant() {
@@ -504,7 +529,8 @@ export default function VendorDashboard() {
     setCreatingRest(true)
     const { data, error } = await (supabase.from('restaurants') as any).insert({ owner_id: user!.id, name: createForm.nom, cuisine: createForm.cuisine.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ''), cuisine_label: createForm.cuisine, flag: createForm.flag, emoji: createForm.flag, gradient: 'linear-gradient(135deg,#a8481c,#8f3d17)', location: createForm.ville, description: createForm.description, is_active: false }).select().single()
     setCreatingRest(false)
-    if (!error && data) { setRestaurant(data); setRestaurantForm({ nom: data.name || '', cuisine: data.cuisine_label || '', ville: data.location || '', adresse: data.address || '', telephone: data.phone || '', whatsapp: data.whatsapp || '', instagram: data.instagram || '', description: data.description || '', horaires: data.hours || '' }); setActiveSection('restaurant') }
+    if (error || !data) { toast.error(t('common.action_failed')); return }
+    { setRestaurant(data); setRestaurantForm({ nom: data.name || '', cuisine: plainCuisineLabel(data.cuisine_label) || '', ville: data.location || '', adresse: data.address || '', telephone: data.phone || '', whatsapp: data.whatsapp || '', instagram: data.instagram || '', description: data.description || '', horaires: data.hours || '' }); setActiveSection('restaurant') }
   }
 
   async function uploadRestaurantImage() {
@@ -512,11 +538,15 @@ export default function VendorDashboard() {
     setUploadingRestImage(true)
     const ext = restImageFile.name.split('.').pop()
     const path = `${restaurant.id}/cover.${ext}`
-    const { error } = await supabase.storage.from('restaurant-images').upload(path, restImageFile, { upsert: true })
-    if (!error) {
+    // Cached one year (browsers, CDN): a new photo gets a new ?v= in its URL.
+    const { error } = await supabase.storage.from('restaurant-images').upload(path, restImageFile, { upsert: true, cacheControl: PHOTO_CACHE_SECONDS })
+    if (error) toast.error(t('common.action_failed'))
+    else {
       const { data } = supabase.storage.from('restaurant-images').getPublicUrl(path)
-      const url = data?.publicUrl
-      if (url) { await (supabase.from('restaurants') as any).update({ image_url: url }).eq('id', restaurant.id); setRestaurant((prev: any) => ({ ...prev, image_url: url })); setRestImagePreview(url); setRestImageFile(null) }
+      const url = data?.publicUrl ? `${data.publicUrl}?v=${Date.now()}` : null
+      const saved = url ? await (supabase.from('restaurants') as any).update({ image_url: url }).eq('id', restaurant.id) : null
+      if (saved?.error) toast.error(t('common.action_failed'))
+      else if (url) { setRestaurant((prev: any) => ({ ...prev, image_url: url })); setRestImagePreview(url); setRestImageFile(null) }
     }
     setUploadingRestImage(false)
   }
@@ -576,7 +606,10 @@ export default function VendorDashboard() {
   function startUpgrade(plan: any) {
     if (plan === 'free') {
       if (!user) return
-      ;(supabase.from('subscriptions') as any).update({ plan: 'free' }).eq('vendor_id', user.id).then(() => setSubscription((prev: any) => prev ? { ...prev, plan: 'free' } : null))
+      ;(supabase.from('subscriptions') as any).update({ plan: 'free' }).eq('vendor_id', user.id).then(({ error }: { error: unknown }) => {
+        if (error) toast.error(t('common.action_failed'))
+        else setSubscription((prev: any) => prev ? { ...prev, plan: 'free' } : null)
+      })
       return
     }
     setUpgradingPlan(plan)
@@ -648,11 +681,12 @@ export default function VendorDashboard() {
     setUploadingImage(true)
     const ext = dishImageFile.name.split('.').pop()
     const path = `${restaurant.id}/${dishId}.${ext}`
-    const { error } = await supabase.storage.from('menuimages').upload(path, dishImageFile, { upsert: true })
+    const { error } = await supabase.storage.from('menuimages').upload(path, dishImageFile, { upsert: true, cacheControl: PHOTO_CACHE_SECONDS })
     setUploadingImage(false)
     if (error) { setSaveMsg(`Erreur upload : ${error.message}`); setTimeout(() => setSaveMsg(''), 4000); return null }
     const { data } = supabase.storage.from('menuimages').getPublicUrl(path)
-    return data?.publicUrl || null
+    // Same path on every change: the version makes browsers and the CDN load the new photo.
+    return data?.publicUrl ? `${data.publicUrl}?v=${Date.now()}` : null
   }
 
   async function saveDish() {
@@ -686,13 +720,15 @@ export default function VendorDashboard() {
       if (dishImageFile) imageUrl = await uploadDishImage(editingDish)
       const vendorPrice = parseFloat(newDish.prix) || 0
       const editedRow = menuItems.find(d => d.id === editingDish) as Record<string, unknown> | undefined
-      await (supabase.from('menu_items') as any).update({ name: newDish.nom, price: vendorPrice, ...(editedRow && 'vendor_price' in editedRow ? { vendor_price: vendorPrice } : {}), description: newDish.description, category: cat, is_popular: newDish.populaire, ...prep, ...(imageUrl ? { image_url: imageUrl } : {}) }).eq('id', editingDish)
+      const { error: updateError } = await (supabase.from('menu_items') as any).update({ name: newDish.nom, price: vendorPrice, ...(editedRow && 'vendor_price' in editedRow ? { vendor_price: vendorPrice } : {}), description: newDish.description, category: cat, is_popular: newDish.populaire, ...prep, ...(imageUrl ? { image_url: imageUrl } : {}) }).eq('id', editingDish)
+      if (updateError) { toast.error(t('common.action_failed')); return }
       await saveOptions(editingDish)
       setMenuItems(prev => prev.map(d => d.id === editingDish ? { ...d, name: newDish.nom, price: newDish.prix, description: newDish.description, category: cat, is_popular: newDish.populaire, ...prep, option_groups_count: parsedOptions.groups.length, ...(dishImageFile && dishImagePreview ? { image_url: dishImagePreview } : {}) } : d))
       setEditingDish(null)
     } else {
-      const { data } = await (supabase.from('menu_items') as any).insert({ restaurant_id: restaurant.id, name: newDish.nom, price: parseFloat(newDish.prix) || 0, description: newDish.description, category: cat, is_popular: newDish.populaire, is_available: true, ...prep }).select().single()
-      if (data) {
+      const { data, error: insertError } = await (supabase.from('menu_items') as any).insert({ restaurant_id: restaurant.id, name: newDish.nom, price: parseFloat(newDish.prix) || 0, description: newDish.description, category: cat, is_popular: newDish.populaire, is_available: true, ...prep }).select().single()
+      if (insertError || !data) { toast.error(t('common.action_failed')); return }
+      {
         await saveOptions(data.id)
         data.option_groups_count = parsedOptions.groups.length
         if (dishImageFile) { const imageUrl = await uploadDishImage(data.id); if (imageUrl) { await (supabase.from('menu_items') as any).update({ image_url: imageUrl }).eq('id', data.id); data.image_url = imageUrl } }
@@ -703,7 +739,8 @@ export default function VendorDashboard() {
   }
 
   async function deleteDish(id: any) {
-    await supabase.from('menu_items').delete().eq('id', id)
+    const { error } = await supabase.from('menu_items').delete().eq('id', id)
+    if (error) { toast.error(t('common.action_failed')); return }
     setMenuItems(prev => prev.filter(d => d.id !== id))
   }
 
@@ -1006,7 +1043,7 @@ export default function VendorDashboard() {
             {/* Infos overlay */}
             <div className="absolute bottom-0 left-0 right-0 px-5 pb-5">
               <p className="text-xs font-bold tracking-widest uppercase mb-1" style={{ color: C.terra }}>
-                {restaurant?.flag} {restaurant?.cuisine_label || t('w.vendorDashboard.k24')}
+                {plainCuisineLabel(restaurant?.cuisine_label) || t('w.vendorDashboard.k24')}
               </p>
               <h2 className="font-serif text-xl font-black text-white leading-tight">
                 {restaurant?.name || t('w.vendorDashboard.k25')}
@@ -1158,7 +1195,7 @@ export default function VendorDashboard() {
                     className="w-full pl-10 pr-4 py-3 rounded-xl text-sm border appearance-none"
                     style={{ backgroundColor: '#fff', borderColor: 'rgba(80,70,64,0.15)', color: C.dark, outline: 'none' }}>
                     <option value="">{t('vd.choose_cuisine')}</option>
-                    {['🇸🇳 Sénégalaise','🇨🇳 Chinoise','🇱🇧 Libanaise','🇸🇾 Syrienne','🇫🇷 Française','🇮🇹 Italienne','🇳🇬 Nigériane','🇮🇳 Indienne','🇧🇷 Brésilienne','🌍 Internationale / Fusion','🍽️ Autre'].map(v => (
+                    {['Sénégalaise','Chinoise','Libanaise','Syrienne','Française','Italienne','Nigériane','Indienne','Brésilienne','Internationale / Fusion','Autre'].map(v => (
                       <option key={v} value={v}>{v}</option>
                     ))}
                   </select>
@@ -1726,9 +1763,7 @@ export default function VendorDashboard() {
       const d = new Date(nowD.getFullYear(), nowD.getMonth() - 5 + i, 1)
       return { label: d.toLocaleDateString(dateLocale(), { month: 'short' }), year: d.getFullYear(), month: d.getMonth() }
     })
-    const viewsByMonth    = sixMonthsLabels.map(({ month, year }) =>
-      viewsMonthlyRaw.filter(v => { const d = new Date(v.created_at); return d.getMonth() === month && d.getFullYear() === year }).length
-    )
+    const viewsByMonth    = sixMonthsLabels.map((_, i) => viewsMonthlyRaw[i] ?? 0)
     const maxMonthViews   = Math.max(...viewsByMonth, 1)
 
     const revenueEstimate = avgMenuPrice && (ordersCount > 0 || reviewStats.length > 0)

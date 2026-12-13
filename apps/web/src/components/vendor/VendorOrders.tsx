@@ -2,6 +2,7 @@ import { dateLocale } from '../../lib/locale'
 import i18n from 'i18next'
 import { useTranslation } from 'react-i18next'
 import { useState, useEffect, useCallback, useRef } from 'react'
+import { keepSnapshot, peekSnapshot } from '../../lib/memorySnapshot'
 import { supabase } from '../../lib/supabase'
 import { Package, CheckCircle, XCircle, Phone, MapPin, MessageCircle, Bike, ChevronDown, Store, SlidersHorizontal, Check, X } from 'lucide-react'
 import { Link } from 'react-router-dom'
@@ -115,15 +116,21 @@ function ActiveFilter({ label, onRemove }: { label: string; onRemove: () => void
   )
 }
 
+type ActiveSnapshot = { orders: Order[]; total: number }
+// Snapshot of one page of the active list (default filters at first).
+const activeKey = (restaurantId: string, page: number, status: string, mode: string) => `${restaurantId}|${page}|${status}|${mode}`
+
 export default function VendorOrders({ restaurantId }: { restaurantId: string }) {
   const { t } = useTranslation()
-  const [activeOrders, setActiveOrders] = useState<Order[]>([])
+  // Last list seen in this tab: shown at once, refreshed silently.
+  const cachedActive = peekSnapshot<ActiveSnapshot>('vendor-orders', activeKey(restaurantId, 0, 'all', 'all'))
+  const [activeOrders, setActiveOrders] = useState<Order[]>(() => cachedActive?.orders ?? [])
   const [pastOrders, setPastOrders] = useState<Order[]>([])
-  const [activeTotal, setActiveTotal] = useState(0)
+  const [activeTotal, setActiveTotal] = useState(() => cachedActive?.total ?? 0)
   const [pastTotal, setPastTotal] = useState(0)
   const [activePage, setActivePage] = useState(0)
   const [pastPage, setPastPage] = useState(0)
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(!cachedActive)
   const [pastLoading, setPastLoading] = useState(false)
   const [activeTab, setActiveTab] = useState<'active' | 'past'>('active')
   const [activeStatusFilter, setActiveStatusFilter] = useState('all')
@@ -146,14 +153,19 @@ export default function VendorOrders({ restaurantId }: { restaurantId: string })
 
   const loadActive = useCallback(async () => {
     if (!restaurantId) return
-    setLoading(true)
+    // A page seen before shows at once; the spinner is only for a new one.
+    const key = activeKey(restaurantId, activePage, activeStatusFilter, modeFilter)
+    const known = peekSnapshot<ActiveSnapshot>('vendor-orders', key)
+    if (known) { setActiveOrders(known.orders); setActiveTotal(known.total) } else setLoading(true)
     const from = activePage * ORDERS_PAGE_SIZE
     let query = supabase.from('orders').select(ORDER_SELECT, { count: 'exact' }).eq('restaurant_id', restaurantId)
     query = activeStatusFilter === 'all' ? query.in('status', ACTIVE_STATUSES) : query.eq('status', activeStatusFilter)
     if (modeFilter !== 'all') query = query.eq('delivery_mode', modeFilter)
     const { data, count } = await query.order('created_at', { ascending: false }).range(from, from + ORDERS_PAGE_SIZE - 1)
-    setActiveOrders((data || []) as unknown as Order[])
+    const rows = (data || []) as unknown as Order[]
+    setActiveOrders(rows)
     setActiveTotal(count ?? 0)
+    keepSnapshot<ActiveSnapshot>('vendor-orders', key, { orders: rows, total: count ?? 0 })
     setLoading(false)
   }, [restaurantId, activePage, activeStatusFilter, modeFilter])
 

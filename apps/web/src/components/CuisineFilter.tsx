@@ -8,7 +8,9 @@ import { TABS } from '../data/restaurants'
 import SectionHeader from './ui/SectionHeader'
 import StarRating from './ui/StarRating'
 import { getCuisineIcon } from '../lib/cuisineIcons'
+import { restaurantPrefetchProps } from '../lib/prefetch'
 import { MapPin, ArrowRight } from 'lucide-react'
+import { plainCuisineLabel } from '../lib/cuisineLabel'
 
 // Tailwind gradient class → inline style fallback map
 const GRAD_STYLES: Record<string, string> = {
@@ -32,6 +34,7 @@ function RestaurantCard({ r, delay = '0s' }: RestaurantCardProps) {
   return (
     <Link
       to={`/restaurants/${r.id}`}
+      {...restaurantPrefetchProps(r.id)}
       data-reveal
       data-delay={delay}
       className="bg-white rounded-2xl overflow-hidden shadow-[0_4px_24px_rgba(0,0,0,0.10)]
@@ -55,7 +58,7 @@ function RestaurantCard({ r, delay = '0s' }: RestaurantCardProps) {
           className="absolute top-3 left-3 bg-dark/75 backdrop-blur-sm text-white
                      text-[0.72rem] font-semibold px-3 py-1 rounded-full flex items-center gap-1.5"
         >
-          {r.flag} {r.cuisine_label}
+          {plainCuisineLabel(r.cuisine_label)}
         </div>
       </div>
 

@@ -6,6 +6,7 @@ import { useScrollReveal } from '../hooks/useScrollReveal'
 import { useAuth } from '../context/AuthContext'
 import { ChefHat, HandHeart, MapPin, ShieldCheck, ArrowUpRight } from 'lucide-react'
 import dish from '../assets/top-view-shakh-plov-delicious.jpg'
+import { plainCuisineLabel } from '../lib/cuisineLabel'
 
 const INK = '#1f1a17'
 const PAPER = '#f7f2ea'
@@ -30,7 +31,7 @@ export default function About() {
   const tables: Table[] = useMemo(() => rows.filter(r => r.image_url).slice(0, 4), [rows])
   const stats = useMemo(() => {
     if (!rows.length) return null
-    const cuisines = new Set(rows.map(r => (r.cuisine_label || r.cuisine || '').trim().toLowerCase()).filter(Boolean))
+    const cuisines = new Set(rows.map(r => (plainCuisineLabel(r.cuisine_label) || r.cuisine || '').trim().toLowerCase()).filter(Boolean))
     return { tables: rows.length, cuisines: cuisines.size }
   }, [rows])
 
@@ -72,7 +73,7 @@ export default function About() {
           {main ? (
             <Link to={`/restaurants/${main.id}`} className="group absolute right-4 bottom-8 md:right-6 md:bottom-10 max-w-[240px] rounded-[20px] px-5 py-4 transition-transform hover:-translate-y-0.5" style={{ backgroundColor: INK, color: '#fff' }}>
               <span className="flex items-center justify-between gap-3 font-serif text-[20px] font-extrabold leading-tight">{main.name}<ArrowUpRight size={18} className="flex-none transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" style={{ color: '#f0a37e' }} /></span>
-              <span className="text-sm" style={{ color: '#d8c9bf' }}>{[main.cuisine_label || main.cuisine, main.location].filter(Boolean).join(' · ')}</span>
+              <span className="text-sm" style={{ color: '#d8c9bf' }}>{[plainCuisineLabel(main.cuisine_label) || main.cuisine, main.location].filter(Boolean).join(' · ')}</span>
             </Link>
           ) : (
             <div className="absolute right-4 bottom-8 md:right-6 md:bottom-10 max-w-[220px] rounded-[20px] px-5 py-4" style={{ backgroundColor: INK, color: '#fff' }}>
@@ -159,7 +160,7 @@ export default function About() {
                     <img src={r.image_url ?? dish} alt={r.name} loading="lazy" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.04]" />
                   </div>
                   <p className="mt-3 text-lg font-bold leading-snug">{r.name}</p>
-                  <p className="text-sm" style={{ color: '#6b5d54' }}>{[r.cuisine_label || r.cuisine, r.location].filter(Boolean).join(' · ')}</p>
+                  <p className="text-sm" style={{ color: '#6b5d54' }}>{[plainCuisineLabel(r.cuisine_label) || r.cuisine, r.location].filter(Boolean).join(' · ')}</p>
                 </Link>
               ))}
             </div>
@@ -182,7 +183,7 @@ export default function About() {
             {team.map((m, i) => (
               <div key={m.id} data-reveal data-delay={`${i * 0.08}s`}>
                 {m.photo_url ? (
-                  <img src={m.photo_url} alt={m.name} className="w-full aspect-[4/5] object-cover rounded-3xl" />
+                  <img loading="lazy" decoding="async" src={m.photo_url} alt={m.name} className="w-full aspect-[4/5] object-cover rounded-3xl" />
                 ) : (
                   <div className="w-full aspect-[4/5] rounded-3xl flex items-center justify-center font-serif font-black text-5xl text-white" style={{ background: m.avatar_bg || TERRA }}>
                     {m.initials}

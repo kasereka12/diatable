@@ -12,7 +12,9 @@ import {
 } from 'lucide-react'
 import PartnerFilePanel, { PartnerRulesGate } from '../components/partner/PartnerFilePanel'
 import { supabase } from '../lib/supabase'
+import { useToast } from '../context/ToastContext'
 import { useAuth } from '../context/AuthContext'
+import { keepSnapshot, peekSnapshot } from '../lib/memorySnapshot'
 import { VEHICLE_LABEL } from '../hooks/useDeliveryDrivers'
 import { acceptOffer, declineOffer } from '../lib/driverAssignment'
 import { useDriverDocumentUrls } from '../hooks/useDriverDocumentUrls'
@@ -146,19 +148,22 @@ function StatCard({ icon: Icon, value, label, accent }: {
 }
 
 export default function DriverDashboard() {
+  const toast = useToast()
   const { t } = useTranslation()
   const { user, signOut } = useAuth()
   const navigate           = useNavigate()
 
-  const [driver,   setDriver]   = useState<DriverProfile | null>(null)
-  const [orders,   setOrders]   = useState<AssignedOrder[]>([])
-  const [history,  setHistory]  = useState<AssignedOrder[]>([])
-  const [offers,   setOffers]   = useState<DeliveryOffer[]>([])
+  // Last dashboard seen in this tab: shown at once, refreshed silently.
+  type Snapshot = { driver: DriverProfile; orders: AssignedOrder[]; history: AssignedOrder[]; offers: DeliveryOffer[] }
+  const cached = peekSnapshot<Snapshot>('driver-dashboard', user?.id)
+  const [driver,   setDriver]   = useState<DriverProfile | null>(() => cached?.driver ?? null)
+  const [orders,   setOrders]   = useState<AssignedOrder[]>(() => cached?.orders ?? [])
+  const [history,  setHistory]  = useState<AssignedOrder[]>(() => cached?.history ?? [])
+  const [offers,   setOffers]   = useState<DeliveryOffer[]>(() => cached?.offers ?? [])
   // Hand-over: the customer's 4-digit code closes the run (confirm_delivery).
   const [handover, setHandover] = useState<{ orderId: string; code: string; msg: string; busy: boolean; locked: boolean } | null>(null)
   const [respondingOffer, setRespondingOffer] = useState<string | null>(null)
-  const [loading,  setLoading]  = useState(true)
-  const [toggling, setToggling] = useState(false)
+  const [loading,  setLoading]  = useState(!cached)
   const [section,  setSection]  = useState<Section>('apercu')
   const [sidebarOpen, setSidebarOpen] = useState(false)
 
@@ -179,7 +184,7 @@ export default function DriverDashboard() {
   }, [user])
 
   async function load() {
-    setLoading(true)
+    if (!peekSnapshot('driver-dashboard', user?.id)) setLoading(true)
 
     const byId = await supabase
       .from('delivery_drivers')
@@ -230,9 +235,12 @@ export default function DriverDashboard() {
     ])
 
     const queueKey = (o: AssignedOrder) => new Date((o as AssignedOrder & { handover_deferred_at?: string | null }).handover_deferred_at ?? o.created_at).getTime()
-    setOrders(((activeRes.data || []) as AssignedOrder[]).sort((a, b) => queueKey(a) - queueKey(b) || a.id.localeCompare(b.id)))
-    setHistory((historyRes.data || []) as AssignedOrder[])
-    await loadOffers(driverData.id)
+    const activeRuns = ((activeRes.data || []) as AssignedOrder[]).sort((a, b) => queueKey(a) - queueKey(b) || a.id.localeCompare(b.id))
+    const pastRuns = (historyRes.data || []) as AssignedOrder[]
+    setOrders(activeRuns)
+    setHistory(pastRuns)
+    const pending = await loadOffers(driverData.id)
+    keepSnapshot<Snapshot>('driver-dashboard', user!.id, { driver: driverData, orders: activeRuns, history: pastRuns, offers: pending })
     setLoading(false)
     if ((driverData as any).is_active && ((driverData as any).type === 'restaurant' || isDriverProfileComplete(driverData as DriverProfile))) startGps()
   }
@@ -244,7 +252,9 @@ export default function DriverDashboard() {
       .eq('driver_id', driverId)
       .eq('status', 'pending')
       .order('created_at', { ascending: true })
-    setOffers((data || []) as DeliveryOffer[])
+    const pending = (data || []) as DeliveryOffer[]
+    setOffers(pending)
+    return pending
   }
 
   // Realtime : nouvelles propositions poussées au livreur
@@ -318,16 +328,15 @@ export default function DriverDashboard() {
   // ── Actions ───────────────────────────────────────────────────────────────────
   async function toggleAvailability() {
     if (!driver) return
-    setToggling(true)
     const next = !driver.is_available
-    const { error } = await (supabase.from('delivery_drivers') as any).update({ is_available: next }).eq('id', driver.id)
-    setToggling(false)
-    if (error) {
-      // The file (identity, deposit, rules) must be complete to take runs (migration 20261220).
-      if (String(error.message).includes('partner_not_ready')) { window.alert(t('w.driverDashboard.k7')); setSection('dossier') }
-      return
-    }
+    // Optimistic: switched at once, put back if the server refuses.
     setDriver(prev => prev ? { ...prev, is_available: next } : prev)
+    const { error } = await (supabase.from('delivery_drivers') as any).update({ is_available: next }).eq('id', driver.id)
+    if (!error) return
+    setDriver(prev => prev ? { ...prev, is_available: !next } : prev)
+    // The file (identity, deposit, rules) must be complete to take runs (migration 20261220).
+    if (String(error.message).includes('partner_not_ready')) { window.alert(t('w.driverDashboard.k7')); setSection('dossier') }
+    else toast.error(t('common.action_failed'))
   }
 
   function markDelivered(orderId: string) {
@@ -519,7 +528,7 @@ export default function DriverDashboard() {
               </p>
             </div>
           </div>
-          <button onClick={toggleAvailability} disabled={toggling}
+          <button onClick={toggleAvailability}
             className="relative w-14 h-7 rounded-full transition-all disabled:opacity-50 shrink-0"
             style={{ backgroundColor: driver.is_available ? '#22c55e' : 'rgba(80,70,64,0.25)' }}>
             <span className="absolute top-0.5 w-6 h-6 bg-white rounded-full shadow transition-all"
@@ -790,7 +799,7 @@ function OfferCard({ offer, responding, disabled, onAccept, onDecline }: {
       {/* Contenu */}
       <div className="px-5 py-4">
         {o?.restaurant && (
-          <p className="text-xs font-bold mb-1" style={{ color: C.terra }}>{o.restaurant.flag} {o.restaurant.name}</p>
+          <p className="text-xs font-bold mb-1" style={{ color: C.terra }}>{o.restaurant.name}</p>
         )}
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
@@ -862,7 +871,7 @@ function ActiveOrderCard({ order, locked = false, onNavigateRestaurant, onNaviga
         style={{ borderBottom: '1px solid rgba(80,70,64,0.08)' }}>
         <div>
           {order.restaurant && (
-            <p className="text-xs font-bold mb-0.5" style={{ color: C.terra }}>{order.restaurant.flag} {order.restaurant.name}</p>
+            <p className="text-xs font-bold mb-0.5" style={{ color: C.terra }}>{order.restaurant.name}</p>
           )}
           <p className="text-sm font-bold" style={{ color: C.dark }}>#{order.id.slice(0, 8)}</p>
           <p className="text-xs mt-0.5" style={{ color: C.muted }}>{order.customer_name || t('w.driverDashboard.k57')} · {time}</p>
@@ -951,7 +960,7 @@ function HistoryCard({ order }: { order: AssignedOrder }) {
       </div>
       <div className="flex-1 min-w-0">
         {order.restaurant && (
-          <p className="text-xs truncate" style={{ color: C.muted }}>{order.restaurant.flag} {order.restaurant.name}</p>
+          <p className="text-xs truncate" style={{ color: C.muted }}>{order.restaurant.name}</p>
         )}
         <p className="text-sm font-semibold truncate" style={{ color: C.dark }}>{order.customer_name || t('w.driverDashboard.k57')}</p>
         <p className="text-xs mt-0.5" style={{ color: 'rgba(80,70,64,0.6)' }}>{date}</p>

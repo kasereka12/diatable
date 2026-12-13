@@ -6,6 +6,7 @@ import SectionHeader from './ui/SectionHeader'
 import { getCuisineIcon } from '../lib/cuisineIcons'
 import { ArrowRight } from 'lucide-react'
 import { usePublicRestaurants } from '../hooks/usePublicRestaurants'
+import { plainCuisineLabel } from '../lib/cuisineLabel'
 
 // UI-only metadata — not stored in DB
 const CUISINE_META = {
@@ -31,7 +32,7 @@ interface FeaturedCardProps { f: FeaturedCuisine; delay?: string }
 function FeaturedCard({ f, delay = '0s' }: FeaturedCardProps) {
   const { t } = useTranslation()
   const CuisineIcon = getCuisineIcon(f.cuisine)
-  const meta = (CUISINE_META as Record<string, typeof CUISINE_META[keyof typeof CUISINE_META] | undefined>)[f.cuisine] ?? { bg: DEFAULT_BG, country: f.cuisine_label, dish: f.cuisine_label, desc: '' }
+  const meta = (CUISINE_META as Record<string, typeof CUISINE_META[keyof typeof CUISINE_META] | undefined>)[f.cuisine] ?? { bg: DEFAULT_BG, country: plainCuisineLabel(f.cuisine_label), dish: plainCuisineLabel(f.cuisine_label), desc: '' }
 
   return (
     <a
@@ -53,7 +54,6 @@ function FeaturedCard({ f, delay = '0s' }: FeaturedCardProps) {
       </div>
 
       <div className="relative z-20 p-7">
-        <span className="text-2xl block mb-1.5">{f.flag}</span>
         <div className="text-[0.68rem] font-bold tracking-[0.15em] uppercase mb-1.5"
           style={{ color: '#c5611a' }}>
           {meta.country}

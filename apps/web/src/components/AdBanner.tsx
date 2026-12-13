@@ -1,6 +1,7 @@
 import i18n from 'i18next'
 import { useTranslation } from 'react-i18next'
 import type { ReactNode } from 'react'
+import { UtensilsCrossed } from 'lucide-react'
 
 interface AdBannerProps {
   /** Inject custom ad content (AdSense <ins>, image, etc.).
@@ -39,7 +40,7 @@ function AdPlaceholder() {
     <div className="flex items-center justify-between px-8 py-5 min-h-[100px] gap-6">
       {/* Left: logo placeholder */}
       <div className="shrink-0 w-14 h-14 rounded-xl bg-gold/10 flex items-center justify-center">
-        <span className="text-2xl">🍽️</span>
+        <UtensilsCrossed size={26} className="text-gold" />
       </div>
 
       {/* Center: copy */}

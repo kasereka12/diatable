@@ -4,12 +4,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
 import { nextVendorStatus, optionsLabel, type VendorOrder } from '@diatable/core'
 import { useVendorOrders, useVendorOrderStatus, useVendorTable } from '@/features/vendor/useVendor'
+import { AssignDriverSheet } from '@/features/vendor/AssignDriverSheet'
 import { RestaurantPhoto } from '@/features/restaurants/RestaurantPhoto'
 import { Reveal } from '@/ui/Reveal'
 import { layout, makeStyles, radii, space, useColors } from '@/theme'
 import { Button } from '@/ui/Button'
 import { Icon } from '@/ui/Icon'
-import { Bell, CalendarClock, ReceiptText } from '@/ui/icons'
+import { Bell, Bike, CalendarClock, ReceiptText } from '@/ui/icons'
 import { Text } from '@/ui/Text'
 import { useKeepAwake } from 'expo-keep-awake'
 import { usePullRefresh } from '@/lib/usePullRefresh'
@@ -36,6 +37,8 @@ export default function VendorOrdersScreen() {
   const pull = usePullRefresh(orders.refetch)
   const status = useVendorOrderStatus(restaurant.id)
   const [tab, setTab] = useState<Tab>('active')
+  // Order whose driver is being chosen (bottom sheet).
+  const [assignFor, setAssignFor] = useState<VendorOrder | null>(null)
   // A kitchen screen: never goes to sleep while the orders are shown.
   useKeepAwake()
   // Clock for the 'il y a X min' labels, ticking every 30 s.
@@ -182,6 +185,14 @@ export default function VendorOrdersScreen() {
               {tab === 'active' && (next
                 ? <Button label={t(`mobile.vendor.to_${next}`)} variant={next === 'ready' ? 'primary' : 'secondary'} loading={status.isPending && status.variables?.order.id === o.id} onPress={() => move(o, next)} />
                 : o.status === 'ready' && <Text variant="meta" color="inkMuted">{t('mobile.vendor.wait_driver')}</Text>)}
+              {tab === 'active' && o.delivery_mode === 'delivery' && (o.status === 'preparing' || o.status === 'ready') && (
+                <Button
+                  icon={Bike}
+                  variant={o.status === 'ready' && !o.driver_id ? 'primary' : 'secondary'}
+                  label={o.driver_id ? t('mobile.assign.change') : t('mobile.assign.open')}
+                  onPress={() => setAssignFor(o)}
+                />
+              )}
             </Reveal>
           )
         })}
@@ -201,6 +212,7 @@ export default function VendorOrdersScreen() {
           </View>
         )}
       </ScrollView>
+      <AssignDriverSheet order={assignFor} restaurantId={restaurant.id} onClose={() => setAssignFor(null)} />
     </View>
   )
 }

@@ -6,6 +6,8 @@ import { useRestaurants } from '../hooks/useRestaurants'
 import { getGradient } from '../lib/gradients'
 import { getCuisineIcon } from '../lib/cuisineIcons'
 import StarRating from './ui/StarRating'
+import { restaurantPrefetchProps } from '../lib/prefetch'
+import { plainCuisineLabel } from '../lib/cuisineLabel'
 
 const GAP = 20
 
@@ -110,6 +112,7 @@ export default function FeaturedCarousel() {
               <Link
                 key={r.id}
                 to={`/restaurants/${r.id}`}
+                {...restaurantPrefetchProps(r.id)}
                 className="snap-start shrink-0 w-[82vw] sm:w-[290px] md:w-[320px] rounded-2xl overflow-hidden group
                            transition-transform duration-300 hover:-translate-y-1.5"
                 style={{ boxShadow: '0 8px 32px rgba(0,0,0,0.45)' }}
@@ -157,7 +160,7 @@ export default function FeaturedCarousel() {
 
                   {/* Cuisine tag */}
                   <div className="absolute bottom-3 left-3 bg-black/65 backdrop-blur-sm text-white text-[0.68rem] font-semibold px-2.5 py-1 rounded-full">
-                    {r.flag} {r.cuisine_label}
+                    {plainCuisineLabel(r.cuisine_label)}
                   </div>
                 </div>
 

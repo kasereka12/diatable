@@ -3,10 +3,9 @@ import { ActivityIndicator, FlatList, KeyboardAvoidingView, Platform, Pressable,
 import { Redirect, router, useLocalSearchParams } from 'expo-router'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
-import type { MessageRow } from '@diatable/core'
 import { useSession } from '@/auth/SessionProvider'
 import { formatClock } from '@/features/messaging/format'
-import { useChat } from '@/features/messaging/useMessaging'
+import { useChat, type ChatMessage } from '@/features/messaging/useMessaging'
 import { cleanCuisineLabel } from '@/features/home/format'
 import { stepKey } from '@/features/orders/orderEta'
 import { useMyOrders } from '@/features/orders/useMyOrders'
@@ -33,7 +32,7 @@ export default function ConversationScreen() {
   const { t, i18n } = useTranslation()
   const { id } = useLocalSearchParams<{ id: string }>()
   const { session } = useSession()
-  const { userId, conversation, messages, send } = useChat(id)
+  const { userId, conversation, messages, list, send, retry } = useChat(id)
   const [draft, setDraft] = useState('')
   const orders = useMyOrders()
 
@@ -42,8 +41,8 @@ export default function ConversationScreen() {
   const c = conversation.data
   const name = (c ? (c.customer_id === userId ? c.restaurant?.name : c.customer?.full_name) : '')?.trim() || t('mobile.messages.title')
   // Inverted list: newest first in data, shown at the bottom.
-  const data = [...(messages.data ?? [])].reverse()
-  const lastMineId = data.find(m => m.sender_id === userId)?.id
+  const data = [...list].reverse()
+  const lastMineId = data.find(m => m.sender_id === userId && !m.status)?.id
   const isCustomer = !!c && c.customer_id === userId
   const subtitle = isCustomer
     ? [c?.restaurant?.type === 'homecook' ? t('mobile.messages.home_chef') : null, cleanCuisineLabel(c?.restaurant?.cuisine_label)].filter(Boolean).join(' · ')
@@ -53,12 +52,14 @@ export default function ConversationScreen() {
     ? (orders.data ?? []).find(o => o.id === c?.order_id) ?? (orders.data ?? []).find(o => o.restaurant_id === c?.restaurant_id) ?? null
     : null
   const quick = [t('mobile.messages.quick_thanks'), t('mobile.messages.quick_eta'), t('mobile.messages.quick_allergy')]
-  const canSend = draft.trim().length > 0 && !send.isPending
+  const canSend = draft.trim().length > 0
 
   const onSend = () => {
     const text = draft.trim()
     if (!text) return
-    send.mutate(text, { onSuccess: () => setDraft('') })
+    // Shown at once; a failed send stays in the list with a retry.
+    send(text)
+    setDraft('')
   }
 
   return (
@@ -91,7 +92,7 @@ export default function ConversationScreen() {
             inverted={data.length > 0}
             data={data}
             keyExtractor={m => m.id}
-            renderItem={({ item }) => <Bubble message={item} mine={item.sender_id === userId} read={item.id === lastMineId && item.is_read} language={i18n.language} />}
+            renderItem={({ item }) => <Bubble message={item} mine={item.sender_id === userId} read={item.id === lastMineId && !!item.is_read} language={i18n.language} onRetry={retry} />}
             ListFooterComponent={order ? (
               <Pressable onPress={() => router.push({ pathname: '/commande/[id]', params: { id: order.id } })} accessibilityRole="button" style={styles.orderChip}>
                 <Icon icon={ReceiptText} size="sm" color="accent" />
@@ -111,7 +112,6 @@ export default function ConversationScreen() {
           />
         )}
 
-        {send.isError && <Text variant="caption" color="danger" style={styles.sendError}>{t('mobile.messages.send_error')}</Text>}
         {isCustomer && !draft && (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={styles.quick}>
             {quick.map(q => (
@@ -138,11 +138,11 @@ export default function ConversationScreen() {
             disabled={!canSend}
             accessibilityRole="button"
             accessibilityLabel={t('mobile.messages.send')}
-            accessibilityState={{ disabled: !canSend, busy: send.isPending }}
+            accessibilityState={{ disabled: !canSend }}
             hitSlop={6}
             style={[styles.send, !canSend && styles.sendOff]}
           >
-            {send.isPending ? <ActivityIndicator color={colors.onAccent} size="small" /> : <Icon icon={Send} size="sm" color="onAccent" />}
+            <Icon icon={Send} size="sm" color="onAccent" />
           </Pressable>
         </View>
       </KeyboardAvoidingView>
@@ -150,16 +150,26 @@ export default function ConversationScreen() {
   )
 }
 
-function Bubble({ message, mine, read, language }: { message: MessageRow; mine: boolean; read: boolean; language: string }) {
+function Bubble({ message, mine, read, language, onRetry }: { message: ChatMessage; mine: boolean; read: boolean; language: string; onRetry: (id: string) => void }) {
   const styles = useStyles()
   const { t } = useTranslation()
+  if (message.status === 'failed') {
+    return (
+      <Pressable onPress={() => onRetry(message.id)} accessibilityRole="button" accessibilityLabel={`${message.content}, ${t('mobile.messages.failed')}`} style={[styles.bubbleRow, styles.right]}>
+        <View style={[styles.bubble, styles.mine, styles.failed]}>
+          <Text variant="body" style={styles.mineText}>{message.content}</Text>
+        </View>
+        <Text variant="caption" color="danger" style={[styles.time, styles.timeMine]}>{t('mobile.messages.failed')}</Text>
+      </Pressable>
+    )
+  }
   return (
     <View style={[styles.bubbleRow, mine ? styles.right : styles.left]}>
-      <View style={[styles.bubble, mine ? styles.mine : styles.theirs]}>
+      <View style={[styles.bubble, mine ? styles.mine : styles.theirs, message.status === 'sending' && styles.sending]}>
         <Text variant="body" style={mine ? styles.mineText : undefined} selectable>{message.content}</Text>
       </View>
       <Text variant="caption" color="inkMuted" style={[styles.time, mine && styles.timeMine]}>
-        {formatClock(message.created_at, language)}{mine && read ? ` · ${t('mobile.messages.read')}` : ''}
+        {message.status === 'sending' ? t('mobile.messages.sending') : `${formatClock(message.created_at, language)}${mine && read ? ` · ${t('mobile.messages.read')}` : ''}`}
       </Text>
     </View>
   )
@@ -177,6 +187,8 @@ const useStyles = makeStyles(colors => ({
   quick: { gap: space[2], paddingHorizontal: layout.gutter, paddingBottom: space[2] },
   quickChip: { height: 36, paddingHorizontal: space[3], borderRadius: 18, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.background, justifyContent: 'center' },
   mineText: { color: colors.background },
+  sending: { opacity: 0.6 },
+  failed: { opacity: 0.5 },
   flex: { flex: 1 },
   loading: { marginTop: space[10] },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space[3], paddingHorizontal: space[8], paddingTop: space[10] },
@@ -189,7 +201,6 @@ const useStyles = makeStyles(colors => ({
   theirs: { backgroundColor: colors.background, borderBottomLeftRadius: radii.xs },
   time: { marginTop: 2, marginHorizontal: 4 },
   timeMine: { textAlign: 'right' },
-  sendError: { paddingHorizontal: layout.gutter, paddingBottom: space[1] },
   composer: {
     flexDirection: 'row',
     alignItems: 'flex-end',

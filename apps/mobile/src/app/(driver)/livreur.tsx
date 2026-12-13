@@ -1,17 +1,16 @@
 import { useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native'
 import { Image } from 'expo-image'
 import { router } from 'expo-router'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
-import { fetchDriverRatingSummary, POSITIVE_DRIVER_TAGS, type DeliveryDriver, type DriverReviewTag, type VehicleType } from '@diatable/core'
-import { supabase } from '@/lib/supabase'
+import { POSITIVE_DRIVER_TAGS, type DeliveryDriver, type DriverReviewTag, type VehicleType } from '@diatable/core'
 import { formatMoroccanPhone } from '@/auth/phone'
 import { signOut } from '@/auth/signIn'
 import { VehiclePicker } from '@/features/driver/Onboarding'
 import { useDriver, useDriverActions } from '@/features/driver/useDriver'
-import { useDriverCash } from '@/features/driver/useDriverCash'
+import { useQuery } from '@tanstack/react-query'
+import { driverRatingQuery, useDriverCash } from '@/features/driver/useDriverCash'
 import { useAvatar } from '@/features/profile/useAvatar'
 import { usePartnerStatus } from '@/features/trust/useTrust'
 import { fonts, layout, makeStyles, radii, space } from '@/theme'
@@ -40,7 +39,7 @@ export default function DriverProfileScreen() {
   const month = useDriverCash(d?.id, 'month')
   const external = !!d && d.type !== 'restaurant'
   const trust = usePartnerStatus('driver', external)
-  const summary = useQuery({ queryKey: ['driver-rating', d?.id], queryFn: () => fetchDriverRatingSummary(supabase, d?.id as string), enabled: !!d })
+  const summary = useQuery({ ...driverRatingQuery(d?.id), enabled: !!d })
   if (!d) return null
 
   if (editing) {

@@ -7,6 +7,7 @@ import { useFeatured } from './home/HomeTables'
 import type { FeaturedTable } from './home/FeaturedTables'
 import heroBg from '../assets/top-view-shakh-plov-delicious.jpg'
 import { plainCuisineLabel } from '../lib/cuisineLabel'
+import { restaurantPrefetchProps } from '../lib/prefetch'
 
 const WORD_MS = 3000
 /**
@@ -177,6 +178,7 @@ export default function Hero({ onPickCuisine, onFind }: { onPickCuisine: (cuisin
   const tableLink = slide?.kind === 'table' && (
     <Link
       to={`/restaurants/${slide.table.id}`}
+      {...restaurantPrefetchProps(slide.table.id)}
       className="inline-flex max-w-full items-center gap-2 rounded-full bg-black/45 py-1.5 pl-3 pr-3.5 text-sm text-white backdrop-blur-sm transition-colors hover:bg-black/60"
     >
       <span className="truncate font-semibold">{slide.table.name}</span>

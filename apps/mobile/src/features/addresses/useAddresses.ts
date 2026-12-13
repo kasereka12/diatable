@@ -5,6 +5,9 @@ import { supabase } from '@/lib/supabase'
 
 const key = (userId: string | undefined) => ['addresses', userId] as const
 
+/** Key + fetcher, shared with the tab prefetch (client layout). */
+export const addressesQuery = (userId: string | undefined) => ({ queryKey: key(userId), queryFn: () => fetchAddresses(supabase) })
+
 /** The signed-in customer's saved delivery addresses (Maison, Bureau…). */
 export function useAddresses() {
   const { session } = useSession()
@@ -12,8 +15,7 @@ export function useAddresses() {
   const queryClient = useQueryClient()
 
   const addresses = useQuery({
-    queryKey: key(userId),
-    queryFn: () => fetchAddresses(supabase),
+    ...addressesQuery(userId),
     enabled: !!userId,
   })
 
