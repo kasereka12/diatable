@@ -1,14 +1,18 @@
-import { View } from 'react-native'
 import { Redirect, router, Tabs } from 'expo-router'
 import { useTranslation } from 'react-i18next'
 import { useSession } from '@/auth/SessionProvider'
-import { useInboxRealtime, useUnreadMessages } from '@/features/messaging/useMessaging'
+import { conversationsQuery, useInboxRealtime, useUnreadMessages } from '@/features/messaging/useMessaging'
 import { useNotificationsRealtime } from '@/features/notifications/useNotifications'
 import { fonts, useColors } from '@/theme'
 import { CircleUserRound, House, MessageCircle, ReceiptText } from '@/ui/icons'
 import { tabIcon, useTabScreenOptions } from '@/ui/tabBar'
 import { useEffect } from 'react'
 import { useOrigin } from '@/features/origin/useOrigin'
+import { addressesQuery } from '@/features/addresses/useAddresses'
+import { favoriteIdsQuery } from '@/features/favorites/useFavorites'
+import { myOrdersQuery } from '@/features/orders/useMyOrders'
+import { usePrefetchQueries } from '@/lib/prefetch'
+import { ScreenLoading } from '@/ui/ScreenLoading'
 
 /**
  * Client space. Open without an account (Home lists the tables publicly);
@@ -26,12 +30,15 @@ export default function ClientLayout() {
   useNotificationsRealtime()
   const unread = useUnreadMessages()
   const origin = useOrigin()
+  // The other tabs (orders, messages, profile) load in the background once Home is shown.
+  const userId = !roleLoading && role !== 'driver' && role !== 'vendor' ? session?.user.id : undefined
+  usePrefetchQueries(userId ? [myOrdersQuery(userId), conversationsQuery(userId), addressesQuery(userId), favoriteIdsQuery(userId)] : [])
   // "Vous venez d'où ?" once, at first launch (answer kept on the device).
   useEffect(() => {
     if (origin.ready && !origin.asked && !roleLoading && role !== 'driver' && role !== 'vendor') router.push('/origine')
   }, [origin.ready, origin.asked, roleLoading, role])
 
-  if (roleLoading) return <View style={{ flex: 1, backgroundColor: colors.background }} />
+  if (roleLoading) return <ScreenLoading />
   if (role === 'driver') return <Redirect href="/courses" />
   if (role === 'vendor') return <Redirect href="/vendeur" />
   if (profile && !profile.full_name?.trim()) return <Redirect href="/bienvenue" />

@@ -1,7 +1,9 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
+import AsyncStorage from '@react-native-async-storage/async-storage'
 import type { Session } from '@supabase/supabase-js'
-import { useQuery } from '@tanstack/react-query'
+import { useIsRestoring, useQuery } from '@tanstack/react-query'
 import { fetchProfile, queryKeys, type Profile } from '@diatable/core'
+import { clearPrivateCache } from '@/lib/queryClient'
 import { supabase } from '@/lib/supabase'
 
 export type AppRole = Profile['role']
@@ -19,9 +21,15 @@ interface SessionState {
 
 const SessionContext = createContext<SessionState | null>(null)
 
+/** Account whose data is in the saved cache (see lib/queryClient). */
+const CACHE_OWNER_KEY = 'diatable-cache-owner'
+
 export function SessionProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false)
   const [session, setSession] = useState<Session | null>(null)
+  // undefined while being read; null = no account's data saved.
+  const [cacheOwner, setCacheOwner] = useState<string | null | undefined>(undefined)
+  const restoring = useIsRestoring()
 
   useEffect(() => {
     let mounted = true
@@ -30,7 +38,12 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       setSession(data.session)
       setReady(true)
     })
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, next) => {
+    AsyncStorage.getItem(CACHE_OWNER_KEY)
+      .then(owner => { if (mounted) setCacheOwner(owner) })
+      .catch(() => { if (mounted) setCacheOwner(null) })
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, next) => {
+      // Signed out: the previous account's data leaves the screen at once.
+      if (event === 'SIGNED_OUT') clearPrivateCache()
       setSession(next)
     })
     return () => {
@@ -39,9 +52,25 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
-  const userId = session?.user.id
+  const userId = session?.user.id ?? null
+
+  // Once the session and the saved cache are both known: the saved data of
+  // another account (or of a signed-out one) is dropped, then the cache is
+  // marked as belonging to the current account.
+  const lastOwner = useRef<string | null | undefined>(undefined)
+  useEffect(() => {
+    if (!ready || restoring || cacheOwner === undefined) return
+    const previous = lastOwner.current === undefined ? cacheOwner : lastOwner.current
+    if (previous !== userId) {
+      if (previous) clearPrivateCache()
+      if (userId) void AsyncStorage.setItem(CACHE_OWNER_KEY, userId).catch(() => {})
+      else void AsyncStorage.removeItem(CACHE_OWNER_KEY).catch(() => {})
+    }
+    lastOwner.current = userId
+  }, [ready, restoring, cacheOwner, userId])
+
   const profileQuery = useQuery({
-    queryKey: queryKeys.profile(userId),
+    queryKey: queryKeys.profile(userId ?? undefined),
     queryFn: () => fetchProfile(supabase, userId as string),
     enabled: !!userId,
   })
@@ -58,6 +87,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     session,
     profile,
     role: session ? (profile?.role ?? 'client') : null,
+    // A saved profile shows the right space at once; it is refreshed behind.
     roleLoading: !!userId && profileQuery.isPending,
   }
 

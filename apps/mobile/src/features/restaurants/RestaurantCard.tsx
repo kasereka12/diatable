@@ -9,6 +9,7 @@ import { Icon } from '@/ui/Icon'
 import { Star } from '@/ui/icons'
 import { usePressFeedback } from '@/ui/motion'
 import { Text } from '@/ui/Text'
+import { prefetchRestaurant } from '@/lib/prefetch'
 import { RestaurantPhoto } from './RestaurantPhoto'
 
 export interface RestaurantCardProps {
@@ -46,7 +47,7 @@ export const RestaurantCard = memo(function RestaurantCard({ restaurant: r }: Re
   return (
     <Pressable
       onPress={() => router.push(`/restaurant/${r.id}`)}
-      onPressIn={press.onPressIn}
+      onPressIn={() => { press.onPressIn(); prefetchRestaurant(r.id) }}
       onPressOut={press.onPressOut}
       accessibilityRole="button"
       accessibilityLabel={[r.name, originLabel(r), rating, minutes, r.has_promo ? t('mobile.home.badge_promo') : null, homecook ? t('mobile.home.badge_homecook') : null, closed ? t('mobile.home.closed') : null].filter(Boolean).join(', ')}

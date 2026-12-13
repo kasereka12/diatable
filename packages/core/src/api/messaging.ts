@@ -58,15 +58,22 @@ export async function fetchMessages(client: DiaTableClient, conversationId: stri
 }
 
 /** Sends a message (validated like the web: non-empty, trimmed). */
-export async function sendMessage(client: DiaTableClient, conversationId: string, senderId: string, text: string): Promise<void> {
+/**
+ * Sends a message. `id` (a UUID made by the app) lets the screen show the
+ * bubble before the server answers and match it with the realtime event; a
+ * retry with the same id after a lost answer is not stored twice.
+ */
+export async function sendMessage(client: DiaTableClient, conversationId: string, senderId: string, text: string, id?: string): Promise<void> {
   const parsed = messageSchema.safeParse({ text })
   if (!parsed.success) throw new Error('empty')
   const { error } = await writable(client, 'messages').insert({
+    ...(id ? { id } : {}),
     conversation_id: conversationId,
     sender_id: senderId,
     content: parsed.data.text,
   })
-  if (error) throw error
+  // 23505: this id is already stored (the first try did arrive).
+  if (error && !(id && (error as Error & { code?: string }).code === '23505')) throw error
 }
 
 /** Marks the other side's messages in this conversation as read. */

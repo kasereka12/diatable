@@ -123,6 +123,11 @@ function loadPicked() {
     .catch(() => {})
   return pickedLoaded
 }
+function forgetPicked(id: string) {
+  pickedUp.delete(id)
+  void AsyncStorage.setItem(PICKED_KEY, JSON.stringify([...pickedUp].slice(-50))).catch(() => {})
+}
+
 function savePicked(id: string) {
   pickedUp.add(id)
   // Keep the last 50 only: runs end, the list must not grow forever.
@@ -157,10 +162,14 @@ export function RunCard({ run, first = true, before = null, hasOthers = false }:
     savePicked(run.id)
     setPicked(true)
     tapFeedback()
-    // The customer now sees "En route". Kept locally too if the server call fails.
+    // The customer now sees "En route". If the server refuses, the button comes back and the driver is told.
     markPickedUp(supabase, run.id)
       .then(() => queryClient.invalidateQueries({ queryKey: ['driver'] }))
-      .catch(e => console.warn('[pickup]', e))
+      .catch(() => {
+        forgetPicked(run.id)
+        setPicked(false)
+        showToast({ text: t('common.action_failed') })
+      })
   }
 
   useEffect(() => {

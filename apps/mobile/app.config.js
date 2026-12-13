@@ -6,10 +6,26 @@
 // GOOGLE_MAPS_ANDROID_API_KEY in apps/mobile/.env for local builds and as an
 // EAS environment variable for store builds. Without it the Android map
 // stays grey; the rest of the app works.
+//
+// Push (Android): Firebase's google-services.json links the app to the
+// Firebase project used by FCM. Not committed: on EAS it is a "file"
+// environment variable GOOGLE_SERVICES_JSON (its value is the path of the
+// uploaded file); locally, put the file at apps/mobile/google-services.json.
+// Without it the build works and Android simply gets no push.
+const fs = require('fs')
+const path = require('path')
+
 module.exports = ({ config }) => {
   const androidKey = process.env.GOOGLE_MAPS_ANDROID_API_KEY
+  const localServices = path.join(__dirname, 'google-services.json')
+  const googleServicesFile = process.env.GOOGLE_SERVICES_JSON
+    ?? (fs.existsSync(localServices) ? './google-services.json' : undefined)
   return {
     ...config,
+    android: {
+      ...config.android,
+      ...(googleServicesFile ? { googleServicesFile } : {}),
+    },
     plugins: [
       ...(config.plugins ?? []),
       ['react-native-maps', androidKey ? { androidGoogleMapsApiKey: androidKey } : {}],

@@ -1,7 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { fetchFavoriteIds, fetchFavoriteRestaurants, queryKeys, setFavorite } from '@diatable/core'
 import { useSession } from '@/auth/SessionProvider'
+import { toastActionFailed } from '@/lib/actionFailed'
 import { supabase } from '@/lib/supabase'
+
+/** Key + fetcher, shared with the tab prefetch (client layout). */
+export const favoriteIdsQuery = (userId: string | undefined) => ({
+  queryKey: queryKeys.favoriteIds(userId),
+  queryFn: () => fetchFavoriteIds(supabase, userId as string),
+})
 
 /** Liked table ids for the signed-in user, plus a toggle with an optimistic update. */
 export function useFavoriteIds() {
@@ -11,8 +18,7 @@ export function useFavoriteIds() {
   const key = queryKeys.favoriteIds(userId)
 
   const ids = useQuery({
-    queryKey: key,
-    queryFn: () => fetchFavoriteIds(supabase, userId as string),
+    ...favoriteIdsQuery(userId),
     enabled: !!userId,
   })
 
@@ -27,7 +33,7 @@ export function useFavoriteIds() {
       return { previous }
     },
     // Put the heart back as it was if the write failed.
-    onError: (_e, _v, ctx) => queryClient.setQueryData(key, ctx?.previous),
+    onError: (_e, _v, ctx) => { queryClient.setQueryData(key, ctx?.previous); toastActionFailed() },
     onSettled: () => queryClient.invalidateQueries({ queryKey: queryKeys.favorites(userId) }),
   })
 

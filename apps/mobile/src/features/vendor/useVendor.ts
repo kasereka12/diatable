@@ -15,9 +15,7 @@ import {
   fetchVendorOrders,
   saveOptionGroups,
   saveVendorDish,
-  setDishAvailable,
   setDishImage,
-  setRestaurantOpen,
   setVendorOrderStatus,
   type OptionGroupInput,
   type VendorDish,
@@ -26,6 +24,8 @@ import {
 } from '@diatable/core'
 import { useSession } from '@/auth/SessionProvider'
 import { alertIfNotReady } from '@/features/trust/notReady'
+import { OFFLINE_ACTIONS } from '@/lib/offlineActions'
+import { toastActionFailed } from '@/lib/actionFailed'
 import { callEdgeFunction, supabase } from '@/lib/supabase'
 
 export const vendorKeys = {
@@ -33,6 +33,17 @@ export const vendorKeys = {
   orders: (restaurantId: string | undefined) => ['vendor-orders', restaurantId] as const,
   menu: (restaurantId: string | undefined) => ['vendor-menu', restaurantId] as const,
 }
+
+/** Keys + fetchers of the Carte tab, shared with the tab prefetch (vendor layout). */
+export const vendorMenuQuery = (restaurantId: string | undefined) => ({
+  queryKey: vendorKeys.menu(restaurantId),
+  queryFn: () => fetchVendorMenu(supabase, restaurantId as string),
+})
+export const vendorPlanQuery = (userId: string | undefined) => ({
+  queryKey: ['vendor-plan', userId],
+  queryFn: () => fetchVendorPlan(supabase, userId as string),
+  staleTime: 10 * 60_000,
+})
 
 /** The signed-in vendor's tables. */
 export function useMyRestaurants() {
@@ -100,11 +111,12 @@ export function useVendorOrderStatus(restaurantId: string | undefined) {
 export function useVendorMenu(restaurantId: string | undefined) {
   const queryClient = useQueryClient()
   const key = vendorKeys.menu(restaurantId)
-  const menu = useQuery({ queryKey: key, queryFn: () => fetchVendorMenu(supabase, restaurantId as string), enabled: !!restaurantId })
-  const toggle = useMutation({
-    mutationFn: ({ dish, available }: { dish: VendorDish; available: boolean }) => setDishAvailable(supabase, dish.id, available),
-    onMutate: ({ dish, available }) => queryClient.setQueryData<VendorDish[]>(key, old => old?.map(d => (d.id === dish.id ? { ...d, is_available: available } : d))),
-    onError: () => queryClient.invalidateQueries({ queryKey: key }),
+  const menu = useQuery({ ...vendorMenuQuery(restaurantId), enabled: !!restaurantId })
+  // Works offline: shown at once, sent when the network returns (lib/offlineActions).
+  const toggle = useMutation<void, Error, { dishId: string; available: boolean }>({
+    mutationKey: OFFLINE_ACTIONS.dishAvailable,
+    onMutate: ({ dishId, available }) => { queryClient.setQueryData<VendorDish[]>(key, old => old?.map(d => (d.id === dishId ? { ...d, is_available: available } : d))) },
+    onError: () => { toastActionFailed(); void queryClient.invalidateQueries({ queryKey: key }) },
   })
   return { menu, toggle }
 }
@@ -114,11 +126,12 @@ export function useRestaurantOpenSwitch() {
   const { t } = useTranslation()
   const { session } = useSession()
   const key = vendorKeys.restaurants(session?.user.id)
-  return useMutation({
-    mutationFn: ({ id, open }: { id: string; open: boolean }) => setRestaurantOpen(supabase, id, open),
-    onMutate: ({ id, open }) => queryClient.setQueryData<VendorRestaurant[]>(key, old => old?.map(r => (r.id === id ? { ...r, is_open: open } : r))),
+  // Works offline: shown at once, sent when the network returns (lib/offlineActions).
+  return useMutation<void, Error, { id: string; open: boolean }>({
+    mutationKey: OFFLINE_ACTIONS.tableOpen,
+    onMutate: ({ id, open }) => { queryClient.setQueryData<VendorRestaurant[]>(key, old => old?.map(r => (r.id === id ? { ...r, is_open: open } : r))) },
     onError: e => {
-      alertIfNotReady(e, 'homecook', t)
+      if (!alertIfNotReady(e, 'homecook', t)) toastActionFailed()
       void queryClient.invalidateQueries({ queryKey: key })
     },
   })
@@ -129,10 +142,8 @@ export function useVendorPlan() {
   const { session } = useSession()
   const userId = session?.user.id
   return useQuery({
-    queryKey: ['vendor-plan', userId],
-    queryFn: () => fetchVendorPlan(supabase, userId as string),
+    ...vendorPlanQuery(userId),
     enabled: !!userId,
-    staleTime: 10 * 60_000,
   })
 }
 
@@ -140,7 +151,7 @@ export function useVendorPlan() {
 async function uploadDishPhoto(restaurantId: string, dishId: string, uri: string): Promise<string> {
   const body = await (await fetch(uri)).arrayBuffer()
   const path = dishImagePath(restaurantId, dishId)
-  const { error } = await supabase.storage.from(DISH_IMAGE_BUCKET).upload(path, body, { contentType: 'image/jpeg', upsert: true })
+  const { error } = await supabase.storage.from(DISH_IMAGE_BUCKET).upload(path, body, { contentType: 'image/jpeg', upsert: true, cacheControl: '31536000' })
   if (error) throw error
   const { data } = supabase.storage.from(DISH_IMAGE_BUCKET).getPublicUrl(path)
   // Same path on every change: a version makes caches load the new photo.

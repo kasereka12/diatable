@@ -39,3 +39,7 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# Firebase (push): an EAS file variable, not committed
+google-services.json
+GoogleService-Info.plist
