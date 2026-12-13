@@ -17,6 +17,7 @@ import {
   type DriverProfileInput,
 } from '@diatable/core'
 import { useTranslation } from 'react-i18next'
+import { toastActionFailed } from '@/lib/actionFailed'
 import { useSession } from '@/auth/SessionProvider'
 import { startBackgroundTracking, stopBackgroundTracking, type BackgroundResult } from './backgroundLocation'
 import { alertIfNotReady } from '@/features/trust/notReady'
@@ -104,7 +105,7 @@ export function useDriverActions(driver: DeliveryDriver | null | undefined) {
     mutationFn: (available: boolean) => setDriverAvailability(supabase, driverId as string, available),
     onMutate: available => queryClient.setQueryData<DeliveryDriver | null>(driverKey, old => (old ? { ...old, is_available: available } : old)),
     onError: e => {
-      alertIfNotReady(e, 'driver', t)
+      if (!alertIfNotReady(e, 'driver', t)) toastActionFailed()
       void queryClient.invalidateQueries({ queryKey: driverKey })
     },
   })

@@ -25,6 +25,7 @@ import {
 import { useSession } from '@/auth/SessionProvider'
 import { alertIfNotReady } from '@/features/trust/notReady'
 import { OFFLINE_ACTIONS } from '@/lib/offlineActions'
+import { toastActionFailed } from '@/lib/actionFailed'
 import { callEdgeFunction, supabase } from '@/lib/supabase'
 
 export const vendorKeys = {
@@ -115,7 +116,7 @@ export function useVendorMenu(restaurantId: string | undefined) {
   const toggle = useMutation<void, Error, { dishId: string; available: boolean }>({
     mutationKey: OFFLINE_ACTIONS.dishAvailable,
     onMutate: ({ dishId, available }) => { queryClient.setQueryData<VendorDish[]>(key, old => old?.map(d => (d.id === dishId ? { ...d, is_available: available } : d))) },
-    onError: () => queryClient.invalidateQueries({ queryKey: key }),
+    onError: () => { toastActionFailed(); void queryClient.invalidateQueries({ queryKey: key }) },
   })
   return { menu, toggle }
 }
@@ -130,7 +131,7 @@ export function useRestaurantOpenSwitch() {
     mutationKey: OFFLINE_ACTIONS.tableOpen,
     onMutate: ({ id, open }) => { queryClient.setQueryData<VendorRestaurant[]>(key, old => old?.map(r => (r.id === id ? { ...r, is_open: open } : r))) },
     onError: e => {
-      alertIfNotReady(e, 'homecook', t)
+      if (!alertIfNotReady(e, 'homecook', t)) toastActionFailed()
       void queryClient.invalidateQueries({ queryKey: key })
     },
   })

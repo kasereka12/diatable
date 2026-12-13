@@ -2,6 +2,7 @@ import { ActivityIndicator, Alert, FlatList, Pressable, View } from 'react-nativ
 import { Redirect } from 'expo-router'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
+import { toastActionFailed } from '@/lib/actionFailed'
 import { useSession } from '@/auth/SessionProvider'
 import { useAddresses } from '@/features/addresses/useAddresses'
 import { layout, makeStyles, space, useColors } from '@/theme'
@@ -23,7 +24,7 @@ export default function AddressesScreen() {
   const onDelete = (id: string, label: string) => {
     Alert.alert(t('mobile.addresses.delete_title', { label }), undefined, [
       { text: t('common.cancel'), style: 'cancel' },
-      { text: t('mobile.addresses.delete'), style: 'destructive', onPress: () => remove.mutate(id) },
+      { text: t('mobile.addresses.delete'), style: 'destructive', onPress: () => remove.mutate(id, { onError: toastActionFailed }) },
     ])
   }
 

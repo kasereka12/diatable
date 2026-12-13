@@ -1,4 +1,5 @@
 import { markAllNotificationsRead, markNotificationRead, setDishAvailable, setRestaurantOpen } from '@diatable/core'
+import { toastActionFailed } from './actionFailed'
 import { queryClient } from './queryClient'
 import { supabase } from './supabase'
 
@@ -25,18 +26,23 @@ export const OFFLINE_ACTIONS = {
 
 queryClient.setMutationDefaults(OFFLINE_ACTIONS.dishAvailable, {
   mutationFn: ({ dishId, available }: { dishId: string; available: boolean }) => setDishAvailable(supabase, dishId, available),
+  // Sent after a restart (no screen to report to): the user is told by a toast.
+  onError: toastActionFailed,
 })
 
 queryClient.setMutationDefaults(OFFLINE_ACTIONS.tableOpen, {
   mutationFn: ({ id, open }: { id: string; open: boolean }) => setRestaurantOpen(supabase, id, open),
+  onError: toastActionFailed,
 })
 
 queryClient.setMutationDefaults(OFFLINE_ACTIONS.notificationRead, {
   mutationFn: (id: string) => markNotificationRead(supabase, id),
+  onError: toastActionFailed,
 })
 
 queryClient.setMutationDefaults(OFFLINE_ACTIONS.notificationsAllRead, {
   mutationFn: (userId: string) => markAllNotificationsRead(supabase, userId),
+  onError: toastActionFailed,
 })
 
 /** Sends what was done offline (after the cache is restored, and when the network returns). */

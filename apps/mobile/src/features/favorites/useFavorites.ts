@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { fetchFavoriteIds, fetchFavoriteRestaurants, queryKeys, setFavorite } from '@diatable/core'
 import { useSession } from '@/auth/SessionProvider'
+import { toastActionFailed } from '@/lib/actionFailed'
 import { supabase } from '@/lib/supabase'
 
 /** Key + fetcher, shared with the tab prefetch (client layout). */
@@ -32,7 +33,7 @@ export function useFavoriteIds() {
       return { previous }
     },
     // Put the heart back as it was if the write failed.
-    onError: (_e, _v, ctx) => queryClient.setQueryData(key, ctx?.previous),
+    onError: (_e, _v, ctx) => { queryClient.setQueryData(key, ctx?.previous); toastActionFailed() },
     onSettled: () => queryClient.invalidateQueries({ queryKey: queryKeys.favorites(userId) }),
   })
 

@@ -4,6 +4,7 @@ import { fetchNotifications, queryKeys, type Notification } from '@diatable/core
 import type { Href } from 'expo-router'
 import { useSession } from '@/auth/SessionProvider'
 import { OFFLINE_ACTIONS } from '@/lib/offlineActions'
+import { toastActionFailed } from '@/lib/actionFailed'
 import { supabase } from '@/lib/supabase'
 import { showInAppNotice } from './InAppBanner'
 import { hasPushToken } from './push'
@@ -28,11 +29,12 @@ export function useNotifications() {
   const markRead = useMutation<void, Error, string>({
     mutationKey: OFFLINE_ACTIONS.notificationRead,
     onMutate: id => { setRead(n => n.id === id) },
+    onError: () => { toastActionFailed(); void queryClient.invalidateQueries({ queryKey: key }) },
   })
   const markAllFor = useMutation<void, Error, string>({
     mutationKey: OFFLINE_ACTIONS.notificationsAllRead,
     onMutate: () => { setRead(() => true) },
-    onError: () => queryClient.invalidateQueries({ queryKey: key }),
+    onError: () => { toastActionFailed(); void queryClient.invalidateQueries({ queryKey: key }) },
   })
   const markAll = { ...markAllFor, mutate: () => { if (userId) markAllFor.mutate(userId) } }
 
