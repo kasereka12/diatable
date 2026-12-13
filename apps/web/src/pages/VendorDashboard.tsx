@@ -258,7 +258,8 @@ export default function VendorDashboard() {
   const [viewsThisMonth, setViewsThisMonth] = useState(0)
   const [viewsLastMonth, setViewsLastMonth] = useState(0)
   const [viewsAllTime, setViewsAllTime] = useState(0)
-  const [viewsMonthlyRaw, setViewsMonthlyRaw] = useState<any[]>([])
+  // Views of each of the last 6 months, oldest first.
+  const [viewsMonthlyRaw, setViewsMonthlyRaw] = useState<number[]>([])
   const [ordersCount, setOrdersCount] = useState(0)
   const [likesCount, setLikesCount] = useState(0)
 
@@ -305,7 +306,6 @@ export default function VendorDashboard() {
         const now          = new Date()
         const monthStart    = new Date(now.getFullYear(), now.getMonth(), 1).toISOString()
         const lastMonthStart = new Date(now.getFullYear(), now.getMonth() - 1, 1).toISOString()
-        const sixMonthsAgo  = new Date(now.getFullYear(), now.getMonth() - 5, 1).toISOString()
 
         // Toutes les requêtes en parallèle
         const [
@@ -325,7 +325,12 @@ export default function VendorDashboard() {
           (supabase.from('restaurant_views') as any).select('*', { count: 'exact', head: true }).eq('restaurant_id', rest.id).gte('created_at', monthStart),
           (supabase.from('restaurant_views') as any).select('*', { count: 'exact', head: true }).eq('restaurant_id', rest.id).gte('created_at', lastMonthStart).lt('created_at', monthStart),
           (supabase.from('restaurant_views') as any).select('*', { count: 'exact', head: true }).eq('restaurant_id', rest.id),
-          (supabase.from('restaurant_views') as any).select('created_at').eq('restaurant_id', rest.id).gte('created_at', sixMonthsAgo),
+          // Views per month for the chart: 6 counts (index restaurant_id, created_at) instead of every visit row.
+          Promise.all(Array.from({ length: 6 }, (_, i) => (supabase.from('restaurant_views') as any)
+            .select('*', { count: 'exact', head: true }).eq('restaurant_id', rest.id)
+            .gte('created_at', new Date(now.getFullYear(), now.getMonth() - 5 + i, 1).toISOString())
+            .lt('created_at', new Date(now.getFullYear(), now.getMonth() - 4 + i, 1).toISOString())))
+            .then((rs: { count: number | null }[]) => ({ data: rs.map(r => r.count ?? 0) })),
           (supabase.from('restaurant_likes') as any).select('*', { count: 'exact', head: true }).eq('restaurant_id', rest.id),
           (supabase.from('orders') as any).select('*', { count: 'exact', head: true }).eq('restaurant_id', rest.id),
           (supabase.from('profiles') as any).select('rib, bank_name, account_name').eq('id', user!.id).maybeSingle(),
@@ -1757,9 +1762,7 @@ export default function VendorDashboard() {
       const d = new Date(nowD.getFullYear(), nowD.getMonth() - 5 + i, 1)
       return { label: d.toLocaleDateString(dateLocale(), { month: 'short' }), year: d.getFullYear(), month: d.getMonth() }
     })
-    const viewsByMonth    = sixMonthsLabels.map(({ month, year }) =>
-      viewsMonthlyRaw.filter(v => { const d = new Date(v.created_at); return d.getMonth() === month && d.getFullYear() === year }).length
-    )
+    const viewsByMonth    = sixMonthsLabels.map((_, i) => viewsMonthlyRaw[i] ?? 0)
     const maxMonthViews   = Math.max(...viewsByMonth, 1)
 
     const revenueEstimate = avgMenuPrice && (ordersCount > 0 || reviewStats.length > 0)
