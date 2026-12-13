@@ -37,17 +37,34 @@ async function decrypt(key: string, value: string): Promise<string | null> {
   return decodeURIComponent(aesjs.utils.utf8.fromBytes(decryptedBytes))
 }
 
+/**
+ * Values already read or written in this run, kept in memory.
+ *
+ * Why: supabase-js reads the session from storage on every getSession(),
+ * and every database or function request calls it (to get the access token),
+ * one at a time behind its lock. Without this, each request paid a Keystore
+ * read plus an AES decryption: right after sign-in, a dozen requests in a
+ * row made the user wait several seconds. Only this app process writes the
+ * session, so the memory copy cannot go stale.
+ */
+const memory = new Map<string, string | null>()
+
 export const secureSessionStorage: SupportedStorage = {
   async getItem(key) {
+    if (memory.has(key)) return memory.get(key) ?? null
     const encrypted = await AsyncStorage.getItem(key)
-    if (!encrypted) return null
-    return decrypt(key, encrypted)
+    const value = encrypted ? await decrypt(key, encrypted) : null
+    // A write that happened while this read was in flight wins.
+    if (!memory.has(key)) memory.set(key, value)
+    return memory.get(key) ?? null
   },
   async setItem(key, value) {
+    memory.set(key, value)
     const encrypted = await encrypt(key, value)
     await AsyncStorage.setItem(key, encrypted)
   },
   async removeItem(key) {
+    memory.set(key, null)
     await AsyncStorage.removeItem(key)
     await SecureStore.deleteItemAsync(key)
   },
