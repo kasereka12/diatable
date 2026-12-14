@@ -3422,7 +3422,8 @@
       "k10": "Latest restaurants",
       "k9": "No users",
       "k8": "Latest sign-ups",
-      "k6": "Dishes (gallery)"
+      "k6": "Dishes (gallery)",
+      "private_address": "private address, visible to the team only"
     },
     "partnerTrustSection": {
       "k62": "First check that no cash is left to pay back (drivers).",

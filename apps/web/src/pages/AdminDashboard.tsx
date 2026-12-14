@@ -26,7 +26,7 @@ import PaginationControls from '../components/ui/PaginationControls'
 import PromoCodesSection from '../components/admin/PromoCodesSection'
 import PartnerTrustSection from '../components/admin/PartnerTrustSection'
 import { canOpenSection, canEditOrders, canManageDriverFleet, restaurantReviewTeam, canTrustIdentity, canTrustMoney, STAFF_TEAMS, type AdminAccess, type StaffTeam } from '../lib/staffAccess'
-import { Tag as PromoIcon, AlertTriangle as IncidentIcon, Landmark, Briefcase, LineChart, History, Activity } from 'lucide-react'
+import { Tag as PromoIcon, AlertTriangle as IncidentIcon, Landmark, Briefcase, LineChart, History, Activity, Lock } from 'lucide-react'
 import { SectionIncidents, SectionFinance, SectionPipeline, SectionGrowth, SectionAudit, SectionAudience } from '../components/admin/InsightsSections'
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -895,6 +895,19 @@ function RestaurantDetailPanel({ r, access, onClose, onUpdate }: { r: any; acces
   const [menuItems, setMenuItems] = useState<any[]>([])
   const [loadingMenu, setLoadingMenu] = useState(true)
   const [updating, setUpdating] = useState(false)
+  // A home cook's exact address is private (migration 20261232); the
+  // restaurants team may read it for its checks.
+  const [privateAddress, setPrivateAddress] = useState<string | null>(null)
+
+  useEffect(() => {
+    setPrivateAddress(null)
+    if (r.type !== 'homecook') return
+    let cancelled = false
+    ;(supabase.from('restaurant_private_locations') as any)
+      .select('address').eq('restaurant_id', r.id).maybeSingle()
+      .then(({ data }: { data: { address: string | null } | null }) => { if (!cancelled) setPrivateAddress(data?.address ?? null) })
+    return () => { cancelled = true }
+  }, [r.id, r.type])
 
   useEffect(() => {
     async function fetchMenu() {
@@ -941,7 +954,9 @@ function RestaurantDetailPanel({ r, access, onClose, onUpdate }: { r: any; acces
   const INFO_ROWS = [
     { Icon: Store, label: t('w.adminDashboard.k51'), value: plainCuisineLabel(r.cuisine_label) || '—' },
     { Icon: MapPin, label: t('w.adminDashboard.k52'), value: r.location || '—' },
-    { Icon: MapPin, label: t('w.adminDashboard.k21'), value: r.address || <span className="text-red-500 text-xs">{t('w.adminDashboard.k58')}</span> },
+    { Icon: MapPin, label: t('w.adminDashboard.k21'), value: privateAddress
+      ? <span>{privateAddress} <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-muted"><Lock size={11} />{t('w.adminDashboard.private_address')}</span></span>
+      : r.address || <span className="text-red-500 text-xs">{t('w.adminDashboard.k58')}</span> },
     { Icon: Clock, label: t('w.adminDashboard.k53'), value: r.hours || <span className="text-red-500 text-xs">{t('w.adminDashboard.k58')}</span> },
     { Icon: Phone, label: t('w.adminDashboard.k20'), value: r.phone || <span className="text-red-500 text-xs">{t('w.adminDashboard.k58')}</span> },
     { Icon: MessageCircle, label: 'WhatsApp', value: r.whatsapp || <span className="text-red-500 text-xs">{t('w.adminDashboard.k58')}</span> },

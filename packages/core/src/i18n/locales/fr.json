@@ -3422,7 +3422,8 @@
       "k10": "Derniers restaurants",
       "k9": "Aucun utilisateur",
       "k8": "Derniers inscrits",
-      "k6": "Plats (galerie)"
+      "k6": "Plats (galerie)",
+      "private_address": "adresse privée, visible par l’équipe uniquement"
     },
     "partnerTrustSection": {
       "k62": "Vérifiez d'abord qu'il ne reste pas d'argent liquide à reverser (livreurs).",

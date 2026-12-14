@@ -161,19 +161,48 @@ export async function fetchMyDriver(client: DiaTableClient, userId: string, emai
 // '*' rather than a column list: columns added by a later migration
 // (handover_deferred_at…) must not make the runs list fail before it is applied.
 const RUN_COLUMNS = '*, order_items(name, quantity, options), restaurant:restaurants(name, location, latitude, longitude, phone)'
+// A home cook's exact position (migration 20261232): the public one is
+// rounded to about 1 km; RLS lets a driver read the exact one during a run.
+const RUN_COLUMNS_EXACT = '*, order_items(name, quantity, options), restaurant:restaurants(name, location, latitude, longitude, phone, private:restaurant_private_locations(latitude, longitude))'
+
+type PrivatePosition = { latitude: number | null; longitude: number | null }
+type RawRun = Omit<DriverRun, 'restaurant'> & {
+  restaurant: (NonNullable<DriverRun['restaurant']> & { private?: PrivatePosition | PrivatePosition[] | null }) | null
+}
+
+/** Uses the exact pickup position when the driver may see it. */
+function withExactPickup(run: RawRun): DriverRun {
+  if (!run.restaurant) return run as DriverRun
+  const { private: priv, ...restaurant } = run.restaurant
+  const exact = Array.isArray(priv) ? priv[0] : priv
+  return {
+    ...run,
+    restaurant: exact?.latitude != null && exact.longitude != null
+      ? { ...restaurant, latitude: exact.latitude, longitude: exact.longitude }
+      : restaurant,
+  }
+}
+
+async function selectRuns(client: DiaTableClient, driverId: string, columns: string) {
+  return Promise.all([
+    client.from('orders').select(columns).eq('driver_id', driverId).not('status', 'in', '("delivered","cancelled")').order('created_at', { ascending: true }),
+    client.from('orders').select(columns).eq('driver_id', driverId).eq('status', 'delivered').order('created_at', { ascending: false }).limit(30),
+  ])
+}
 
 /** Runs in progress and the last 30 delivered. */
 export async function fetchDriverRuns(client: DiaTableClient, driverId: string): Promise<{ active: DriverRun[]; history: DriverRun[] }> {
-  const [active, history] = await Promise.all([
-    client.from('orders').select(RUN_COLUMNS).eq('driver_id', driverId).not('status', 'in', '("delivered","cancelled")').order('created_at', { ascending: true }),
-    client.from('orders').select(RUN_COLUMNS).eq('driver_id', driverId).eq('status', 'delivered').order('created_at', { ascending: false }).limit(30),
-  ])
+  let [active, history] = await selectRuns(client, driverId, RUN_COLUMNS_EXACT)
+  // Table not created yet (migration not applied): same list without it.
+  if (active.error?.code === 'PGRST200' || history.error?.code === 'PGRST200') {
+    [active, history] = await selectRuns(client, driverId, RUN_COLUMNS)
+  }
   if (active.error) throw active.error
   if (history.error) throw history.error
   // Queue order: order time, or the report time for a reported customer.
-  const queue = [...((active.data ?? []) as unknown as DriverRun[])].sort((a, b) =>
+  const queue = ((active.data ?? []) as unknown as RawRun[]).map(withExactPickup).sort((a, b) =>
     queueKey(a) - queueKey(b) || a.id.localeCompare(b.id))
-  return { active: queue, history: (history.data ?? []) as unknown as DriverRun[] }
+  return { active: queue, history: ((history.data ?? []) as unknown as RawRun[]).map(withExactPickup) }
 }
 
 export async function fetchDriverOffers(client: DiaTableClient, driverId: string): Promise<DriverOffer[]> {

@@ -144,6 +144,18 @@ Deno.serve(async (req: Request) => {
       })
     }
 
+    // A home cook's exact position is private (migration 20261232): the one
+    // on restaurants is rounded to about 1 km. Ignored if the table is missing.
+    const { data: exactPos } = await supabase
+      .from('restaurant_private_locations')
+      .select('latitude, longitude')
+      .eq('restaurant_id', restaurant_id)
+      .maybeSingle()
+    if (exactPos?.latitude != null && exactPos?.longitude != null) {
+      restaurant.latitude = exactPos.latitude
+      restaurant.longitude = exactPos.longitude
+    }
+
     const menuItemIds = items.map((i: { menu_item_id: string }) => i.menu_item_id)
     stage = 'menu'
     const { data: menuItems, error: menuErr } = await supabase
