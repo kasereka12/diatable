@@ -127,8 +127,6 @@ begin
 end;
 $$;
 
-revoke all on function homecook_private_location() from public, anon, authenticated;
-
 drop trigger if exists a_homecook_private_location on restaurants;
 create trigger a_homecook_private_location
   before insert or update of type, address, latitude, longitude on restaurants
