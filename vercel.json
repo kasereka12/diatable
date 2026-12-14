@@ -5,6 +5,21 @@
   "outputDirectory": "apps/web/dist",
   "rewrites": [
     {
+      "source": "/sitemap.xml",
+      "destination": "/api/sitemap"
+    },
+    {
+      "source": "/restaurants/:id",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(bot|Bot|crawler|Crawler|spider|Spider|facebookexternalhit|facebookcatalog|WhatsApp|Pinterest|Embedly|SkypeUriPreview|vkShare|Snapchat|Viber|Line/|redditbot|Iframely).*"
+        }
+      ],
+      "destination": "/api/og?id=:id"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }

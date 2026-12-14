@@ -1,0 +1,18 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /tableau-de-bord
+Disallow: /livreur
+Disallow: /profil
+Disallow: /checkout
+Disallow: /paiement/
+Disallow: /mes-commandes
+Disallow: /messages
+Disallow: /connexion
+Disallow: /connexion-livreur
+Disallow: /inscription
+Disallow: /mot-de-passe-oublie
+Disallow: /reinitialiser-mot-de-passe
+Disallow: /api/
+
+Sitemap: https://www.diatable.com/sitemap.xml

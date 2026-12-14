@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { useParams, Link, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { plainCuisineLabel } from '../lib/cuisineLabel'
+import { applySeo, restaurantJsonLd, SITE_ORIGIN, type SeoRestaurant } from '../lib/seo'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useScrollReveal } from '../hooks/useScrollReveal'
 import { useRestaurantDetail } from '../hooks/useRestaurantDetail'
@@ -237,6 +238,32 @@ export default function RestaurantDetail() {
 
   const categories = Object.keys(menuByCategory)
   const currentItems = menuByCategory[categories[activeCategory]] || []
+
+  // Title, description, share preview and schema.org data of this restaurant.
+  useEffect(() => {
+    if (loading) return
+    if (!restaurant) {
+      applySeo({ title: t('seo.default_title'), description: t('seo.default_desc'), path: `/restaurants/${rawId ?? ''}`, noindex: true })
+      return
+    }
+    const city = restaurant.location || 'Casablanca'
+    const english = i18n.language?.startsWith('en')
+    const label = plainCuisineLabel(restaurant.cuisine_label)
+    const cuisine = english ? label : label.toLocaleLowerCase('fr')
+    const vars = { name: restaurant.name, cuisine, city }
+    const title = label ? t('seo.restaurant_title', vars) : t('seo.restaurant_title_nocuisine', vars)
+    const path = `/restaurants/${restaurant.id}`
+    const seoRestaurant = { ...(restaurant as unknown as SeoRestaurant), reviews: reviewsTotal }
+    applySeo({
+      title: `${title} | ${t('seo.site')}`,
+      description: restaurant.description || t('seo.restaurant_desc_fallback', vars),
+      path,
+      image: restaurant.image_url,
+      type: 'restaurant.restaurant',
+      noindex: !restaurant.is_verified,
+      jsonLd: restaurantJsonLd(seoRestaurant, label, `${SITE_ORIGIN}${path}`),
+    })
+  }, [loading, restaurant, reviewsTotal, rawId, t, i18n.language])
 
   // ── Likes ────────────────────────────────────────────────────────────────
   const { data: likesData = { count: 0, userLiked: false } } = useQuery({
