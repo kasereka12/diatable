@@ -302,6 +302,16 @@ export default function VendorDashboard() {
     async () => {
       // 1re requête : restaurant (son id est requis pour les suivantes)
       const { data: rest } = await (supabase.from('restaurants') as any).select('*').eq('owner_id', user!.id).maybeSingle()
+      // A home cook's exact address and position are private (migration
+      // 20261232): the public row has them masked, the cook reads them here.
+      if (rest?.type === 'homecook') {
+        const { data: exact } = await (supabase.from('restaurant_private_locations') as any)
+          .select('address, latitude, longitude').eq('restaurant_id', rest.id).maybeSingle()
+        if (exact) {
+          rest.address = exact.address ?? rest.address
+          if (exact.latitude != null && exact.longitude != null) { rest.latitude = exact.latitude; rest.longitude = exact.longitude }
+        }
+      }
 
       if (rest) {
         const now          = new Date()

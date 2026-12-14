@@ -74,7 +74,7 @@ interface AssignedOrder {
   delivery_lng: number | null
   delivery_phone: string | null
   customer_name: string | null
-  restaurant: { name: string; flag: string; location: string | null } | null
+  restaurant: { name: string; flag: string; location: string | null; address?: string | null; latitude?: number | null; longitude?: number | null } | null
   created_at: string
 }
 
@@ -220,8 +220,11 @@ export default function DriverDashboard() {
     })
 
     // '*': handover_deferred_at (migration 20261218) is read when present.
-    const cols = '*, restaurant:restaurants(name, flag, location)'
-    const [activeRes, historyRes] = await Promise.all([
+    // A home cook's exact address and position are private (migration
+    // 20261232): RLS lets the driver read them during a run.
+    const colsBase = '*, restaurant:restaurants(name, flag, location, address, latitude, longitude)'
+    const colsExact = '*, restaurant:restaurants(name, flag, location, address, latitude, longitude, private:restaurant_private_locations(address, latitude, longitude))'
+    const selectRuns = (cols: string) => Promise.all([
       supabase.from('orders').select(cols)
         .eq('driver_id', driverData.id)
         .not('status', 'in', '("delivered","cancelled")')
@@ -233,10 +236,23 @@ export default function DriverDashboard() {
         .order('created_at', { ascending: false })
         .limit(30),
     ])
+    let [activeRes, historyRes] = await selectRuns(colsExact)
+    // Table not created yet (migration not applied): same list without it.
+    if (activeRes.error?.code === 'PGRST200' || historyRes.error?.code === 'PGRST200') {
+      [activeRes, historyRes] = await selectRuns(colsBase)
+    }
+    type Exact = { address: string | null; latitude: number | null; longitude: number | null }
+    const withExactPickup = (o: AssignedOrder): AssignedOrder => {
+      const r = o.restaurant as (AssignedOrder['restaurant'] & { private?: Exact | Exact[] | null }) | null
+      if (!r) return o
+      const { private: priv, ...rest } = r
+      const exact = Array.isArray(priv) ? priv[0] : priv
+      return { ...o, restaurant: exact ? { ...rest, address: exact.address ?? rest.address, latitude: exact.latitude ?? rest.latitude, longitude: exact.longitude ?? rest.longitude } : rest }
+    }
 
     const queueKey = (o: AssignedOrder) => new Date((o as AssignedOrder & { handover_deferred_at?: string | null }).handover_deferred_at ?? o.created_at).getTime()
-    const activeRuns = ((activeRes.data || []) as AssignedOrder[]).sort((a, b) => queueKey(a) - queueKey(b) || a.id.localeCompare(b.id))
-    const pastRuns = (historyRes.data || []) as AssignedOrder[]
+    const activeRuns = ((activeRes.data || []) as unknown as AssignedOrder[]).map(withExactPickup).sort((a, b) => queueKey(a) - queueKey(b) || a.id.localeCompare(b.id))
+    const pastRuns = ((historyRes.data || []) as unknown as AssignedOrder[]).map(withExactPickup)
     setOrders(activeRuns)
     setHistory(pastRuns)
     const pending = await loadOffers(driverData.id)
@@ -576,7 +592,7 @@ export default function DriverDashboard() {
             <div className="space-y-3">
               {orders.slice(0, 2).map((order, i) => (
                 <ActiveOrderCard key={order.id} order={order} locked={i > 0}
-                  onNavigateRestaurant={() => openMaps(null, null, order.restaurant?.location ?? order.restaurant?.name ?? null)}
+                  onNavigateRestaurant={() => openMaps(order.restaurant?.latitude ?? null, order.restaurant?.longitude ?? null, order.restaurant?.address ?? order.restaurant?.location ?? order.restaurant?.name ?? null)}
                   onNavigateClient={() => openMaps(order.delivery_lat, order.delivery_lng, order.delivery_address)}
                   onDeliver={() => markDelivered(order.id)} />
               ))}
@@ -599,7 +615,7 @@ export default function DriverDashboard() {
           <div className="space-y-3">
             {orders.map((order, i) => (
               <ActiveOrderCard key={order.id} order={order} locked={i > 0}
-                onNavigateRestaurant={() => openMaps(null, null, order.restaurant?.location ?? order.restaurant?.name ?? null)}
+                onNavigateRestaurant={() => openMaps(order.restaurant?.latitude ?? null, order.restaurant?.longitude ?? null, order.restaurant?.address ?? order.restaurant?.location ?? order.restaurant?.name ?? null)}
                 onNavigateClient={() => openMaps(order.delivery_lat, order.delivery_lng, order.delivery_address)}
                 onDeliver={() => markDelivered(order.id)} />
             ))}
