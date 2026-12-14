@@ -73,7 +73,7 @@ Deno.serve(async (req: Request) => {
     const { data: order, error: orderErr } = await supabase
       .from('orders')
       .select(`
-        id, status, created_at, estimated_prep_min,
+        id, status, created_at, estimated_prep_min, restaurant_id,
         delivery_lat, delivery_lng,
         restaurant:restaurants(latitude, longitude, prep_time_min, prep_time_max)
       `)
@@ -92,6 +92,20 @@ Deno.serve(async (req: Request) => {
       longitude: number | null
       prep_time_min?: number | null
       prep_time_max?: number | null
+    }
+
+    // A home cook's exact position is private (migration 20261232): the one
+    // on restaurants is rounded to about 1 km. Ignored if the table is missing.
+    if (restaurant && order.restaurant_id) {
+      const { data: exactPos } = await supabase
+        .from('restaurant_private_locations')
+        .select('latitude, longitude')
+        .eq('restaurant_id', order.restaurant_id)
+        .maybeSingle()
+      if (exactPos?.latitude != null && exactPos?.longitude != null) {
+        restaurant.latitude = Number(exactPos.latitude)
+        restaurant.longitude = Number(exactPos.longitude)
+      }
     }
 
     if (!restaurant?.latitude || !restaurant?.longitude) {
