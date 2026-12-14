@@ -33,6 +33,7 @@ import CartDrawer       from './components/CartDrawer'
 import CartSwitchDialog from './components/CartSwitchDialog'
 import { pageChunks } from './lib/pageChunks'
 import { PrefetchPages } from './lib/prefetch'
+import { RouteSeo } from './components/RouteSeo'
 
 // Eager-loaded pages (critical path)
 import Home              from './pages/Home'
@@ -102,6 +103,7 @@ export default function App() {
               <CartDrawer />
               <CartSwitchDialog />
               {/* Code of the signed-in user's next pages, fetched while idle. */}
+              <RouteSeo />
               <PrefetchPages />
 
               <Routes>
