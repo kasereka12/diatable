@@ -22,12 +22,12 @@ export default function AssignDriverModal({ orderId, restaurantId, currentDriver
   const [autoLoading, setAutoLoading] = useState(false)
   const [autoResult, setAutoResult] = useState<AssignResult | null>(null)
 
-  async function runAutoAssign() {
+  async function runAutoAssign(allowExternal = false) {
     setAutoLoading(true)
     setError(null)
     setAutoResult(null)
     try {
-      const result = await autoAssignDriver(orderId, restaurantId)
+      const result = await autoAssignDriver(orderId, restaurantId, 5, allowExternal)
       setAutoResult(result)
       if (result.method === 'restaurant') {
         onAssigned(result.driver.id, result.driver.full_name)
@@ -125,7 +125,7 @@ export default function AssignDriverModal({ orderId, restaurantId, currentDriver
           {!currentDriverId && (
             <div className="mb-4">
               <button
-                onClick={runAutoAssign}
+                onClick={() => void runAutoAssign()}
                 disabled={autoLoading || loading}
                 className="w-full flex items-center justify-center gap-2 bg-[#a8481c] hover:bg-[#b9562a] text-white text-sm font-bold py-3 rounded-xl transition-all disabled:opacity-60"
               >
@@ -148,6 +148,18 @@ export default function AssignDriverModal({ orderId, restaurantId, currentDriver
                   <span>{t('w.assignDriverModal.k7')}{' '}
                     <strong>{autoResult.offered.length} {t('w.assignDriverModal.k8')}{autoResult.offered.length > 1 ? 's' : ''} {t('w.assignDriverModal.k9')}{autoResult.offered.length > 1 ? 's' : ''}</strong>{t('w.assignDriverModal.k10')}
                   </span>
+                </div>
+              )}
+              {autoResult?.method === 'own_unavailable' && (
+                <div className="bg-amber-50 border border-amber-200 text-amber-800 text-sm rounded-xl px-3 py-3 mt-3">
+                  <div className="flex items-start gap-2">
+                    <AlertCircle size={15} className="shrink-0 mt-0.5" />
+                    <span><strong>{t('mobile.assign.own_unavailable_title')}</strong><br />{t('mobile.assign.own_unavailable_body', { names: autoResult.drivers.map(d => d.full_name).join(', ') })}</span>
+                  </div>
+                  <button onClick={() => void runAutoAssign(true)} disabled={autoLoading}
+                    className="mt-3 w-full flex items-center justify-center gap-2 border-[1.5px] border-[#1f1a17] text-[#1f1a17] text-sm font-bold py-2.5 rounded-xl hover:bg-white transition-all disabled:opacity-60">
+                    <Send size={15} /> {t('mobile.assign.offer_diatable')}
+                  </button>
                 </div>
               )}
               {autoResult?.method === 'none' && (
