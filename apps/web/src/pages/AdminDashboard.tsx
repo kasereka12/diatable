@@ -26,8 +26,8 @@ import PaginationControls from '../components/ui/PaginationControls'
 import PromoCodesSection from '../components/admin/PromoCodesSection'
 import PartnerTrustSection from '../components/admin/PartnerTrustSection'
 import { canOpenSection, canEditOrders, canManageDriverFleet, restaurantReviewTeam, canTrustIdentity, canTrustMoney, STAFF_TEAMS, type AdminAccess, type StaffTeam } from '../lib/staffAccess'
-import { Tag as PromoIcon, AlertTriangle as IncidentIcon, Landmark, Briefcase, LineChart, History, Activity, Lock } from 'lucide-react'
-import { SectionIncidents, SectionFinance, SectionPipeline, SectionGrowth, SectionAudit, SectionAudience } from '../components/admin/InsightsSections'
+import { Tag as PromoIcon, AlertTriangle as IncidentIcon, Landmark, Briefcase, LineChart, History, Activity, Lock, Timer } from 'lucide-react'
+import { SectionIncidents, SectionFinance, SectionPipeline, SectionGrowth, SectionAudit, SectionAudience, SectionTiming } from '../components/admin/InsightsSections'
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -3166,6 +3166,7 @@ const NAV_ITEMS = [
   { key: 'delivery',       get label() { return i18n.t('w.adminDashboard.k224') },     icon: Truck },
   { key: 'promos',         get label() { return i18n.t('w.adminDashboard.k255') },   icon: PromoIcon },
   { key: 'incidents',      get label() { return i18n.t('w.ins.incidents') },          icon: IncidentIcon },
+  { key: 'timing',         get label() { return i18n.t('w.ins.timing') },             icon: Timer },
   { key: 'finance',        get label() { return i18n.t('w.ins.finance') },            icon: Landmark },
   { key: 'pipeline',       get label() { return i18n.t('w.ins.pipeline') },           icon: Briefcase },
   { key: 'growth',         get label() { return i18n.t('w.ins.growth') },             icon: LineChart },
@@ -3321,6 +3322,7 @@ export default function AdminDashboard() {
       case 'delivery': return <SectionDeliverySettings />
       case 'promos': return <PromoCodesSection />
       case 'incidents': return <SectionIncidents />
+      case 'timing': return <SectionTiming />
       case 'finance': return <SectionFinance />
       case 'pipeline': return <SectionPipeline />
       case 'growth': return <SectionGrowth />

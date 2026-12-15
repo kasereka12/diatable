@@ -14,7 +14,7 @@ import {
   ArrowLeft, MessageCircle, ChefHat
 } from 'lucide-react'
 import PaginationControls from '../components/ui/PaginationControls'
-import { fetchDeliveryCode } from '@diatable/core'
+import { fetchDeliveryCode, liveEta, type EtaOrder } from '@diatable/core'
 
 interface OrderItem { id: string; quantity: number; name: string; price: number | string }
 interface TrackOrder {
@@ -30,6 +30,13 @@ interface TrackOrder {
   driver_id?: string | null
   /** Driver picked it up: "En route" (migration 20261219). */
   picked_up_at?: string | null
+  /** Timing used by the live arrival time (liveEta). */
+  scheduled_for?: string | null
+  estimated_time?: number | null
+  estimated_prep_min?: number | null
+  estimated_delivery_at?: string | null
+  confirmed_at?: string | null
+  ready_at?: string | null
   created_at: string
   restaurant?: { name: string; cuisine_label?: string; flag?: string } | null
   order_items?: OrderItem[]
@@ -116,6 +123,14 @@ function OrderDetail({ order, onBack, onCancel }: { order: TrackOrder; onBack: (
   const status = STATUS_CONFIG[order.status] || STATUS_CONFIG.pending
   const currentStep = status.step
   const canCancel = order.status === 'pending' || order.status === 'confirmed'
+  // Live arrival time, refreshed every minute: moves later when a step runs late.
+  const [now, setNow] = useState(() => new Date())
+  useEffect(() => {
+    const id = setInterval(() => setNow(new Date()), 60_000)
+    return () => clearInterval(id)
+  }, [])
+  const eta = liveEta(order as EtaOrder, now)
+  const etaTime = eta?.at.toLocaleTimeString(dateLocale(), { hour: '2-digit', minute: '2-digit' })
 
   return (
     <div className="space-y-6">
@@ -152,6 +167,16 @@ function OrderDetail({ order, onBack, onCancel }: { order: TrackOrder; onBack: (
                 </div>
               )
             })}
+          </div>
+        )}
+
+        {eta && etaTime && (
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mb-4">
+            <p className="flex items-center gap-1.5 text-sm font-bold" style={{ color: '#1f1f1f' }}>
+              <Clock size={15} style={{ color: '#c5611a' }} />
+              {t(order.delivery_mode === 'pickup' ? 'mobile.orders.ready_at' : 'mobile.orders.arrive_at', { time: etaTime })}
+            </p>
+            {eta.late && <p className="text-sm" style={{ color: '#a8481c' }} aria-live="polite">{t('mobile.orders.late', { count: eta.lateMin })}</p>}
           </div>
         )}
 

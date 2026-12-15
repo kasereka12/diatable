@@ -24,6 +24,7 @@ const SECTION_TEAMS: Record<string, StaffTeam[] | null> = {
   delivery:      null,
   promos:        ['marketing'],
   incidents:     ['quality'],
+  timing:        ['quality'],
   finance:       ['finance'],
   pipeline:      ['sales'],
   growth:        ['marketing'],

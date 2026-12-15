@@ -369,6 +369,118 @@ export function SectionPipeline() {
   )
 }
 
+// ── Quality: punctuality of tables and delivery times of drivers ───────────
+// admin_prep_punctuality / admin_driver_delivery_times (migration
+// 20261234_order_timing.sql): super admin and quality team.
+const mins = (n: number | string | null | undefined) => (n == null ? '—' : `${Number(n).toLocaleString(dateLocale(), { maximumFractionDigits: 1 })} min`)
+
+export function SectionTiming() {
+  const { t } = useTranslation()
+  const [period, setPeriod] = useState<Period>('d30')
+  const [tables, setTables] = useState<any[]>([])
+  const [drivers, setDrivers] = useState<any[]>([])
+  const [error, setError] = useState('')
+
+  const load = useCallback(async () => {
+    setError('')
+    const { from, to } = range(period)
+    const [p, d] = await Promise.all([
+      rpc('admin_prep_punctuality', { p_from: from, p_to: to }),
+      rpc('admin_driver_delivery_times', { p_from: from, p_to: to }),
+    ])
+    if (p.error || d.error) setError((p.error ?? d.error).message)
+    setTables(p.data ?? [])
+    setDrivers(d.data ?? [])
+  }, [period])
+  useEffect(() => { void load() }, [load])
+
+  const totals = useMemo(() => {
+    const orders = tables.reduce((n, r) => n + Number(r.orders), 0)
+    const late = tables.reduce((n, r) => n + Number(r.late_orders), 0)
+    const runs = drivers.reduce((n, r) => n + Number(r.runs), 0)
+    const ride = runs ? drivers.reduce((n, r) => n + Number(r.avg_ride_min ?? 0) * Number(r.runs), 0) / runs : null
+    return { orders, late, latePct: orders ? Math.round((100 * late) / orders) : null, runs, ride }
+  }, [tables, drivers])
+
+  return (
+    <div>
+      <Header title={t('w.ins.timing')} sub={t('w.ins.timing_sub')} onRefresh={load}><PeriodPicker value={period} onChange={setPeriod} /></Header>
+      {error && <Problem msg={error} />}
+
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-8">
+        <Stat label={t('w.ins.t_orders')} value={totals.orders} />
+        <Stat label={t('w.ins.t_late')} value={totals.latePct == null ? '—' : `${totals.latePct} %`} hint={t('w.ins.t_late_hint', { count: totals.late })} />
+        <Stat label={t('w.ins.t_runs')} value={totals.runs} />
+        <Stat label={t('w.ins.t_ride')} value={mins(totals.ride)} />
+      </div>
+
+      <div className="flex flex-wrap items-end justify-between gap-3 mb-3">
+        <div>
+          <h3 className="t-h3" style={{ color: INK }}>{t('w.ins.prep_title')}</h3>
+          <p className="text-sm mt-1" style={{ color: MUTED }}>{t('w.ins.prep_sub')}</p>
+        </div>
+        {tables.length > 0 && (
+          <button onClick={() => downloadCsv('ponctualite-tables.csv', [t('w.ins.c_restaurant'), t('w.ins.c_orders'), t('w.ins.c_promised'), t('w.ins.c_actual'), t('w.ins.c_late'), '%', t('w.ins.c_worst')],
+            tables.map(r => [r.name, r.orders, r.promised_min, r.actual_min, r.late_orders, r.late_pct, r.worst_late_min]))}
+            className="rounded-full px-4 py-2 text-sm font-bold flex items-center gap-2 border-[1.5px] hover:bg-black/[0.03]" style={{ borderColor: INK }}>
+            <Download size={15} /> {t('w.ins.export')}
+          </button>
+        )}
+      </div>
+      {tables.length === 0 ? <Card className="mb-10"><p style={{ color: MUTED }}>{t('w.ins.timing_none')}</p></Card> : (
+        <div className="mb-10">
+          <Table head={[t('w.ins.c_restaurant'), t('w.ins.c_orders'), t('w.ins.c_promised'), t('w.ins.c_actual'), t('w.ins.c_late'), t('w.ins.c_worst')]}>
+            {tables.map(r => {
+              const bad = Number(r.late_pct) >= 30
+              return (
+                <tr key={r.restaurant_id} style={{ borderBottom: `1px solid ${LINE}` }}>
+                  <td className={td}><span className="font-semibold">{r.name}</span></td>
+                  <td className={td}>{r.orders}</td>
+                  <td className={`${td} tabular-nums`}>{mins(r.promised_min)}</td>
+                  <td className={`${td} tabular-nums`} style={{ color: Number(r.actual_min) > Number(r.promised_min) ? TERRA : undefined }}>{mins(r.actual_min)}</td>
+                  <td className={td}>
+                    <span className="inline-flex items-center gap-1.5 font-semibold" style={{ color: bad ? '#b42318' : INK }}>
+                      {bad && <AlertTriangle size={14} />}{r.late_orders} ({r.late_pct} %)
+                    </span>
+                  </td>
+                  <td className={`${td} tabular-nums`}>{Number(r.worst_late_min) > 0 ? `+${mins(r.worst_late_min)}` : '—'}</td>
+                </tr>
+              )
+            })}
+          </Table>
+        </div>
+      )}
+
+      <div className="flex flex-wrap items-end justify-between gap-3 mb-3">
+        <div>
+          <h3 className="t-h3" style={{ color: INK }}>{t('w.ins.drivers_title')}</h3>
+          <p className="text-sm mt-1" style={{ color: MUTED }}>{t('w.ins.drivers_sub')}</p>
+        </div>
+        {drivers.length > 0 && (
+          <button onClick={() => downloadCsv('temps-livraison.csv', [t('w.ins.c_driver'), t('w.ins.c_runs'), t('w.ins.c_ride'), t('w.ins.c_slowest'), t('w.ins.c_wait')],
+            drivers.map(r => [r.full_name, r.runs, r.avg_ride_min, r.slowest_ride_min, r.avg_wait_min]))}
+            className="rounded-full px-4 py-2 text-sm font-bold flex items-center gap-2 border-[1.5px] hover:bg-black/[0.03]" style={{ borderColor: INK }}>
+            <Download size={15} /> {t('w.ins.export')}
+          </button>
+        )}
+      </div>
+      {drivers.length === 0 ? <Card><p style={{ color: MUTED }}>{t('w.ins.timing_none')}</p></Card> : (
+        <Table head={[t('w.ins.c_driver'), t('w.ins.c_runs'), t('w.ins.c_ride'), t('w.ins.c_slowest'), t('w.ins.c_wait')]}>
+          {drivers.map(r => (
+            <tr key={r.driver_id} style={{ borderBottom: `1px solid ${LINE}` }}>
+              <td className={td}><span className="font-semibold">{r.full_name}</span><span className="block text-xs" style={{ color: MUTED }}>{r.type === 'restaurant' ? t('w.ins.driver_restaurant') : t('w.ins.driver_diatable')}</span></td>
+              <td className={td}>{r.runs}</td>
+              <td className={`${td} tabular-nums font-semibold`}>{mins(r.avg_ride_min)}</td>
+              <td className={`${td} tabular-nums`}>{mins(r.slowest_ride_min)}</td>
+              <td className={`${td} tabular-nums`}>{mins(r.avg_wait_min)}</td>
+            </tr>
+          ))}
+        </Table>
+      )}
+    </div>
+  )
+}
+
 // ── Marketing: sign-ups per week + promo code results ───────────────────────
 export function SectionGrowth() {
   const { t } = useTranslation()
