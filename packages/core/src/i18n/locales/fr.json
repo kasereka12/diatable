@@ -1442,7 +1442,7 @@
       "cash": "Espèces à la livraison",
       "cash_pickup": "Espèces au retrait",
       "card": "Carte bancaire",
-      "card_hint": "Paiement sécurisé YouCan Pay",
+      "card_hint": "Paiement sécurisé en ligne",
       "summary": "Récapitulatif",
       "subtotal": "Sous-total",
       "delivery_fee": "Livraison",
@@ -1503,7 +1503,14 @@
       "err_sold_out": "Un plat du panier est épuisé pour aujourd'hui. Retirez-le pour continuer.",
       "promo_have": "J'ai un code promo",
       "promo_sheet_hint": "Le code est vérifié pour ce panier avant d'être appliqué.",
-      "service_fee": "Frais de service"
+      "service_fee": "Frais de service",
+      "recap_items_one": "{{count}} article",
+      "recap_items_other": "{{count}} articles",
+      "edit": "Modifier",
+      "details_show": "Voir le détail",
+      "details_hide": "Masquer le détail",
+      "delivery_hint": "À votre porte",
+      "pickup_hint": "Chez la table, sans frais de livraison"
     },
     "messages": {
       "title": "Messages",

@@ -1442,7 +1442,7 @@
       "cash": "Cash on delivery",
       "cash_pickup": "Cash at pickup",
       "card": "Card",
-      "card_hint": "Secure payment with YouCan Pay",
+      "card_hint": "Secure online payment",
       "summary": "Summary",
       "subtotal": "Subtotal",
       "delivery_fee": "Delivery",
@@ -1503,7 +1503,14 @@
       "err_sold_out": "A dish in the cart is sold out for today. Remove it to continue.",
       "promo_have": "I have a promo code",
       "promo_sheet_hint": "The code is checked for this cart before it is applied.",
-      "service_fee": "Service fee"
+      "service_fee": "Service fee",
+      "recap_items_one": "{{count}} item",
+      "recap_items_other": "{{count}} items",
+      "edit": "Edit",
+      "details_show": "See details",
+      "details_hide": "Hide details",
+      "delivery_hint": "To your door",
+      "pickup_hint": "At the table, no delivery fee"
     },
     "messages": {
       "title": "Messages",

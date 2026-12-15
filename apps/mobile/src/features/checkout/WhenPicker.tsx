@@ -11,7 +11,7 @@ export type When = 'now' | 'later'
  * "Quand ?": as soon as possible, or a 30-minute slot today or tomorrow.
  * When the table is closed right now, only "Programmer" is offered.
  */
-export function WhenPicker({ when, onWhen, slots, day, onDay, slot, onSlot, closedNow }: {
+export function WhenPicker({ when, onWhen, slots, day, onDay, slot, onSlot, closedNow, bare }: {
   when: When
   onWhen: (w: When) => void
   slots: DeliverySlot[]
@@ -20,6 +20,8 @@ export function WhenPicker({ when, onWhen, slots, day, onDay, slot, onSlot, clos
   slot: string | null
   onSlot: (iso: string) => void
   closedNow: boolean
+  /** Inside a card that already shows the title. */
+  bare?: boolean
 }) {
   const styles = useStyles()
   const { t, i18n } = useTranslation()
@@ -30,7 +32,7 @@ export function WhenPicker({ when, onWhen, slots, day, onDay, slot, onSlot, clos
 
   return (
     <View style={styles.block}>
-      <Text variant="title">{t('mobile.checkout.when_title')}</Text>
+      {!bare && <Text variant="title">{t('mobile.checkout.when_title')}</Text>}
       {closedNow ? (
         <Text variant="meta" color="accent">{t('mobile.checkout.when_closed')}</Text>
       ) : (
