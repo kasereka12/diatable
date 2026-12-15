@@ -238,7 +238,8 @@ export function useAssignDriver(restaurantId: string) {
 export function useAutoAssign(restaurantId: string) {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (orderId: string) => autoAssignDriver(supabase, orderId, restaurantId, estimate(orderId)),
+    mutationFn: ({ orderId, allowExternal = false }: { orderId: string; allowExternal?: boolean }) =>
+      autoAssignDriver(supabase, orderId, restaurantId, estimate(orderId), 5, { allowExternal }),
     onSettled: () => {
       void queryClient.invalidateQueries({ queryKey: vendorKeys.orders(restaurantId) })
       void queryClient.invalidateQueries({ queryKey: ['assignable-drivers', restaurantId] })
