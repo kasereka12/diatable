@@ -20,15 +20,15 @@ export const FAQS: Record<string, FaqEntry[]> = {
   ],
   vendeurs: [
     { q: 'Comment devenir vendeur sur DiaTable ?', a: 'Cliquez sur "Devenir vendeur" depuis le menu ou votre profil. Remplissez le formulaire en 5 étapes (type de cuisine, coordonnées, photos, menu). Votre profil est examiné sous 48h.' },
-    { q: 'Est-ce gratuit de s\'inscrire ?', a: 'Oui, l\'inscription est entièrement gratuite. De plus, DiaTable ne prend aucune commission pendant vos 3 premiers mois d\'activité.' },
+    { q: 'Est-ce gratuit de s\'inscrire ?', a: 'Oui, l\'inscription est entièrement gratuite et l\'offre Découverte ne coûte rien. En plus, votre premier mois en Pro est offert dès que votre table est validée.' },
     { q: 'Combien de temps pour être validé ?', a: 'Notre équipe examine les nouveaux profils sous 24 à 48h en jours ouvrés. Vous recevez un email de confirmation une fois validé.' },
     { q: 'Comment gérer mon menu ?', a: 'Depuis votre tableau de bord vendeur, section "Menu", vous pouvez ajouter, modifier ou supprimer des plats à tout moment.' },
     { q: 'Puis-je vendre depuis mon domicile ?', a: 'Absolument. DiaTable accueille les cuisiniers à domicile, les traiteurs et les pop-ups, pas seulement les restaurants.' },
   ],
   paiement: [
     { q: 'Quels modes de paiement sont acceptés ?', a: 'Le règlement se fait directement avec le vendeur : espèces, virement ou paiement mobile selon ce que propose chaque vendeur. Les options sont indiquées sur leur fiche.' },
-    { q: 'DiaTable prend-il des commissions ?', a: 'Aucune commission pendant les 3 premiers mois. Après cette période, un faible pourcentage est prélevé uniquement sur les paiements en ligne (si activés).' },
-    { q: 'Y a-t-il des frais d\'abonnement ?', a: 'Non. L\'inscription et la publication de votre profil sont gratuites. Des options premium (mise en avant, publicité) seront disponibles prochainement.' },
+    { q: 'DiaTable prend-il des commissions ?', a: 'Oui, un pourcentage du prix des plats de chaque commande livrée : 12 % avec l\'offre Découverte, 8 % en Pro et 5 % en Premium. Pour une commande payée par carte, elle est retenue avant de créditer votre solde. Pour une commande payée en espèces, elle s\'ajoute à votre solde et se règle sur vos prochains paiements par carte ou directement avec DiaTable.' },
+    { q: 'Y a-t-il des frais d\'abonnement ?', a: 'L\'offre Découverte est gratuite (jusqu\'à 10 plats, livraison par les livreurs DiaTable). L\'offre Pro coûte 249 MAD par mois (plats illimités, vos propres livreurs, messagerie) et l\'offre Premium 549 MAD par mois. En payant à l\'année, 2 mois sont offerts.' },
   ],
   compte: [
     { q: 'Comment créer un compte ?', a: 'Cliquez sur "S\'inscrire" dans la barre de navigation. Choisissez votre rôle (client ou vendeur), entrez votre email et créez votre mot de passe. Vous pouvez aussi vous connecter avec Google.' },

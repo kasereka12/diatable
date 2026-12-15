@@ -2009,7 +2009,8 @@
       "limit_title": "Limite de la formule gratuite",
       "limit_body": "La formule gratuite permet {{count}} plats. Passez à une formule supérieure depuis votre tableau de bord pour en ajouter d’autres.",
       "limit_cta": "Voir les formules",
-      "options_error": "Impossible de charger les options de ce plat. Elles restent inchangées si vous enregistrez."
+      "options_error": "Impossible de charger les options de ce plat. Elles restent inchangées si vous enregistrez.",
+      "plan_limit": "L'offre Découverte est limitée en nombre de plats. Passez au Pro depuis votre espace vendeur sur le site pour en ajouter."
     },
     "assign": {
       "open": "Attribuer un livreur",

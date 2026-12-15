@@ -109,6 +109,8 @@ export default function DishEditorScreen() {
       } else if (e instanceof DishPhotoError) {
         showToast({ text: t('mobile.vendor_menu.photo_error') })
         goBack('/carte')
+      } else if (String((e as { message?: string })?.message ?? '').includes('plan_dish_limit')) {
+        setError(t('mobile.vendor_menu.plan_limit'))
       } else {
         setError(t('mobile.vendor_menu.save_error'))
       }
