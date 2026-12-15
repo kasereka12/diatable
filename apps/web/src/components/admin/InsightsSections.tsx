@@ -620,12 +620,15 @@ type GaReport = {
   devices: { name: string; users: number }[]
   cities: { name: string; users: number }[]
   events: Record<string, number>
+  platforms?: { name: string; users: number; sessions: number }[]
 }
+type Platform = 'all' | 'web' | 'app'
 const isoDay = (iso: string) => iso.slice(0, 10)
 
 export function SectionAudience() {
   const { t } = useTranslation()
   const [period, setPeriod] = useState<Period>('d30')
+  const [platform, setPlatform] = useState<Platform>('all')
   const [data, setData] = useState<GaReport | null>(null)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(true)
@@ -634,16 +637,19 @@ export function SectionAudience() {
     setLoading(true); setError('')
     const { from, to } = range(period)
     try {
-      const res = await callEdgeFunction('ga-report', { from: isoDay(from), to: isoDay(new Date(new Date(to).getTime() - 86400000).toISOString()) })
+      const res = await callEdgeFunction('ga-report', { from: isoDay(from), to: isoDay(new Date(new Date(to).getTime() - 86400000).toISOString()), platform })
       const body = await res.json()
       if (!res.ok) setError(body.message || body.error || String(res.status))
       setData(res.ok ? body : null)
     } catch (e) { setError(e instanceof Error ? e.message : String(e)) }
     setLoading(false)
-  }, [period])
+  }, [period, platform])
   useEffect(() => { void load() }, [load])
 
-  const ev = data?.events ?? {}
+  // Visits: page views on the website, screen views in the app.
+  const ev = { ...(data?.events ?? {}) }
+  ev.page_view = (ev.page_view ?? 0) + (ev.screen_view ?? 0)
+  const platformName = (p: string) => (p.toLowerCase() === 'web' ? t('w.aud.platform_web') : p === 'Android' || p === 'iOS' ? t('w.aud.platform_app_os', { os: p }) : p)
   const funnel = [
     { key: 'page_view', label: t('w.aud.f_visits') },
     { key: 'add_to_cart', label: t('w.aud.f_cart') },
@@ -675,7 +681,15 @@ export function SectionAudience() {
 
   return (
     <div>
-      <Header title={t('w.aud.title')} sub={t('w.aud.sub')} onRefresh={load}><PeriodPicker value={period} onChange={setPeriod} /></Header>
+      <Header title={t('w.aud.title')} sub={t('w.aud.sub')} onRefresh={load}>
+        <select value={platform} onChange={e => setPlatform(e.target.value as Platform)} aria-label={t('w.aud.platform')}
+          className="h-10 rounded-full border-[1.5px] bg-white px-4 text-sm font-semibold outline-none focus:border-[#1f1a17]" style={{ borderColor: '#d9cfc2', color: INK }}>
+          <option value="all">{t('w.aud.platform_all')}</option>
+          <option value="web">{t('w.aud.platform_web')}</option>
+          <option value="app">{t('w.aud.platform_app')}</option>
+        </select>
+        <PeriodPicker value={period} onChange={setPeriod} />
+      </Header>
       {error && <Problem msg={error} />}
       {loading ? <Card><p style={{ color: MUTED }}>…</p></Card> : data && !data.configured ? (
         <Card>
@@ -724,6 +738,7 @@ export function SectionAudience() {
             {list(t('w.aud.pages'), data.pages.map(c => ({ name: c.path, value: c.views })))}
             {list(t('w.aud.cities'), data.cities.map(c => ({ name: c.name, value: c.users })))}
             {list(t('w.aud.devices'), data.devices.map(c => ({ name: c.name, value: c.users })))}
+            {list(t('w.aud.platforms'), (data.platforms ?? []).map(c => ({ name: platformName(c.name), value: c.users })))}
           </div>
           <p className="text-xs mt-4" style={{ color: MUTED }}>{t('w.aud.consent_note')}</p>
         </>

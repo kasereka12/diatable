@@ -3731,7 +3731,7 @@
     },
     "aud": {
       "title": "Audience",
-      "sub": "Visites du site d’après Google Analytics (visiteurs ayant accepté la mesure d’audience).",
+      "sub": "Visites du site et de l’app d’après Google Analytics (personnes ayant accepté la mesure d’audience).",
       "not_configured": "Google Analytics n’est pas encore relié.",
       "not_configured_body": "Ajoutez GA_PROPERTY_ID et GA_SERVICE_ACCOUNT_JSON dans les secrets des Edge Functions, puis déployez ga-report.",
       "users": "Visiteurs",
@@ -3749,10 +3749,16 @@
       "funnel_hint": "{{signups}} inscriptions et {{logins}} connexions sur la période.",
       "channels": "Canaux",
       "sources": "Sources",
-      "pages": "Pages les plus vues",
+      "pages": "Pages et écrans les plus vus",
       "cities": "Villes",
       "devices": "Appareils",
-      "consent_note": "Les chiffres ne comptent que les visiteurs qui ont accepté les cookies de mesure d’audience."
+      "consent_note": "Les chiffres ne comptent que les visiteurs qui ont accepté les cookies de mesure d’audience.",
+      "platform": "Plateforme",
+      "platform_all": "Site et app",
+      "platform_web": "Site",
+      "platform_app": "App",
+      "platform_app_os": "App {{os}}",
+      "platforms": "Site ou app"
     },
     "cookies": {
       "toc": "Cookies et stockage",
