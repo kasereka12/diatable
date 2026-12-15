@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { signUp } from '@/auth/signIn'
 import { AuthForm } from '@/features/auth/AuthForm'
+import { LegalConsent } from '@/features/legal/LegalConsent'
 import { TextField } from '@/ui/TextField'
 
 export default function SignUpScreen() {
@@ -35,6 +36,7 @@ export default function SignUpScreen() {
             autoComplete="new-password"
             textContentType="newPassword"
           />
+          <LegalConsent kind="signup" />
         </>
       }
       submitLabel={t('mobile.auth.sign_up')}

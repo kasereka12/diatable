@@ -1357,7 +1357,13 @@
       "language": "Langue",
       "legal": "Informations légales",
       "privacy": "Politique de confidentialité",
-      "privacy_hint": "Vos données et vos droits"
+      "privacy_hint": "Vos données et vos droits",
+      "terms_use": "Conditions d’utilisation",
+      "terms_use_hint": "Les règles d’usage de DiaTable",
+      "terms_sale": "Conditions de vente",
+      "terms_sale_hint": "Commande, paiement, annulation",
+      "legal_notice": "Mentions légales",
+      "legal_notice_hint": "Éditeur et hébergement"
     },
     "faq": {
       "title": "Questions fréquentes",
@@ -2074,5 +2080,18 @@
     "none": "Aucune adresse trouvée. Vous pouvez la saisir telle quelle.",
     "by_google": "Suggestions Google",
     "label": "Suggestions d’adresses"
+  },
+  "legal": {
+    "updated": "Mis à jour le {{date}}",
+    "accept_signup": "En créant un compte, vous acceptez les",
+    "accept_order": "En validant la commande, vous acceptez les",
+    "and_the": "et la",
+    "cgu_link": "conditions d’utilisation",
+    "cgv_link": "conditions générales de vente",
+    "privacy_link": "politique de confidentialité",
+    "footer_cgu": "CGU",
+    "footer_cgv": "CGV",
+    "footer_mentions": "Mentions légales",
+    "other_docs": "Autres documents"
   }
 }

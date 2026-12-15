@@ -46,6 +46,7 @@ import { Text } from '@/ui/Text'
 import { TextField } from '@/ui/TextField'
 import { tapFeedback } from '@/lib/haptics'
 import { showToast } from '@/ui/Toast'
+import { LegalConsent } from '@/features/legal/LegalConsent'
 
 type Payment = 'cash_on_delivery' | 'card'
 type Stage = { kind: 'form' } | { kind: 'paying'; order: Order } | { kind: 'not_paid'; order: Order } | { kind: 'done' }
@@ -406,6 +407,7 @@ export default function CheckoutScreen() {
             disabled={outside || (later && !slotIso)}
             onPress={() => void submit()}
           />
+          <LegalConsent kind="order" />
         </View>
       </KeyboardAvoidingView>
 
