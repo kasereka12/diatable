@@ -4,8 +4,9 @@
 // API key restricted to this app (package com.diatable.app + signing
 // certificate), with "Maps SDK for Android" enabled. Set it as
 // GOOGLE_MAPS_ANDROID_API_KEY in apps/mobile/.env for local builds and as an
-// EAS environment variable for store builds. Without it the Android map
-// stays grey; the rest of the app works.
+// EAS environment variable for store builds. Without it Google Maps
+// crashes the app when a map opens, so extra.androidMapsKey tells the app
+// to show no map on Android (src/features/orders/TrackingMap.tsx).
 //
 // Push (Android): Firebase's google-services.json links the app to the
 // Firebase project used by FCM. Not committed: on EAS it is a "file"
@@ -22,6 +23,7 @@ module.exports = ({ config }) => {
     ?? (fs.existsSync(localServices) ? './google-services.json' : undefined)
   return {
     ...config,
+    extra: { ...config.extra, androidMapsKey: !!androidKey },
     android: {
       ...config.android,
       ...(googleServicesFile ? { googleServicesFile } : {}),
