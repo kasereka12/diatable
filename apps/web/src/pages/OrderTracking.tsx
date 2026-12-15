@@ -1,8 +1,8 @@
 import { dateLocale } from '../lib/locale'
 import i18n from 'i18next'
 import { useTranslation } from 'react-i18next'
-import { useState, useEffect, useCallback } from 'react'
-import { Link } from 'react-router-dom'
+import { useState, useEffect, useCallback, useRef } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
 import type { LucideIcon } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { keepSnapshot, peekSnapshot } from '../lib/memorySnapshot'
@@ -277,6 +277,14 @@ export default function OrderTracking() {
   const [pastLoading, setPastLoading]   = useState(false)
   const [selectedOrder, setSelectedOrder] = useState<TrackOrder | null>(null)
   const [activeTab, setActiveTab]     = useState('active')
+  // ?order=<id>: opened from an order notification, show that order.
+  const [searchParams, setSearchParams] = useSearchParams()
+  const wantedOrder = useRef(searchParams.get('order'))
+  useEffect(() => {
+    if (!searchParams.has('order')) return
+    searchParams.delete('order')
+    setSearchParams(searchParams, { replace: true })
+  }, [searchParams, setSearchParams])
 
   // silent: background refresh (polling, focus), without the loading state.
   const loadActive = useCallback(async (silent = false) => {
@@ -294,6 +302,12 @@ export default function OrderTracking() {
       keepSnapshot('track-active', user.id, rows)
       // Keep the open order in step (it may also have just been delivered).
       setSelectedOrder(prev => (prev ? rows.find(o => o.id === prev.id) ?? prev : prev))
+      const wanted = wantedOrder.current
+      if (wanted) {
+        wantedOrder.current = null
+        const target = rows.find(o => o.id === wanted)
+        if (target) setSelectedOrder(target)
+      }
     }
     if (!silent) setLoading(false)
   }, [user])
