@@ -2075,7 +2075,7 @@
       "change": "Changer de livreur",
       "title": "Livreur de la commande",
       "auto": "Trouver un livreur",
-      "auto_hint": "Votre livreur disponible le plus proche est attribué. Si aucun de vos livreurs n’est libre, vous choisissez : l’un d’eux, ou les livreurs DiaTable.",
+      "auto_hint": "Votre livreur disponible le plus proche est attribué. Sinon, la course est proposée aux livreurs DiaTable proches : le premier qui accepte la prend.",
       "auto_done": "{{name}} prend la course",
       "offered_one": "Course proposée à {{count}} livreur. Vous serez prévenu dès qu’il accepte.",
       "offered_other": "Course proposée à {{count}} livreurs. Le premier qui accepte la prend.",
@@ -2096,10 +2096,7 @@
       "own_title": "Vos livreurs",
       "current_external": "Livreur DiaTable, a accepté la course",
       "own_only": "Seuls vos propres livreurs peuvent être choisis à la main. Utilisez « Trouver un livreur ».",
-      "full_error": "Ce livreur a déjà 3 courses en cours.",
-      "own_unavailable_title": "Vos livreurs ne sont pas disponibles",
-      "own_unavailable_body": "{{names}} : hors ligne ou occupé. Choisissez-en un ci-dessous (il recevra la course), ou proposez-la aux livreurs DiaTable proches.",
-      "offer_diatable": "Proposer aux livreurs DiaTable"
+      "full_error": "Ce livreur a déjà 3 courses en cours."
     },
     "offline": {
       "banner": "Aucune connexion internet"

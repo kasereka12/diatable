@@ -2075,7 +2075,7 @@
       "change": "Change driver",
       "title": "Driver for this order",
       "auto": "Find a driver",
-      "auto_hint": "Your nearest available driver is assigned. If none of your drivers is free, you choose: one of them, or DiaTable drivers.",
+      "auto_hint": "Your nearest available driver is assigned. Otherwise the run is offered to nearby DiaTable drivers: the first to accept takes it.",
       "auto_done": "{{name}} takes the run",
       "offered_one": "Run offered to {{count}} driver. You will be told as soon as they accept.",
       "offered_other": "Run offered to {{count}} drivers. The first to accept takes it.",
@@ -2096,10 +2096,7 @@
       "own_title": "Your drivers",
       "current_external": "DiaTable driver, accepted the run",
       "own_only": "Only your own drivers can be picked by hand. Use “Find a driver”.",
-      "full_error": "This driver already has 3 runs in progress.",
-      "own_unavailable_title": "Your drivers are not available",
-      "own_unavailable_body": "{{names}}: offline or busy. Pick one below (they will get the run), or offer it to nearby DiaTable drivers.",
-      "offer_diatable": "Offer to DiaTable drivers"
+      "full_error": "This driver already has 3 runs in progress."
     },
     "offline": {
       "banner": "No internet connection"
