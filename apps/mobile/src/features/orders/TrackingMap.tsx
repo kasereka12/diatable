@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, type ReactNode } from 'react'
-import { StyleSheet, View } from 'react-native'
+import { Platform, StyleSheet, View } from 'react-native'
+import Constants from 'expo-constants'
 import MapView, { Marker } from 'react-native-maps'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -9,6 +10,12 @@ import { makeStyles, radii, space, useColors } from '@/theme'
 import { Icon } from '@/ui/Icon'
 import { Bike, ChefHat, House, type LucideIcon } from '@/ui/icons'
 import { Text } from '@/ui/Text'
+
+/**
+ * Android needs a Google Maps key at build time (app.config.js); without one
+ * MapView crashes the app, so the screen shows its fallback instead.
+ */
+const mapsAvailable = Platform.OS !== 'android' || Constants.expoConfig?.extra?.androidMapsKey === true
 
 /** The driver's position is refreshed this often while the order moves. */
 const REFRESH_MS = 10_000
@@ -61,7 +68,7 @@ export function TrackingMap({ orderId, live, height = 240, flush = false, fallba
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fitKey])
 
-  if (!data || (!data.restaurant && !data.destination)) return <>{fallback}</>
+  if (!mapsAvailable || !data || (!data.restaurant && !data.destination)) return <>{fallback}</>
   const first = data.driver ?? data.destination ?? data.restaurant
   if (!first) return <>{fallback}</>
 
