@@ -1007,7 +1007,9 @@
       "receipt_short": "Receipt",
       "write_short": "Message",
       "reorder_total": "Order again · {{total}}",
-      "number": "Order number"
+      "number": "Order number",
+      "late_one": "About {{count}} min late: the time has been updated.",
+      "late_other": "About {{count}} min late: the time has been updated."
     },
     "profile": {
       "title": "Profile",
@@ -1781,7 +1783,8 @@
       "open": "Track ›",
       "more_one": "+{{count}} other",
       "more_other": "+{{count}} others",
-      "a11y": "Track my current order"
+      "a11y": "Track my current order",
+      "late": "running late"
     },
     "origin": {
       "title": "Where are you from?",

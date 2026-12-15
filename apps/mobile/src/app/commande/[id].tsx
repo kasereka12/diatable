@@ -7,7 +7,8 @@ import { CANCELLABLE_ORDER_STATUSES, customerStep, customerSteps, isOrderActive,
 import { useSession } from '@/auth/SessionProvider'
 import { useStartConversation } from '@/features/messaging/useMessaging'
 import { TrackingMap } from '@/features/orders/TrackingMap'
-import { orderEta } from '@/features/orders/orderEta'
+import { orderEta, orderLiveEta } from '@/features/orders/orderEta'
+import { useMinuteTick } from '@/features/orders/useMinuteTick'
 import { useOrder } from '@/features/orders/useOrder'
 import { useReorder } from '@/features/orders/useReorder'
 import { useDeliveryCode } from '@/features/driver/useDriverCash'
@@ -114,7 +115,9 @@ function LiveOrder({ order: o, refresh, onCancel, onContact, contacting, cancell
   const steps = customerSteps(o)
   const step = customerStep(o)
   const done = steps.indexOf(step) + 1
-  const eta = orderEta(o)
+  const now = useMinuteTick()
+  const live = orderLiveEta(o, now)
+  const eta = live?.at ?? orderEta(o, now)
   const count = o.order_items.reduce((s, i) => s + i.quantity, 0)
   const spacer = <View style={{ height: insets.top + 64 }} />
 
@@ -133,6 +136,9 @@ function LiveOrder({ order: o, refresh, onCancel, onContact, contacting, cancell
                   ? t(delivery ? 'mobile.orders.arrive_at' : 'mobile.orders.ready_at', { time: clock(eta, i18n.language) })
                   : o.restaurants?.name?.trim() ?? t('mobile.orders.detail_title')}
             </Text>
+            {live?.late && (
+              <Text variant="meta" color="accent" accessibilityLiveRegion="polite">{t('mobile.orders.late', { count: live.lateMin })}</Text>
+            )}
           </Reveal>
           <View style={styles.bars} accessibilityLabel={t('mobile.orders.step_of', { step: done, total: steps.length })}>
             {steps.map((s, i) => <View key={s} style={[styles.bar, i < done ? styles.barDone : styles.barTodo]} />)}
