@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Pressable, ScrollView, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { byProximity, driverIsFree, MAX_ACTIVE_RUNS, type AssignableDriver } from '@diatable/core'
@@ -30,6 +31,10 @@ export function AssignDriverSheet({ order, restaurantId, onClose }: {
   const auto = useAutoAssign(restaurantId)
   const busy = assign.isPending || auto.isPending
   const pulse = useSkeletonPulse()
+  // Own drivers exist but none is free: the restaurant chooses (below).
+  // Kept per order, so another order's sheet starts on the usual button.
+  const [unavailable, setUnavailable] = useState<{ orderId: string; names: string[] } | null>(null)
+  const ownUnavailable = unavailable && unavailable.orderId === order?.id ? unavailable.names : null
 
   // Manual choice: the restaurant's own drivers only.
   const list = byProximity((drivers.data ?? []).filter(d => d.type === 'restaurant' && d.restaurant_id === restaurantId))
@@ -44,12 +49,13 @@ export function AssignDriverSheet({ order, restaurantId, onClose }: {
     showToast({ text: msg.includes('own_driver_only') ? t('mobile.assign.own_only') : msg.includes('driver_full') ? t('mobile.assign.full_error') : t('mobile.assign.error') })
   }
 
-  const runAuto = () => {
+  const runAuto = (allowExternal = false) => {
     if (!order) return
-    auto.mutate(order.id, {
+    auto.mutate({ orderId: order.id, allowExternal }, {
       onSuccess: r => {
         if (r.method === 'restaurant') { showToast({ text: t('mobile.assign.auto_done', { name: r.driver.full_name }) }); onClose() }
         else if (r.method === 'external_offer') { showToast({ text: t('mobile.assign.offered', { count: r.offered }) }); onClose() }
+        else if (r.method === 'own_unavailable') setUnavailable({ orderId: order.id, names: r.drivers.map(d => d.full_name) })
         else showToast({ text: t('mobile.assign.none') })
       },
       onError: fail,
@@ -105,8 +111,18 @@ export function AssignDriverSheet({ order, restaurantId, onClose }: {
       <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
         {!current && (
           <View style={styles.autoBlock}>
-            <Button label={t('mobile.assign.auto')} icon={Bike} loading={auto.isPending} disabled={busy || drivers.isPending} onPress={runAuto} />
-            <Text variant="caption" color="inkMuted" align="center">{t('mobile.assign.auto_hint')}</Text>
+            {ownUnavailable ? (
+              <View style={styles.notice}>
+                <Text variant="bodyStrong">{t('mobile.assign.own_unavailable_title')}</Text>
+                <Text variant="meta" color="inkSecondary">{t('mobile.assign.own_unavailable_body', { names: ownUnavailable.join(', ') })}</Text>
+                <Button variant="secondary" label={t('mobile.assign.offer_diatable')} loading={auto.isPending} disabled={busy} onPress={() => runAuto(true)} />
+              </View>
+            ) : (
+              <>
+                <Button label={t('mobile.assign.auto')} icon={Bike} loading={auto.isPending} disabled={busy || drivers.isPending} onPress={() => runAuto()} />
+                <Text variant="caption" color="inkMuted" align="center">{t('mobile.assign.auto_hint')}</Text>
+              </>
+            )}
           </View>
         )}
 
@@ -164,6 +180,7 @@ const useStyles = makeStyles(colors => ({
   scroll: { maxHeight: 520 },
   content: { gap: space[4], paddingBottom: space[2] },
   autoBlock: { gap: space[2] },
+  notice: { gap: space[2], padding: space[4], borderRadius: radii.md, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.background },
   list: { gap: space[2] },
   center: { alignItems: 'center', gap: space[2], paddingVertical: space[5] },
   driver: { flexDirection: 'row', alignItems: 'center', gap: space[3], padding: space[3], borderRadius: radii.md, backgroundColor: colors.surface },
