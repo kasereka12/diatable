@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { deleteAddress, fetchAddresses, saveAddress, type AddressInput, type CustomerAddress } from '@diatable/core'
+import { deleteAddress, fetchAddresses, saveAddress, updateAddressPoint, type AddressInput, type CustomerAddress } from '@diatable/core'
 import { useSession } from '@/auth/SessionProvider'
 import { supabase } from '@/lib/supabase'
 
@@ -29,5 +29,11 @@ export function useAddresses() {
     onSuccess: (_, id) => queryClient.setQueryData<CustomerAddress[]>(key(userId), old => (old ?? []).filter(a => a.id !== id)),
   })
 
-  return { addresses, save, remove }
+  /** Places a saved address exactly (map). */
+  const movePoint = useMutation({
+    mutationFn: ({ id, point }: { id: string; point: Parameters<typeof updateAddressPoint>[2] }) => updateAddressPoint(supabase, id, point),
+    onSuccess: saved => queryClient.setQueryData<CustomerAddress[]>(key(userId), old => (old ?? []).map(a => (a.id === saved.id ? saved : a))),
+  })
+
+  return { addresses, save, remove, movePoint }
 }

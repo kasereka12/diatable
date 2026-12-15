@@ -1,5 +1,6 @@
 // First: crash reports cover everything that follows.
 import { setSentryUser, wrapRoot } from '@/lib/sentry'
+import { useScreenTracking } from '@/lib/analytics'
 import { useCallback, useEffect, useState } from 'react'
 import { View } from 'react-native'
 import { Stack, SplashScreen } from 'expo-router'
@@ -77,6 +78,7 @@ function RootStack() {
   const restoring = useIsRestoring()
   const userId = session?.user.id ?? null
   useEffect(() => { setSentryUser(userId) }, [userId])
+  useScreenTracking()
   const ready = fontsReady && sessionReady && languageReady
   // The logo stays until the saved data is back on screen (cache restored,
   // role known), so the app opens on content, not on a blank page. A slow
@@ -135,6 +137,7 @@ function RootStack() {
           <Stack.Screen name="contact" />
           <Stack.Screen name="devenir-livreur" />
           <Stack.Screen name="mot-de-passe" />
+          <Stack.Screen name="email" />
           <Stack.Screen name="bienvenue" />
           <Stack.Screen name="origine" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
           <Stack.Screen name="auth/callback" />

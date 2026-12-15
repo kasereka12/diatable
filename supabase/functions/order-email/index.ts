@@ -1,4 +1,5 @@
-// E-mails the customer when the restaurant confirms their order.
+// E-mails the customer at the key moments of an order: confirmed by the
+// restaurant, delivered (or collected), cancelled.
 //
 // Called by a Database Webhook, not by the apps. Setup (dashboard, once):
 //   1. Edge Functions → Secrets:
@@ -9,29 +10,12 @@
 //      type "Supabase Edge Functions" → order-email, method POST,
 //      HTTP header  x-email-secret: <the same secret>.
 // verify_jwt is off (supabase/config.toml): the shared secret header is what
-// authenticates the webhook. Each order is e-mailed once
-// (orders.confirmation_email_sent_at, migration 20261229).
+// authenticates the webhook. The confirmation is sent once per order
+// (orders.confirmation_email_sent_at, migration 20261229); delivered and
+// cancelled once thanks to Resend's idempotency key.
 
 import { createClient } from 'npm:@supabase/supabase-js@2'
-
-const SITE = Deno.env.get('SITE_ORIGIN') ?? 'https://diatable.com'
-const FROM = 'DiaTable <no-reply@diatable.com>'
-const REPLY_TO = 'support@diatable.com'
-
-function json(status: number, body: unknown) {
-  return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
-}
-
-/** Constant-time comparison of the shared secret. */
-function sameSecret(a: string, b: string) {
-  if (a.length !== b.length) return false
-  let diff = 0
-  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i)
-  return diff === 0
-}
-
-const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!))
-const mad = (n: unknown) => `${(Number(n) || 0).toFixed(2).replace('.', ',')} MAD`
+import { esc, json, layout, mad, REPLY_TO, sameSecret, sendEmail, SITE } from '../_shared/email.ts'
 
 const PAYMENT: Record<string, string> = {
   cash_on_delivery: 'Espèces à la livraison',
@@ -113,6 +97,55 @@ function render(o: any, items: Item[], restaurant: { name: string; phone?: strin
   </table></body></html>`
 }
 
+/* eslint-disable @typescript-eslint/no-explicit-any */
+type Db = ReturnType<typeof createClient>
+
+/** The customer's address and first name, or null without an e-mail. */
+async function customerOf(db: Db, o: any): Promise<{ email: string; firstName: string } | null> {
+  if (!o.customer_id) return null
+  const { data: profile } = await db.from('profiles').select('email, full_name').eq('id', o.customer_id).maybeSingle()
+  let email = (profile as any)?.email as string | null | undefined
+  if (!email) {
+    const { data } = await db.auth.admin.getUserById(o.customer_id)
+    email = data?.user?.email
+  }
+  if (!email) return null
+  return { email, firstName: String(o.customer_name || (profile as any)?.full_name || '').trim().split(/\s+/)[0] ?? '' }
+}
+
+/** Delivered (or collected at the table): thanks, and an invitation to rate. */
+function renderDelivered(o: any, restaurant: string, firstName: string) {
+  const ref = String(o.id).slice(0, 8).toUpperCase()
+  const pickup = o.delivery_mode === 'pickup'
+  return layout({
+    title: `${firstName ? `${esc(firstName)}, bon` : 'Bon'} appétit !`,
+    paragraphs: [
+      pickup
+        ? `Votre commande <strong>#${ref}</strong> chez <strong>${esc(restaurant)}</strong> a bien été récupérée.`
+        : `Votre commande <strong>#${ref}</strong> de <strong>${esc(restaurant)}</strong> a bien été livrée.`,
+      'Votre avis aide les autres clients et la cuisine : il ne prend qu’une minute.',
+    ],
+    note: `Total payé : <strong style="color:#1f1a17;">${mad(o.total)}</strong>`,
+    button: { label: 'Donner mon avis', href: `${SITE}/mes-commandes` },
+  })
+}
+
+/** Cancelled: what happens next. */
+function renderCancelled(o: any, restaurant: string, firstName: string) {
+  const ref = String(o.id).slice(0, 8).toUpperCase()
+  const paidByCard = o.payment_method === 'card' && o.payment_status === 'paid'
+  return layout({
+    title: `${firstName ? `${esc(firstName)}, votre` : 'Votre'} commande a été annulée`,
+    paragraphs: [
+      `La commande <strong>#${ref}</strong> chez <strong>${esc(restaurant)}</strong> a été annulée.`,
+      paidByCard
+        ? 'Vous l’aviez payée par carte : elle vous sera remboursée sur la carte utilisée. Écrivez-nous si vous ne voyez pas le remboursement.'
+        : 'Vous n’avez rien à payer pour cette commande.',
+    ],
+    button: { label: 'Commander à nouveau', href: `${SITE}/restaurants` },
+  })
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method !== 'POST') return json(405, { error: 'Method Not Allowed' })
 
@@ -128,11 +161,30 @@ Deno.serve(async (req: Request) => {
     const rec = payload?.record
     const old = payload?.old_record
     if (payload?.table !== 'orders' || payload?.type !== 'UPDATE' || !rec?.id) return json(200, { skipped: 'not an order update' })
-    // Only the moment the restaurant confirms.
-    if (rec.status !== 'confirmed' || old?.status === 'confirmed') return json(200, { skipped: 'not a confirmation' })
-    if (rec.confirmation_email_sent_at) return json(200, { skipped: 'already sent' })
+    if (old?.status === rec.status) return json(200, { skipped: 'status unchanged' })
 
     const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!)
+
+    // Delivered / cancelled: one short mail each.
+    if (rec.status === 'delivered' || rec.status === 'cancelled') {
+      const who = await customerOf(db, rec)
+      if (!who) return json(200, { sent: false, skipped: 'customer has no e-mail' })
+      const { data: r } = await db.from('restaurants').select('name').eq('id', rec.restaurant_id).maybeSingle()
+      const name = (r as any)?.name ?? 'DiaTable'
+      const ref = String(rec.id).slice(0, 8).toUpperCase()
+      const delivered = rec.status === 'delivered'
+      const ok = await sendEmail(
+        apiKey, who.email,
+        delivered ? `Commande #${ref} ${rec.delivery_mode === 'pickup' ? 'récupérée' : 'livrée'} · ${name}` : `Commande #${ref} annulée · ${name}`,
+        delivered ? renderDelivered(rec, name, who.firstName) : renderCancelled(rec, name, who.firstName),
+        `order-${rec.status}-${rec.id}`,
+      )
+      return json(ok ? 200 : 502, { sent: ok })
+    }
+
+    // Only the moment the restaurant confirms.
+    if (rec.status !== 'confirmed') return json(200, { skipped: 'no e-mail for this status' })
+    if (rec.confirmation_email_sent_at) return json(200, { skipped: 'already sent' })
 
     // Claim the order first, so two deliveries of the webhook send one mail.
     const { data: claimed, error: claimErr } = await db.from('orders')
@@ -142,38 +194,19 @@ Deno.serve(async (req: Request) => {
     if (claimErr) throw claimErr
     if (!claimed) return json(200, { skipped: 'already sent' })
 
-    const [{ data: items }, { data: restaurant }, { data: profile }] = await Promise.all([
+    const [{ data: items }, { data: restaurant }, who] = await Promise.all([
       db.from('order_items').select('name, quantity, price, options, notes').eq('order_id', rec.id),
-      db.from('restaurants').select('name, phone').eq('id', claimed.restaurant_id).maybeSingle(),
-      db.from('profiles').select('email, full_name').eq('id', claimed.customer_id).maybeSingle(),
+      db.from('restaurants').select('name, phone').eq('id', (claimed as any).restaurant_id).maybeSingle(),
+      customerOf(db, claimed),
     ])
-    let email = profile?.email as string | null | undefined
-    if (!email) {
-      const { data } = await db.auth.admin.getUserById(claimed.customer_id)
-      email = data?.user?.email
-    }
-    if (!email) return json(200, { sent: false, skipped: 'customer has no e-mail' })
+    if (!who) return json(200, { sent: false, skipped: 'customer has no e-mail' })
 
-    const firstName = String(claimed.customer_name || profile?.full_name || '').trim().split(/\s+/)[0] ?? ''
-    const ref = String(claimed.id).slice(0, 8).toUpperCase()
-    const html = render(claimed, (items ?? []) as Item[], restaurant ?? { name: 'Votre restaurant' }, firstName)
-
-    const res = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json', 'Idempotency-Key': `order-confirmed-${claimed.id}` },
-      body: JSON.stringify({
-        from: FROM,
-        to: [email],
-        reply_to: REPLY_TO,
-        subject: `Commande #${ref} confirmée · ${restaurant?.name ?? 'DiaTable'}`,
-        html,
-      }),
-    })
-    if (!res.ok) {
+    const ref = String((claimed as any).id).slice(0, 8).toUpperCase()
+    const html = render(claimed, (items ?? []) as Item[], (restaurant as any) ?? { name: 'Votre restaurant' }, who.firstName)
+    const ok = await sendEmail(apiKey, who.email, `Commande #${ref} confirmée · ${(restaurant as any)?.name ?? 'DiaTable'}`, html, `order-confirmed-${(claimed as any).id}`)
+    if (!ok) {
       // Give the order back so a later retry can send it.
       await db.from('orders').update({ confirmation_email_sent_at: null }).eq('id', rec.id)
-      const detail = await res.text()
-      console.error('order-email: resend failed', res.status, detail.slice(0, 300))
       return json(502, { sent: false })
     }
     return json(200, { sent: true })

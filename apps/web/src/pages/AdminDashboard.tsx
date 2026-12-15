@@ -26,8 +26,8 @@ import PaginationControls from '../components/ui/PaginationControls'
 import PromoCodesSection from '../components/admin/PromoCodesSection'
 import PartnerTrustSection from '../components/admin/PartnerTrustSection'
 import { canOpenSection, canEditOrders, canManageDriverFleet, restaurantReviewTeam, canTrustIdentity, canTrustMoney, STAFF_TEAMS, type AdminAccess, type StaffTeam } from '../lib/staffAccess'
-import { Tag as PromoIcon, AlertTriangle as IncidentIcon, Landmark, Briefcase, LineChart, History, Activity, Lock } from 'lucide-react'
-import { SectionIncidents, SectionFinance, SectionPipeline, SectionGrowth, SectionAudit, SectionAudience } from '../components/admin/InsightsSections'
+import { Tag as PromoIcon, AlertTriangle as IncidentIcon, Landmark, Briefcase, LineChart, History, Activity, Lock, Timer } from 'lucide-react'
+import { SectionIncidents, SectionFinance, SectionPipeline, SectionGrowth, SectionAudit, SectionAudience, SectionTiming } from '../components/admin/InsightsSections'
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -2203,6 +2203,8 @@ function SectionWallets() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [acting, setActing] = useState<string | null>(null)
+  // Restaurant paying back its cash-order commissions (admin_record_settlement, migration 20261238).
+  const [settling, setSettling] = useState<{ id: string; amount: string } | null>(null)
 
   const load = useCallback(async () => {
     // Seen before in this tab: shown at once, refreshed silently.
@@ -2258,13 +2260,25 @@ function SectionWallets() {
     setActing(null)
   }
 
+  async function recordSettlement() {
+    if (!settling) return
+    const amount = parseFloat(settling.amount.replace(',', '.'))
+    if (!(amount > 0)) { setError(t('admin_plans.settle_invalid')); return }
+    setActing(settling.id)
+    const { error: err } = await (supabase as any).rpc('admin_record_settlement', { p_restaurant: settling.id, p_amount: amount, p_note: null })
+    setActing(null)
+    if (err) { setError(err.message); return }
+    setSettling(null)
+    await load()
+  }
+
   const walletById = (id: string) => wallets.find(w => w.restaurant_id === id)
   const restaurantName = (id: string) => walletById(id)?.restaurant_name || '—'
   const money = (n: any) => Number(n || 0).toFixed(2)
 
   const pending = withdrawals.filter(w => w.status === 'pending' || w.status === 'approved')
   const activeWallets = wallets
-    .filter(w => Number(w.total_credited) > 0 || Number(w.total_withdrawn) > 0 || Number(w.pending_withdrawals) > 0)
+    .filter(w => Number(w.total_credited) > 0 || Number(w.total_withdrawn) > 0 || Number(w.pending_withdrawals) > 0 || Number(w.cash_commissions) > 0)
     .sort((a, b) => Number(b.available_balance) - Number(a.available_balance))
 
   const totals = wallets.reduce((acc, w) => ({
@@ -2521,6 +2535,7 @@ function SectionWallets() {
                       <th className="px-4 py-3 font-semibold text-right">{t('w.adminDashboard.k186')}</th>
                       <th className="px-4 py-3 font-semibold text-right">{t('w.adminDashboard.k13')}</th>
                       <th className="px-4 py-3 font-semibold text-right">{t('w.adminDashboard.k187')}</th>
+                      <th className="px-4 py-3 font-semibold text-right">{t('admin_plans.owed')}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -2531,6 +2546,28 @@ function SectionWallets() {
                         <td className="px-4 py-3 text-right text-blue-600">{money(w.total_withdrawn)}</td>
                         <td className="px-4 py-3 text-right text-amber-600">{money(w.pending_withdrawals)}</td>
                         <td className="px-4 py-3 text-right font-bold text-[#a8481c]">{money(w.available_balance)}</td>
+                        <td className="px-4 py-3 text-right">
+                          {settling?.id === w.restaurant_id ? (
+                            <div className="flex items-center justify-end gap-1.5">
+                              <input type="number" min="0" step="0.01" autoFocus value={settling?.amount ?? ''}
+                                onChange={e => setSettling({ id: w.restaurant_id, amount: e.target.value })}
+                                className="w-24 border border-gray-200 rounded-lg px-2 py-1 text-sm text-right outline-none focus:ring-2 focus:ring-[#a8481c]/40" />
+                              <button onClick={recordSettlement} disabled={acting === w.restaurant_id}
+                                className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-[#a8481c] text-white disabled:opacity-50">
+                                {t('admin_plans.settle_ok')}
+                              </button>
+                              <button onClick={() => setSettling(null)} className="text-xs text-muted px-1">{t('admin_plans.cancel')}</button>
+                            </div>
+                          ) : Number(w.amount_owed) > 0 ? (
+                            <div className="flex items-center justify-end gap-2">
+                              <span className="font-bold text-red-600">{money(w.amount_owed)}</span>
+                              <button onClick={() => setSettling({ id: w.restaurant_id, amount: Number(w.amount_owed).toFixed(2) })}
+                                className="text-xs font-semibold px-2.5 py-1 rounded-lg border border-black/[0.12] text-dark hover:bg-black/[0.03]">
+                                {t('admin_plans.settle')}
+                              </button>
+                            </div>
+                          ) : <span className="text-muted">—</span>}
+                        </td>
                       </tr>
                     ))}
                   </tbody>
@@ -2545,6 +2582,20 @@ function SectionWallets() {
 }
 
 const VITRINE_PAGE_SIZE = 20
+
+/** Vendor plan settings edited in the platform settings (platform_settings columns). */
+const PLAN_FIELDS: { key: string; int?: boolean }[] = [
+  { key: 'plan_commission_free_pct' },
+  { key: 'plan_commission_pro_pct' },
+  { key: 'plan_commission_premium_pct' },
+  { key: 'plan_trial_days', int: true },
+  { key: 'plan_price_pro' },
+  { key: 'plan_price_pro_year' },
+  { key: 'plan_price_premium' },
+  { key: 'plan_price_premium_year' },
+  { key: 'plan_free_max_dishes', int: true },
+  { key: 'plan_pro_max_own_drivers', int: true },
+]
 
 function SectionVitrineAccueil() {
   const { t } = useTranslation()
@@ -2989,6 +3040,8 @@ function SectionDeliverySettings() {
   const [customerFee, setCustomerFee] = useState<string | null>(null)
   const [markupPct, setMarkupPct]     = useState('0')
   const [serviceMin, setServiceMin]   = useState('0')
+  // Vendor plans (migration 20261238); null until that migration is applied.
+  const [planForm, setPlanForm] = useState<Record<string, string> | null>(null)
   const [loading, setLoading]       = useState(true)
   const [saving, setSaving]         = useState(false)
   const [saved, setSaved]           = useState(false)
@@ -3008,6 +3061,9 @@ function SectionDeliverySettings() {
         setPricePerKm(String(data?.delivery_price_per_km ?? 2.5))
         setMaxFee(String(data?.delivery_max_fee ?? 30))
         setCommissionPct(String(data?.commission_pct ?? 10))
+        if (data && 'plan_price_pro' in data) {
+          setPlanForm(Object.fromEntries(PLAN_FIELDS.map(f => [f.key, String(data[f.key] ?? '')])))
+        }
         setLoading(false)
       })
   }, [])
@@ -3021,6 +3077,10 @@ function SectionDeliverySettings() {
         delivery_price_per_km: parseFloat(pricePerKm) || 0,
         delivery_max_fee:      parseFloat(maxFee) || 0,
         commission_pct:        parseFloat(commissionPct) || 0,
+        ...(planForm ? Object.fromEntries(PLAN_FIELDS.map(f => {
+          const n = parseFloat(planForm[f.key]) || 0
+          return [f.key, f.int ? Math.round(n) : n]
+        })) : {}),
         ...(customerFee != null ? {
           customer_delivery_fee: parseFloat(customerFee) || 0,
           dish_markup_pct:       parseFloat(markupPct) || 0,
@@ -3124,6 +3184,27 @@ function SectionDeliverySettings() {
             )
           })()}
 
+          {planForm && (
+            <div className="pt-2 border-t border-black/[0.06]">
+              <p className="text-sm font-semibold text-dark">{t('admin_plans.title')}</p>
+              <p className="text-xs text-muted mt-0.5 mb-3">{t('admin_plans.hint')}</p>
+              <div className="grid grid-cols-2 gap-3">
+                {PLAN_FIELDS.map(f => (
+                  <div key={f.key}>
+                    <label className="block text-xs font-medium text-gray-500 mb-1.5">{t(`admin_plans.${f.key}`)}</label>
+                    <input
+                      type="number" min="0" step={f.int ? '1' : '0.5'}
+                      value={planForm[f.key]}
+                      onChange={e => setPlanForm(prev => prev ? { ...prev, [f.key]: e.target.value } : prev)}
+                      className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm text-dark outline-none focus:ring-2 focus:ring-[#a8481c]/40"
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {!planForm && (
           <div className="pt-2 border-t border-black/[0.06]">
             <label className="block text-xs font-medium text-gray-500 mb-1.5">{t('w.adminDashboard.k246')}</label>
             <input
@@ -3136,6 +3217,7 @@ function SectionDeliverySettings() {
               {t('w.adminDashboard.k247')} {parseFloat(commissionPct) || 0}% → <strong className="text-dark">{(100 - (100 * (parseFloat(commissionPct) || 0) / 100)).toFixed(2)} MAD</strong> {t('w.adminDashboard.k248')}
             </p>
           </div>
+          )}
 
           <button
             onClick={handleSave}
@@ -3166,6 +3248,7 @@ const NAV_ITEMS = [
   { key: 'delivery',       get label() { return i18n.t('w.adminDashboard.k224') },     icon: Truck },
   { key: 'promos',         get label() { return i18n.t('w.adminDashboard.k255') },   icon: PromoIcon },
   { key: 'incidents',      get label() { return i18n.t('w.ins.incidents') },          icon: IncidentIcon },
+  { key: 'timing',         get label() { return i18n.t('w.ins.timing') },             icon: Timer },
   { key: 'finance',        get label() { return i18n.t('w.ins.finance') },            icon: Landmark },
   { key: 'pipeline',       get label() { return i18n.t('w.ins.pipeline') },           icon: Briefcase },
   { key: 'growth',         get label() { return i18n.t('w.ins.growth') },             icon: LineChart },
@@ -3321,6 +3404,7 @@ export default function AdminDashboard() {
       case 'delivery': return <SectionDeliverySettings />
       case 'promos': return <PromoCodesSection />
       case 'incidents': return <SectionIncidents />
+      case 'timing': return <SectionTiming />
       case 'finance': return <SectionFinance />
       case 'pipeline': return <SectionPipeline />
       case 'growth': return <SectionGrowth />

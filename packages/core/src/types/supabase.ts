@@ -221,6 +221,9 @@ export interface Database {
           schedule_reminded_at: string | null
           /** Driver tapped "Récupérée" (migration 20261219). */
           picked_up_at?: string | null
+          /** Table accepted the order / order ready (migration 20261234, set by trigger). */
+          confirmed_at?: string | null
+          ready_at?: string | null
           /** Service fee (migration 20261220). */
           service_fee?: number | null
           /** Real fee paid to the driver (null on older orders: delivery_fee). */

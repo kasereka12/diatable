@@ -81,6 +81,26 @@ Deno.serve(async (req: Request) => {
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
     )
 
+    // Plan limits (migration 20261238): no own drivers on Découverte, a
+    // maximum on Pro. Checked before the account exists; the database
+    // checks again on insert.
+    const { data: plan } = await admin.rpc('effective_plan', { p_vendor: vendor.id })
+    if (plan === 'free' || plan === 'pro') {
+      const { data: settings } = await admin.from('platform_settings').select('plan_pro_max_own_drivers').eq('id', 1).maybeSingle()
+      const max = plan === 'free' ? 0 : Number(settings?.plan_pro_max_own_drivers ?? 3)
+      const { count } = await admin.from('delivery_drivers').select('id', { count: 'exact', head: true })
+        .eq('restaurant_id', restaurant_id).eq('type', 'restaurant')
+      if ((count ?? 0) >= max) {
+        const message = plan === 'free'
+          ? 'Vos propres livreurs sont inclus dans les formules Pro et Premium.'
+          : `La formule Pro comprend ${max} livreurs. Passez en Premium pour en ajouter.`
+        return new Response(JSON.stringify({ error: message, code: plan === 'free' ? 'plan_no_own_drivers' : 'plan_driver_limit' }), {
+          status: 403,
+          headers: buildResponseHeaders(req, { 'Content-Type': 'application/json' }),
+        })
+      }
+    }
+
     const { data: created, error: createErr } = await admin.auth.admin.createUser({
       email,
       password,
@@ -117,15 +137,28 @@ Deno.serve(async (req: Request) => {
         photo_back: photo_back || null,
         photo_left: photo_left || null,
         photo_right: photo_right || null,
-        // The restaurant vouches for its own drivers: usable at once, no
-        // admin validation (external drivers still go through it).
-        is_active: true,
-        is_available: true,
+        // Validated by DiaTable (admin or the drivers team) before the first
+        // run, like every driver; the app shows the waiting screen meanwhile.
+        is_active: false,
+        is_available: false,
       })
       .select()
       .single()
 
-    if (dbErr) throw dbErr
+    if (dbErr) {
+      // No driver row: remove the account just created.
+      await admin.auth.admin.deleteUser(created.user.id).catch(() => undefined)
+      throw dbErr
+    }
+
+    // The signup trigger only creates 'client' or 'vendor' profiles: without
+    // this the driver signs in to the customer app. Service role: the profile
+    // role guard lets it through.
+    const { error: roleErr } = await admin
+      .from('profiles')
+      .update({ role: 'driver' })
+      .eq('id', created.user.id)
+    if (roleErr) throw roleErr
 
     return new Response(JSON.stringify(driver), {
       status: 201,

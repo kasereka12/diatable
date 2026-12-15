@@ -369,6 +369,118 @@ export function SectionPipeline() {
   )
 }
 
+// ── Quality: punctuality of tables and delivery times of drivers ───────────
+// admin_prep_punctuality / admin_driver_delivery_times (migration
+// 20261234_order_timing.sql): super admin and quality team.
+const mins = (n: number | string | null | undefined) => (n == null ? '—' : `${Number(n).toLocaleString(dateLocale(), { maximumFractionDigits: 1 })} min`)
+
+export function SectionTiming() {
+  const { t } = useTranslation()
+  const [period, setPeriod] = useState<Period>('d30')
+  const [tables, setTables] = useState<any[]>([])
+  const [drivers, setDrivers] = useState<any[]>([])
+  const [error, setError] = useState('')
+
+  const load = useCallback(async () => {
+    setError('')
+    const { from, to } = range(period)
+    const [p, d] = await Promise.all([
+      rpc('admin_prep_punctuality', { p_from: from, p_to: to }),
+      rpc('admin_driver_delivery_times', { p_from: from, p_to: to }),
+    ])
+    if (p.error || d.error) setError((p.error ?? d.error).message)
+    setTables(p.data ?? [])
+    setDrivers(d.data ?? [])
+  }, [period])
+  useEffect(() => { void load() }, [load])
+
+  const totals = useMemo(() => {
+    const orders = tables.reduce((n, r) => n + Number(r.orders), 0)
+    const late = tables.reduce((n, r) => n + Number(r.late_orders), 0)
+    const runs = drivers.reduce((n, r) => n + Number(r.runs), 0)
+    const ride = runs ? drivers.reduce((n, r) => n + Number(r.avg_ride_min ?? 0) * Number(r.runs), 0) / runs : null
+    return { orders, late, latePct: orders ? Math.round((100 * late) / orders) : null, runs, ride }
+  }, [tables, drivers])
+
+  return (
+    <div>
+      <Header title={t('w.ins.timing')} sub={t('w.ins.timing_sub')} onRefresh={load}><PeriodPicker value={period} onChange={setPeriod} /></Header>
+      {error && <Problem msg={error} />}
+
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-8">
+        <Stat label={t('w.ins.t_orders')} value={totals.orders} />
+        <Stat label={t('w.ins.t_late')} value={totals.latePct == null ? '—' : `${totals.latePct} %`} hint={t('w.ins.t_late_hint', { count: totals.late })} />
+        <Stat label={t('w.ins.t_runs')} value={totals.runs} />
+        <Stat label={t('w.ins.t_ride')} value={mins(totals.ride)} />
+      </div>
+
+      <div className="flex flex-wrap items-end justify-between gap-3 mb-3">
+        <div>
+          <h3 className="t-h3" style={{ color: INK }}>{t('w.ins.prep_title')}</h3>
+          <p className="text-sm mt-1" style={{ color: MUTED }}>{t('w.ins.prep_sub')}</p>
+        </div>
+        {tables.length > 0 && (
+          <button onClick={() => downloadCsv('ponctualite-tables.csv', [t('w.ins.c_restaurant'), t('w.ins.c_orders'), t('w.ins.c_promised'), t('w.ins.c_actual'), t('w.ins.c_late'), '%', t('w.ins.c_worst')],
+            tables.map(r => [r.name, r.orders, r.promised_min, r.actual_min, r.late_orders, r.late_pct, r.worst_late_min]))}
+            className="rounded-full px-4 py-2 text-sm font-bold flex items-center gap-2 border-[1.5px] hover:bg-black/[0.03]" style={{ borderColor: INK }}>
+            <Download size={15} /> {t('w.ins.export')}
+          </button>
+        )}
+      </div>
+      {tables.length === 0 ? <Card className="mb-10"><p style={{ color: MUTED }}>{t('w.ins.timing_none')}</p></Card> : (
+        <div className="mb-10">
+          <Table head={[t('w.ins.c_restaurant'), t('w.ins.c_orders'), t('w.ins.c_promised'), t('w.ins.c_actual'), t('w.ins.c_late'), t('w.ins.c_worst')]}>
+            {tables.map(r => {
+              const bad = Number(r.late_pct) >= 30
+              return (
+                <tr key={r.restaurant_id} style={{ borderBottom: `1px solid ${LINE}` }}>
+                  <td className={td}><span className="font-semibold">{r.name}</span></td>
+                  <td className={td}>{r.orders}</td>
+                  <td className={`${td} tabular-nums`}>{mins(r.promised_min)}</td>
+                  <td className={`${td} tabular-nums`} style={{ color: Number(r.actual_min) > Number(r.promised_min) ? TERRA : undefined }}>{mins(r.actual_min)}</td>
+                  <td className={td}>
+                    <span className="inline-flex items-center gap-1.5 font-semibold" style={{ color: bad ? '#b42318' : INK }}>
+                      {bad && <AlertTriangle size={14} />}{r.late_orders} ({r.late_pct} %)
+                    </span>
+                  </td>
+                  <td className={`${td} tabular-nums`}>{Number(r.worst_late_min) > 0 ? `+${mins(r.worst_late_min)}` : '—'}</td>
+                </tr>
+              )
+            })}
+          </Table>
+        </div>
+      )}
+
+      <div className="flex flex-wrap items-end justify-between gap-3 mb-3">
+        <div>
+          <h3 className="t-h3" style={{ color: INK }}>{t('w.ins.drivers_title')}</h3>
+          <p className="text-sm mt-1" style={{ color: MUTED }}>{t('w.ins.drivers_sub')}</p>
+        </div>
+        {drivers.length > 0 && (
+          <button onClick={() => downloadCsv('temps-livraison.csv', [t('w.ins.c_driver'), t('w.ins.c_runs'), t('w.ins.c_ride'), t('w.ins.c_slowest'), t('w.ins.c_wait')],
+            drivers.map(r => [r.full_name, r.runs, r.avg_ride_min, r.slowest_ride_min, r.avg_wait_min]))}
+            className="rounded-full px-4 py-2 text-sm font-bold flex items-center gap-2 border-[1.5px] hover:bg-black/[0.03]" style={{ borderColor: INK }}>
+            <Download size={15} /> {t('w.ins.export')}
+          </button>
+        )}
+      </div>
+      {drivers.length === 0 ? <Card><p style={{ color: MUTED }}>{t('w.ins.timing_none')}</p></Card> : (
+        <Table head={[t('w.ins.c_driver'), t('w.ins.c_runs'), t('w.ins.c_ride'), t('w.ins.c_slowest'), t('w.ins.c_wait')]}>
+          {drivers.map(r => (
+            <tr key={r.driver_id} style={{ borderBottom: `1px solid ${LINE}` }}>
+              <td className={td}><span className="font-semibold">{r.full_name}</span><span className="block text-xs" style={{ color: MUTED }}>{r.type === 'restaurant' ? t('w.ins.driver_restaurant') : t('w.ins.driver_diatable')}</span></td>
+              <td className={td}>{r.runs}</td>
+              <td className={`${td} tabular-nums font-semibold`}>{mins(r.avg_ride_min)}</td>
+              <td className={`${td} tabular-nums`}>{mins(r.slowest_ride_min)}</td>
+              <td className={`${td} tabular-nums`}>{mins(r.avg_wait_min)}</td>
+            </tr>
+          ))}
+        </Table>
+      )}
+    </div>
+  )
+}
+
 // ── Marketing: sign-ups per week + promo code results ───────────────────────
 export function SectionGrowth() {
   const { t } = useTranslation()
@@ -508,12 +620,15 @@ type GaReport = {
   devices: { name: string; users: number }[]
   cities: { name: string; users: number }[]
   events: Record<string, number>
+  platforms?: { name: string; users: number; sessions: number }[]
 }
+type Platform = 'all' | 'web' | 'app'
 const isoDay = (iso: string) => iso.slice(0, 10)
 
 export function SectionAudience() {
   const { t } = useTranslation()
   const [period, setPeriod] = useState<Period>('d30')
+  const [platform, setPlatform] = useState<Platform>('all')
   const [data, setData] = useState<GaReport | null>(null)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(true)
@@ -522,16 +637,19 @@ export function SectionAudience() {
     setLoading(true); setError('')
     const { from, to } = range(period)
     try {
-      const res = await callEdgeFunction('ga-report', { from: isoDay(from), to: isoDay(new Date(new Date(to).getTime() - 86400000).toISOString()) })
+      const res = await callEdgeFunction('ga-report', { from: isoDay(from), to: isoDay(new Date(new Date(to).getTime() - 86400000).toISOString()), platform })
       const body = await res.json()
       if (!res.ok) setError(body.message || body.error || String(res.status))
       setData(res.ok ? body : null)
     } catch (e) { setError(e instanceof Error ? e.message : String(e)) }
     setLoading(false)
-  }, [period])
+  }, [period, platform])
   useEffect(() => { void load() }, [load])
 
-  const ev = data?.events ?? {}
+  // Visits: page views on the website, screen views in the app.
+  const ev = { ...(data?.events ?? {}) }
+  ev.page_view = (ev.page_view ?? 0) + (ev.screen_view ?? 0)
+  const platformName = (p: string) => (p.toLowerCase() === 'web' ? t('w.aud.platform_web') : p === 'Android' || p === 'iOS' ? t('w.aud.platform_app_os', { os: p }) : p)
   const funnel = [
     { key: 'page_view', label: t('w.aud.f_visits') },
     { key: 'add_to_cart', label: t('w.aud.f_cart') },
@@ -563,7 +681,15 @@ export function SectionAudience() {
 
   return (
     <div>
-      <Header title={t('w.aud.title')} sub={t('w.aud.sub')} onRefresh={load}><PeriodPicker value={period} onChange={setPeriod} /></Header>
+      <Header title={t('w.aud.title')} sub={t('w.aud.sub')} onRefresh={load}>
+        <select value={platform} onChange={e => setPlatform(e.target.value as Platform)} aria-label={t('w.aud.platform')}
+          className="h-10 rounded-full border-[1.5px] bg-white px-4 text-sm font-semibold outline-none focus:border-[#1f1a17]" style={{ borderColor: '#d9cfc2', color: INK }}>
+          <option value="all">{t('w.aud.platform_all')}</option>
+          <option value="web">{t('w.aud.platform_web')}</option>
+          <option value="app">{t('w.aud.platform_app')}</option>
+        </select>
+        <PeriodPicker value={period} onChange={setPeriod} />
+      </Header>
       {error && <Problem msg={error} />}
       {loading ? <Card><p style={{ color: MUTED }}>…</p></Card> : data && !data.configured ? (
         <Card>
@@ -612,6 +738,7 @@ export function SectionAudience() {
             {list(t('w.aud.pages'), data.pages.map(c => ({ name: c.path, value: c.views })))}
             {list(t('w.aud.cities'), data.cities.map(c => ({ name: c.name, value: c.users })))}
             {list(t('w.aud.devices'), data.devices.map(c => ({ name: c.name, value: c.users })))}
+            {list(t('w.aud.platforms'), (data.platforms ?? []).map(c => ({ name: platformName(c.name), value: c.users })))}
           </div>
           <p className="text-xs mt-4" style={{ color: MUTED }}>{t('w.aud.consent_note')}</p>
         </>

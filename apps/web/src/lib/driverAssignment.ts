@@ -9,6 +9,10 @@ import { supabase, callEdgeFunction } from './supabase'
  * 2. Si aucun rattaché n'est disponible, on cherche les livreurs EXTERNES disponibles
  *    et on leur PROPOSE la course (offres). Le premier qui accepte remporte la course.
  * 3. À l'acceptation, on (re)calcule la durée de livraison selon l'état de la commande.
+ *
+ * Un restaurant qui a ses propres livreurs choisit le groupe (pool) :
+ * 'own' = ses livreurs seulement, 'diatable' = offres aux livreurs DiaTable
+ * seulement (utile si les siens sont loin ou déjà en course).
  */
 
 type DriverRow = AssignableDriver
@@ -37,6 +41,7 @@ export async function autoAssignDriver(
   orderId: string,
   restaurantId: string,
   maxOffers = 5,
+  pool?: 'own' | 'diatable',
 ): Promise<AssignResult> {
   // Tous les livreurs actifs & disponibles, rattachés OU externes. La distance
   // au restaurant est calculée en base : la position exacte des livreurs
@@ -45,7 +50,7 @@ export async function autoAssignDriver(
     .filter(d => d.is_available && !d.is_suspended && (d.active_runs ?? 0) < MAX_ACTIVE_RUNS)
 
   // ── Étape 1 : livreurs rattachés au restaurant ──────────────────────────────
-  const restaurantDrivers = drivers.filter(d => d.type === 'restaurant' && d.restaurant_id === restaurantId)
+  const restaurantDrivers = pool === 'diatable' ? [] : drivers.filter(d => d.type === 'restaurant' && d.restaurant_id === restaurantId)
   if (restaurantDrivers.length > 0) {
     const [best] = sortByProximity(restaurantDrivers)
     // ETA calculé AVANT l'assignation pour que la notif client affiche l'heure estimée
@@ -53,6 +58,8 @@ export async function autoAssignDriver(
     await assignDirect(orderId, best.driver.id, best.driver.full_name)
     return { method: 'restaurant', driver: { id: best.driver.id, full_name: best.driver.full_name }, distanceKm: best.distanceKm }
   }
+
+  if (pool === 'own') return { method: 'none' }
 
   // ── Étape 2 : proposer aux livreurs externes disponibles ────────────────────
   const externalDrivers = drivers.filter(d => d.type === 'external')

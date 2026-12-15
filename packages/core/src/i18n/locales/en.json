@@ -69,7 +69,7 @@
     "title": "Do You Cook Your Country's Dishes in Morocco?",
     "desc": "Join DiaTable and put your cuisine in front of thousands of expats actively looking for it. Free listing for any restaurant, home kitchen or pop-up.",
     "button": "Become a Vendor",
-    "sub": "Free registration · No commission for the first 3 months · Already 200+ active vendors on DiaTable"
+    "sub": "Free registration · 1 month of Pro free · Already 200+ active vendors on DiaTable"
   },
   "testimonials": {
     "label": "Testimonials",
@@ -678,18 +678,19 @@
       "status_pending": "Pending",
       "status_approved": "Approved",
       "status_paid": "Paid",
-      "status_rejected": "Rejected"
+      "status_rejected": "Rejected",
+      "owed_title": "Commission owed: {{amount}}",
+      "owed_desc": "Commission on orders paid in cash. It is deducted from your next card payments, or settled directly with DiaTable."
     },
     "danger_zone": "Danger zone",
     "danger_subtitle": "Deactivating will make your profile invisible to users.",
     "deactivate": "Deactivate my restaurant",
     "reactivate": "Reactivate my restaurant",
     "menu_title": "Menu",
-    "plan_limit": "3/3 dishes (Free plan limit)",
+    "plan_limit": "{{n}}/{{n}} dishes (Starter plan limit)",
     "upgrade_pro": "Go Pro",
     "add_dish": "Add a dish",
-    "free_plan_banner": "Free plan: <strong>{{count}}/3 dishes</strong>. {{msg}}",
-    "free_plan_full": "Go Pro for unlimited dishes.",
+    "free_plan_full": "Upgrade to Pro to add unlimited dishes.",
     "free_plan_slots": "You have {{n}} slot{{s}} remaining.",
     "see_offers": "See offers →",
     "empty_menu_title": "Your menu is empty",
@@ -716,7 +717,7 @@
     "no_reviews_sub": "Customer reviews will appear here.",
     "reply": "Reply",
     "stats_title": "Statistics",
-    "plan_free_label": "Free",
+    "plan_free_label": "Starter",
     "all_plans": "Included in all plans",
     "avg_rating_stat": "Average rating",
     "reviews_this_month": "Reviews this month",
@@ -790,7 +791,7 @@
     "sub_title": "Subscription",
     "sub_subtitle": "Choose the plan that fits your business",
     "current_plan": "Current plan",
-    "plan_free": "Free",
+    "plan_free": "Starter",
     "active": "Active",
     "expired": "Expired",
     "most_popular": "Most popular",
@@ -799,7 +800,6 @@
     "downgrade": "Downgrade",
     "upgrade_to": "Go {{name}} →",
     "upgrade_form_title": "Upgrade to {{name}} plan",
-    "upgrade_form_sub": "Make a bank transfer then fill in the information below",
     "bank_accounts": "DiaTable bank accounts",
     "bank_used": "Bank used",
     "choose_bank": "— Choose a bank —",
@@ -813,8 +813,6 @@
     "sending": "Sending…",
     "payment_err": "Please fill in all fields.",
     "payment_sent": "Request sent! Your subscription will be activated after payment verification.",
-    "how_to_upgrade": "How to upgrade to Pro or Premium?",
-    "how_to_upgrade_desc": "Click the desired plan, make a bank transfer to one of our accounts, then upload the receipt. Your subscription will be activated within 24h after verification.",
     "no_restaurant_title": "Complete your vendor profile",
     "no_restaurant_sub": "You haven't created your restaurant profile yet. Start now to appear in search results and attract your first customers.",
     "create_restaurant": "Create my restaurant profile →",
@@ -831,35 +829,6 @@
     "plan_free_tagline": "To get started",
     "plan_pro_tagline": "To grow your business",
     "plan_premium_tagline": "To dominate your market",
-    "free_feat_1": "Restaurant profile visible on DiaTable",
-    "free_feat_2": "Up to 3 dishes on menu",
-    "free_feat_3": "1 cover photo",
-    "free_feat_4": "Custom delivery zones",
-    "free_feat_5": "Customer reviews (read only)",
-    "free_feat_6": "Basic statistics",
-    "free_limit_1": "No messaging with customers",
-    "free_limit_2": "No search boost",
-    "free_limit_3": "8% commission per order",
-    "pro_feat_1": "Everything in Free plan",
-    "pro_feat_2": "Unlimited dishes on menu",
-    "pro_feat_3": "Individual photos for each dish",
-    "pro_feat_4": "Pro badge on your profile",
-    "pro_feat_5": "Direct messaging with customers",
-    "pro_feat_6": "Reply to customer reviews",
-    "pro_feat_7": "Boost in search results",
-    "pro_feat_8": "Custom delivery zones",
-    "pro_feat_9": "Advanced statistics (views, engagement, satisfaction)",
-    "pro_feat_10": "Reduced 3% commission per order",
-    "premium_feat_1": "Everything in Pro plan",
-    "premium_feat_2": "Golden Premium badge displayed first",
-    "premium_feat_3": "1st position on home page",
-    "premium_feat_4": "0% commission on orders",
-    "premium_feat_5": "Full analytics: revenue, conversion funnel, 6 months of history",
-    "premium_feat_6": "Custom promotions and promo codes",
-    "premium_feat_7": "Priority support 7/7",
-    "premium_feat_8": "Dedicated account manager",
-    "premium_feat_9": "Monthly performance report",
-    "premium_feat_10": "Early access to new features",
     "prep_window_none": "No dish has a preparation time yet.",
     "prep_min": "Minimum",
     "prep_max": "Maximum",
@@ -902,7 +871,45 @@
     "dish_portions": "Portions per day",
     "dish_portions_placeholder": "No limit",
     "dish_weekly_hint": "A dish with a day can only be ordered that day and shows in \"Today's rendezvous\". With portions, orders stop when none are left.",
-    "portions_invalid": "Portions per day must be a number between 1 and 500."
+    "portions_invalid": "Portions per day must be a number between 1 and 500.",
+    "plans": {
+      "per_month": "MAD/month",
+      "per_year": "MAD/year",
+      "monthly": "Monthly",
+      "yearly": "Yearly · 2 months free",
+      "yearly_saving": "2 months free compared to monthly",
+      "commission": "{{pct}}% commission per order",
+      "commission_short": "{{pct}}% commission",
+      "free_1": "Your table listed on DiaTable",
+      "free_2": "Up to {{n}} dishes on the menu",
+      "free_3": "Delivery by DiaTable drivers",
+      "free_4": "Live order tracking for your customers",
+      "free_5": "Customer reviews and basic stats",
+      "free_no_drivers": "No drivers of your own",
+      "free_no_messages": "No messaging with customers",
+      "pro_1": "Everything in Starter",
+      "pro_2": "Unlimited dishes",
+      "pro_3": "Your own drivers (up to {{n}}), alongside DiaTable drivers",
+      "pro_4": "Direct messaging with your customers",
+      "pro_5": "Reply to customer reviews",
+      "pro_6": "Pro badge and better placement in results",
+      "pro_7": "Advanced stats",
+      "premium_1": "Everything in Pro",
+      "premium_2": "Unlimited own drivers",
+      "premium_3": "Premium badge, top of the lists",
+      "premium_4": "Full stats: revenue and 6 months of history",
+      "premium_5": "Priority support",
+      "status_trial": "Free trial",
+      "trial_left": "Free Pro trial: {{count}} days left",
+      "trial_ahead": "Pro free for {{days}} days: the trial starts on its own as soon as DiaTable approves your table.",
+      "lapsed": "Your {{name}} plan has ended, you are back on Starter.",
+      "keep": "Keep {{name}}",
+      "renew": "Extend",
+      "cash_note": "Cash orders: the commission is added to your DiaTable balance. It is deducted from your next card payments, or settled directly with DiaTable.",
+      "err_dish_limit": "The Starter plan is limited to {{n}} dishes. Upgrade to Pro to add more.",
+      "err_no_own_drivers": "Your own drivers come with the Pro and Premium plans.",
+      "err_driver_limit": "You have reached the number of drivers included in Pro. Upgrade to Premium to add more."
+    }
   },
   "mobile": {
     "tabs": {
@@ -944,7 +951,8 @@
         "invalid_code": "Wrong or expired code. Check it or ask for a new one.",
         "sms_failed": "The code could not be sent by {{otpChannel}}. Try again in a moment.",
         "missing_name": "Enter your name.",
-        "invalid_email": "Enter a valid email address."
+        "invalid_email": "Enter a valid email address.",
+        "email_taken": "This address is already used by another account."
       },
       "phone_title": "Welcome back to the table",
       "phone_subtitle": "Enter your mobile number. We send you a code by {{otpChannel}}, no password needed.",
@@ -975,7 +983,9 @@
       "hero_title": "A taste of home, delivered in Casablanca.",
       "or": "or",
       "continue_google": "Continue with Google",
-      "social_error": "Sign-in did not go through. Try again or use your phone number."
+      "social_error": "Sign-in did not go through. Try again or use your phone number.",
+      "welcome_email": "Email (optional)",
+      "welcome_email_hint": "To get your order confirmations. We will send you a link to verify it."
     },
     "orders": {
       "title": "Your orders",
@@ -1068,7 +1078,9 @@
       "receipt_short": "Receipt",
       "write_short": "Message",
       "reorder_total": "Order again · {{total}}",
-      "number": "Order number"
+      "number": "Order number",
+      "late_one": "About {{count}} min late: the time has been updated.",
+      "late_other": "About {{count}} min late: the time has been updated."
     },
     "profile": {
       "title": "Profile",
@@ -1424,7 +1436,12 @@
       "terms_sale": "Terms of sale",
       "terms_sale_hint": "Ordering, payment, cancellation",
       "legal_notice": "Legal notice",
-      "legal_notice_hint": "Publisher and hosting"
+      "legal_notice_hint": "Publisher and hosting",
+      "stats": "Statistics",
+      "stats_row": "Usage statistics",
+      "stats_hint": "Anonymous measures (screens viewed, orders) to improve the app. No name, email or number.",
+      "stats_on": "On",
+      "stats_off": "Off"
     },
     "faq": {
       "title": "Frequently asked questions",
@@ -1480,7 +1497,15 @@
       "delete_done": "Your account has been deleted",
       "delete_active_orders": "You have an order or a run in progress. Wait until it is finished to delete your account.",
       "delete_admin": "An admin account cannot be deleted from the app.",
-      "delete_error": "The deletion did not go through. Try again, or write to us at {{email}}."
+      "delete_error": "The deletion did not go through. Try again, or write to us at {{email}}.",
+      "email_add": "Add",
+      "email_intro": "Get your order confirmations and important account news by email.",
+      "email_current": "Current address: {{email}}",
+      "email_pending": "Waiting for confirmation: {{email}}",
+      "email_new": "New address",
+      "email_send": "Send the confirmation link",
+      "email_sent_title": "Check your inbox",
+      "email_sent_body": "We sent a link to {{email}}. Open it to confirm your address."
     },
     "checkout": {
       "title": "Checkout",
@@ -1503,7 +1528,7 @@
       "cash": "Cash on delivery",
       "cash_pickup": "Cash at pickup",
       "card": "Card",
-      "card_hint": "Secure payment with YouCan Pay",
+      "card_hint": "Secure online payment",
       "summary": "Summary",
       "subtotal": "Subtotal",
       "delivery_fee": "Delivery",
@@ -1564,7 +1589,15 @@
       "err_sold_out": "A dish in the cart is sold out for today. Remove it to continue.",
       "promo_have": "I have a promo code",
       "promo_sheet_hint": "The code is checked for this cart before it is applied.",
-      "service_fee": "Service fee"
+      "service_fee": "Service fee",
+      "recap_items_one": "{{count}} item",
+      "recap_items_other": "{{count}} items",
+      "edit": "Edit",
+      "details_show": "See details",
+      "details_hide": "Hide details",
+      "delivery_hint": "To your door",
+      "pickup_hint": "At the table, no delivery fee",
+      "my_position": "My location"
     },
     "messages": {
       "title": "Messages",
@@ -1688,7 +1721,8 @@
       "family": "Family",
       "other": "Other",
       "save_title": "Save this address",
-      "label_placeholder": "E.g. Mum's place, Gym…"
+      "label_placeholder": "E.g. Mum's place, Gym…",
+      "save_short": "Save"
     },
     "vendor": {
       "tab_orders": "Orders",
@@ -1835,7 +1869,8 @@
       "open": "Track ›",
       "more_one": "+{{count}} other",
       "more_other": "+{{count}} others",
-      "a11y": "Track my current order"
+      "a11y": "Track my current order",
+      "late": "running late"
     },
     "origin": {
       "title": "Where are you from?",
@@ -2042,7 +2077,8 @@
       "limit_title": "Free plan limit",
       "limit_body": "The free plan allows {{count}} dishes. Upgrade from your dashboard to add more.",
       "limit_cta": "See the plans",
-      "options_error": "Could not load this dish's options. They stay unchanged if you save."
+      "options_error": "Could not load this dish's options. They stay unchanged if you save.",
+      "plan_limit": "The Starter plan has a dish limit. Upgrade to Pro from your vendor space on the website to add more."
     },
     "assign": {
       "open": "Assign a driver",
@@ -2070,10 +2106,29 @@
       "own_title": "Your drivers",
       "current_external": "DiaTable driver, accepted the run",
       "own_only": "Only your own drivers can be picked by hand. Use “Find a driver”.",
-      "full_error": "This driver already has 3 runs in progress."
+      "full_error": "This driver already has 3 runs in progress.",
+      "auto_own": "Assign to my drivers",
+      "auto_diatable": "Offer to DiaTable drivers",
+      "auto_choice_hint": "My drivers: your nearest free driver takes the run. DiaTable drivers: the run is offered to nearby DiaTable drivers (not yours), useful when yours are far away or already on a run.",
+      "none_own": "None of your drivers is free. Pick one below or offer the run to DiaTable drivers."
     },
     "offline": {
       "banner": "No internet connection"
+    },
+    "map_picker": {
+      "title": "Place the pin on your door",
+      "hint": "Move the map: the pin marks the delivery point.",
+      "searching": "Looking up the address…",
+      "unnamed": "Point chosen on the map",
+      "confirm": "Deliver to this point",
+      "my_position": "Go to my position",
+      "open": "Pin it on the map",
+      "open_hint": "The driver will find your door first time.",
+      "adjust": "Point placed on the map",
+      "pinned": "Tap to move it. You can complete the address (floor, flat).",
+      "placed": "Placed on the map",
+      "saved": "Address placed on the map",
+      "chip": "On the map"
     }
   },
   "home_page": {
@@ -2229,7 +2284,7 @@
       "k17": "Which cities are covered?",
       "k16": "Our team reviews every vendor profile before it goes live. We check identity, customer reviews and food quality.",
       "k15": "How are vendors verified?",
-      "k14": "Signing up is completely free. No commission for your first 3 months.",
+      "k14": "Signing up is completely free, and your first month of Pro is on us once your table is approved.",
       "k13": "Is DiaTable free?",
       "k12": "Manage your reviews, follow your stats from your dashboard and grow your customer base in Morocco.",
       "k11": "Grow your business",
@@ -3002,7 +3057,7 @@
       "k23": "How do customers contact me?",
       "k22": "Our team checks your profile within 24 hours after you submit it.",
       "k21": "How long before I'm visible?",
-      "k20": "Signing up is free, with no commission for your first 3 months.",
+      "k20": "Signing up is free, with one month of Pro on us.",
       "k19": "How much does signing up cost?",
       "k18": "No. DiaTable also welcomes home cooks and pop-ups/caterers, as well as classic restaurants.",
       "k17": "Do I need a physical restaurant?",
@@ -3019,7 +3074,7 @@
       "k6": "Every profile is checked by our team, so customers order with confidence.",
       "k5": "Verified, so trusted",
       "k4": "Start with no risk: zero fees on your first sales.",
-      "k3": "No commission for the first 3 months",
+      "k3": "1 month of Pro free",
       "k2": "Reach thousands of expats and locals actively looking for your cuisine.",
       "k1": "An audience ready to buy"
     },
@@ -3659,7 +3714,29 @@
       "c_orders_total": "Orders generated",
       "c_who": "Who",
       "c_what": "Action",
-      "c_detail": "Detail"
+      "c_detail": "Detail",
+      "timing": "Punctuality",
+      "timing_sub": "Promised and real preparation time of tables, delivery time of drivers.",
+      "timing_none": "No measured order in this period. Times are recorded for orders placed since the update.",
+      "t_orders": "Measured orders",
+      "t_late": "Late preparations",
+      "t_late_hint_one": "{{count}} order more than 5 min over the promised time",
+      "t_late_hint_other": "{{count}} orders more than 5 min over the promised time",
+      "t_runs": "Measured deliveries",
+      "t_ride": "Average ride",
+      "prep_title": "Tables: preparation time",
+      "prep_sub": "From the moment the table accepts the order to \"Ready\". Late: more than 5 min over the time promised to the customer. Orders for later excluded.",
+      "drivers_title": "Drivers: delivery time",
+      "drivers_sub": "Ride: from \"Picked up\" to \"Delivered\". Wait: time between \"Ready\" and the pick-up.",
+      "c_promised": "Promised",
+      "c_actual": "Real (average)",
+      "c_late": "Late",
+      "c_worst": "Worst delay",
+      "c_ride": "Average ride",
+      "c_slowest": "Longest ride",
+      "c_wait": "Wait at the table",
+      "driver_restaurant": "Restaurant driver",
+      "driver_diatable": "DiaTable driver"
     },
     "overview": {
       "users": "Users",
@@ -3683,7 +3760,7 @@
     },
     "aud": {
       "title": "Audience",
-      "sub": "Website visits from Google Analytics (visitors who accepted audience measurement).",
+      "sub": "Website and app visits from Google Analytics (people who accepted audience measurement).",
       "not_configured": "Google Analytics is not connected yet.",
       "not_configured_body": "Add GA_PROPERTY_ID and GA_SERVICE_ACCOUNT_JSON to the Edge Function secrets, then deploy ga-report.",
       "users": "Visitors",
@@ -3701,10 +3778,16 @@
       "funnel_hint": "{{signups}} sign-ups and {{logins}} sign-ins over the period.",
       "channels": "Channels",
       "sources": "Sources",
-      "pages": "Most viewed pages",
+      "pages": "Most viewed pages and screens",
       "cities": "Cities",
       "devices": "Devices",
-      "consent_note": "Figures only count visitors who accepted audience cookies."
+      "consent_note": "Figures only count visitors who accepted audience cookies.",
+      "platform": "Platform",
+      "platform_all": "Website and app",
+      "platform_web": "Website",
+      "platform_app": "App",
+      "platform_app_os": "{{os}} app",
+      "platforms": "Website or app"
     },
     "cookies": {
       "toc": "Cookies and storage",
@@ -3805,7 +3888,7 @@
     "privacy_title": "Privacy",
     "privacy_desc": "How DiaTable collects, uses and protects your personal data.",
     "vendor_title": "Become a DiaTable vendor",
-    "vendor_desc": "Restaurant, home cook or caterer: sign up for free, no commission for the first 3 months, and reach the diaspora in Morocco.",
+    "vendor_desc": "Restaurant, home cook or caterer: sign up for free, enjoy one month of Pro on us, and reach the diaspora in Morocco.",
     "driver_title": "Become a DiaTable driver",
     "driver_desc": "Deliver by motorbike in Casablanca with DiaTable: online sign-up, and you choose when you are available.",
     "restaurant_title": "{{name}}, {{cuisine}} food in {{city}}",
@@ -3830,5 +3913,24 @@
     "footer_cgv": "Terms of sale",
     "footer_mentions": "Legal notice",
     "other_docs": "Other documents"
+  },
+  "admin_plans": {
+    "title": "Vendor plans",
+    "hint": "Commission, prices and limits of the Starter, Pro and Premium plans. Commission applies to every order, card and cash.",
+    "plan_commission_free_pct": "Starter commission (%)",
+    "plan_commission_pro_pct": "Pro commission (%)",
+    "plan_commission_premium_pct": "Premium commission (%)",
+    "plan_trial_days": "Free Pro trial (days)",
+    "plan_price_pro": "Pro price / month (MAD)",
+    "plan_price_pro_year": "Pro price / year (MAD)",
+    "plan_price_premium": "Premium price / month (MAD)",
+    "plan_price_premium_year": "Premium price / year (MAD)",
+    "plan_free_max_dishes": "Max dishes (Starter)",
+    "plan_pro_max_own_drivers": "Max drivers (Pro)",
+    "owed": "Commission owed",
+    "settle": "Record payment",
+    "settle_ok": "Confirm",
+    "cancel": "Cancel",
+    "settle_invalid": "Invalid amount."
   }
 }

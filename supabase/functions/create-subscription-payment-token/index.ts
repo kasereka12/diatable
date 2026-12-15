@@ -4,8 +4,10 @@
 // function tells the two apart by an "sub:" prefix on the order_id it sends
 // to YouCan Pay (see that function for the matching logic).
 //
-// Price is looked up server-side from PLAN_PRICES, never trusted from the
-// client, so a vendor can't request a token for an arbitrary amount.
+// Price is looked up server-side in platform_settings (plan_price_*, set by
+// the admin, migration 20261238), never trusted from the client, so a
+// vendor can't request a token for an arbitrary amount. period: 'month'
+// (default) or 'year' (10 months' price).
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { buildResponseHeaders, handleCors } from '../_shared/secureHeaders.ts'
@@ -17,11 +19,6 @@ const RATE_LIMIT_WINDOW_SEC = 3600
 
 const SITE_ORIGIN = Deno.env.get('SITE_ORIGIN') ?? 'https://diatable.vercel.app'
 
-// MAD/month — keep in sync with the plan cards in VendorDashboard.tsx.
-const PLAN_PRICES: Record<string, number> = {
-  pro: 299,
-  premium: 499,
-}
 
 Deno.serve(async (req: Request) => {
   const preflight = handleCors(req)
@@ -53,22 +50,32 @@ Deno.serve(async (req: Request) => {
 
     await checkRateLimit(user.id, 'create-subscription-payment-token', RATE_LIMIT_MAX, RATE_LIMIT_WINDOW_SEC)
 
-    const { plan } = await req.json()
-    const price = PLAN_PRICES[plan]
-    if (!price) {
-      return new Response(JSON.stringify({ error: 'Plan invalide' }), {
-        status: 400,
-        headers: buildResponseHeaders(req, { 'Content-Type': 'application/json' }),
-      })
-    }
+    const body = await req.json()
+    const plan = body?.plan
+    const period = body?.period === 'year' ? 'year' : 'month'
 
     const supabase = createClient(
       Deno.env.get('SUPABASE_URL')!,
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
     )
 
+    const { data: settings } = await (supabase.from('platform_settings') as any).select('*').eq('id', 1).maybeSingle()
+    const prices: Record<string, number | undefined> = {
+      'pro:month': settings?.plan_price_pro,
+      'premium:month': settings?.plan_price_premium,
+      'pro:year': settings?.plan_price_pro_year,
+      'premium:year': settings?.plan_price_premium_year,
+    }
+    const price = Number(prices[`${plan}:${period}`]) || 0
+    if (!price || price <= 0) {
+      return new Response(JSON.stringify({ error: 'Plan invalide' }), {
+        status: 400,
+        headers: buildResponseHeaders(req, { 'Content-Type': 'application/json' }),
+      })
+    }
+
     const { data: payment, error: insertErr } = await (supabase.from('subscription_payments') as any)
-      .insert({ vendor_id: user.id, plan, amount: price, status: 'pending' })
+      .insert({ vendor_id: user.id, plan, amount: price, status: 'pending', billing_period: period })
       .select()
       .single()
 

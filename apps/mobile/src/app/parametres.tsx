@@ -2,11 +2,12 @@ import { Linking, ScrollView, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
 import { SITE_URL } from '@/lib/env'
+import { analyticsAvailable, setAnalyticsEnabled, useAnalyticsEnabled } from '@/lib/analytics'
 import { setAppLanguage, type AppLanguage } from '@/lib/i18n'
 import { useUserLocation } from '@/location/LocationProvider'
 import { layout, makeStyles, space, useTheme, type ThemePreference } from '@/theme'
 import { router } from 'expo-router'
-import { Bell, FileText, Info, LockKeyhole, MapPin, ReceiptText } from '@/ui/icons'
+import { BarChart3, Bell, FileText, Info, LockKeyhole, MapPin, ReceiptText } from '@/ui/icons'
 import { ListDivider, ListRow, ListSection } from '@/ui/ListRow'
 import { ScreenHeader } from '@/ui/ScreenHeader'
 
@@ -20,6 +21,7 @@ export default function SettingsScreen() {
   const { t, i18n } = useTranslation()
   const { preference, setPreference } = useTheme()
   const location = useUserLocation()
+  const statsOn = useAnalyticsEnabled()
 
   const themes: { value: ThemePreference; label: string; hint?: string }[] = [
     { value: 'light', label: t('mobile.settings.light') },
@@ -52,6 +54,18 @@ export default function SettingsScreen() {
             onPress={() => (location.status === 'granted' || !location.canAskAgain ? void Linking.openSettings() : void location.request())}
           />
         </ListSection>
+
+        {analyticsAvailable() && (
+          <ListSection title={t('mobile.settings.stats')}>
+            <ListRow
+              icon={BarChart3}
+              title={t('mobile.settings.stats_row')}
+              subtitle={t('mobile.settings.stats_hint')}
+              value={statsOn ? t('mobile.settings.stats_on') : t('mobile.settings.stats_off')}
+              onPress={() => setAnalyticsEnabled(!statsOn)}
+            />
+          </ListSection>
+        )}
 
         <ListSection title={t('mobile.settings.appearance')}>
           {themes.map((o, i) => (

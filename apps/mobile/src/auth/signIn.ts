@@ -6,6 +6,7 @@ import { supabase } from '@/lib/supabase'
 import { toMoroccanE164 } from './phone'
 import { unregisterPushToken } from '@/features/notifications/push'
 import { stopBackgroundTracking } from '@/features/driver/backgroundLocation'
+import { track } from '@/lib/analytics'
 
 /**
  * Sign-in for the mobile app. Main method: phone number + SMS code (below).
@@ -49,6 +50,7 @@ export type AuthErrorKey =
   | 'sms_failed'
   | 'missing_name'
   | 'invalid_email'
+  | 'email_taken'
   | 'generic'
 
 export interface Credentials {
@@ -110,6 +112,7 @@ export async function signInWithPassword(credentials: Credentials): Promise<void
     const { data, error } = await supabase.auth.signInWithPassword(normalise(credentials))
     if (error) throw error
     await endSessionIfBlocked(data.user.id)
+    track('login', { method: 'email' })
   } catch (error) {
     throw toFormError(error)
   }
@@ -134,6 +137,7 @@ export async function signUp(credentials: Credentials & { fullName: string }): P
       },
     })
     if (error) throw error
+    track('sign_up', { method: 'email', role: 'client' })
     return data.session ? 'signed_in' : 'check_email'
   } catch (error) {
     throw toFormError(error)
@@ -165,6 +169,8 @@ export async function verifyPhoneCode(phone: string, code: string): Promise<void
     const { data, error } = await supabase.auth.verifyOtp({ phone, token: code, type: 'sms' })
     if (error) throw error
     if (data.user) await endSessionIfBlocked(data.user.id)
+    // A new phone account is counted as sign_up on the welcome screen.
+    track('login', { method: 'phone' })
   } catch (error) {
     throw toFormError(error)
   }
@@ -187,6 +193,32 @@ export async function saveFullName(userId: string, fullName: string): Promise<vo
     throw toFormError(error)
   }
 }
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
+
+/**
+ * Adds (or changes) the e-mail of the signed-in account, mainly for phone
+ * accounts. Supabase sends a confirmation link to the address; the account's
+ * e-mail changes only once it is clicked (a trigger then copies it to the
+ * profile, and account-email sends the welcome mail). Until then the
+ * address waits in user.new_email.
+ */
+export async function addEmail(rawEmail: string): Promise<void> {
+  const email = rawEmail.trim().toLowerCase()
+  if (!EMAIL_RE.test(email)) throw new AuthFormError('invalid_email')
+  try {
+    const { error } = await supabase.auth.updateUser({ email }, { emailRedirectTo: Linking.createURL('/auth/callback') })
+    if (error) {
+      if (isAuthApiError(error) && (error.code === 'email_exists' || error.code === 'user_already_exists')) throw new AuthFormError('email_taken')
+      throw error
+    }
+  } catch (error) {
+    throw toFormError(error)
+  }
+}
+
+/** True when the text looks like an e-mail (same rule as addEmail). */
+export const looksLikeEmail = (value: string) => EMAIL_RE.test(value.trim())
 
 /** New password for an email account (signed in). */
 export async function changePassword(password: string): Promise<void> {

@@ -1,3 +1,4 @@
+import { track } from '@/lib/analytics'
 import { Platform } from 'react-native'
 import * as AppleAuthentication from 'expo-apple-authentication'
 import * as Linking from 'expo-linking'
@@ -62,6 +63,7 @@ export async function signInWithGoogle(): Promise<SocialResult> {
   const result = await WebBrowser.openAuthSessionAsync(data.url, redirectTo)
   if (result.type !== 'success') return 'cancelled'
   await sessionFromUrl(result.url)
+  track('login', { method: 'google' })
   return 'ok'
 }
 

@@ -4,11 +4,13 @@ import MapView, { Marker } from 'react-native-maps'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { fetchOrderTracking, type LatLng } from '@diatable/core'
+import { mapsAvailable } from '@/lib/maps'
 import { supabase } from '@/lib/supabase'
 import { makeStyles, radii, space, useColors } from '@/theme'
 import { Icon } from '@/ui/Icon'
 import { Bike, ChefHat, House, type LucideIcon } from '@/ui/icons'
 import { Text } from '@/ui/Text'
+
 
 /** The driver's position is refreshed this often while the order moves. */
 const REFRESH_MS = 10_000
@@ -61,7 +63,7 @@ export function TrackingMap({ orderId, live, height = 240, flush = false, fallba
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fitKey])
 
-  if (!data || (!data.restaurant && !data.destination)) return <>{fallback}</>
+  if (!mapsAvailable || !data || (!data.restaurant && !data.destination)) return <>{fallback}</>
   const first = data.driver ?? data.destination ?? data.restaurant
   if (!first) return <>{fallback}</>
 

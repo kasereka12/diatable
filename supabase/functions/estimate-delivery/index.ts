@@ -73,8 +73,7 @@ Deno.serve(async (req: Request) => {
     const { data: order, error: orderErr } = await supabase
       .from('orders')
       .select(`
-        id, status, created_at, estimated_prep_min, restaurant_id,
-        delivery_lat, delivery_lng,
+        *,
         restaurant:restaurants(latitude, longitude, prep_time_min, prep_time_max)
       `)
       .eq('id', order_id)
@@ -123,8 +122,12 @@ Deno.serve(async (req: Request) => {
     }
 
     // 2. Calcul du temps de préparation restant
+    // Counted from the moment the table accepted (confirmed_at, migration
+    // 20261234); before that, from the order time. "*" above: works whether
+    // or not that migration is applied.
     const prepTotal  = order.estimated_prep_min ?? restaurant.prep_time_max ?? 20
-    const elapsedMin = (Date.now() - new Date(order.created_at).getTime()) / 60_000
+    const kitchenStart = order.confirmed_at ?? order.created_at
+    const elapsedMin = (Date.now() - new Date(kitchenStart).getTime()) / 60_000
     const prepLeft   = Math.max(0, Math.round(prepTotal - elapsedMin))
 
     // 3. Google Distance Matrix — trafic temps réel
@@ -161,7 +164,7 @@ Deno.serve(async (req: Request) => {
 
     // 4. ETA final selon statut
     let etaMin: number
-    if (['ready', 'picked_up'].includes(order.status)) {
+    if (order.status === 'ready' || order.picked_up_at || order.ready_at) {
       // Livreur en route — uniquement le trajet
       etaMin = travelMin
     } else {
