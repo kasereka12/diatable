@@ -117,15 +117,24 @@ Deno.serve(async (req: Request) => {
         photo_back: photo_back || null,
         photo_left: photo_left || null,
         photo_right: photo_right || null,
-        // The restaurant vouches for its own drivers: usable at once, no
-        // admin validation (external drivers still go through it).
-        is_active: true,
-        is_available: true,
+        // Validated by DiaTable (admin or the drivers team) before the first
+        // run, like every driver; the app shows the waiting screen meanwhile.
+        is_active: false,
+        is_available: false,
       })
       .select()
       .single()
 
     if (dbErr) throw dbErr
+
+    // The signup trigger only creates 'client' or 'vendor' profiles: without
+    // this the driver signs in to the customer app. Service role: the profile
+    // role guard lets it through.
+    const { error: roleErr } = await admin
+      .from('profiles')
+      .update({ role: 'driver' })
+      .eq('id', created.user.id)
+    if (roleErr) throw roleErr
 
     return new Response(JSON.stringify(driver), {
       status: 201,
