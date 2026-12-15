@@ -143,6 +143,19 @@ export default function CheckoutScreen() {
       : t('mobile.checkout.eta', shiftWindow(prep.data, estimate?.travelMin ?? 0))
     : null
 
+  const addressChip = ({ key, icon, label, on, onPress, radio }: { key: string; icon: typeof MapPin; label: string; on: boolean; onPress: () => void; radio?: boolean }) => (
+    <Pressable
+      key={key}
+      onPress={onPress}
+      accessibilityRole={radio ? 'radio' : 'button'}
+      accessibilityState={radio ? { checked: on } : undefined}
+      style={({ pressed }) => [styles.chip, on && styles.chipOn, pressed && styles.pressed]}
+    >
+      <Icon icon={icon} size={14} color={on ? 'onAccent' : 'inkSecondary'} />
+      <Text variant="label" color={on ? 'onAccent' : 'ink'}>{label}</Text>
+    </Pressable>
+  )
+
   if (!session) return <Redirect href="/connexion" />
   if (!restaurantId || cart.model.cart.items.length === 0) {
     if (stage.kind === 'form') return <Redirect href="/" />
@@ -298,32 +311,30 @@ export default function CheckoutScreen() {
 
           {!isPickup && (
             <SectionCard icon={MapPin} title={t('mobile.checkout.address')}>
-              {savedAddresses.length > 0 && (
-                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
-                  {savedAddresses.map(a => {
-                    const on = a.address.trim() === delivery.address.text.trim()
-                    return (
-                      <Pressable
-                        key={a.id}
-                        onPress={() => delivery.choose({ text: a.address, coords: a.latitude != null && a.longitude != null ? { lat: Number(a.latitude), lng: Number(a.longitude) } : null, zone: a.zone })}
-                        accessibilityRole="radio"
-                        accessibilityState={{ checked: on }}
-                        style={[styles.chip, on && styles.chipOn]}
-                      >
-                        <Icon icon={MapPin} size={14} color={on ? 'onAccent' : 'inkSecondary'} />
-                        <Text variant="label" color={on ? 'onAccent' : 'ink'}>{a.label}</Text>
-                      </Pressable>
-                    )
-                  })}
-                </ScrollView>
-              )}
-              <Button
-                variant="secondary"
-                icon={Navigation}
-                label={delivery.locating ? t('mobile.checkout.locating') : t('mobile.checkout.use_location')}
-                loading={delivery.locating}
-                onPress={() => void delivery.locateMe()}
-              />
+              {/* One row of shortcuts, then the field: position, map, saved addresses, save. */}
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={styles.chips}>
+                {addressChip({
+                  key: 'me', icon: Navigation, on: false,
+                  label: delivery.locating ? t('mobile.checkout.locating') : t('mobile.checkout.my_position'),
+                  onPress: () => void delivery.locateMe(),
+                })}
+                {mapsAvailable && addressChip({
+                  key: 'map', icon: delivery.address.pinned ? Check : MapPin, on: !!delivery.address.pinned,
+                  label: t('mobile.map_picker.chip'),
+                  onPress: () => setMapOpen(true),
+                })}
+                {savedAddresses.map(a => addressChip({
+                  key: a.id, icon: MapPin, label: a.label,
+                  on: a.address.trim() === delivery.address.text.trim(),
+                  onPress: () => delivery.choose({ text: a.address, coords: a.latitude != null && a.longitude != null ? { lat: Number(a.latitude), lng: Number(a.longitude) } : null, zone: a.zone }),
+                  radio: true,
+                }))}
+                {session && delivery.address.coords && !alreadySaved && !outside && addressChip({
+                  key: 'save', icon: Bookmark, on: false,
+                  label: t('mobile.addresses.save_short'),
+                  onPress: () => setSaveOpen(true),
+                })}
+              </ScrollView>
               <TextField
                 label={t('mobile.checkout.address_label')}
                 placeholder={t('mobile.checkout.address_placeholder')}
@@ -332,32 +343,6 @@ export default function CheckoutScreen() {
                 autoComplete="street-address"
                 textContentType="fullStreetAddress"
               />
-              {mapsAvailable && (
-                <Pressable onPress={() => setMapOpen(true)} accessibilityRole="button" style={({ pressed }) => [styles.saveRow, pressed && styles.pressed]}>
-                  <Icon icon={MapPin} size="sm" color="accent" />
-                  <View style={styles.flex}>
-                    <Text variant="bodyStrong" color="accent">{delivery.address.pinned ? t('mobile.map_picker.adjust') : t('mobile.map_picker.open')}</Text>
-                    <Text variant="caption" color="inkMuted">{delivery.address.pinned ? t('mobile.map_picker.pinned') : t('mobile.map_picker.open_hint')}</Text>
-                  </View>
-                  <Icon icon={ChevronRight} size="sm" color="inkMuted" />
-                </Pressable>
-              )}
-              {delivery.address.coords && !outside && estimate && (
-                <View style={styles.located}>
-                  <Icon icon={Check} size="sm" color="success" />
-                  <Text variant="meta" color="success" style={styles.flex}>{t('mobile.checkout.located', { distance: estimate.distanceKm.toFixed(1) })}</Text>
-                </View>
-              )}
-              {session && delivery.address.coords && !alreadySaved && !outside && (
-                <Pressable onPress={() => setSaveOpen(true)} accessibilityRole="button" style={({ pressed }) => [styles.saveRow, pressed && styles.pressed]}>
-                  <Icon icon={Bookmark} size="sm" color="accent" />
-                  <Text variant="bodyStrong" color="accent" style={styles.flex}>{t('mobile.addresses.save_this')}</Text>
-                  <Icon icon={ChevronRight} size="sm" color="inkMuted" />
-                </Pressable>
-              )}
-              {delivery.searching && !delivery.address.coords && (
-                <Text variant="meta" color="inkMuted">{t('mobile.checkout.searching')}</Text>
-              )}
               {outside && <Text variant="meta" color="danger">{t('mobile.checkout.outside_zone', { city: DEFAULT_CITY })}</Text>}
               <TextField
                 label={t('mobile.checkout.notes_label')}
@@ -500,8 +485,6 @@ const useStyles = makeStyles(colors => ({
   chips: { gap: space[2], paddingVertical: 2 },
   chip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: space[3], height: 36, borderRadius: radii.pill, backgroundColor: colors.surface },
   chipOn: { backgroundColor: colors.accent },
-  located: { flexDirection: 'row', alignItems: 'center', gap: space[2], paddingHorizontal: space[3], paddingVertical: space[2], borderRadius: radii.md, backgroundColor: colors.surface },
-  saveRow: { flexDirection: 'row', alignItems: 'center', gap: space[2], borderRadius: radii.md, borderWidth: 1, borderColor: colors.line, paddingHorizontal: space[3], minHeight: 48 },
   // A coupon: dashed accent outline.
   promoRow: { flexDirection: 'row', alignItems: 'center', gap: space[3], borderRadius: radii.md, borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.accent, backgroundColor: colors.accentSoft, paddingHorizontal: space[4], minHeight: 54 },
   promoApplied: { flexDirection: 'row', alignItems: 'center', gap: space[2], padding: space[3], borderRadius: radii.md, backgroundColor: colors.surface },
