@@ -70,7 +70,10 @@ export function useNotificationsRealtime() {
 export function notificationTarget(link: string | null): Href | null {
   if (!link) return null
   if (link.startsWith('/mes-commandes')) return '/commandes'
-  if (link.startsWith('/messages')) return '/messages'
+  if (link.startsWith('/messages')) {
+    const conv = /[?&]conv=([0-9a-f-]{36})/i.exec(link)?.[1]
+    return conv ? { pathname: '/conversation/[id]', params: { id: conv } } : '/messages'
+  }
   if (link.startsWith('/livreur')) return '/courses'
   if (link.startsWith('/tableau-de-bord')) return '/vendeur'
   return null
