@@ -24,6 +24,8 @@ const FR: FaqContent = {
     vendeurs: [
       { q: 'Comment devenir vendeur sur DiaTable ?', a: 'Cliquez sur « Devenir vendeur » et remplissez le formulaire (type de cuisine, coordonnées, photos, carte). Votre profil est vérifié par l’équipe avant d’être publié.' },
       { q: 'Est-ce gratuit de s’inscrire ?', a: 'Oui, l’inscription est gratuite. Les cuisiniers à domicile (DiaTable Home Chef) versent une caution et envoient leur pièce d’identité avant d’ouvrir.' },
+      { q: 'Quelles sont les offres pour les vendeurs ?', a: 'Découverte est gratuite (jusqu’à 10 plats, commission de 12 %). Pro coûte 249 MAD par mois (plats illimités, vos propres livreurs, messagerie, commission de 8 %). Premium coûte 549 MAD par mois (commission de 5 %). Le premier mois de Pro est offert dès que votre table est validée, et le paiement à l’année offre 2 mois.' },
+      { q: 'Comment la commission est-elle prise ?', a: 'Elle porte sur le prix des plats de chaque commande livrée. Pour une commande payée par carte, elle est retenue avant de créditer votre solde. Pour une commande payée en espèces, elle s’ajoute à votre solde et se règle sur vos prochains paiements par carte ou directement avec DiaTable.' },
       { q: 'Combien de temps pour être validé ?', a: 'En général 24 à 48 h en jours ouvrés. Vous êtes prévenu dès que votre profil est validé.' },
       { q: 'Comment gérer ma carte ?', a: 'Depuis votre tableau de bord, section « Menu » : vous ajoutez, modifiez ou retirez des plats à tout moment.' },
       { q: 'Puis-je vendre depuis mon domicile ?', a: 'Oui. DiaTable accueille les cuisiniers à domicile, les traiteurs et les pop-ups, pas seulement les restaurants.' },
@@ -60,6 +62,8 @@ const EN: FaqContent = {
     vendeurs: [
       { q: 'How do I become a vendor on DiaTable?', a: 'Click "Become a vendor" and fill in the form (cuisine, contact details, photos, menu). Our team checks your profile before it goes live.' },
       { q: 'Is it free to sign up?', a: 'Yes, signing up is free. Home cooks (DiaTable Home Chef) pay a deposit and send their ID before opening.' },
+      { q: 'What plans are there for vendors?', a: 'Starter is free (up to 10 dishes, 12% commission). Pro costs 249 MAD a month (unlimited dishes, your own drivers, messaging, 8% commission). Premium costs 549 MAD a month (5% commission). Your first month of Pro is free once your table is approved, and paying yearly gives you 2 months free.' },
+      { q: 'How is the commission taken?', a: 'It applies to the dish prices of each delivered order. For a card payment it is kept back before your balance is credited. For a cash payment it is added to your balance and settled from your next card payments or directly with DiaTable.' },
       { q: 'How long does approval take?', a: 'Usually 24 to 48 business hours. You are notified as soon as your profile is approved.' },
       { q: 'How do I manage my menu?', a: 'From your dashboard, "Menu" section: add, edit or remove dishes at any time.' },
       { q: 'Can I sell from home?', a: 'Yes. DiaTable welcomes home cooks, caterers and pop-ups, not only restaurants.' },

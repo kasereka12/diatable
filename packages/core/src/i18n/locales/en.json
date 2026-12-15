@@ -2070,7 +2070,8 @@
       "limit_title": "Free plan limit",
       "limit_body": "The free plan allows {{count}} dishes. Upgrade from your dashboard to add more.",
       "limit_cta": "See the plans",
-      "options_error": "Could not load this dish's options. They stay unchanged if you save."
+      "options_error": "Could not load this dish's options. They stay unchanged if you save.",
+      "plan_limit": "The Starter plan has a dish limit. Upgrade to Pro from your vendor space on the website to add more."
     },
     "assign": {
       "open": "Assign a driver",

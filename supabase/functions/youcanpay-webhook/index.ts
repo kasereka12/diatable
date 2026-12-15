@@ -150,7 +150,7 @@ async function handleOrderPayment(supabase: any, orderId: string, transactionId:
 async function handleSubscriptionPayment(supabase: any, paymentId: string, transactionId: string | undefined, paidAmount: number) {
   const { data: payment, error: payErr } = await supabase
     .from('subscription_payments')
-    .select('id, vendor_id, plan, amount, status')
+    .select('id, vendor_id, plan, amount, status, billing_period')
     .eq('id', paymentId)
     .single()
 
@@ -171,11 +171,20 @@ async function handleSubscriptionPayment(supabase: any, paymentId: string, trans
 
   const now = new Date()
   const nowIso = now.toISOString()
-  // Monthly plans — one month from confirmation, used to show the vendor
-  // their remaining time and (eventually) drive renewal/expiry.
-  const expiresAt = new Date(now)
-  expiresAt.setMonth(expiresAt.getMonth() + 1)
+  // One month, or twelve for a yearly payment (migration 20261238). Renewing
+  // the same plan before it ends adds the time to what is left; a trial
+  // does not carry over.
+  const { data: current } = await supabase
+    .from('subscriptions')
+    .select('plan, status, expires_at')
+    .eq('vendor_id', payment.vendor_id)
+    .maybeSingle()
+  const stillRunning = current && current.plan === payment.plan && current.status === 'active'
+    && current.expires_at && new Date(current.expires_at) > now
+  const expiresAt = new Date(stillRunning ? current.expires_at : now)
+  expiresAt.setMonth(expiresAt.getMonth() + (payment.billing_period === 'year' ? 12 : 1))
   const expiresAtIso = expiresAt.toISOString()
+  const billing = payment.billing_period === 'year' ? 'year' : 'month'
 
   const { error: payUpdateErr } = await supabase
     .from('subscription_payments')
@@ -188,7 +197,7 @@ async function handleSubscriptionPayment(supabase: any, paymentId: string, trans
   // INSERT only if that affected no rows.
   const { data: updated, error: subUpdateErr } = await supabase
     .from('subscriptions')
-    .update({ plan: payment.plan, status: 'active', started_at: nowIso, expires_at: expiresAtIso })
+    .update({ plan: payment.plan, status: 'active', billing_period: billing, started_at: stillRunning ? undefined : nowIso, expires_at: expiresAtIso })
     .eq('vendor_id', payment.vendor_id)
     .select()
   if (subUpdateErr) throw subUpdateErr
@@ -196,7 +205,7 @@ async function handleSubscriptionPayment(supabase: any, paymentId: string, trans
   if (!updated || updated.length === 0) {
     const { error: subInsertErr } = await supabase
       .from('subscriptions')
-      .insert({ vendor_id: payment.vendor_id, plan: payment.plan, status: 'active', started_at: nowIso, expires_at: expiresAtIso })
+      .insert({ vendor_id: payment.vendor_id, plan: payment.plan, status: 'active', billing_period: billing, started_at: nowIso, expires_at: expiresAtIso })
     if (subInsertErr) throw subInsertErr
   }
 
