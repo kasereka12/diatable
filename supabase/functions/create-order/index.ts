@@ -12,19 +12,14 @@ import { buildResponseHeaders, handleCors } from '../_shared/secureHeaders.ts'
 import { validateOrigin } from '../_shared/csrf.ts'
 import { requireCaller } from '../_shared/auth.ts'
 import { checkRateLimit } from '../_shared/ratelimit.ts'
+import {
+  driverDeliveryFee, estimateTravelMin, hasCustomerFeeColumns, haversineKm, orderEstimatedMinutes,
+  orderPrepMinutes, orderTotal, priceLine, round2, slotMultiplier, splitCustomerFees,
+  type GroupRow,
+} from '../_shared/pricing.ts'
 
 const RATE_LIMIT_MAX = 20
 const RATE_LIMIT_WINDOW_SEC = 3600
-
-function haversineKm(lat1: number, lon1: number, lat2: number, lon2: number) {
-  const R = 6371
-  const dLat = (lat2 - lat1) * Math.PI / 180
-  const dLon = (lon2 - lon1) * Math.PI / 180
-  const a = Math.sin(dLat / 2) ** 2 +
-    Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
-    Math.sin(dLon / 2) ** 2
-  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))
-}
 
 /** Minutes since midnight in Casablanca (UTC+1, or UTC+0 during Ramadan: Intl knows). */
 function casablancaMinuteOfDay(date = new Date()): number {
@@ -47,19 +42,7 @@ async function timeOfDayMultiplier(supabase: any): Promise<number> {
     .select('start_minute, end_minute, multiplier')
     .eq('active', true)
   if (error || !data) return 1
-  const minute = casablancaMinuteOfDay()
-  let best = 1
-  for (const s of data as { start_minute: number; end_minute: number; multiplier: number }[]) {
-    const inSlot = s.start_minute <= s.end_minute
-      ? minute >= s.start_minute && minute < s.end_minute
-      : minute >= s.start_minute || minute < s.end_minute
-    if (inSlot) best = Math.max(best, Number(s.multiplier))
-  }
-  return best
-}
-
-function estimateTravelMin(distKm: number) {
-  return Math.ceil(distKm * 3)
+  return slotMultiplier(data, casablancaMinuteOfDay())
 }
 
 Deno.serve(async (req: Request) => {
@@ -209,8 +192,6 @@ Deno.serve(async (req: Request) => {
       .select('id, menu_item_id, name, min_select, max_select, menu_options(id, name, price_delta, is_available)')
       .in('menu_item_id', menuItemIds)
     if (groupErr) throw groupErr
-    type OptionRow = { id: string; name: string; price_delta: number; is_available: boolean }
-    type GroupRow = { id: string; menu_item_id: string; name: string; min_select: number; max_select: number; menu_options: OptionRow[] }
     const groupsByItem = new Map<string, GroupRow[]>()
     for (const g of (groupRows ?? []) as GroupRow[]) {
       groupsByItem.set(g.menu_item_id, [...(groupsByItem.get(g.menu_item_id) ?? []), g])
@@ -239,35 +220,19 @@ Deno.serve(async (req: Request) => {
           headers: buildResponseHeaders(req, { 'Content-Type': 'application/json' }),
         })
       }
-      // Unit price: the dish (its promo price when set) plus the chosen options.
-      const optionIds: string[] = Array.isArray(item.option_ids) ? [...new Set(item.option_ids.map(String))] : []
-      const groups = groupsByItem.get(menuItem.id) ?? []
-      const chosen: { id: string; group: string; name: string; price: number }[] = []
-      let optionsPrice = 0
-      for (const g of groups) {
-        const picked = g.menu_options.filter(o => optionIds.includes(o.id))
-        if (picked.some(o => !o.is_available)) return badOptions(menuItem.name)
-        if (picked.length < g.min_select || picked.length > g.max_select) return badOptions(menuItem.name)
-        for (const o of picked) {
-          chosen.push({ id: o.id, group: g.name, name: o.name, price: Number(o.price_delta) })
-          optionsPrice += Number(o.price_delta)
-        }
-      }
-      // An option id that belongs to none of this dish's groups.
-      if (chosen.length !== optionIds.length) return badOptions(menuItem.name)
-
-      const base = menuItem.promo_price != null ? Number(menuItem.promo_price) : Number(menuItem.price)
-      const price = Math.round((base + optionsPrice) * 100) / 100
+      // Unit price: the dish (its promo price when set) plus the chosen
+      // options, checked against the dish's groups (_shared/pricing.ts).
+      const line = priceLine(menuItem, groupsByItem.get(menuItem.id) ?? [], item.option_ids)
+      if (!line.ok) return badOptions(menuItem.name)
+      const { price, chosen } = line
       subtotal += price * quantity
       // The vendor's own price (before the platform markup, migration 20261220).
-      const vendorBase = menuItem.promo_price != null ? Number(menuItem.promo_price)
-        : Number(menuItem.vendor_price ?? menuItem.price)
-      vendorSubtotal += Math.round((vendorBase + optionsPrice) * 100) / 100 * quantity
+      vendorSubtotal += line.vendorPrice * quantity
       const notes = typeof item.notes === 'string' && item.notes.trim() ? item.notes.trim().slice(0, 300) : null
       orderItemsToInsert.push({ menu_item_id: menuItem.id, name: menuItem.name, price, quantity, options: chosen, notes })
     }
-    subtotal = Math.round(subtotal * 100) / 100
-    vendorSubtotal = Math.round(vendorSubtotal * 100) / 100
+    subtotal = round2(subtotal)
+    vendorSubtotal = round2(vendorSubtotal)
 
     const isPickup = delivery_mode === 'pickup'
     let deliveryFee = 0
@@ -277,40 +242,27 @@ Deno.serve(async (req: Request) => {
       .select('*')
       .eq('id', 1)
       .maybeSingle()
-    const feeColumns = !!settings && 'customer_delivery_fee' in settings
+    const feeColumns = hasCustomerFeeColumns(settings)
 
     if (!isPickup && restaurant.latitude && restaurant.longitude && delivery_lat && delivery_lng) {
-      const baseFee    = Number(settings?.delivery_base_fee ?? 8)
-      const pricePerKm = Number(settings?.delivery_price_per_km ?? 2.5)
-      const maxFee     = Number(settings?.delivery_max_fee ?? 30)
-
       const distanceKm = haversineKm(
         Number(restaurant.latitude), Number(restaurant.longitude),
         Number(delivery_lat), Number(delivery_lng),
       )
       travelMin = estimateTravelMin(distanceKm)
-      const rawFee = baseFee + pricePerKm * distanceKm
-      const capped = maxFee > 0 ? Math.min(rawFee, maxFee) : rawFee
       // Time-of-day surcharge (cap included), same rule as @diatable/core estimateDelivery.
       stage = 'pricing'
       const multiplier = await timeOfDayMultiplier(supabase)
-      deliveryFee = Math.round(capped * multiplier)
+      deliveryFee = driverDeliveryFee(settings, distanceKm, multiplier)
     }
 
     // Customer side (same rule as @diatable/core customerFees): delivery
     // capped (15 DH by default), the rest of the driver's fee covered by the
     // dish markup and a service fee. The driver keeps the real fee.
     const driverFee = deliveryFee
-    let serviceFee = 0
-    if (feeColumns && !isPickup) {
-      const cap = Number(settings.customer_delivery_fee)
-      const pct = Number(settings.dish_markup_pct ?? 0)
-      const customerDelivery = Math.min(driverFee, cap)
-      const missing = Math.max(0, driverFee - customerDelivery)
-      const markupShare = pct > 0 ? (subtotal * pct) / (100 + pct) : 0
-      serviceFee = Math.max(Number(settings.service_fee_min ?? 0), Math.ceil(Math.max(0, missing - markupShare)))
-      deliveryFee = customerDelivery
-    }
+    const split = splitCustomerFees(settings, driverFee, subtotal, isPickup)
+    const serviceFee = split.serviceFee
+    deliveryFee = split.deliveryFee
 
     // Promo code: same rule as the checkout preview (evaluate_promo).
     let discount = 0
@@ -329,24 +281,15 @@ Deno.serve(async (req: Request) => {
           headers: buildResponseHeaders(req, { 'Content-Type': 'application/json' }),
         })
       }
-      discount = Math.round(Number(result.discount) * 100) / 100
+      discount = round2(Number(result.discount))
       appliedCode = result.code
     }
 
-    const total = Math.max(0, Math.round((subtotal + deliveryFee + serviceFee - discount) * 100) / 100)
-    // Preparation: the dishes are cooked in parallel, so the order is ready
-    // when its slowest dish is (largest max entered by the vendor). Dishes
-    // without a time are skipped; none known: the restaurant's window, else
-    // no estimate (rather than a made-up one).
-    const dishMax = (menuItems || [])
-      .map((m: any) => (m.prep_time_min != null && m.prep_time_max != null ? Number(m.prep_time_max) : null)) // eslint-disable-line @typescript-eslint/no-explicit-any
-      .filter((v: number | null): v is number => v != null && v > 0)
-    const prepTime: number | null = dishMax.length > 0
-      ? Math.max(...dishMax)
-      : restaurant.prep_time_max != null ? Number(restaurant.prep_time_max) : null
-    const estimatedTime = prepTime == null ? null
-      : isPickup ? prepTime
-      : travelMin > 0 ? prepTime + travelMin : null
+    const total = orderTotal(subtotal, deliveryFee, serviceFee, discount)
+    // Preparation: the slowest dish (largest max entered by the vendor); no
+    // dish time: the restaurant's window, else no estimate (not a made-up one).
+    const prepTime = orderPrepMinutes(menuItems || [], restaurant.prep_time_max)
+    const estimatedTime = orderEstimatedMinutes(prepTime, isPickup, travelMin)
 
     stage = 'insert_order'
     const { data: order, error: orderErr } = await (supabase.from('orders') as any)
