@@ -50,6 +50,7 @@ export * from './tokens'
 
 // Shared content (FAQ)
 export * from './content/faq'
+export * from './content/legal'
 
 // Where DiaTable delivers (Casablanca for now)
 export * from './config/serviceArea'

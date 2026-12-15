@@ -53,6 +53,7 @@ const OrderTracking     = lazy(pageChunks.orderTracking)
 const Messages          = lazy(pageChunks.messages)
 const About             = lazy(() => import('./pages/About'))
 const Confidentialite   = lazy(() => import('./pages/Confidentialite'))
+const Legal             = lazy(() => import('./pages/Legal'))
 const Contact           = lazy(() => import('./pages/Contact'))
 const CuisinesPage      = lazy(() => import('./pages/Cuisines'))
 const HomeChef          = lazy(() => import('./pages/HomeChef'))
@@ -120,6 +121,9 @@ export default function App() {
                 <Route path="/carrieres" element={<SuspenseLayout><Carrieres /></SuspenseLayout>} />
                 <Route path="/aide" element={<SuspenseLayout><Aide /></SuspenseLayout>} />
                 <Route path="/confidentialite" element={<SuspenseLayout><Confidentialite /></SuspenseLayout>} />
+                <Route path="/cgu" element={<SuspenseLayout><Legal doc="cgu" /></SuspenseLayout>} />
+                <Route path="/cgv" element={<SuspenseLayout><Legal doc="cgv" /></SuspenseLayout>} />
+                <Route path="/mentions-legales" element={<SuspenseLayout><Legal doc="mentions" /></SuspenseLayout>} />
 
                 {/* Auth pages (no footer, own full-screen layout) */}
                 <Route path="/connexion" element={<Login />} />

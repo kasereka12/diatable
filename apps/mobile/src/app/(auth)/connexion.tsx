@@ -16,6 +16,7 @@ import { Icon } from '@/ui/Icon'
 import { Mail, X } from '@/ui/icons'
 import { PhoneField } from '@/ui/PhoneField'
 import { Reveal } from '@/ui/Reveal'
+import { LegalConsent } from '@/features/legal/LegalConsent'
 import { Text } from '@/ui/Text'
 
 /**
@@ -75,6 +76,7 @@ export default function PhoneSignInScreen() {
           />
           {error && <Text variant="meta" color="danger" accessibilityLiveRegion="polite">{error}</Text>}
           <Button label={t('mobile.auth.send_code')} loading={busy} large onPress={() => void submit()} />
+          <LegalConsent kind="signup" />
           <View style={styles.or}>
             <View style={styles.rule} />
             <Text variant="meta" color="inkMuted">{t('mobile.auth.or')}</Text>

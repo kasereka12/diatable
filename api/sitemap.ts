@@ -15,6 +15,9 @@ const PAGES: { path: string; priority: string; changefreq: string }[] = [
   { path: '/presse', priority: '0.3', changefreq: 'monthly' },
   { path: '/carrieres', priority: '0.3', changefreq: 'monthly' },
   { path: '/confidentialite', priority: '0.2', changefreq: 'yearly' },
+  { path: '/cgu', priority: '0.2', changefreq: 'yearly' },
+  { path: '/cgv', priority: '0.2', changefreq: 'yearly' },
+  { path: '/mentions-legales', priority: '0.1', changefreq: 'yearly' },
 ]
 
 interface ListingRow { id: string; created_at: string | null }
