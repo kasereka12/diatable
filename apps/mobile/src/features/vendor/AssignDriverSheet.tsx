@@ -44,13 +44,13 @@ export function AssignDriverSheet({ order, restaurantId, onClose }: {
     showToast({ text: msg.includes('own_driver_only') ? t('mobile.assign.own_only') : msg.includes('driver_full') ? t('mobile.assign.full_error') : t('mobile.assign.error') })
   }
 
-  const runAuto = () => {
+  const runAuto = (pool?: 'own' | 'diatable') => {
     if (!order) return
-    auto.mutate(order.id, {
+    auto.mutate({ orderId: order.id, pool }, {
       onSuccess: r => {
         if (r.method === 'restaurant') { showToast({ text: t('mobile.assign.auto_done', { name: r.driver.full_name }) }); onClose() }
         else if (r.method === 'external_offer') { showToast({ text: t('mobile.assign.offered', { count: r.offered }) }); onClose() }
-        else showToast({ text: t('mobile.assign.none') })
+        else showToast({ text: t(pool === 'own' ? 'mobile.assign.none_own' : 'mobile.assign.none') })
       },
       onError: fail,
     })
@@ -105,8 +105,19 @@ export function AssignDriverSheet({ order, restaurantId, onClose }: {
       <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
         {!current && (
           <View style={styles.autoBlock}>
-            <Button label={t('mobile.assign.auto')} icon={Bike} loading={auto.isPending} disabled={busy || drivers.isPending} onPress={runAuto} />
-            <Text variant="caption" color="inkMuted" align="center">{t('mobile.assign.auto_hint')}</Text>
+            {list.length > 0 ? (
+              // Own drivers: the restaurant chooses who gets the run.
+              <>
+                <Button label={t('mobile.assign.auto_own')} icon={Bike} loading={auto.isPending && auto.variables?.pool === 'own'} disabled={busy} onPress={() => runAuto('own')} />
+                <Button variant="secondary" label={t('mobile.assign.auto_diatable')} loading={auto.isPending && auto.variables?.pool === 'diatable'} disabled={busy} onPress={() => runAuto('diatable')} />
+                <Text variant="caption" color="inkMuted" align="center">{t('mobile.assign.auto_choice_hint')}</Text>
+              </>
+            ) : (
+              <>
+                <Button label={t('mobile.assign.auto')} icon={Bike} loading={auto.isPending} disabled={busy || drivers.isPending} onPress={() => runAuto()} />
+                <Text variant="caption" color="inkMuted" align="center">{t('mobile.assign.auto_hint')}</Text>
+              </>
+            )}
           </View>
         )}
 

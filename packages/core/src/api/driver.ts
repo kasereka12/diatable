@@ -465,6 +465,9 @@ export async function fetchAssignableDrivers(client: DiaTableClient, restaurantI
 // 2. otherwise the nearest available external drivers get an offer, the
 //    first to accept takes the run;
 // 3. otherwise nobody is free.
+// A restaurant with its own drivers picks the pool itself: 'own' (its
+// drivers only) or 'diatable' (offers to DiaTable drivers only, useful when
+// its own drivers are far away or on other runs).
 
 export type AutoAssignResult =
   | { method: 'restaurant'; driver: { id: string; full_name: string }; distanceKm: number | null }
@@ -502,16 +505,18 @@ export async function autoAssignDriver(
   restaurantId: string,
   estimate: () => Promise<unknown>,
   maxOffers = 5,
+  pool?: 'own' | 'diatable',
 ): Promise<AutoAssignResult> {
   const free = (await fetchAssignableDrivers(client, restaurantId)).filter(driverIsFree)
 
-  const own = byProximity(free.filter(d => d.type === 'restaurant' && d.restaurant_id === restaurantId))
+  const own = pool === 'diatable' ? [] : byProximity(free.filter(d => d.type === 'restaurant' && d.restaurant_id === restaurantId))
   if (own.length > 0) {
     const best = own[0]
     await estimate().catch(() => undefined)
     await assignOrderDriver(client, orderId, best)
     return { method: 'restaurant', driver: { id: best.id, full_name: best.full_name }, distanceKm: best.distance_km }
   }
+  if (pool === 'own') return { method: 'none' }
 
   const external = byProximity(free.filter(d => d.type === 'external')).slice(0, maxOffers)
   if (external.length > 0) {
