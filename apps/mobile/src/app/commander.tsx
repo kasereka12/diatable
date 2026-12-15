@@ -15,6 +15,7 @@ import {
   deliverySlots,
   fetchCartPrepWindow,
   getEffectivelyOpen,
+  haversineKm,
   previewPromo,
   fetchDeliveryTimeSlots,
   minimumDeliveryFee,
@@ -31,6 +32,8 @@ import { CheckoutError, placeOrder, requestPaymentUrl, waitForPayment } from '@/
 import { useAddresses } from '@/features/addresses/useAddresses'
 import { CARD_PAYMENT_ENABLED } from '@/features/checkout/paymentConfig'
 import { useDeliveryAddress } from '@/features/checkout/useDeliveryAddress'
+import { MapPicker } from '@/features/addresses/MapPicker'
+import { mapsAvailable } from '@/lib/maps'
 import { WhenPicker, type When } from '@/features/checkout/WhenPicker'
 import { SaveAddressSheet } from '@/features/checkout/SaveAddressSheet'
 import { PromoSheet } from '@/features/checkout/PromoSheet'
@@ -81,6 +84,7 @@ export default function CheckoutScreen() {
   const [stage, setStage] = useState<Stage>({ kind: 'form' })
   const { addresses, save: saveAddress } = useAddresses()
   const [saveOpen, setSaveOpen] = useState(false)
+  const [mapOpen, setMapOpen] = useState(false)
   const [promoOpen, setPromoOpen] = useState(false)
   const [promoCode, setPromoCode] = useState<string | null>(null)
   const [when, setWhen] = useState<When>('now')
@@ -328,6 +332,16 @@ export default function CheckoutScreen() {
                 autoComplete="street-address"
                 textContentType="fullStreetAddress"
               />
+              {mapsAvailable && (
+                <Pressable onPress={() => setMapOpen(true)} accessibilityRole="button" style={({ pressed }) => [styles.saveRow, pressed && styles.pressed]}>
+                  <Icon icon={MapPin} size="sm" color="accent" />
+                  <View style={styles.flex}>
+                    <Text variant="bodyStrong" color="accent">{delivery.address.pinned ? t('mobile.map_picker.adjust') : t('mobile.map_picker.open')}</Text>
+                    <Text variant="caption" color="inkMuted">{delivery.address.pinned ? t('mobile.map_picker.pinned') : t('mobile.map_picker.open_hint')}</Text>
+                  </View>
+                  <Icon icon={ChevronRight} size="sm" color="inkMuted" />
+                </Pressable>
+              )}
               {delivery.address.coords && !outside && estimate && (
                 <View style={styles.located}>
                   <Icon icon={Check} size="sm" color="success" />
@@ -431,6 +445,21 @@ export default function CheckoutScreen() {
           <LegalConsent kind="order" />
         </View>
       </KeyboardAvoidingView>
+
+      <MapPicker
+        visible={mapOpen}
+        initial={delivery.address.coords}
+        onClose={() => setMapOpen(false)}
+        onConfirm={point => {
+          // Keep what the customer typed (flat, floor…) when the pin stays
+          // close to it; otherwise the address found under the pin.
+          const prev = delivery.address
+          const near = prev.coords && point.coords && prev.text.trim()
+            && haversineKm(prev.coords.lat, prev.coords.lng, point.coords.lat, point.coords.lng) < 0.3
+          delivery.pin(near ? { ...point, text: prev.text } : { ...point, text: point.text || prev.text })
+          setMapOpen(false)
+        }}
+      />
 
       <SaveAddressSheet
         key={saveOpen ? 'save-open' : 'save-closed'}
