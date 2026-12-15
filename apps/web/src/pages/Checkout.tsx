@@ -840,7 +840,8 @@ export default function Checkout() {
                 </button>
 
                 <p className="text-center text-xs text-muted mt-3">
-                  {t('checkout.terms')}
+                  {t('legal.accept_order')}{' '}
+                  <Link to="/cgv" target="_blank" className="underline hover:text-[#c5611a]">{t('legal.cgv_link')}</Link>.
                 </p>
               </div>
             </div>

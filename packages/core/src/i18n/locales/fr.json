@@ -3810,7 +3810,13 @@
     "driver_desc": "Livrez à moto à Casablanca avec DiaTable : inscription en ligne, et vous choisissez quand vous êtes disponible.",
     "restaurant_title": "{{name}}, cuisine {{cuisine}} à {{city}}",
     "restaurant_title_nocuisine": "{{name}} à {{city}}",
-    "restaurant_desc_fallback": "Découvrez le menu de {{name}} sur DiaTable et commandez en ligne à {{city}}."
+    "restaurant_desc_fallback": "Découvrez le menu de {{name}} sur DiaTable et commandez en ligne à {{city}}.",
+    "cgu_title": "Conditions générales d’utilisation",
+    "cgu_desc": "Les règles d’utilisation du site et de l’application DiaTable : compte, rôle de DiaTable, avis, données personnelles.",
+    "cgv_title": "Conditions générales de vente",
+    "cgv_desc": "Commande, prix et frais, paiement, livraison, annulation et remboursement sur DiaTable.",
+    "mentions_title": "Mentions légales",
+    "mentions_desc": "Éditeur, hébergement et propriété intellectuelle du site et de l’application DiaTable."
   },
   "legal": {
     "updated": "Mis à jour le {{date}}",

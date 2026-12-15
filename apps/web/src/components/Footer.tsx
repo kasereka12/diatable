@@ -58,6 +58,9 @@ export default function Footer() {
   const SUPPORT_LINKS = [
     { label: t('footer.help'), to: '/aide' },
     { label: t('w.footer.k4'), to: '/confidentialite' },
+    { label: t('legal.footer_cgu'), to: '/cgu' },
+    { label: t('legal.footer_cgv'), to: '/cgv' },
+    { label: t('legal.footer_mentions'), to: '/mentions-legales' },
     ...(analyticsEnabled() ? [{ label: t('consent.manage'), onClick: openConsentSettings }] : []),
     { label: 'contact@diatable.com', href: 'mailto:contact@diatable.com' },
     { label: '+212 76 18 41 41', href: 'tel:+21276184141' },

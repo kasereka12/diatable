@@ -367,6 +367,12 @@ export default function Register() {
                       {loading ? t('register_page.submit_loading') : t('register_page.submit')}
                     </button>
                   </div>
+                  <p className="text-center text-xs mt-3" style={{ color: 'rgba(248,248,248,0.55)' }}>
+                    {t('legal.accept_signup')}{' '}
+                    <Link to="/cgu" target="_blank" className="underline hover:text-[#d9722a]">{t('legal.cgu_link')}</Link>{' '}
+                    {t('legal.and_the')}{' '}
+                    <Link to="/confidentialite" target="_blank" className="underline hover:text-[#d9722a]">{t('legal.privacy_link')}</Link>.
+                  </p>
                 </form>
               </>
             )}

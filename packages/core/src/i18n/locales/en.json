@@ -3810,7 +3810,13 @@
     "driver_desc": "Deliver by motorbike in Casablanca with DiaTable: online sign-up, and you choose when you are available.",
     "restaurant_title": "{{name}}, {{cuisine}} food in {{city}}",
     "restaurant_title_nocuisine": "{{name}} in {{city}}",
-    "restaurant_desc_fallback": "See the menu of {{name}} on DiaTable and order online in {{city}}."
+    "restaurant_desc_fallback": "See the menu of {{name}} on DiaTable and order online in {{city}}.",
+    "cgu_title": "Terms of use",
+    "cgu_desc": "The rules for using the DiaTable site and app: account, DiaTable’s role, reviews, personal data.",
+    "cgv_title": "Terms of sale",
+    "cgv_desc": "Ordering, prices and fees, payment, delivery, cancellation and refunds on DiaTable.",
+    "mentions_title": "Legal notice",
+    "mentions_desc": "Publisher, hosting and intellectual property of the DiaTable site and app."
   },
   "legal": {
     "updated": "Updated on {{date}}",

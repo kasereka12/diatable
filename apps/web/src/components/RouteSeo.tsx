@@ -16,6 +16,9 @@ const PUBLIC_PAGES: Record<string, string> = {
   '/carrieres': 'careers',
   '/aide': 'help',
   '/confidentialite': 'privacy',
+  '/cgu': 'cgu',
+  '/cgv': 'cgv',
+  '/mentions-legales': 'mentions',
   '/devenir-vendeur': 'vendor',
   '/devenir-livreur': 'driver',
 }
