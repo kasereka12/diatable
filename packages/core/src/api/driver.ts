@@ -462,17 +462,13 @@ export async function fetchAssignableDrivers(client: DiaTableClient, restaurantI
 // ── Vendor: give a delivery run to a driver ─────────────────────────────────
 // Same algorithm as the web dashboard (apps/web lib/driverAssignment):
 // 1. the restaurant's own available drivers → the nearest is assigned;
-// 2. a restaurant that has its own drivers, none of them free (offline,
-//    busy), is asked first: it can pick one of them by hand, or send the run
-//    to DiaTable drivers (allowExternal);
-// 3. otherwise the nearest available external drivers get an offer, the
+// 2. otherwise the nearest available external drivers get an offer, the
 //    first to accept takes the run;
-// 4. otherwise nobody is free.
+// 3. otherwise nobody is free.
 
 export type AutoAssignResult =
   | { method: 'restaurant'; driver: { id: string; full_name: string }; distanceKm: number | null }
   | { method: 'external_offer'; offered: number }
-  | { method: 'own_unavailable'; drivers: { id: string; full_name: string }[] }
   | { method: 'none' }
 
 /** A driver can take one more run: available, not suspended, under MAX_ACTIVE_RUNS. */
@@ -506,24 +502,15 @@ export async function autoAssignDriver(
   restaurantId: string,
   estimate: () => Promise<unknown>,
   maxOffers = 5,
-  options: { allowExternal?: boolean } = {},
 ): Promise<AutoAssignResult> {
-  const all = await fetchAssignableDrivers(client, restaurantId)
-  const free = all.filter(driverIsFree)
-  const isOwn = (d: AssignableDriver) => d.type === 'restaurant' && d.restaurant_id === restaurantId
+  const free = (await fetchAssignableDrivers(client, restaurantId)).filter(driverIsFree)
 
-  const own = byProximity(free.filter(isOwn))
+  const own = byProximity(free.filter(d => d.type === 'restaurant' && d.restaurant_id === restaurantId))
   if (own.length > 0) {
     const best = own[0]
     await estimate().catch(() => undefined)
     await assignOrderDriver(client, orderId, best)
     return { method: 'restaurant', driver: { id: best.id, full_name: best.full_name }, distanceKm: best.distance_km }
-  }
-
-  // Own drivers exist but none is free: the restaurant decides.
-  const ownOthers = all.filter(d => isOwn(d) && !d.is_suspended)
-  if (ownOthers.length > 0 && !options.allowExternal) {
-    return { method: 'own_unavailable', drivers: ownOthers.map(d => ({ id: d.id, full_name: d.full_name })) }
   }
 
   const external = byProximity(free.filter(d => d.type === 'external')).slice(0, maxOffers)
