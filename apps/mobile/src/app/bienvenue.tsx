@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { queryKeys } from '@diatable/core'
 import { useSession } from '@/auth/SessionProvider'
 import { addEmail, AuthFormError, looksLikeEmail, saveFullName } from '@/auth/signIn'
+import { track } from '@/lib/analytics'
 import { Button } from '@/ui/Button'
 import { Screen, ScreenTitle } from '@/ui/Screen'
 import { Text } from '@/ui/Text'
@@ -41,6 +42,7 @@ export default function WelcomeScreen() {
     setError(null)
     try {
       await saveFullName(userId, name)
+      track('sign_up', { method: 'phone', role: 'client' })
       if (wantsEmail) await addEmail(email)
       await queryClient.invalidateQueries({ queryKey: queryKeys.profile(userId) })
       if (wantsEmail) Alert.alert(t('mobile.account.email_sent_title'), t('mobile.account.email_sent_body', { email: email.trim().toLowerCase() }))

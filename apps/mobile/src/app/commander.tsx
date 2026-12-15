@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react'
+import { track } from '@/lib/analytics'
+import { useEffect, useMemo, useState } from 'react'
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native'
 import * as WebBrowser from 'expo-web-browser'
 import { Redirect, router } from 'expo-router'
@@ -71,6 +72,10 @@ export default function CheckoutScreen() {
   const [phone, setPhone] = useState(sessionPhone.replace(/^\+212/, '0'))
   const [notes, setNotes] = useState('')
   const [payment, setPayment] = useState<Payment>('cash_on_delivery')
+  // Same step as the web's checkout page, counted once per visit.
+  useEffect(() => {
+    track('begin_checkout', { currency: 'MAD', items: cart.model.cart.items.reduce((n, i) => n + i.quantity, 0) })
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [stage, setStage] = useState<Stage>({ kind: 'form' })
@@ -163,7 +168,10 @@ export default function CheckoutScreen() {
       const url = await requestPaymentUrl(order.id)
       await WebBrowser.openBrowserAsync(url)
       const paid = await waitForPayment(order.id)
-      if (paid) await finish(order.id)
+      if (paid) {
+        track('purchase', { currency: 'MAD', value: Number(order.total) || 0, transaction_id: order.id, payment_type: 'card' })
+        await finish(order.id)
+      }
       else setStage({ kind: 'not_paid', order })
     } catch (e) {
       setError(messageFor(e))
@@ -199,7 +207,10 @@ export default function CheckoutScreen() {
         scheduledFor: later ? slotIso : null,
       })
       if (CARD_PAYMENT_ENABLED && payment === 'card') await pay(order)
-      else await finish(order.id)
+      else {
+        track('purchase', { currency: 'MAD', value: Number(order.total) || 0, transaction_id: order.id, payment_type: 'cash' })
+        await finish(order.id)
+      }
     } catch (e) {
       if (e instanceof CheckoutError && e.messageKey === 'sign_in_needed') router.push('/connexion')
       setError(messageFor(e))

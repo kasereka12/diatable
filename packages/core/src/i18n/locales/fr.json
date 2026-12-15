@@ -1429,7 +1429,12 @@
       "terms_sale": "Conditions de vente",
       "terms_sale_hint": "Commande, paiement, annulation",
       "legal_notice": "Mentions légales",
-      "legal_notice_hint": "Éditeur et hébergement"
+      "legal_notice_hint": "Éditeur et hébergement",
+      "stats": "Statistiques",
+      "stats_row": "Statistiques d’utilisation",
+      "stats_hint": "Des mesures anonymes (écrans vus, commandes) pour améliorer l’app. Aucun nom, e-mail ni numéro.",
+      "stats_on": "Activées",
+      "stats_off": "Désactivées"
     },
     "faq": {
       "title": "Questions fréquentes",

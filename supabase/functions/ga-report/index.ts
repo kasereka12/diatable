@@ -86,31 +86,45 @@ Deno.serve(async (req: Request) => {
 
     if (!PROPERTY || !SA_JSON) return json({ configured: false })
 
-    const body = await req.json().catch(() => ({})) as { from?: string; to?: string }
+    const body = await req.json().catch(() => ({})) as { from?: string; to?: string; platform?: string }
     const startDate = body.from && DATE_RE.test(body.from) ? body.from : '30daysAgo'
     const endDate = body.to && DATE_RE.test(body.to) ? body.to : 'today'
     const dateRanges = [{ startDate, endDate }]
+    // The app (Firebase Analytics, platform Android / iOS) and the website
+    // (platform "web") share the property: 'web' or 'app' keeps one of them.
+    const platformFilter = body.platform === 'web'
+      ? { filter: { fieldName: 'platform', stringFilter: { value: 'web', matchType: 'EXACT', caseSensitive: false } } }
+      : body.platform === 'app'
+        ? { filter: { fieldName: 'platform', inListFilter: { values: ['Android', 'iOS'] } } }
+        : null
+    const only = (filter?: unknown) => {
+      const parts = [platformFilter, filter].filter(Boolean)
+      return parts.length === 0 ? {} : { dimensionFilter: parts.length === 1 ? parts[0] : { andGroup: { expressions: parts } } }
+    }
     const top = (dimension: string, metric: string, limit = 10) => ({
       dateRanges, dimensions: [{ name: dimension }], metrics: [{ name: metric }],
-      orderBys: [{ metric: { metricName: metric }, desc: true }], limit,
+      orderBys: [{ metric: { metricName: metric }, desc: true }], limit, ...only(),
     })
 
     const token = await accessToken()
     const [a, b] = await Promise.all([
       batch(token, [
-        { dateRanges, metrics: ['activeUsers', 'newUsers', 'sessions', 'screenPageViews', 'engagementRate', 'averageSessionDuration'].map(name => ({ name })) },
-        { dateRanges, dimensions: [{ name: 'date' }], metrics: [{ name: 'activeUsers' }, { name: 'sessions' }], orderBys: [{ dimension: { dimensionName: 'date' } }], limit: 400 },
+        { dateRanges, metrics: ['activeUsers', 'newUsers', 'sessions', 'screenPageViews', 'engagementRate', 'averageSessionDuration'].map(name => ({ name })), ...only() },
+        { dateRanges, dimensions: [{ name: 'date' }], metrics: [{ name: 'activeUsers' }, { name: 'sessions' }], orderBys: [{ dimension: { dimensionName: 'date' } }], limit: 400, ...only() },
         top('sessionDefaultChannelGroup', 'sessions'),
         top('sessionSource', 'sessions'),
-        top('pagePath', 'screenPageViews'),
+        // Page path on the website, screen name in the app.
+        top('unifiedPagePathScreen', 'screenPageViews'),
       ]),
       batch(token, [
         top('deviceCategory', 'activeUsers', 5),
         top('city', 'activeUsers'),
         {
           dateRanges, dimensions: [{ name: 'eventName' }], metrics: [{ name: 'eventCount' }],
-          dimensionFilter: { filter: { fieldName: 'eventName', inListFilter: { values: ['page_view', 'add_to_cart', 'begin_checkout', 'purchase', 'sign_up', 'login'] } } },
+          ...only({ filter: { fieldName: 'eventName', inListFilter: { values: ['page_view', 'screen_view', 'add_to_cart', 'begin_checkout', 'purchase', 'sign_up', 'login'] } } }),
         },
+        // Website vs app, always over both.
+        { dateRanges, dimensions: [{ name: 'platform' }], metrics: [{ name: 'activeUsers' }, { name: 'sessions' }], orderBys: [{ metric: { metricName: 'activeUsers' }, desc: true }], limit: 5 },
       ]),
     ])
 
@@ -129,6 +143,7 @@ Deno.serve(async (req: Request) => {
       devices: rows(b[0]).map(r => ({ name: r.key, users: r.values[0] })),
       cities: rows(b[1]).map(r => ({ name: r.key, users: r.values[0] })),
       events: Object.fromEntries(rows(b[2]).map(r => [r.key, r.values[0]])),
+      platforms: rows(b[3]).map(r => ({ name: r.key, users: r.values[0], sessions: r.values[1] })),
     })
   } catch (e) {
     if (e instanceof Response) return e

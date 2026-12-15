@@ -1,3 +1,4 @@
+import { track } from '@/lib/analytics'
 import { createContext, useContext, useEffect, useMemo, useReducer, type ReactNode } from 'react'
 import { Alert } from 'react-native'
 import { useTranslation } from 'react-i18next'
@@ -59,8 +60,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
     return {
       model,
       totals: computeCartTotals(model),
-      add: (restaurant, item, quantity) =>
-        send({ type: 'addItem', restaurantId: restaurant.id, restaurantName: restaurant.name, item, quantity }),
+      add: (restaurant, item, quantity) => {
+        track('add_to_cart', { currency: 'MAD', value: item.price * (quantity ?? 1), item_id: item.menuItemId, restaurant: restaurant.name })
+        send({ type: 'addItem', restaurantId: restaurant.id, restaurantName: restaurant.name, item, quantity })
+      },
       replace: (restaurant, items) => send({ type: 'replace', restaurantId: restaurant.id, restaurantName: restaurant.name, items }),
       setQuantity: (lineId, quantity) => send({ type: 'updateQuantity', menuItemId: lineId, quantity }),
       setDeliveryMode: mode => send({ type: 'setDeliveryMode', mode }),

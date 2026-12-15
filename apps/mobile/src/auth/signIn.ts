@@ -6,6 +6,7 @@ import { supabase } from '@/lib/supabase'
 import { toMoroccanE164 } from './phone'
 import { unregisterPushToken } from '@/features/notifications/push'
 import { stopBackgroundTracking } from '@/features/driver/backgroundLocation'
+import { track } from '@/lib/analytics'
 
 /**
  * Sign-in for the mobile app. Main method: phone number + SMS code (below).
@@ -111,6 +112,7 @@ export async function signInWithPassword(credentials: Credentials): Promise<void
     const { data, error } = await supabase.auth.signInWithPassword(normalise(credentials))
     if (error) throw error
     await endSessionIfBlocked(data.user.id)
+    track('login', { method: 'email' })
   } catch (error) {
     throw toFormError(error)
   }
@@ -135,6 +137,7 @@ export async function signUp(credentials: Credentials & { fullName: string }): P
       },
     })
     if (error) throw error
+    track('sign_up', { method: 'email', role: 'client' })
     return data.session ? 'signed_in' : 'check_email'
   } catch (error) {
     throw toFormError(error)
@@ -166,6 +169,8 @@ export async function verifyPhoneCode(phone: string, code: string): Promise<void
     const { data, error } = await supabase.auth.verifyOtp({ phone, token: code, type: 'sms' })
     if (error) throw error
     if (data.user) await endSessionIfBlocked(data.user.id)
+    // A new phone account is counted as sign_up on the welcome screen.
+    track('login', { method: 'phone' })
   } catch (error) {
     throw toFormError(error)
   }
