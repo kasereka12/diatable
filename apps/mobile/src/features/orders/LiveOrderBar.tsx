@@ -3,7 +3,8 @@ import { router } from 'expo-router'
 import { useTranslation } from 'react-i18next'
 import { layout, makeStyles, radii, space } from '@/theme'
 import { Text } from '@/ui/Text'
-import { orderEta, orderSteps, stepKey, stepsDone } from './orderEta'
+import { orderLiveEta, orderEta, orderSteps, stepKey, stepsDone } from './orderEta'
+import { useMinuteTick } from './useMinuteTick'
 import { useMyOrders } from './useMyOrders'
 
 /**
@@ -16,9 +17,11 @@ export function LiveOrderBar({ bottom }: { bottom: number }) {
   const { t, i18n } = useTranslation()
   const { active } = useMyOrders()
   const o = active[0]
+  const now = useMinuteTick(!!o)
   if (!o) return null
 
-  const eta = orderEta(o)
+  const live = orderLiveEta(o, now)
+  const eta = live?.at ?? orderEta(o, now)
   const time = eta?.toLocaleTimeString(i18n.language === 'en' ? 'en-GB' : 'fr-FR', { hour: '2-digit', minute: '2-digit' })
   const done = stepsDone(o)
   const steps = orderSteps(o)
@@ -38,6 +41,7 @@ export function LiveOrderBar({ bottom }: { bottom: number }) {
         </Text>
         <Text variant="caption" style={styles.sub} numberOfLines={1}>
           {o.scheduled_for && time ? t('mobile.live_bar.scheduled', { time }) : time ? t('mobile.live_bar.eta', { time }) : t('mobile.live_bar.follow')}
+          {live?.late ? `  ·  ${t('mobile.live_bar.late')}` : ''}
           {active.length > 1 ? `  ·  ${t('mobile.live_bar.more', { count: active.length - 1 })}` : ''}
         </Text>
         <View style={styles.steps}>
