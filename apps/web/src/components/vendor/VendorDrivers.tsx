@@ -148,7 +148,13 @@ export default function VendorDrivers({ restaurantId }: { restaurantId: string }
       })
 
       const data = await res.json()
-      if (!res.ok) throw new Error(data.error || 'Erreur lors de la création du livreur.')
+      if (!res.ok) {
+        const planErrors: Record<string, string> = {
+          plan_no_own_drivers: t('vd.plans.err_no_own_drivers'),
+          plan_driver_limit: t('vd.plans.err_driver_limit'),
+        }
+        throw new Error(planErrors[data.code] || data.error || 'Erreur lors de la création du livreur.')
+      }
 
       setForm({ full_name: '', phone: '', vehicle_type: 'moto', vehicle_brand: '', vehicle_plate: '', license_number: '', email: '', password: '' })
       setFiles({ license: null, front: null, back: null, left: null, right: null })

@@ -12,7 +12,7 @@ import {
   Instagram, Menu, ChevronRight, ChevronLeft, Edit2, Trash2, Plus,
   CheckCircle, AlertCircle, MessageSquare, Lock, ImageIcon, X as XIcon,
   Heart, Package, MessageCircle, Crown, Sparkles, Zap, MapPin, Power, Clock, Bike,
-  Wallet, Banknote, ArrowDownLeft, ArrowUpRight, RefreshCw, ShieldCheck
+  Wallet, Banknote, ArrowDownLeft, ArrowUpRight, RefreshCw, ShieldCheck, Gift
 } from 'lucide-react'
 import PartnerFilePanel, { PartnerRulesGate } from '../components/partner/PartnerFilePanel'
 import { useAuth } from '../context/AuthContext'
@@ -233,6 +233,9 @@ export default function VendorDashboard() {
   const [subPaymentUrl, setSubPaymentUrl] = useState<string | null>(null)
   const [paymentMsg, setPaymentMsg] = useState('')
   const subPaymentPopupRef = useRef<Window | null>(null)
+  // Plan prices, commissions and limits (platform_settings, migration 20261238).
+  const [planSettings, setPlanSettings] = useState<any | null>(null)
+  const [billingPeriod, setBillingPeriod] = useState<'month' | 'year'>('month')
 
   const [restaurant, setRestaurant] = useState<any | null>(null)
   const [menuItems, setMenuItems] = useState<any[]>([])
@@ -636,7 +639,7 @@ export default function VendorDashboard() {
     setSubPaymentUrl(null)
     try {
       const { data: { session } } = await supabase.auth.getSession()
-      const res = await callEdgeFunction('create-subscription-payment-token', { plan }, {
+      const res = await callEdgeFunction('create-subscription-payment-token', { plan, period: billingPeriod }, {
         headers: { Authorization: `Bearer ${session?.access_token}` },
       })
       const data = await res.json()
@@ -677,6 +680,16 @@ export default function VendorDashboard() {
     return () => { supabase.removeChannel(channel) }
   }, [user, upgradingPlan])
 
+  useEffect(() => {
+    ;(supabase.from('platform_settings') as any)
+      .select('plan_commission_free_pct, plan_commission_pro_pct, plan_commission_premium_pct, plan_price_pro, plan_price_premium, plan_price_pro_year, plan_price_premium_year, plan_trial_days, plan_free_max_dishes, plan_pro_max_own_drivers')
+      .eq('id', 1).maybeSingle()
+      .then(({ data }: { data: any }) => { if (data) setPlanSettings(data) })
+  }, [])
+
+  const planInForce = planInForceOf(subscription)
+  const freeMaxDishes = Number(planSettings?.plan_free_max_dishes ?? 10)
+
 
   function handleDishImageSelect(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
@@ -702,7 +715,7 @@ export default function VendorDashboard() {
   async function saveDish() {
     if (!newDish.nom.trim() || !restaurant) return
     const cat = newDish.categorie || menuCategory
-    if (!editingDish && (subscription?.plan || 'free') === 'free' && menuItems.length >= 3) return
+    if (!editingDish && planInForce === 'free' && menuItems.length >= freeMaxDishes) return
     const prepMin = Number(newDish.prepMin)
     const prepMax = Number(newDish.prepMax)
     if (!newDish.prepMin.trim() || !newDish.prepMax.trim()) { setDishError(t('vd.prep_required')); return }
@@ -737,7 +750,10 @@ export default function VendorDashboard() {
       setEditingDish(null)
     } else {
       const { data, error: insertError } = await (supabase.from('menu_items') as any).insert({ restaurant_id: restaurant.id, name: newDish.nom, price: parseFloat(newDish.prix) || 0, description: newDish.description, category: cat, is_popular: newDish.populaire, is_available: true, ...prep }).select().single()
-      if (insertError || !data) { toast.error(t('common.action_failed')); return }
+      if (insertError || !data) {
+        toast.error(String(insertError?.message || '').includes('plan_dish_limit') ? t('vd.plans.err_dish_limit', { n: freeMaxDishes }) : t('common.action_failed'))
+        return
+      }
       {
         await saveOptions(data.id)
         data.option_groups_count = parsedOptions.groups.length
@@ -1366,9 +1382,8 @@ export default function VendorDashboard() {
   }
 
   function renderMenu() {
-    const currentPlanMenu = subscription?.plan || 'free'
-    const isFreeMenu      = currentPlanMenu === 'free'
-    const atMenuLimit     = isFreeMenu && menuItems.length >= 3
+    const isFreeMenu      = planInForce === 'free'
+    const atMenuLimit     = isFreeMenu && menuItems.length >= freeMaxDishes
     const currentDishes   = menuByCategory[menuCategory] || []
     return (
       <div className="space-y-6">
@@ -1378,7 +1393,7 @@ export default function VendorDashboard() {
             <div className="flex items-center gap-2 flex-wrap">
               <span className="text-xs px-3 py-1.5 rounded-full font-semibold"
                 style={{ backgroundColor: 'rgba(168,72,28,0.10)', color: C.terra, border: '1px solid rgba(168,72,28,0.25)' }}>
-                {t('vd.plan_limit')}
+                {t('vd.plan_limit', { n: freeMaxDishes })}
               </span>
               <button onClick={() => setActiveSection('abonnement')}
                 className="font-semibold px-4 py-2 rounded-full text-sm flex items-center gap-2"
@@ -1403,10 +1418,10 @@ export default function VendorDashboard() {
             style={{ backgroundColor: 'rgba(168,72,28,0.07)', border: '1px solid rgba(168,72,28,0.18)' }}>
             <Zap size={14} style={{ color: C.terra }} />
             <p className="text-sm flex-1" style={{ color: C.terra }}>
-              {t('vd.plan_free_label')} : <strong>{menuItems.length}/3 {t('vd.dishes_count').toLowerCase()}</strong>.{' '}
+              {t('vd.plan_free_label')} : <strong>{menuItems.length}/{freeMaxDishes} {t('vd.dishes_count').toLowerCase()}</strong>.{' '}
               {atMenuLimit
                 ? t('vd.free_plan_full')
-                : t('vd.free_plan_slots', { n: 3 - menuItems.length, s: 3 - menuItems.length > 1 ? 's' : '' })}
+                : t('vd.free_plan_slots', { n: freeMaxDishes - menuItems.length, s: freeMaxDishes - menuItems.length > 1 ? 's' : '' })}
             </p>
             {atMenuLimit && (
               <button onClick={() => setActiveSection('abonnement')}
@@ -1720,7 +1735,7 @@ export default function VendorDashboard() {
   }
 
   function renderStats() {
-    const currentPlan = subscription?.plan || 'free'
+    const currentPlan = planInForce
     const isPro     = currentPlan === 'pro' || currentPlan === 'premium'
     const isPremium = currentPlan === 'premium'
 
@@ -2353,7 +2368,7 @@ export default function VendorDashboard() {
   }
 
   function renderMessages() {
-    const isFreeMsg = (subscription?.plan || 'free') === 'free'
+    const isFreeMsg = planInForce === 'free'
     if (isFreeMsg) {
       return (
         <div className="space-y-6">
@@ -2390,85 +2405,98 @@ export default function VendorDashboard() {
   }
 
   function renderSubscription() {
-    const currentPlan = subscription?.plan || 'free'
+    const currentPlan = planInForce
     const TIER_ORDER = ['free', 'pro', 'premium']
-    const nextPlanId = TIER_ORDER[TIER_ORDER.indexOf(currentPlan) + 1] // undefined once on premium
-    const daysRemaining = subscription?.expires_at
+    const s = planSettings || {}
+    const num = (v: any, d: number) => (v == null || v === '' ? d : Number(v))
+    const pct: Record<string, number> = {
+      free: num(s.plan_commission_free_pct, 12),
+      pro: num(s.plan_commission_pro_pct, 8),
+      premium: num(s.plan_commission_premium_pct, 5),
+    }
+    const prices: Record<string, { month: number; year: number }> = {
+      pro: { month: num(s.plan_price_pro, 249), year: num(s.plan_price_pro_year, 2490) },
+      premium: { month: num(s.plan_price_premium, 549), year: num(s.plan_price_premium_year, 5490) },
+    }
+    const maxDrivers = num(s.plan_pro_max_own_drivers, 3)
+    const trialDays = num(s.plan_trial_days, 30)
+    const yearly = billingPeriod === 'year'
+    const onTrial = currentPlan !== 'free' && subscription?.status === 'trial'
+    const lapsed = currentPlan === 'free' && !!subscription?.plan && subscription.plan !== 'free'
+    const trialAhead = currentPlan === 'free' && !subscription?.trial_used_at && trialDays > 0 && !restaurant?.is_verified
+    const daysRemaining = currentPlan !== 'free' && subscription?.expires_at
       ? Math.max(0, Math.ceil((new Date(subscription.expires_at).getTime() - Date.now()) / 86400000))
       : null
+    const fmt = (n: number) => n.toLocaleString(dateLocale())
+    const planName = (id: string) => id === 'free' ? t('vd.plan_free') : id === 'pro' ? 'Pro' : 'Premium'
 
     const plans = [
       {
         id: 'free',
         name: t('vd.plan_free'),
         price: '0',
-        period: '/mois',
+        period: t('vd.plans.per_month'),
         icon: Zap,
+        popular: false,
         accentColor: '#6b7280',
         accentBg: 'rgba(107,114,128,0.10)',
         tagline: t('vd.plan_free_tagline'),
         features: [
-          t('vd.free_feat_1'),
-          t('vd.free_feat_2'),
-          t('vd.free_feat_3'),
-          t('vd.free_feat_4'),
-          t('vd.free_feat_5'),
-          t('vd.free_feat_6'),
+          t('vd.plans.free_1'),
+          t('vd.plans.free_2', { n: freeMaxDishes }),
+          t('vd.plans.free_3'),
+          t('vd.plans.free_4'),
+          t('vd.plans.free_5'),
         ],
-        limits: [
-          t('vd.free_limit_1'),
-          t('vd.free_limit_2'),
-          t('vd.free_limit_3'),
-        ],
+        limits: [t('vd.plans.free_no_drivers'), t('vd.plans.free_no_messages')],
       },
       {
         id: 'pro',
         name: 'Pro',
-        price: '299',
-        period: 'MAD/mois',
+        price: fmt(yearly ? prices.pro.year : prices.pro.month),
+        period: yearly ? t('vd.plans.per_year') : t('vd.plans.per_month'),
         icon: Sparkles,
         popular: true,
         accentColor: '#7c3aed',
         accentBg: 'rgba(124,58,237,0.10)',
         tagline: t('vd.plan_pro_tagline'),
         features: [
-          t('vd.pro_feat_1'),
-          t('vd.pro_feat_2'),
-          t('vd.pro_feat_3'),
-          t('vd.pro_feat_4'),
-          t('vd.pro_feat_5'),
-          t('vd.pro_feat_6'),
-          t('vd.pro_feat_7'),
-          t('vd.pro_feat_8'),
-          t('vd.pro_feat_9'),
-          t('vd.pro_feat_10'),
+          t('vd.plans.pro_1'),
+          t('vd.plans.pro_2'),
+          t('vd.plans.pro_3', { n: maxDrivers }),
+          t('vd.plans.pro_4'),
+          t('vd.plans.pro_5'),
+          t('vd.plans.pro_6'),
+          t('vd.plans.pro_7'),
         ],
-        limits: [],
+        limits: [] as string[],
       },
       {
         id: 'premium',
         name: 'Premium',
-        price: '499',
-        period: 'MAD/mois',
+        price: fmt(yearly ? prices.premium.year : prices.premium.month),
+        period: yearly ? t('vd.plans.per_year') : t('vd.plans.per_month'),
         icon: Crown,
+        popular: false,
         accentColor: C.terra,
         accentBg: `rgba(168,72,28,0.10)`,
         tagline: t('vd.plan_premium_tagline'),
         features: [
-          t('vd.premium_feat_1'),
-          t('vd.premium_feat_2'),
-          t('vd.premium_feat_3'),
-          t('vd.premium_feat_4'),
-          t('vd.premium_feat_5'),
-          t('vd.premium_feat_6'),
-          t('vd.premium_feat_7'),
-          t('vd.premium_feat_8'),
-          t('vd.premium_feat_9'),
-          t('vd.premium_feat_10'),
+          t('vd.plans.premium_1'),
+          t('vd.plans.premium_2'),
+          t('vd.plans.premium_3'),
+          t('vd.plans.premium_4'),
+          t('vd.plans.premium_5'),
         ],
-        limits: [],
+        limits: [] as string[],
       },
     ]
+
+    const statusPill = onTrial
+      ? { label: t('vd.plans.status_trial'), cls: 'bg-amber-50 text-amber-700 border border-amber-200' }
+      : lapsed
+      ? { label: t('vd.expired'), cls: 'bg-gray-100 text-gray-500 border border-gray-200' }
+      : { label: t('vd.active'), cls: 'bg-green-50 text-green-600 border border-green-200' }
 
     return (
       <div className="space-y-6">
@@ -2485,12 +2513,40 @@ export default function VendorDashboard() {
           <div>
             <p className="text-sm" style={{ color: C.muted }}>{t('vd.current_plan')}</p>
             <p className="text-lg font-bold" style={{ color: C.dark }}>
-              {currentPlan === 'free' ? t('vd.plan_free') : currentPlan.charAt(0).toUpperCase() + currentPlan.slice(1)}
+              {planName(currentPlan)}
+              <span className="text-sm font-normal" style={{ color: C.muted }}> · {t('vd.plans.commission_short', { pct: pct[currentPlan] })}</span>
             </p>
+            {daysRemaining !== null && (
+              <p className="text-xs mt-0.5" style={{ color: C.muted }}>
+                {onTrial ? t('vd.plans.trial_left', { count: daysRemaining }) : t('vd.days_remaining', { count: daysRemaining })}
+              </p>
+            )}
+            {lapsed && (
+              <p className="text-xs mt-0.5" style={{ color: C.muted }}>{t('vd.plans.lapsed', { name: planName(subscription.plan) })}</p>
+            )}
           </div>
-          <span className={`text-xs font-bold px-3 py-1.5 rounded-full ${subscription?.status === 'active' ? 'bg-green-50 text-green-600 border border-green-200' : 'bg-gray-100 text-gray-500 border border-gray-200'}`}>
-            {subscription?.status === 'active' ? t('vd.active') : subscription?.status === 'expired' ? t('vd.expired') : t('vd.active')}
-          </span>
+          <span className={`text-xs font-bold px-3 py-1.5 rounded-full ${statusPill.cls}`}>{statusPill.label}</span>
+        </div>
+
+        {trialAhead && (
+          <div className="rounded-[22px] p-4 flex items-start gap-3"
+            style={{ backgroundColor: 'rgba(124,58,237,0.07)', border: '1px solid rgba(124,58,237,0.20)' }}>
+            <Gift size={18} className="mt-0.5 flex-shrink-0" style={{ color: '#7c3aed' }} />
+            <p className="text-sm" style={{ color: C.dark }}>{t('vd.plans.trial_ahead', { days: trialDays })}</p>
+          </div>
+        )}
+
+        {/* Mensuel / annuel */}
+        <div className="flex justify-center">
+          <div className="inline-flex rounded-full p-1" style={{ backgroundColor: 'rgba(80,70,64,0.07)' }}>
+            {(['month', 'year'] as const).map(p => (
+              <button key={p} disabled={!!upgradingPlan} onClick={() => setBillingPeriod(p)}
+                className="px-4 py-1.5 rounded-full text-sm font-semibold transition-colors disabled:opacity-60"
+                style={billingPeriod === p ? { backgroundColor: C.creamLight, color: C.dark, boxShadow: '0 1px 3px rgba(0,0,0,0.08)' } : { color: C.muted }}>
+                {p === 'month' ? t('vd.plans.monthly') : t('vd.plans.yearly')}
+              </button>
+            ))}
+          </div>
         </div>
 
         {/* Cartes des plans */}
@@ -2498,19 +2554,15 @@ export default function VendorDashboard() {
           {plans.map(plan => {
             const PlanIcon = plan.icon
             const isCurrent = currentPlan === plan.id
+            const isHigher = TIER_ORDER.indexOf(plan.id) > TIER_ORDER.indexOf(currentPlan)
             return (
               <div key={plan.id} className="relative rounded-2xl overflow-hidden flex flex-col transition-all"
                 style={{
                   backgroundColor: C.creamLight,
-                  border: isCurrent
-                    ? `2px solid ${plan.accentColor}`
-                    : plan.popular
-                    ? `2px solid ${plan.accentColor}`
-                    : '2px solid rgba(80,70,64,0.12)',
+                  border: isCurrent || plan.popular ? `2px solid ${plan.accentColor}` : '2px solid rgba(80,70,64,0.12)',
                   boxShadow: isCurrent ? `0 0 0 3px ${plan.accentColor}22` : plan.popular ? `0 4px 20px ${plan.accentColor}18` : undefined,
                 }}>
 
-                {/* Bandeau populaire */}
                 {plan.popular && (
                   <div className="text-xs font-bold text-center py-1.5 tracking-wide"
                     style={{ backgroundColor: plan.accentColor, color: '#fff' }}>
@@ -2519,7 +2571,6 @@ export default function VendorDashboard() {
                 )}
 
                 <div className="p-6 flex flex-col flex-1">
-                  {/* Icône + nom */}
                   <div className="flex items-center gap-3 mb-4">
                     <div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
                       style={{ backgroundColor: plan.accentBg }}>
@@ -2531,13 +2582,17 @@ export default function VendorDashboard() {
                     </div>
                   </div>
 
-                  {/* Prix */}
-                  <div className="flex items-baseline gap-1 mb-5">
+                  <div className="flex items-baseline gap-1">
                     <span className="text-3xl font-black" style={{ color: plan.accentColor }}>{plan.price}</span>
                     <span className="text-sm" style={{ color: C.muted }}>{plan.period}</span>
                   </div>
+                  <p className="text-xs mt-1 mb-2 h-4" style={{ color: C.muted }}>
+                    {yearly && plan.id !== 'free' ? t('vd.plans.yearly_saving') : ''}
+                  </p>
+                  <p className="text-sm font-semibold mb-5" style={{ color: C.dark }}>
+                    {t('vd.plans.commission', { pct: pct[plan.id] })}
+                  </p>
 
-                  {/* Features */}
                   <ul className="space-y-2 mb-5 flex-1">
                     {plan.features.map(f => (
                       <li key={f} className="flex items-start gap-2 text-sm" style={{ color: C.dark }}>
@@ -2553,24 +2608,23 @@ export default function VendorDashboard() {
                     ))}
                   </ul>
 
-                  {/* CTA */}
                   {isCurrent ? (
-                    plan.id === 'free' ? (
+                    <div className="space-y-2">
                       <div className="w-full text-center py-2.5 rounded-xl text-sm font-semibold"
                         style={{ backgroundColor: `${plan.accentColor}15`, color: plan.accentColor, border: `1px solid ${plan.accentColor}30` }}>
                         {t('vd.current_plan_badge')}
                       </div>
-                    ) : (
-                      <div className="w-full text-center py-2.5 rounded-xl text-sm font-semibold"
-                        style={{ backgroundColor: `${plan.accentColor}15`, color: plan.accentColor, border: `1px solid ${plan.accentColor}30` }}>
-                        {daysRemaining !== null
-                          ? t('vd.days_remaining', { count: daysRemaining })
-                          : t('vd.current_plan_badge')}
-                      </div>
-                    )
-                  ) : plan.id === nextPlanId ? (
-                    <button onClick={() => startUpgrade(plan.id)}
-                      className="w-full py-2.5 rounded-xl text-sm font-semibold transition-all border"
+                      {plan.id !== 'free' && (
+                        <button onClick={() => startUpgrade(plan.id)} disabled={!!upgradingPlan}
+                          className="w-full py-2.5 rounded-xl text-sm font-semibold border transition-opacity disabled:opacity-60"
+                          style={{ backgroundColor: plan.accentColor, color: '#fff', borderColor: plan.accentColor }}>
+                          {onTrial ? t('vd.plans.keep', { name: plan.name }) : t('vd.plans.renew')}
+                        </button>
+                      )}
+                    </div>
+                  ) : isHigher ? (
+                    <button onClick={() => startUpgrade(plan.id)} disabled={!!upgradingPlan}
+                      className="w-full py-2.5 rounded-xl text-sm font-semibold transition-all border disabled:opacity-60"
                       style={plan.popular
                         ? { backgroundColor: plan.accentColor, color: '#fff', borderColor: plan.accentColor }
                         : { backgroundColor: 'transparent', color: C.dark, borderColor: 'rgba(80,70,64,0.20)' }}
@@ -2591,6 +2645,8 @@ export default function VendorDashboard() {
           })}
         </div>
 
+        <p className="text-xs text-center" style={{ color: C.muted }}>{t('vd.plans.cash_note')}</p>
+
         {paymentMsg && !upgradingPlan && (
           <div className="bg-green-50 border border-green-200 rounded-[22px] p-4 flex items-start gap-3">
             <CheckCircle size={18} className="text-green-500 mt-0.5 flex-shrink-0" />
@@ -2601,7 +2657,7 @@ export default function VendorDashboard() {
         {upgradingPlan && (
           <div className="rounded-[22px] p-6" style={{ backgroundColor: C.creamLight, border: `2px solid ${C.terra}` }}>
             <h3 className="font-serif font-bold text-lg mb-1" style={{ color: C.dark }}>
-              {t('vd.upgrade_form_title', { name: upgradingPlan.charAt(0).toUpperCase() + upgradingPlan.slice(1) })}
+              {t('vd.upgrade_form_title', { name: planName(upgradingPlan) })}
             </h3>
             <p className="text-sm mb-6" style={{ color: C.muted }}>
               {plans.find(p => p.id === upgradingPlan)?.price} {plans.find(p => p.id === upgradingPlan)?.period}
@@ -2901,6 +2957,17 @@ export default function VendorDashboard() {
           </button>
         </div>
 
+        {Number(wallet?.amount_owed || 0) > 0 && (
+          <div className="rounded-[22px] p-4 flex items-start gap-3"
+            style={{ backgroundColor: 'rgba(168,72,28,0.07)', border: '1px solid rgba(168,72,28,0.22)' }}>
+            <AlertCircle size={18} className="mt-0.5 flex-shrink-0" style={{ color: C.terra }} />
+            <div>
+              <p className="text-sm font-semibold" style={{ color: C.terra }}>{t('vd.wallet.owed_title', { amount: money(wallet.amount_owed) })}</p>
+              <p className="text-xs mt-0.5" style={{ color: C.muted }}>{t('vd.wallet.owed_desc')}</p>
+            </div>
+          </div>
+        )}
+
         {/* ── Solde ─────────────────────────────────────────── */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div className="rounded-2xl p-5" style={{ background: 'linear-gradient(135deg,#a8481c 0%,#8f3d17 100%)' }}>
@@ -3017,12 +3084,14 @@ export default function VendorDashboard() {
             </div>
           ) : (
             <div className="space-y-2">
-              {walletTx.slice(txPage * WALLET_PAGE_SIZE, (txPage + 1) * WALLET_PAGE_SIZE).map(tx => (
+              {walletTx.slice(txPage * WALLET_PAGE_SIZE, (txPage + 1) * WALLET_PAGE_SIZE).map(tx => {
+                const negative = Number(tx.amount) < 0
+                return (
                 <div key={tx.id} className="rounded-[22px] p-4 flex items-center gap-4 flex-wrap"
                   style={{ backgroundColor: C.creamLight, border: '1px solid #e8dfd2' }}>
                   <div className="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0"
-                    style={{ backgroundColor: 'rgba(34,197,94,0.10)' }}>
-                    <ArrowDownLeft size={16} style={{ color: '#16a34a' }} />
+                    style={{ backgroundColor: negative ? 'rgba(168,72,28,0.10)' : 'rgba(34,197,94,0.10)' }}>
+                    {negative ? <ArrowUpRight size={16} style={{ color: C.terra }} /> : <ArrowDownLeft size={16} style={{ color: '#16a34a' }} />}
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm" style={{ color: C.dark }}>{tx.description || t('vd.wallet.credit_default')}</p>
@@ -3031,9 +3100,10 @@ export default function VendorDashboard() {
                       {tx.commission_amount != null && ` · ${t('vd.wallet.commission')} ${money(tx.commission_amount)} (${Number(tx.commission_pct || 0)}%)`}
                     </p>
                   </div>
-                  <span className="text-sm font-bold flex-shrink-0" style={{ color: '#16a34a' }}>+{money(tx.amount)}</span>
+                  <span className="text-sm font-bold flex-shrink-0" style={{ color: negative ? C.terra : '#16a34a' }}>{negative ? '−' : '+'}{money(Math.abs(Number(tx.amount)))}</span>
                 </div>
-              ))}
+                )
+              })}
               <PaginationControls page={txPage} totalPages={Math.max(1, Math.ceil(walletTx.length / WALLET_PAGE_SIZE))} onPageChange={setTxPage} className="pt-3" />
             </div>
           )}
@@ -3151,4 +3221,10 @@ export default function VendorDashboard() {
       </div>
     </div>
   )
+}
+/** The plan in force: a paid or trial plan until it expires, else Découverte (same rule as effective_plan() in the database). */
+function planInForceOf(sub: any): string {
+  if (!sub || !sub.plan || !['active', 'trial'].includes(sub.status)) return 'free'
+  if (sub.expires_at && new Date(sub.expires_at).getTime() <= Date.now()) return 'free'
+  return sub.plan
 }
