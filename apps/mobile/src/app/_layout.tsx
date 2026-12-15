@@ -135,6 +135,7 @@ function RootStack() {
           <Stack.Screen name="contact" />
           <Stack.Screen name="devenir-livreur" />
           <Stack.Screen name="mot-de-passe" />
+          <Stack.Screen name="email" />
           <Stack.Screen name="bienvenue" />
           <Stack.Screen name="origine" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
           <Stack.Screen name="auth/callback" />
