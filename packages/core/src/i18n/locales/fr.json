@@ -2035,7 +2035,11 @@
       "own_title": "Vos livreurs",
       "current_external": "Livreur DiaTable, a accepté la course",
       "own_only": "Seuls vos propres livreurs peuvent être choisis à la main. Utilisez « Trouver un livreur ».",
-      "full_error": "Ce livreur a déjà 3 courses en cours."
+      "full_error": "Ce livreur a déjà 3 courses en cours.",
+      "auto_own": "Attribuer à mes livreurs",
+      "auto_diatable": "Proposer aux livreurs DiaTable",
+      "auto_choice_hint": "Mes livreurs : le plus proche de vos livreurs libres prend la course. Livreurs DiaTable : la course est proposée aux livreurs DiaTable proches (pas aux vôtres), utile si les vôtres sont loin ou déjà en course.",
+      "none_own": "Aucun de vos livreurs n’est libre. Choisissez-en un ci-dessous ou proposez la course aux livreurs DiaTable."
     },
     "offline": {
       "banner": "Aucune connexion internet"

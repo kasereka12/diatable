@@ -2035,7 +2035,11 @@
       "own_title": "Your drivers",
       "current_external": "DiaTable driver, accepted the run",
       "own_only": "Only your own drivers can be picked by hand. Use “Find a driver”.",
-      "full_error": "This driver already has 3 runs in progress."
+      "full_error": "This driver already has 3 runs in progress.",
+      "auto_own": "Assign to my drivers",
+      "auto_diatable": "Offer to DiaTable drivers",
+      "auto_choice_hint": "My drivers: your nearest free driver takes the run. DiaTable drivers: the run is offered to nearby DiaTable drivers (not yours), useful when yours are far away or already on a run.",
+      "none_own": "None of your drivers is free. Pick one below or offer the run to DiaTable drivers."
     },
     "offline": {
       "banner": "No internet connection"
