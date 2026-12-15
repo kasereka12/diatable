@@ -21,13 +21,15 @@ export default function AssignDriverModal({ orderId, restaurantId, currentDriver
   const [error, setError] = useState<string | null>(null)
   const [autoLoading, setAutoLoading] = useState(false)
   const [autoResult, setAutoResult] = useState<AssignResult | null>(null)
+  const [autoPool, setAutoPool] = useState<'own' | 'diatable' | undefined>(undefined)
 
-  async function runAutoAssign() {
+  async function runAutoAssign(pool?: 'own' | 'diatable') {
     setAutoLoading(true)
+    setAutoPool(pool)
     setError(null)
     setAutoResult(null)
     try {
-      const result = await autoAssignDriver(orderId, restaurantId)
+      const result = await autoAssignDriver(orderId, restaurantId, 5, pool)
       setAutoResult(result)
       if (result.method === 'restaurant') {
         onAssigned(result.driver.id, result.driver.full_name)
@@ -124,14 +126,33 @@ export default function AssignDriverModal({ orderId, restaurantId, currentDriver
           {/* Attribution automatique */}
           {!currentDriverId && (
             <div className="mb-4">
-              <button
-                onClick={runAutoAssign}
-                disabled={autoLoading || loading}
-                className="w-full flex items-center justify-center gap-2 bg-[#a8481c] hover:bg-[#b9562a] text-white text-sm font-bold py-3 rounded-xl transition-all disabled:opacity-60"
-              >
-                <Zap size={16} />
-                {autoLoading ? t('w.assignDriverModal.k3') : t('w.assignDriverModal.k4')}
-              </button>
+              {own.length > 0 ? (
+                // Ses propres livreurs : le restaurant choisit qui reçoit la course.
+                <>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <button onClick={() => void runAutoAssign('own')} disabled={autoLoading}
+                      className="flex items-center justify-center gap-2 bg-[#a8481c] hover:bg-[#b9562a] text-white text-sm font-bold py-3 rounded-xl transition-all disabled:opacity-60">
+                      <Bike size={16} />
+                      {autoLoading && autoPool === 'own' ? t('w.assignDriverModal.k3') : t('mobile.assign.auto_own')}
+                    </button>
+                    <button onClick={() => void runAutoAssign('diatable')} disabled={autoLoading}
+                      className="flex items-center justify-center gap-2 border-[1.5px] border-[#1f1a17] text-[#1f1a17] hover:bg-black/[0.03] text-sm font-bold py-3 rounded-xl transition-all disabled:opacity-60">
+                      <Send size={16} />
+                      {autoLoading && autoPool === 'diatable' ? t('w.assignDriverModal.k3') : t('mobile.assign.auto_diatable')}
+                    </button>
+                  </div>
+                  <p className="text-xs text-muted mt-2">{t('mobile.assign.auto_choice_hint')}</p>
+                </>
+              ) : (
+                <button
+                  onClick={() => void runAutoAssign()}
+                  disabled={autoLoading || loading}
+                  className="w-full flex items-center justify-center gap-2 bg-[#a8481c] hover:bg-[#b9562a] text-white text-sm font-bold py-3 rounded-xl transition-all disabled:opacity-60"
+                >
+                  <Zap size={16} />
+                  {autoLoading ? t('w.assignDriverModal.k3') : t('w.assignDriverModal.k4')}
+                </button>
+              )}
 
               {/* Résultat de l'algo */}
               {autoResult?.method === 'restaurant' && (
@@ -153,7 +174,7 @@ export default function AssignDriverModal({ orderId, restaurantId, currentDriver
               {autoResult?.method === 'none' && (
                 <div className="flex items-center gap-2 bg-amber-50 border border-amber-200 text-amber-700 text-sm rounded-xl px-3 py-2.5 mt-3">
                   <AlertCircle size={15} className="shrink-0" />
-                  <span>{t('w.assignDriverModal.k11')}</span>
+                  <span>{autoPool === 'own' ? t('mobile.assign.none_own') : t('w.assignDriverModal.k11')}</span>
                 </div>
               )}
 
