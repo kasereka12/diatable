@@ -2043,6 +2043,20 @@
     },
     "offline": {
       "banner": "Aucune connexion internet"
+    },
+    "map_picker": {
+      "title": "Placez l’épingle sur votre porte",
+      "hint": "Déplacez la carte : l’épingle indique le point de livraison.",
+      "searching": "Recherche de l’adresse…",
+      "unnamed": "Point choisi sur la carte",
+      "confirm": "Livrer à ce point",
+      "my_position": "Aller à ma position",
+      "open": "Préciser sur la carte",
+      "open_hint": "Le livreur trouvera votre porte du premier coup.",
+      "adjust": "Point placé sur la carte",
+      "pinned": "Touchez pour le déplacer. Vous pouvez compléter l’adresse (étage, appartement).",
+      "placed": "Placée sur la carte",
+      "saved": "Adresse placée sur la carte"
     }
   },
   "home_page": {

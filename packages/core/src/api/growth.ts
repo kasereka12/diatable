@@ -114,6 +114,17 @@ export async function saveAddress(client: DiaTableClient, input: AddressInput): 
   return data as CustomerAddress
 }
 
+/** Moves a saved address to the exact point chosen on the map (and its text). */
+export async function updateAddressPoint(
+  client: DiaTableClient,
+  id: string,
+  point: { latitude: number; longitude: number; address?: string; zone?: string | null },
+): Promise<CustomerAddress> {
+  const { data, error } = await from(client, 'customer_addresses').update(point).eq('id', id).select('*').single()
+  if (error) throw error
+  return data as CustomerAddress
+}
+
 export async function deleteAddress(client: DiaTableClient, id: string): Promise<void> {
   const { error } = await from(client, 'customer_addresses').delete().eq('id', id)
   if (error) throw error

@@ -8,9 +8,14 @@ export interface LocatedAddress {
   coords: { lat: number; lng: number } | null
   /** Neighbourhood, sent as delivery_zone. */
   zone: string | null
+  /**
+   * The point was placed on the map by the customer: editing the text then
+   * keeps it (they add the flat, the floor…) instead of geocoding again.
+   */
+  pinned?: boolean
 }
 
-function formatAddress(geo: Location.LocationGeocodedAddress | undefined): { text: string; zone: string | null } {
+export function formatAddress(geo: Location.LocationGeocodedAddress | undefined): { text: string; zone: string | null } {
   if (!geo) return { text: '', zone: null }
   const street = [geo.streetNumber, geo.street].filter(Boolean).join(' ')
   const zone = geo.district || geo.subregion || null
@@ -111,9 +116,12 @@ export function useDeliveryAddress() {
     locating,
     /** A typed address is being located. */
     searching,
-    setText: (text: string) => setAddress({ text, coords: null, zone: null }),
+    // Emptying the field drops the pin: a new address will be typed.
+    setText: (text: string) => setAddress(prev => (prev.pinned && text.trim() ? { ...prev, text } : { text, coords: null, zone: null })),
+    /** The exact point chosen on the map (MapPicker). */
+    pin: (point: LocatedAddress) => setAddress({ ...point, pinned: true }),
     /** Uses a saved address as is (already located). */
-    choose: (saved: LocatedAddress) => setAddress(saved),
+    choose: (saved: LocatedAddress) => setAddress({ ...saved, pinned: !!saved.coords }),
     locateMe,
     resolve,
     /** null while unknown (no coordinates yet). */

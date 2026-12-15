@@ -2043,6 +2043,20 @@
     },
     "offline": {
       "banner": "No internet connection"
+    },
+    "map_picker": {
+      "title": "Place the pin on your door",
+      "hint": "Move the map: the pin marks the delivery point.",
+      "searching": "Looking up the address…",
+      "unnamed": "Point chosen on the map",
+      "confirm": "Deliver to this point",
+      "my_position": "Go to my position",
+      "open": "Pin it on the map",
+      "open_hint": "The driver will find your door first time.",
+      "adjust": "Point placed on the map",
+      "pinned": "Tap to move it. You can complete the address (floor, flat).",
+      "placed": "Placed on the map",
+      "saved": "Address placed on the map"
     }
   },
   "home_page": {
