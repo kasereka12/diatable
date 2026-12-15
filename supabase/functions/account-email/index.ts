@@ -1,5 +1,6 @@
 // E-mails sent at the milestones of an account:
-//   - welcome, when a profile is created (client or restaurant owner);
+//   - welcome, when a profile is created (client or restaurant owner), or
+//     when a phone account adds its first e-mail;
 //   - "your table is online", when a restaurant becomes verified;
 //   - "your driver account is validated", when a driver is activated.
 //
@@ -9,7 +10,7 @@
 //   2. Database → Webhooks, three hooks, each of type "Supabase Edge
 //      Functions" → account-email, method POST, HTTP header
 //      x-email-secret: <ORDER_EMAIL_SECRET>:
-//        public.profiles          INSERT
+//        public.profiles          INSERT and UPDATE
 //        public.restaurants       UPDATE
 //        public.delivery_drivers  UPDATE
 // verify_jwt is off (supabase/config.toml): the shared secret header is what
@@ -98,8 +99,10 @@ Deno.serve(async (req: Request) => {
 
     const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!)
 
-    // Welcome: a new profile, client or restaurant owner.
-    if (table === 'profiles' && type === 'INSERT') {
+    // Welcome: a new profile, client or restaurant owner; or a phone
+    // account that just confirmed its first e-mail (no mail at sign-up).
+    const firstEmail = table === 'profiles' && type === 'UPDATE' && !old?.email && !!rec.email
+    if (table === 'profiles' && (type === 'INSERT' || firstEmail)) {
       if (rec.role !== 'client' && rec.role !== 'vendor') return json(200, { skipped: 'no welcome for this role' })
       // Drivers start as 'client' until their driver row exists; the ones a
       // restaurant creates carry role 'driver' in their metadata. They get
@@ -138,6 +141,7 @@ Deno.serve(async (req: Request) => {
       return json(ok ? 200 : 502, { sent: ok })
     }
 
+    if (table === 'profiles') return json(200, { skipped: 'no new e-mail' })
     return json(200, { skipped: 'event not handled' })
   } catch (e) {
     console.error('account-email', e instanceof Error ? e.message : e)
