@@ -42,7 +42,7 @@ export default function Confidentialite() {
   const { t } = useTranslation()
   return (
     <>
-      <PageHero eyebrow={t('w.confidentialite.k13')} title={t('w.confidentialite.k14')} subtitle={t('w.tpl.updated_on', { date: UPDATED })} />
+      <PageHero variant="tall" eyebrow={t('w.confidentialite.k13')} title={t('w.confidentialite.k14')} subtitle={t('w.tpl.updated_on', { date: UPDATED })} />
       <main style={{ backgroundColor: '#f7f2ea' }}>
         <div className="mx-auto max-w-3xl px-5 py-12 md:py-16">
           <p className="text-[16px] leading-relaxed text-[#3f3f46]">

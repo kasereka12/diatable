@@ -37,7 +37,7 @@ export default function Legal({ doc: id }: { doc: LegalDocId }) {
 
   return (
     <>
-      <PageHero eyebrow={t('mobile.settings.legal')} title={doc.title} subtitle={t('legal.updated', { date: doc.updated })} />
+      <PageHero variant="tall" eyebrow={t('mobile.settings.legal')} title={doc.title} subtitle={t('legal.updated', { date: doc.updated })} />
       <main style={{ backgroundColor: '#f7f2ea' }}>
         <div className="mx-auto max-w-3xl px-5 py-12 md:py-16">
           <p className="text-[16px] leading-relaxed text-[#3f3f46]">{doc.intro}</p>
