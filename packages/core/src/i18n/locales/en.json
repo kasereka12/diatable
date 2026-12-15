@@ -883,7 +883,8 @@
         "invalid_code": "Wrong or expired code. Check it or ask for a new one.",
         "sms_failed": "The code could not be sent by {{otpChannel}}. Try again in a moment.",
         "missing_name": "Enter your name.",
-        "invalid_email": "Enter a valid email address."
+        "invalid_email": "Enter a valid email address.",
+        "email_taken": "This address is already used by another account."
       },
       "phone_title": "Welcome back to the table",
       "phone_subtitle": "Enter your mobile number. We send you a code by {{otpChannel}}, no password needed.",
@@ -914,7 +915,9 @@
       "hero_title": "A taste of home, delivered in Casablanca.",
       "or": "or",
       "continue_google": "Continue with Google",
-      "social_error": "Sign-in did not go through. Try again or use your phone number."
+      "social_error": "Sign-in did not go through. Try again or use your phone number.",
+      "welcome_email": "Email (optional)",
+      "welcome_email_hint": "To get your order confirmations. We will send you a link to verify it."
     },
     "orders": {
       "title": "Your orders",
@@ -1421,7 +1424,15 @@
       "delete_done": "Your account has been deleted",
       "delete_active_orders": "You have an order or a run in progress. Wait until it is finished to delete your account.",
       "delete_admin": "An admin account cannot be deleted from the app.",
-      "delete_error": "The deletion did not go through. Try again, or write to us at {{email}}."
+      "delete_error": "The deletion did not go through. Try again, or write to us at {{email}}.",
+      "email_add": "Add",
+      "email_intro": "Get your order confirmations and important account news by email.",
+      "email_current": "Current address: {{email}}",
+      "email_pending": "Waiting for confirmation: {{email}}",
+      "email_new": "New address",
+      "email_send": "Send the confirmation link",
+      "email_sent_title": "Check your inbox",
+      "email_sent_body": "We sent a link to {{email}}. Open it to confirm your address."
     },
     "checkout": {
       "title": "Checkout",

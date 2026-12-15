@@ -116,7 +116,7 @@ export default function AccountScreen() {
         </View>
 
         <ListSection>
-          <ListRow title={t('mobile.account.email')} value={user.email ?? t('mobile.account.none')} />
+          <ListRow title={t('mobile.account.email')} value={user.email ?? t('mobile.account.email_add')} onPress={() => router.push('/email')} />
           <ListDivider />
           <ListRow title={t('mobile.account.phone')} value={phone ?? t('mobile.account.none')} />
         </ListSection>

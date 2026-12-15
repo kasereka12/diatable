@@ -883,7 +883,8 @@
         "invalid_code": "Code incorrect ou expiré. Vérifiez-le ou demandez-en un nouveau.",
         "sms_failed": "Le code n’a pas pu être envoyé par {{otpChannel}}. Réessayez dans un instant.",
         "missing_name": "Entrez votre nom.",
-        "invalid_email": "Entrez une adresse e-mail valide."
+        "invalid_email": "Entrez une adresse e-mail valide.",
+        "email_taken": "Cette adresse est déjà utilisée par un autre compte."
       },
       "phone_title": "Bon retour à table",
       "phone_subtitle": "Entrez votre numéro de mobile. Nous vous envoyons un code par {{otpChannel}}, sans mot de passe.",
@@ -914,7 +915,9 @@
       "hero_title": "Le goût de chez vous, livré à Casablanca.",
       "or": "ou",
       "continue_google": "Continuer avec Google",
-      "social_error": "La connexion n’a pas abouti. Réessayez ou utilisez votre numéro."
+      "social_error": "La connexion n’a pas abouti. Réessayez ou utilisez votre numéro.",
+      "welcome_email": "E-mail (facultatif)",
+      "welcome_email_hint": "Pour recevoir vos confirmations de commande. Nous vous enverrons un lien pour le vérifier."
     },
     "orders": {
       "title": "Vos commandes",
@@ -1421,7 +1424,15 @@
       "delete_done": "Votre compte a été supprimé",
       "delete_active_orders": "Vous avez une commande ou une course en cours. Attendez qu'elle soit terminée pour supprimer votre compte.",
       "delete_admin": "Un compte administrateur ne peut pas être supprimé depuis l'app.",
-      "delete_error": "La suppression n'a pas pu se faire. Réessayez, ou écrivez-nous à {{email}}."
+      "delete_error": "La suppression n'a pas pu se faire. Réessayez, ou écrivez-nous à {{email}}.",
+      "email_add": "Ajouter",
+      "email_intro": "Recevez vos confirmations de commande et les nouvelles importantes de votre compte par e-mail.",
+      "email_current": "Adresse actuelle : {{email}}",
+      "email_pending": "En attente de confirmation : {{email}}",
+      "email_new": "Nouvelle adresse",
+      "email_send": "Envoyer le lien de confirmation",
+      "email_sent_title": "Vérifiez votre boîte mail",
+      "email_sent_body": "Nous avons envoyé un lien à {{email}}. Ouvrez-le pour confirmer votre adresse."
     },
     "checkout": {
       "title": "Commander",
