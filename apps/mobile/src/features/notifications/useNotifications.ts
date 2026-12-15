@@ -69,7 +69,10 @@ export function useNotificationsRealtime() {
 /** The web links the triggers write, mapped to the app's screens. */
 export function notificationTarget(link: string | null): Href | null {
   if (!link) return null
-  if (link.startsWith('/mes-commandes')) return '/commandes'
+  if (link.startsWith('/mes-commandes')) {
+    const order = /[?&]order=([0-9a-f-]{36})/i.exec(link)?.[1]
+    return order ? { pathname: '/commande/[id]', params: { id: order } } : '/commandes'
+  }
   if (link.startsWith('/messages')) {
     const conv = /[?&]conv=([0-9a-f-]{36})/i.exec(link)?.[1]
     return conv ? { pathname: '/conversation/[id]', params: { id: conv } } : '/messages'

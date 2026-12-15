@@ -65,6 +65,12 @@ Deno.serve(async (req: Request) => {
     if (error) throw error
     if (!tokens || tokens.length === 0) return json(200, { sent: 0 })
 
+    // Order steps carry the order id in their link (migration 20261237): on
+    // Android the tag makes each step replace the previous notification, so
+    // one notification follows the order on the lock screen.
+    const orderId = record.type === 'order' ? /[?&]order=([0-9a-f-]{36})/i.exec(record.link ?? '')?.[1] : undefined
+    const tracking = orderId ? { tag: `order-${orderId}`, collapseId: `order-${orderId}` } : {}
+
     const messages = tokens.map(({ token }) => ({
       to: token,
       title: record.title,
@@ -72,6 +78,7 @@ Deno.serve(async (req: Request) => {
       sound: 'default',
       priority: 'high',
       channelId: 'default',
+      ...tracking,
       // Read by the app when the push is tapped, to open the right screen.
       data: { notificationId: record.id, type: record.type, link: record.link },
     }))
