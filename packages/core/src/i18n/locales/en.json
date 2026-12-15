@@ -1418,7 +1418,13 @@
       "language": "Language",
       "legal": "Legal",
       "privacy": "Privacy policy",
-      "privacy_hint": "Your data and your rights"
+      "privacy_hint": "Your data and your rights",
+      "terms_use": "Terms of use",
+      "terms_use_hint": "The rules for using DiaTable",
+      "terms_sale": "Terms of sale",
+      "terms_sale_hint": "Ordering, payment, cancellation",
+      "legal_notice": "Legal notice",
+      "legal_notice_hint": "Publisher and hosting"
     },
     "faq": {
       "title": "Frequently asked questions",
@@ -3805,5 +3811,18 @@
     "restaurant_title": "{{name}}, {{cuisine}} food in {{city}}",
     "restaurant_title_nocuisine": "{{name}} in {{city}}",
     "restaurant_desc_fallback": "See the menu of {{name}} on DiaTable and order online in {{city}}."
+  },
+  "legal": {
+    "updated": "Updated on {{date}}",
+    "accept_signup": "By creating an account, you accept the",
+    "accept_order": "By placing the order, you accept the",
+    "and_the": "and the",
+    "cgu_link": "terms of use",
+    "cgv_link": "terms of sale",
+    "privacy_link": "privacy policy",
+    "footer_cgu": "Terms of use",
+    "footer_cgv": "Terms of sale",
+    "footer_mentions": "Legal notice",
+    "other_docs": "Other documents"
   }
 }

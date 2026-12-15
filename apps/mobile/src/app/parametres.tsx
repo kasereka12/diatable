@@ -5,7 +5,8 @@ import { SITE_URL } from '@/lib/env'
 import { setAppLanguage, type AppLanguage } from '@/lib/i18n'
 import { useUserLocation } from '@/location/LocationProvider'
 import { layout, makeStyles, space, useTheme, type ThemePreference } from '@/theme'
-import { Bell, LockKeyhole, MapPin } from '@/ui/icons'
+import { router } from 'expo-router'
+import { Bell, FileText, Info, LockKeyhole, MapPin, ReceiptText } from '@/ui/icons'
 import { ListDivider, ListRow, ListSection } from '@/ui/ListRow'
 import { ScreenHeader } from '@/ui/ScreenHeader'
 
@@ -79,16 +80,24 @@ export default function SettingsScreen() {
           ))}
         </ListSection>
 
-        {SITE_URL && (
-          <ListSection title={t('mobile.settings.legal')}>
-            <ListRow
-              icon={LockKeyhole}
-              title={t('mobile.settings.privacy')}
-              subtitle={t('mobile.settings.privacy_hint')}
-              onPress={() => void Linking.openURL(`${SITE_URL}/confidentialite`)}
-            />
-          </ListSection>
-        )}
+        <ListSection title={t('mobile.settings.legal')}>
+          <ListRow icon={FileText} title={t('mobile.settings.terms_use')} subtitle={t('mobile.settings.terms_use_hint')} onPress={() => router.push('/legal/cgu')} />
+          <ListDivider />
+          <ListRow icon={ReceiptText} title={t('mobile.settings.terms_sale')} subtitle={t('mobile.settings.terms_sale_hint')} onPress={() => router.push('/legal/cgv')} />
+          {SITE_URL && (
+            <>
+              <ListDivider />
+              <ListRow
+                icon={LockKeyhole}
+                title={t('mobile.settings.privacy')}
+                subtitle={t('mobile.settings.privacy_hint')}
+                onPress={() => void Linking.openURL(`${SITE_URL}/confidentialite`)}
+              />
+            </>
+          )}
+          <ListDivider />
+          <ListRow icon={Info} title={t('mobile.settings.legal_notice')} subtitle={t('mobile.settings.legal_notice_hint')} onPress={() => router.push('/legal/mentions')} />
+        </ListSection>
       </ScrollView>
     </SafeAreaView>
   )
