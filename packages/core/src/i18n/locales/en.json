@@ -1718,7 +1718,8 @@
       "table_closed": "Table closed",
       "dashboard_short": "Dashboard",
       "dashboard_sub": "Menu, statistics",
-      "help_sub": "Frequent questions"
+      "help_sub": "Frequent questions",
+      "close_with_code": "Delivered: enter the customer’s code"
     },
     "driver_review": {
       "cta": "Rate the delivery",

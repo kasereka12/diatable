@@ -1718,7 +1718,8 @@
       "table_closed": "Table fermée",
       "dashboard_short": "Tableau de bord",
       "dashboard_sub": "Carte, statistiques",
-      "help_sub": "Questions fréquentes"
+      "help_sub": "Questions fréquentes",
+      "close_with_code": "Livrée : saisir le code du client"
     },
     "driver_review": {
       "cta": "Noter la livraison",

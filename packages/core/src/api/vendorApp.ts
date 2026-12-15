@@ -1,5 +1,6 @@
 import type { DiaTableClient } from './client'
 import type { OrderItemOption } from '../types/supabase'
+import type { DeliveryCodeResult } from './driver'
 
 // Vendor space in the mobile app: the vendor's tables, today's orders and
 // their progress, dish availability and the open / closed switch. Same
@@ -226,6 +227,15 @@ export function nextVendorStatus(o: Pick<VendorOrder, 'status' | 'delivery_mode'
     case 'ready': return o.delivery_mode === 'pickup' ? 'delivered' : null
     default: return null
   }
+}
+
+/** The restaurant closes a delivery run with the customer's code (vendor_confirm_delivery, migration 20261239). */
+export async function vendorConfirmDelivery(client: DiaTableClient, orderId: string, code: string): Promise<DeliveryCodeResult> {
+  // Called on the client itself: a detached client.rpc loses its 'this'.
+  const rpcClient = client as unknown as { rpc: (fn: string, args: Record<string, unknown>) => PromiseLike<{ data: unknown; error: Error | null }> }
+  const { data, error } = await rpcClient.rpc('vendor_confirm_delivery', { p_order_id: orderId, p_code: code })
+  if (error) throw error
+  return data as DeliveryCodeResult
 }
 
 export async function setVendorOrderStatus(client: DiaTableClient, orderId: string, status: VendorOrder['status']): Promise<void> {

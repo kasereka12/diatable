@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Alert, Pressable, RefreshControl, ScrollView, View } from 'react-native'
+import { router } from 'expo-router'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
 import { nextVendorStatus, optionsLabel, type VendorOrder } from '@diatable/core'
@@ -10,7 +11,7 @@ import { Reveal } from '@/ui/Reveal'
 import { layout, makeStyles, radii, space, useColors } from '@/theme'
 import { Button } from '@/ui/Button'
 import { Icon } from '@/ui/Icon'
-import { Bell, Bike, CalendarClock, ReceiptText } from '@/ui/icons'
+import { Bell, Bike, CalendarClock, KeyRound, ReceiptText } from '@/ui/icons'
 import { Text } from '@/ui/Text'
 import { useKeepAwake } from 'expo-keep-awake'
 import { usePullRefresh } from '@/lib/usePullRefresh'
@@ -23,7 +24,8 @@ type Tab = 'active' | 'done'
  * Vendor home: new orders on top in the accent colour (accept / refuse),
  * then the orders in progress with one button for the next step
  * (preparing, ready, handed over for a pickup). Delivery runs are closed by
- * the driver with the customer's code. "Done" lists today's finished ones.
+ * the driver with the customer's code, or here by the restaurant with that
+ * same code. "Done" lists today's finished ones.
  */
 export default function VendorOrdersScreen() {
   const styles = useStyles()
@@ -185,6 +187,14 @@ export default function VendorOrdersScreen() {
               {tab === 'active' && (next
                 ? <Button label={t(`mobile.vendor.to_${next}`)} variant={next === 'ready' ? 'primary' : 'secondary'} loading={status.isPending && status.variables?.order.id === o.id} onPress={() => move(o, next)} />
                 : o.status === 'ready' && <Text variant="meta" color="inkMuted">{t('mobile.vendor.wait_driver')}</Text>)}
+              {tab === 'active' && o.delivery_mode === 'delivery' && o.status === 'ready' && (
+                <Button
+                  icon={KeyRound}
+                  variant="secondary"
+                  label={t('mobile.vendor.close_with_code')}
+                  onPress={() => router.push({ pathname: '/remise/[id]', params: { id: o.id, as: 'vendor', r: restaurant.id } })}
+                />
+              )}
               {tab === 'active' && o.delivery_mode === 'delivery' && (o.status === 'preparing' || o.status === 'ready') && (
                 <Button
                   icon={Bike}
