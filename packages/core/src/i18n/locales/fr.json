@@ -1589,7 +1589,8 @@
       "details_show": "Voir le détail",
       "details_hide": "Masquer le détail",
       "delivery_hint": "À votre porte",
-      "pickup_hint": "Chez la table, sans frais de livraison"
+      "pickup_hint": "Chez la table, sans frais de livraison",
+      "my_position": "Ma position"
     },
     "messages": {
       "title": "Messages",
@@ -1713,7 +1714,8 @@
       "family": "Famille",
       "other": "Autre",
       "save_title": "Enregistrer cette adresse",
-      "label_placeholder": "Ex. : Chez maman, Salle de sport…"
+      "label_placeholder": "Ex. : Chez maman, Salle de sport…",
+      "save_short": "Enregistrer"
     },
     "vendor": {
       "tab_orders": "Commandes",
@@ -2117,7 +2119,8 @@
       "adjust": "Point placé sur la carte",
       "pinned": "Touchez pour le déplacer. Vous pouvez compléter l’adresse (étage, appartement).",
       "placed": "Placée sur la carte",
-      "saved": "Adresse placée sur la carte"
+      "saved": "Adresse placée sur la carte",
+      "chip": "Sur la carte"
     }
   },
   "home_page": {

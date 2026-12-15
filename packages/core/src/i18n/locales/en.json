@@ -1589,7 +1589,8 @@
       "details_show": "See details",
       "details_hide": "Hide details",
       "delivery_hint": "To your door",
-      "pickup_hint": "At the table, no delivery fee"
+      "pickup_hint": "At the table, no delivery fee",
+      "my_position": "My location"
     },
     "messages": {
       "title": "Messages",
@@ -1713,7 +1714,8 @@
       "family": "Family",
       "other": "Other",
       "save_title": "Save this address",
-      "label_placeholder": "E.g. Mum's place, Gym…"
+      "label_placeholder": "E.g. Mum's place, Gym…",
+      "save_short": "Save"
     },
     "vendor": {
       "tab_orders": "Orders",
@@ -2117,7 +2119,8 @@
       "adjust": "Point placed on the map",
       "pinned": "Tap to move it. You can complete the address (floor, flat).",
       "placed": "Placed on the map",
-      "saved": "Address placed on the map"
+      "saved": "Address placed on the map",
+      "chip": "On the map"
     }
   },
   "home_page": {
