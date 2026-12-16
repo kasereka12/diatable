@@ -54,7 +54,7 @@ const useStyles = makeStyles(colors => ({
   content: { paddingHorizontal: layout.gutter, paddingTop: space[6], paddingBottom: space[6], gap: space[3] },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space[2], marginTop: space[3] },
   cell: { width: '31.5%', alignItems: 'center', gap: 4, paddingVertical: space[3], borderRadius: radii.md, backgroundColor: colors.surface, borderWidth: 2, borderColor: 'transparent' },
-  cellOn: { borderColor: colors.accent, backgroundColor: colors.background },
+  cellOn: { borderColor: colors.action, backgroundColor: colors.background },
   flag: { fontSize: 30, lineHeight: 38 },
   footer: { paddingHorizontal: layout.gutter, paddingVertical: space[3] },
 }))

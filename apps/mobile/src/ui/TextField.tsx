@@ -29,7 +29,7 @@ export function TextField({ label, onFocus, onBlur, secureTextEntry, ...rest }: 
         <TextInput
           accessibilityLabel={label}
           placeholderTextColor={colors.inkMuted}
-          selectionColor={colors.accent}
+          selectionColor={colors.ink}
           maxFontSizeMultiplier={MAX_FONT_SCALE}
           autoCapitalize={isPassword ? 'none' : undefined}
           autoCorrect={isPassword ? false : undefined}

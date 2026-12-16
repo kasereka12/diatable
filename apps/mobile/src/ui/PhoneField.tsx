@@ -34,7 +34,7 @@ export function PhoneField({ label, value, onChangeText, invalid, ...rest }: Pho
           autoComplete="tel"
           maxLength={20}
           placeholderTextColor={colors.inkMuted}
-          selectionColor={colors.accent}
+          selectionColor={colors.ink}
           maxFontSizeMultiplier={MAX_FONT_SCALE}
           accessibilityLabel={`${label}, ${MA_PREFIX}`}
           onFocus={() => setFocused(true)}

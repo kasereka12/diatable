@@ -87,7 +87,7 @@ function RateForm({ orderId, driverId, driverName, customerId, initial }: {
               const on = tags.includes(tag)
               return (
                 <Pressable key={tag} onPress={() => toggle(tag)} accessibilityRole="checkbox" accessibilityState={{ checked: on }} style={[styles.tag, on && styles.tagOn]}>
-                  <Text variant="label" color={on ? 'onAccent' : 'ink'}>{t(`mobile.driver_review.tag_${tag}`)}</Text>
+                  <Text variant="label" color={on ? 'onAction' : 'ink'}>{t(`mobile.driver_review.tag_${tag}`)}</Text>
                 </Pressable>
               )
             })}
@@ -119,6 +119,6 @@ const useStyles = makeStyles(colors => ({
   block: { gap: space[3] },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: space[2] },
   tag: { paddingHorizontal: space[3], height: 36, borderRadius: radii.pill, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
-  tagOn: { backgroundColor: colors.accent },
+  tagOn: { backgroundColor: colors.action },
   footer: { paddingHorizontal: layout.gutter, paddingVertical: space[3] },
 }))
