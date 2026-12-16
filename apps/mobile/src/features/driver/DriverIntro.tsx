@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { goBack } from '@/lib/navigation'
 import { layout, makeStyles, radii, space } from '@/theme'
 import { Button } from '@/ui/Button'
+import { ScreenStatusBar } from '@/ui/ScreenStatusBar'
 import { Icon } from '@/ui/Icon'
 import { ArrowLeft, Bike, Check } from '@/ui/icons'
 import { Reveal } from '@/ui/Reveal'
@@ -25,6 +26,8 @@ export function DriverIntro({ onStart }: { onStart: () => void }) {
 
   return (
     <View style={styles.screen}>
+      {/* Light status bar text over the dark band. */}
+      <ScreenStatusBar style="light" />
       <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 120 }}>
         <View style={[styles.header, { paddingTop: insets.top + space[3] }]}>
           <View style={styles.overscroll} />

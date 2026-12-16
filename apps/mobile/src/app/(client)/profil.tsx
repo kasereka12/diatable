@@ -1,9 +1,8 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { ActivityIndicator, Alert, Linking, Pressable, ScrollView, View } from 'react-native'
 import { Image } from 'expo-image'
 import Constants from 'expo-constants'
-import { router, useFocusEffect } from 'expo-router'
-import { setStatusBarStyle } from 'expo-status-bar'
+import { router } from 'expo-router'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
 import { fetchOrder, type MyOrder } from '@diatable/core'
@@ -20,9 +19,10 @@ import { useAvatar } from '@/features/profile/useAvatar'
 import { RestaurantPhoto } from '@/features/restaurants/RestaurantPhoto'
 import { SITE_URL } from '@/lib/env'
 import { supabase } from '@/lib/supabase'
-import { fonts, layout, makeStyles, radii, space, useTheme } from '@/theme'
+import { fonts, layout, makeStyles, radii, space } from '@/theme'
 import { BrandLogo } from '@/ui/BrandLogo'
 import { Button } from '@/ui/Button'
+import { ScreenStatusBar } from '@/ui/ScreenStatusBar'
 import { Icon } from '@/ui/Icon'
 import { Bell, Bike, Camera, CircleUserRound, Heart, LogIn, MapPin, Plus, UserRoundPen, UtensilsCrossed, type LucideIcon } from '@/ui/icons'
 import { ListDivider, ListRow, ListSection } from '@/ui/ListRow'
@@ -82,7 +82,6 @@ function summarize(orders: MyOrder[]) {
 export default function ProfileScreen() {
   const styles = useStyles()
   const insets = useSafeAreaInsets()
-  const { scheme } = useTheme()
   const { t, i18n } = useTranslation()
   const { session, profile } = useSession()
   const { origin } = useOrigin()
@@ -93,12 +92,6 @@ export default function ProfileScreen() {
   const reorder = useReorder()
   const avatar = useAvatar()
   const [reordering, setReordering] = useState<string | null>(null)
-
-  // Light status bar text over the dark header (signed in) or the orange band (signed out).
-  useFocusEffect(useCallback(() => {
-    setStatusBarStyle('light')
-    return () => setStatusBarStyle(scheme === 'dark' ? 'light' : 'dark')
-  }, [scheme]))
 
   const data = useMemo(() => summarize(orders.data ?? []), [orders.data])
 
@@ -125,6 +118,8 @@ export default function ProfileScreen() {
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.scroll}>
+      {/* Light status bar text over the dark header. */}
+      <ScreenStatusBar style="light" />
       <View style={[styles.header, { paddingTop: insets.top + space[5] }]}>
         <View style={styles.overscroll} />
         <View style={styles.identity}>
@@ -281,6 +276,8 @@ function SignedOut() {
   const { t } = useTranslation()
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.scroll}>
+      {/* Light status bar text over the orange band. */}
+      <ScreenStatusBar style="light" />
       <View style={[styles.band, { paddingTop: insets.top + space[6] }]}>
         <View style={[styles.overscroll, styles.overscrollBrand]} />
         <BrandLogo height={72} white />
