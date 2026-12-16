@@ -1334,7 +1334,10 @@
       "prep_a11y_one": "Préparation {{count}} minutes",
       "prep_label": "préparation",
       "add_to_cart": "Ajouter {{count}} au panier · {{price}} MAD",
-      "open_dish_a11y": "Ouvre la fiche du plat"
+      "open_dish_a11y": "Ouvre la fiche du plat",
+      "story_title": "L’histoire de la table",
+      "read_more": "Lire la suite",
+      "read_less": "Réduire"
     },
     "cart": {
       "view": "Voir le panier",

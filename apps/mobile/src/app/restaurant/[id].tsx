@@ -21,6 +21,7 @@ import { useRestaurant } from '@/features/restaurants/useRestaurant'
 import { makeStyles, layout, radii, shadowSoft, space, useTheme } from '@/theme'
 import { Button } from '@/ui/Button'
 import { ScreenStatusBar } from '@/ui/ScreenStatusBar'
+import { Flag, flagCodeForCuisine, hasFlag } from '@/ui/Flag'
 import { Icon } from '@/ui/Icon'
 import { ArrowLeft, ChevronRight, Heart, Info, MessageCircle, Share2, Star } from '@/ui/icons'
 import { Segmented } from '@/ui/Segmented'
@@ -138,6 +139,7 @@ export default function RestaurantScreen() {
   // Tapping a dish opens its page; "+" on a dish with options (size, side…)
   // opens it too, others go straight to the cart.
   const [dishFor, setDishFor] = useState<MenuItem | null>(null)
+  const [storyOpen, setStoryOpen] = useState(false)
   const [storyFor, setStoryFor] = useState<MenuItem | null>(null)
   const today = new Date().getDay()
   const limitedIds = sections.flatMap(s => s.items).filter(i => i.daily_portions != null).map(i => i.id).sort()
@@ -194,6 +196,9 @@ export default function RestaurantScreen() {
 
   const prep = prepWindow(r?.prep_time_min, r?.prep_time_max)
   const hasRating = !!r && r.reviews > 0 && r.rating != null
+  // DiaTable signature: the cuisine's round flag and the chef's own words.
+  const flagCode = r ? flagCodeForCuisine(r.cuisine) : null
+  const story = r?.description?.trim() || ''
   // Owner's choice (2026-12-16): no diet filter row, categories only.
   const visible = sections
   const titles = visible.map(s => s.title)
@@ -229,11 +234,18 @@ export default function RestaurantScreen() {
           {r ? (
             <>
               <View style={styles.identity}>
-                <View style={styles.logo} accessible={false}>
-                  <Text variant="title" color="onAction" allowFontScaling={false}>{initials(r.name)}</Text>
-                </View>
+                {hasFlag(flagCode) ? (
+                  <View style={styles.flagRing} accessible={false}>
+                    <Flag code={flagCode} size={LOGO - 10} />
+                  </View>
+                ) : (
+                  <View style={styles.logo} accessible={false}>
+                    <Text variant="title" color="onAction" allowFontScaling={false}>{initials(r.name)}</Text>
+                  </View>
+                )}
                 {r.type === 'homecook' && <View style={styles.badge}><Text variant="label">{t('mobile.home.badge_homecook')}</Text></View>}
                 <Text variant="title" align="center" style={styles.name} numberOfLines={2} accessibilityRole="header">{r.name.trim()}</Text>
+                {originLabel(r) ? <Text variant="meta" color="inkSecondary" align="center" numberOfLines={1}>{originLabel(r)}</Text> : null}
                 {/* Rating opens the reviews (read, write, edit). */}
                 <Pressable
                   onPress={() => router.push({ pathname: '/avis/[id]', params: { id } })}
@@ -251,7 +263,6 @@ export default function RestaurantScreen() {
                   ) : (
                     <Text variant="meta" color="accent">{t('mobile.home.new')}</Text>
                   )}
-                  <Text variant="meta" color="inkMuted" numberOfLines={1} style={styles.shrink}> · {originLabel(r)}</Text>
                   <Icon icon={ChevronRight} size={12} color="inkMuted" />
                 </Pressable>
               </View>
@@ -288,6 +299,18 @@ export default function RestaurantScreen() {
                   <Text variant="caption" color="inkMuted">{t('mobile.restaurant.prep_label')}</Text>
                 </View>
               </View>
+              {story ? (
+                <Pressable
+                  onPress={() => setStoryOpen(o => !o)}
+                  accessibilityRole="button"
+                  accessibilityState={{ expanded: storyOpen }}
+                  style={({ pressed }) => [styles.story, pressed && styles.pressed]}
+                >
+                  <Text variant="label" color="accent" style={styles.storyTitle}>{t('mobile.restaurant.story_title')}</Text>
+                  <Text variant="body" color="ink" numberOfLines={storyOpen ? undefined : 3}>{`« ${story} »`}</Text>
+                  {story.length > 120 && <Text variant="meta" color="ink" style={styles.underline}>{storyOpen ? t('mobile.restaurant.read_less') : t('mobile.restaurant.read_more')}</Text>}
+                </Pressable>
+              ) : null}
               {closed && (
                 <View style={styles.closed}>
                   <Icon icon={Info} size="sm" color="inkSecondary" />
@@ -423,6 +446,9 @@ const useStyles = makeStyles(colors => ({
   hero: { height: HERO_HEIGHT },
   identity: { alignItems: 'center', marginTop: -(LOGO / 2) - space[5], gap: 4 },
   logo: { width: LOGO, height: LOGO, borderRadius: LOGO / 2, backgroundColor: colors.action, borderWidth: 4, borderColor: colors.background, alignItems: 'center', justifyContent: 'center', marginBottom: 4 },
+  flagRing: { width: LOGO, height: LOGO, borderRadius: LOGO / 2, borderWidth: 3, borderColor: colors.accent, backgroundColor: colors.background, alignItems: 'center', justifyContent: 'center', marginBottom: 4 },
+  story: { marginTop: space[3], padding: space[4], gap: space[1], borderRadius: radii.md, backgroundColor: colors.accentSoft, borderLeftWidth: 3, borderLeftColor: colors.accent },
+  storyTitle: { textTransform: 'uppercase', letterSpacing: 0.8 },
   badge: { backgroundColor: colors.surface, borderRadius: radii.xs - 2, paddingHorizontal: 7, paddingVertical: 2 },
   name: { fontSize: 26, lineHeight: 31 },
   metaRow: { flexDirection: 'row', alignItems: 'center', gap: 3, maxWidth: '100%' },
