@@ -76,3 +76,19 @@ export const darkColors: Palette = {
   danger:         '#ff6b6b',
   scrim:          'rgba(0, 0, 0, 0.55)',
 }
+
+/**
+ * Driver space (always dark, like the Uber Driver app; validated
+ * 2026-12-16): the dark palette, a pure black ground and green actions.
+ */
+export const driverColors: Palette = {
+  ...darkColors,
+  background:     '#000000',
+  surface:        '#161618',
+  surfacePressed: '#232326',
+  elevated:       '#1f1f22',
+  line:           '#26262a',
+  action:         '#3ddc84',
+  actionPressed:  '#2fc373',
+  onAction:       '#000000',
+}
