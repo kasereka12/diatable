@@ -34,7 +34,7 @@ export function HomeTop({ search, onSearchChange }: { search: string; onSearchCh
         <View style={styles.place}>
           <View style={styles.placeLine}>
             <Icon icon={MapPin} size={14} color="accent" />
-            <Text variant="meta" color="inkMuted" numberOfLines={1} style={styles.placeText}>{place && area ? `${place}, ${DEFAULT_CITY}` : DEFAULT_CITY}</Text>
+            <Text variant="meta" color="inkMuted" numberOfLines={1} style={styles.placeText}>{place && area && place !== DEFAULT_CITY ? `${place}, ${DEFAULT_CITY}` : DEFAULT_CITY}</Text>
           </View>
           <Text variant="display" accessibilityRole="header" style={styles.greeting}>
             {firstName ? t(`mobile.home.greet_${period}_name`, { name: firstName }) : t(`mobile.home.greet_${period}`)}
