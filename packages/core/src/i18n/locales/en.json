@@ -849,7 +849,8 @@
       "orders": "Orders",
       "profile": "Profile",
       "runs": "Runs",
-      "messages": "Messages"
+      "messages": "Messages",
+      "search": "Search"
     },
     "auth": {
       "sign_in_title": "Welcome back to the table",

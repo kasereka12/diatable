@@ -849,7 +849,8 @@
       "orders": "Commandes",
       "profile": "Profil",
       "runs": "Courses",
-      "messages": "Messages"
+      "messages": "Messages",
+      "search": "Rechercher"
     },
     "auth": {
       "sign_in_title": "Bon retour à table",
