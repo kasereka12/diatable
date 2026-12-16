@@ -2907,7 +2907,14 @@
       "items_other": "{{count}} items",
       "new_title": "New order",
       "new_body": "A new order just arrived on DiaTable.",
-      "filters": "Filters"
+      "filters": "Filters",
+      "close_with_code": "Delivered: customer code",
+      "code_ask": "4-digit code given by the customer",
+      "code_confirm": "Confirm hand-over",
+      "code_hint": "The customer sees this code in their order tracking. Useful when your driver does not have the app.",
+      "code_wrong": "Wrong code. {{count}} try(ies) left.",
+      "code_locked": "Too many wrong codes: the hand-over is locked and the DiaTable team has been told.",
+      "code_error": "Could not confirm the hand-over. Try again."
     },
     "vendorDrivers": {
       "k46": "Delete",

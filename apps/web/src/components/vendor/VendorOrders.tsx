@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { keepSnapshot, peekSnapshot } from '../../lib/memorySnapshot'
 import { supabase } from '../../lib/supabase'
-import { Package, CheckCircle, XCircle, Phone, MapPin, MessageCircle, Bike, ChevronDown, Store, SlidersHorizontal, Check, X } from 'lucide-react'
+import { Package, CheckCircle, XCircle, Phone, MapPin, MessageCircle, Bike, ChevronDown, Store, SlidersHorizontal, Check, X, KeyRound } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import AssignDriverModal from '../AssignDriverModal'
 import PaginationControls from '../ui/PaginationControls'
@@ -138,6 +138,11 @@ export default function VendorOrders({ restaurantId }: { restaurantId: string })
   const [modeFilter, setModeFilter] = useState('all') // 'all' | 'delivery' | 'pickup'
   const [expandedOrder, setExpandedOrder] = useState<string | null>(null)
   const [assignModal, setAssignModal] = useState<string | null>(null) // order id
+  // Closing a driver's run with the customer's code (vendor_confirm_delivery, migration 20261239).
+  const [codeFor, setCodeFor] = useState<string | null>(null)
+  const [code, setCode] = useState('')
+  const [codeMsg, setCodeMsg] = useState('')
+  const [codeBusy, setCodeBusy] = useState(false)
   const [filtersOpen, setFiltersOpen] = useState(false)
   const filtersRef = useRef<HTMLDivElement | null>(null)
 
@@ -231,6 +236,30 @@ export default function VendorOrders({ restaurantId }: { restaurantId: string })
     } else {
       setActiveOrders(prev => prev.map(o => o.id === orderId ? { ...o, status: newStatus } : o))
     }
+  }
+
+  function openCode(orderId: string) {
+    setCodeFor(prev => prev === orderId ? null : orderId)
+    setCode('')
+    setCodeMsg('')
+  }
+
+  async function confirmWithCode(orderId: string) {
+    if (code.length !== 4 || codeBusy) return
+    setCodeBusy(true)
+    setCodeMsg('')
+    const { data, error } = await (supabase as any).rpc('vendor_confirm_delivery', { p_order_id: orderId, p_code: code }) // eslint-disable-line @typescript-eslint/no-explicit-any
+    setCodeBusy(false)
+    if (error) { setCodeMsg(t('w.vendorOrders.code_error')); return }
+    const res = data as { result: string; attempts_left?: number }
+    if (res.result === 'ok') {
+      setCodeFor(null)
+      setActiveOrders(prev => prev.filter(o => o.id !== orderId))
+      if (activeTab === 'past') loadPast()
+      return
+    }
+    setCode('')
+    setCodeMsg(res.result === 'locked' ? t('w.vendorOrders.code_locked') : t('w.vendorOrders.code_wrong', { count: res.attempts_left ?? 0 }))
   }
 
   function handleDriverAssigned(orderId: string, driverId: string, driverName: string) {
@@ -428,6 +457,12 @@ export default function VendorOrders({ restaurantId }: { restaurantId: string })
                           <CheckCircle size={15} /> {t(NEXT_LABEL[order.status])}
                         </button>
                       )}
+                      {order.status === 'ready' && !pickup && order.driver_id && (
+                        <button onClick={() => openCode(order.id)}
+                          className="rounded-full px-5 py-2.5 text-sm font-bold text-white flex items-center gap-2 transition-transform hover:-translate-y-0.5" style={{ backgroundColor: INK }}>
+                          <KeyRound size={15} /> {t('w.vendorOrders.close_with_code')}
+                        </button>
+                      )}
                       {['preparing', 'ready'].includes(order.status) && !pickup && (
                         <button onClick={() => setAssignModal(order.id)}
                           className="rounded-full px-5 py-2.5 text-sm font-bold flex items-center gap-2 border-[1.5px] hover:bg-black/[0.03]" style={{ borderColor: INK }}>
@@ -444,6 +479,25 @@ export default function VendorOrders({ restaurantId }: { restaurantId: string })
                         </button>
                       )}
                     </div>
+
+                    {codeFor === order.id && (
+                      <form className="mt-4 rounded-2xl p-4 space-y-3" style={{ backgroundColor: '#f7f2ea' }}
+                        onSubmit={e => { e.preventDefault(); confirmWithCode(order.id) }}>
+                        <label htmlFor={`code-${order.id}`} className="block text-sm font-bold">{t('w.vendorOrders.code_ask')}</label>
+                        <div className="flex items-center gap-2.5 flex-wrap">
+                          <input id={`code-${order.id}`} autoFocus inputMode="numeric" autoComplete="one-time-code" maxLength={4}
+                            value={code} onChange={e => { setCode(e.target.value.replace(/\D/g, '').slice(0, 4)); setCodeMsg('') }}
+                            className="w-32 rounded-xl border px-4 py-2.5 text-center text-lg font-bold tracking-[0.4em] outline-none focus:ring-2 focus:ring-[#a8481c]/40"
+                            style={{ borderColor: '#d9cfc2', backgroundColor: '#fff' }} />
+                          <button type="submit" disabled={code.length !== 4 || codeBusy}
+                            className="rounded-full px-5 py-2.5 text-sm font-bold text-white flex items-center gap-2 disabled:opacity-50" style={{ backgroundColor: INK }}>
+                            <CheckCircle size={15} /> {t('w.vendorOrders.code_confirm')}
+                          </button>
+                        </div>
+                        {codeMsg && <p className="text-sm font-semibold" style={{ color: '#b42318' }}>{codeMsg}</p>}
+                        <p className="text-xs" style={{ color: MUTED }}>{t('w.vendorOrders.code_hint')}</p>
+                      </form>
+                    )}
                   </div>
                 )}
               </article>
