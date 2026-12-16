@@ -14,7 +14,7 @@ import { useStartConversation } from '@/features/messaging/useMessaging'
 import { useCart } from '@/cart/CartProvider'
 import { formatRating, minutesRange, originLabel } from '@/features/home/format'
 import { CategoryTabs } from '@/features/restaurants/CategoryTabs'
-import { DishOptionsSheet } from '@/features/restaurants/DishOptionsSheet'
+import { DishSheet } from '@/features/restaurants/DishSheet'
 import { MenuItemRow } from '@/features/restaurants/MenuItemRow'
 import { RestaurantPhoto } from '@/features/restaurants/RestaurantPhoto'
 import { useRestaurant } from '@/features/restaurants/useRestaurant'
@@ -135,8 +135,9 @@ export default function RestaurantScreen() {
 
   const closed = r ? getEffectivelyOpen(r) === false : false
   const restaurantId = id
-  // A dish with options (size, side…) opens the choice sheet; others go straight to the cart.
-  const [optionsFor, setOptionsFor] = useState<MenuItem | null>(null)
+  // Tapping a dish opens its page; "+" on a dish with options (size, side…)
+  // opens it too, others go straight to the cart.
+  const [dishFor, setDishFor] = useState<MenuItem | null>(null)
   const [storyFor, setStoryFor] = useState<MenuItem | null>(null)
   const today = new Date().getDay()
   const limitedIds = sections.flatMap(s => s.items).filter(i => i.daily_portions != null).map(i => i.id).sort()
@@ -155,7 +156,7 @@ export default function RestaurantScreen() {
   const onAdd = useCallback(
     (item: MenuItem) => {
       if (!r) return
-      if (sortOptionGroups(item.menu_option_groups).length > 0) { setOptionsFor(item); return }
+      if (sortOptionGroups(item.menu_option_groups).length > 0) { setDishFor(item); return }
       const line = cartLineId({ menuItemId: item.id })
       const before = cart.model.cart.items.find(i => cartLineId(i) === line)?.quantity ?? 0
       cart.add({ id: restaurantId, name: r.name.trim() }, { menuItemId: item.id, name: item.name, price: dishPrice(item) })
@@ -170,7 +171,7 @@ export default function RestaurantScreen() {
       const price = dishPrice(item) + options.reduce((s, o) => s + o.price, 0)
       const line = cartLineId({ menuItemId: item.id, options })
       const before = cart.model.cart.items.find(i => cartLineId(i) === line)?.quantity ?? 0
-      cart.add({ id: restaurantId, name: r.name.trim() }, { menuItemId: item.id, name: item.name, price, options }, quantity)
+      cart.add({ id: restaurantId, name: r.name.trim() }, { menuItemId: item.id, name: item.name, price, ...(options.length ? { options } : {}) }, quantity)
       tapFeedback()
       showToast({ text: t('mobile.toast.added', { name: item.name }), action: { label: t('mobile.toast.undo'), onPress: () => cart.setQuantity(line, before) } })
     },
@@ -315,7 +316,7 @@ export default function RestaurantScreen() {
               <Reveal index={i}>
               <Text variant="title" accessibilityRole="header" style={styles.sectionTitle}>{s.title}</Text>
               {s.items.map(item => (
-                <MenuItemRow key={item.id} item={item} quantity={cart.quantityOf(item.id)} disabled={closed} onAdd={onAdd} portionsLeft={portions.data?.[item.id] ?? null} today={today} onStory={setStoryFor} />
+                <MenuItemRow key={item.id} item={item} quantity={cart.quantityOf(item.id)} disabled={closed} onAdd={onAdd} portionsLeft={portions.data?.[item.id] ?? null} today={today} onStory={setStoryFor} onOpen={setDishFor} />
               ))}
               </Reveal>
             </View>
@@ -324,7 +325,15 @@ export default function RestaurantScreen() {
       </Animated.ScrollView>
 
       <DishStorySheet item={storyFor} onClose={() => setStoryFor(null)} />
-      <DishOptionsSheet item={optionsFor} disabled={closed} onClose={() => setOptionsFor(null)} onAdd={onAddWithOptions} />
+      <DishSheet
+        item={dishFor}
+        closed={closed}
+        portionsLeft={dishFor ? portions.data?.[dishFor.id] ?? null : null}
+        today={today}
+        onClose={() => setDishFor(null)}
+        onAdd={onAddWithOptions}
+        onStory={item => { setDishFor(null); setStoryFor(item) }}
+      />
 
       {/* Back button over the photo */}
       <Pressable

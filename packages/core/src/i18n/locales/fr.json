@@ -1329,7 +1329,9 @@
       "delivery_from": "livraison dès",
       "minutes_label": "minutes",
       "prep_a11y_one": "Préparation {{count}} minutes",
-      "prep_label": "préparation"
+      "prep_label": "préparation",
+      "add_to_cart": "Ajouter {{count}} au panier · {{price}} MAD",
+      "open_dish_a11y": "Ouvre la fiche du plat"
     },
     "cart": {
       "view": "Voir le panier",

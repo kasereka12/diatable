@@ -1,4 +1,4 @@
-import { memo, useState } from 'react'
+import { memo } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { dishPrice, prepWindow, promoPercent, type MenuItem } from '@diatable/core'
@@ -7,7 +7,6 @@ import { minutesRange, prepA11y } from '@/features/home/format'
 import { Icon } from '@/ui/Icon'
 import { Clock, Plus } from '@/ui/icons'
 import { Text } from '@/ui/Text'
-import { DishPhotoViewer } from './DishPhotoViewer'
 import { RestaurantPhoto } from './RestaurantPhoto'
 
 export interface MenuItemRowProps {
@@ -21,17 +20,18 @@ export interface MenuItemRowProps {
   today?: number
   /** Opens the "for the curious" sheet. */
   onStory?: (item: MenuItem) => void
+  /** Opens the dish page (DishSheet). */
+  onOpen?: (item: MenuItem) => void
 }
 
 /**
  * One dish: name, two lines of description, price; photo on the right with a
  * round "+" on its corner. Once in the cart, the "+" shows the quantity.
- * Tapping the photo shows it full screen (DishPhotoViewer).
+ * Tapping the dish opens its page (DishSheet); the "+" adds straight away.
  */
-export const MenuItemRow = memo(function MenuItemRow({ item, quantity, disabled: closed, onAdd, portionsLeft, today, onStory }: MenuItemRowProps) {
+export const MenuItemRow = memo(function MenuItemRow({ item, quantity, disabled: closed, onAdd, portionsLeft, today, onStory, onOpen }: MenuItemRowProps) {
   const styles = useStyles()
   const { t } = useTranslation()
-  const [viewerOpen, setViewerOpen] = useState(false)
   const price = dishPrice(item)
   const percent = promoPercent(item)
   const addLabel = t('mobile.restaurant.add_a11y', { name: item.name, price })
@@ -65,7 +65,14 @@ export const MenuItemRow = memo(function MenuItemRow({ item, quantity, disabled:
   )
 
   return (
-    <View style={styles.row}>
+    <Pressable
+      onPress={onOpen ? () => onOpen(item) : undefined}
+      disabled={!onOpen}
+      accessibilityRole="button"
+      accessibilityLabel={`${item.name}, ${price} MAD`}
+      accessibilityHint={t('mobile.restaurant.open_dish_a11y')}
+      style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
+    >
       <View style={styles.text}>
         <View style={styles.nameRow}>
           <Text variant="bodyStrong" style={styles.name}>{item.name}</Text>
@@ -120,28 +127,13 @@ export const MenuItemRow = memo(function MenuItemRow({ item, quantity, disabled:
       </View>
       {item.image_url ? (
         <View>
-          <Pressable
-            onPress={() => setViewerOpen(true)}
-            accessibilityRole="imagebutton"
-            accessibilityLabel={t('mobile.restaurant.photo_open', { name: item.name })}
-            style={({ pressed }) => pressed && styles.thumbPressed}
-          >
-            <RestaurantPhoto uri={item.image_url} name={item.name} style={styles.thumb} initialSize={24} />
-          </Pressable>
+          <RestaurantPhoto uri={item.image_url} name={item.name} style={styles.thumb} initialSize={24} />
           <View style={styles.addOnThumb}>{addButton}</View>
-          <DishPhotoViewer
-            item={item}
-            visible={viewerOpen}
-            quantity={quantity}
-            disabled={disabled}
-            onClose={() => setViewerOpen(false)}
-            onAdd={onAdd}
-          />
         </View>
       ) : (
         <View style={styles.addAlone}>{addButton}</View>
       )}
-    </View>
+    </Pressable>
   )
 })
 
@@ -162,7 +154,7 @@ const useStyles = makeStyles(colors => ({
   struck: { textDecorationLine: 'line-through' },
   promo: { backgroundColor: colors.accent, borderRadius: radii.pill, paddingHorizontal: 7, paddingVertical: 2 },
   thumb: { width: 104, height: 104, borderRadius: radii.sm },
-  thumbPressed: { opacity: 0.85 },
+  rowPressed: { opacity: 0.7 },
   addOnThumb: { position: 'absolute', right: 6, bottom: 6 },
   addAlone: { justifyContent: 'flex-end' },
   add: {

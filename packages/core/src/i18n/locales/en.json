@@ -1329,7 +1329,9 @@
       "delivery_from": "delivery from",
       "minutes_label": "minutes",
       "prep_a11y_one": "Preparation {{count}} minutes",
-      "prep_label": "preparation"
+      "prep_label": "preparation",
+      "add_to_cart": "Add {{count}} to cart · {{price}} MAD",
+      "open_dish_a11y": "Opens the dish page"
     },
     "cart": {
       "view": "View cart",
