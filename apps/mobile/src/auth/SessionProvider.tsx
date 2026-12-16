@@ -4,6 +4,7 @@ import type { Session } from '@supabase/supabase-js'
 import { useIsRestoring, useQuery } from '@tanstack/react-query'
 import { fetchProfile, queryKeys, type Profile } from '@diatable/core'
 import { clearPrivateCache } from '@/lib/queryClient'
+import { secureSessionStorage } from '@/lib/secureSessionStorage'
 import { supabase } from '@/lib/supabase'
 
 export type AppRole = Profile['role']
@@ -24,6 +25,27 @@ const SessionContext = createContext<SessionState | null>(null)
 /** Account whose data is in the saved cache (see lib/queryClient). */
 const CACHE_OWNER_KEY = 'diatable-cache-owner'
 
+/**
+ * Longest the app waits for supabase-js to hand over the session. With an
+ * expired token on a network that does not answer (Wi-Fi without Internet),
+ * getSession() waits for the refresh and the app stayed on its logo for
+ * minutes. After this delay the session saved on the phone is used as is;
+ * supabase-js's answer replaces it as soon as it comes.
+ */
+const SESSION_WAIT_MS = 5000
+
+/** The session supabase-js saved on the phone, read without the network. */
+async function readStoredSession(): Promise<Session | null> {
+  try {
+    const key = (supabase.auth as unknown as { storageKey: string }).storageKey
+    const raw = await secureSessionStorage.getItem(key)
+    const stored = raw ? (JSON.parse(raw) as Partial<Session>) : null
+    return stored?.user && stored.access_token ? (stored as Session) : null
+  } catch {
+    return null
+  }
+}
+
 export function SessionProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false)
   const [session, setSession] = useState<Session | null>(null)
@@ -33,11 +55,26 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let mounted = true
-    supabase.auth.getSession().then(({ data }) => {
-      if (!mounted) return
-      setSession(data.session)
-      setReady(true)
-    })
+    let answered = false
+    supabase.auth.getSession()
+      .then(({ data }) => {
+        answered = true
+        if (!mounted) return
+        setSession(data.session)
+        setReady(true)
+      })
+      .catch(() => {
+        answered = true
+        if (mounted) setReady(true)
+      })
+    const fallback = setTimeout(() => {
+      if (answered) return
+      void readStoredSession().then(stored => {
+        if (!mounted || answered) return
+        setSession(stored)
+        setReady(true)
+      })
+    }, SESSION_WAIT_MS)
     AsyncStorage.getItem(CACHE_OWNER_KEY)
       .then(owner => { if (mounted) setCacheOwner(owner) })
       .catch(() => { if (mounted) setCacheOwner(null) })
@@ -48,6 +85,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     })
     return () => {
       mounted = false
+      clearTimeout(fallback)
       subscription.unsubscribe()
     }
   }, [])
