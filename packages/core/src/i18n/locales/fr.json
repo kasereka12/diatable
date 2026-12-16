@@ -1381,7 +1381,7 @@
       "no_menu": "Cette table n’a pas encore publié sa carte.",
       "error_title": "Impossible d’ouvrir cette table.",
       "reviews": "{{count}} avis",
-      "minutes": "{{min}}–{{max}} min",
+      "minutes": "{{range}} min",
       "like": "Ajouter aux favoris",
       "unlike": "Retirer des favoris",
       "like_sign_in": "Connectez-vous pour enregistrer vos tables préférées.",
@@ -1394,7 +1394,8 @@
       "share_message": "{{name}} sur DiaTable : {{url}}",
       "delivery_max": "livraison max.",
       "delivery_from": "livraison dès",
-      "minutes_label": "minutes"
+      "minutes_label": "minutes",
+      "prep_a11y_one": "Préparation {{count}} minutes"
     },
     "cart": {
       "view": "Voir le panier",
@@ -1415,7 +1416,9 @@
       "switch_body": "Votre panier contient des plats de {{current}}. Le vider pour commander chez {{next}} ?",
       "switch_confirm": "Vider et ajouter",
       "total_estimate": "Total estimé",
-      "to_checkout": "Choisir l’adresse et payer"
+      "to_checkout": "Choisir l’adresse et payer",
+      "fee_range": "{{min}} à {{max}} MAD",
+      "exact_with_address": "Montant exact calculé avec votre adresse, à l’étape suivante."
     },
     "settings": {
       "title": "Paramètres",
@@ -1534,7 +1537,7 @@
       "delivery_fee": "Livraison",
       "total": "Total",
       "fee_note": "Le montant final est confirmé à la validation.",
-      "eta": "Livrée dans {{min}}–{{max}} min environ",
+      "eta": "Livrée dans {{range}} min environ",
       "place": "Commander · {{total}} MAD",
       "placing": "Envoi de la commande…",
       "sign_in_needed": "Connectez-vous pour passer commande.",
@@ -1558,7 +1561,7 @@
       "fee_from": "à partir de {{fee}} MAD",
       "searching": "Recherche de l’adresse…",
       "surge": "Tarif {{label}} (+{{percent}} %)",
-      "eta_pickup": "Prête dans {{min}}–{{max}} min environ",
+      "eta_pickup": "Prête dans {{range}} min environ",
       "card_soon": "Paiement par carte bientôt disponible.",
       "promo_title": "Code promo",
       "promo_label": "Code",
@@ -2131,6 +2134,9 @@
       "placed": "Placée sur la carte",
       "saved": "Adresse placée sur la carte",
       "chip": "Sur la carte"
+    },
+    "load_error": {
+      "title": "Impossible de charger ces informations."
     }
   },
   "home_page": {

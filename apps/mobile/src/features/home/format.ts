@@ -20,3 +20,13 @@ export function formatRating(rating: number, language: string): string {
   return language === 'fr' ? s.replace('.', ',') : s
 }
 
+
+/** "25–35", or "5" when both bounds are equal ("5–5 min" read as a glitch). Pass as { range }. */
+export function minutesRange(w: { min: number; max: number }): { range: string } {
+  return { range: w.min === w.max ? String(w.min) : `${w.min}–${w.max}` }
+}
+
+/** Spoken preparation window, same rule as minutesRange. */
+export function prepA11y(t: (key: string, vars?: Record<string, unknown>) => string, w: { min: number; max: number }): string {
+  return w.min === w.max ? t('mobile.restaurant.prep_a11y_one', { count: w.min }) : t('mobile.restaurant.prep_a11y', w)
+}

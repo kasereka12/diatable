@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { dishPrice, prepWindow, promoPercent, type MenuItem } from '@diatable/core'
 import { makeStyles, radii, shadowSoft, space } from '@/theme'
+import { minutesRange, prepA11y } from '@/features/home/format'
 import { Icon } from '@/ui/Icon'
 import { Clock, Plus } from '@/ui/icons'
 import { Text } from '@/ui/Text'
@@ -110,9 +111,9 @@ export const MenuItemRow = memo(function MenuItemRow({ item, quantity, disabled:
             </>
           ) : null}
           {prep && (
-            <View style={styles.prep} accessible accessibilityLabel={t('mobile.restaurant.prep_a11y', prep)}>
+            <View style={styles.prep} accessible accessibilityLabel={prepA11y(t, prep)}>
               <Icon icon={Clock} size={13} color="inkMuted" />
-              <Text variant="meta" color="inkMuted" tabular>{t('mobile.restaurant.minutes', prep)}</Text>
+              <Text variant="meta" color="inkMuted" tabular>{t('mobile.restaurant.minutes', minutesRange(prep))}</Text>
             </View>
           )}
         </View>

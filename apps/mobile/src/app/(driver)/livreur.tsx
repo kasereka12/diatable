@@ -15,6 +15,7 @@ import { useAvatar } from '@/features/profile/useAvatar'
 import { usePartnerStatus } from '@/features/trust/useTrust'
 import { fonts, layout, makeStyles, radii, space } from '@/theme'
 import { Icon } from '@/ui/Icon'
+import { ScreenStatusBar } from '@/ui/ScreenStatusBar'
 import { Reveal } from '@/ui/Reveal'
 import { Button } from '@/ui/Button'
 import { Camera, HandCoins, ShieldCheck, UserRoundPen, type LucideIcon } from '@/ui/icons'
@@ -57,6 +58,8 @@ export default function DriverProfileScreen() {
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.scroll}>
+      {/* Light status bar text over the dark band. */}
+      <ScreenStatusBar style="light" />
       <View style={[styles.header, { paddingTop: insets.top + space[5] }]}>
         <View style={styles.overscroll} />
         <View style={styles.identity}>

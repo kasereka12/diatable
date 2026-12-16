@@ -49,7 +49,11 @@ export function useTabScreenOptions() {
       }),
     },
     tabBarItemStyle: { borderRadius: BAR_HEIGHT / 2 },
-    tabBarLabelStyle: { fontFamily: fonts.bold, fontSize: 11 },
+    // 12 pt (the type scale's floor), not scaled with the system text size:
+    // the pill has a fixed height and larger labels overflowed it. The
+    // icons carry the meaning; screens themselves scale.
+    tabBarLabelStyle: { fontFamily: fonts.bold, fontSize: 12 },
+    tabBarAllowFontScaling: false,
     sceneStyle: { backgroundColor: colors.background },
   }), [colors, scheme, bottom])
 }

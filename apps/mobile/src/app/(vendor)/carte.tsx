@@ -11,6 +11,7 @@ import { usePullRefresh } from '@/lib/usePullRefresh'
 import { layout, makeStyles, radii, space, useColors } from '@/theme'
 import { Icon } from '@/ui/Icon'
 import { Plus } from '@/ui/icons'
+import { LoadError } from '@/ui/LoadError'
 import { Text } from '@/ui/Text'
 
 const money = (n: number, lang: string) => `${Number(n).toFixed(2).replace('.', lang === 'fr' ? ',' : '.')} MAD`
@@ -134,7 +135,7 @@ export default function VendorMenuScreen() {
           </Pressable>
         )}
         ItemSeparatorComponent={() => <View style={styles.divider} />}
-        ListEmptyComponent={!menu.isPending ? (
+        ListEmptyComponent={menu.isError && !menu.data ? <LoadError onRetry={() => void menu.refetch()} retrying={menu.isRefetching} /> : !menu.isPending ? (
           <View style={styles.empty}>
             <Text variant="title" align="center">{t('vd.no_dishes_menu')}</Text>
             <Text variant="body" color="inkMuted" align="center">{t('mobile.vendor_menu.empty_body')}</Text>

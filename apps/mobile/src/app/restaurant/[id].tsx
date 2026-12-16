@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'react'
 import { Alert, Animated, Pressable, RefreshControl, ScrollView, Share, View, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native'
 import { LinearGradient } from 'expo-linear-gradient'
-import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
-import { setStatusBarStyle } from 'expo-status-bar'
+import { router, useLocalSearchParams } from 'expo-router'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
 import { cartLineId, DEFAULT_DELIVERY_PRICING, DISH_FILTERS, dishPrice, fetchDeliveryPricing, fetchPortionsLeft, getEffectivelyOpen, logRestaurantView, matchesDishFilter, menuHasDishInfo, minimumDeliveryFee, prepWindow, queryKeys, sortOptionGroups, type CartOption, type DishFilter, type MenuItem } from '@diatable/core'
@@ -13,7 +12,7 @@ import { CartBar } from '@/cart/CartBar'
 import { useFavoriteIds } from '@/features/favorites/useFavorites'
 import { useStartConversation } from '@/features/messaging/useMessaging'
 import { useCart } from '@/cart/CartProvider'
-import { formatRating, originLabel } from '@/features/home/format'
+import { formatRating, minutesRange, originLabel } from '@/features/home/format'
 import { CategoryTabs } from '@/features/restaurants/CategoryTabs'
 import { DishOptionsSheet } from '@/features/restaurants/DishOptionsSheet'
 import { MenuItemRow } from '@/features/restaurants/MenuItemRow'
@@ -21,6 +20,7 @@ import { RestaurantPhoto } from '@/features/restaurants/RestaurantPhoto'
 import { useRestaurant } from '@/features/restaurants/useRestaurant'
 import { makeStyles, layout, radii, shadowSoft, space, useTheme } from '@/theme'
 import { Button } from '@/ui/Button'
+import { ScreenStatusBar } from '@/ui/ScreenStatusBar'
 import { Icon } from '@/ui/Icon'
 import { ArrowLeft, ChevronRight, Heart, Info, MessageCircle, Share2, Star } from '@/ui/icons'
 import { Segmented } from '@/ui/Segmented'
@@ -64,12 +64,6 @@ export default function RestaurantScreen() {
   const [active, setActive] = useState(0)
   const [compact, setCompact] = useState(false)
   const barHeight = insets.top + 52 + 46 // safe area + title row + tabs
-
-  // Photo under the status bar: light status text until the compact bar shows.
-  useFocusEffect(useCallback(() => {
-    setStatusBarStyle(compact && scheme === 'light' ? 'dark' : 'light')
-    return () => setStatusBarStyle(scheme === 'dark' ? 'light' : 'dark')
-  }, [compact, scheme]))
 
   const threshold = HERO_HEIGHT - insets.top - 40
   const onScroll = Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], {
@@ -208,6 +202,8 @@ export default function RestaurantScreen() {
 
   return (
     <View style={styles.screen}>
+      {/* Photo under the status bar: light status text until the compact bar shows. */}
+      <ScreenStatusBar style={compact && scheme === 'light' ? 'dark' : 'light'} />
       <Animated.ScrollView
         ref={scrollRef}
         onScroll={onScroll}
@@ -255,7 +251,7 @@ export default function RestaurantScreen() {
                   </View>
                 </Pressable>
                 <View style={[styles.figure, styles.figureMid]}>
-                  <Text variant="name" tabular>{prep ? `${prep.min}–${prep.max}` : '—'}</Text>
+                  <Text variant="name" tabular>{prep ? minutesRange(prep).range : '—'}</Text>
                   <Text variant="caption" color="inkMuted">{t('mobile.restaurant.minutes_label')}</Text>
                 </View>
                 <View style={styles.figure}>

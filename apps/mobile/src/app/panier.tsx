@@ -3,7 +3,7 @@ import { router } from 'expo-router'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { cartLineId, DEFAULT_DELIVERY_PRICING, deliverySlotAt, fetchDeliveryPricing, fetchDeliveryTimeSlots, minimumDeliveryFee, optionsLabel, queryKeys } from '@diatable/core'
+import { cartLineId, customerFees, DEFAULT_DELIVERY_PRICING, deliverySlotAt, fetchDeliveryPricing, fetchDeliveryTimeSlots, minimumDeliveryFee, optionsLabel, queryKeys } from '@diatable/core'
 import { useSession } from '@/auth/SessionProvider'
 import { useCart } from '@/cart/CartProvider'
 import { tapFeedback } from '@/lib/haptics'
@@ -20,8 +20,10 @@ import { Text } from '@/ui/Text'
 /**
  * Cart (modal): white cards on a soft grey ground. The table, the dishes
  * with large steppers, delivery or pickup, then a ticket-like summary. The
- * delivery line shows the lowest fee now (time-of-day rate included); the
- * exact fee comes with the address on /commander.
+ * fees follow create-order's rule (customerFees, as on /commander). Without
+ * an address the delivery is counted at the customer cap, so the estimate
+ * never shows less than what the checkout will ask; the exact amount comes
+ * with the address on /commander.
  */
 export default function CartScreen() {
   const styles = useStyles()
@@ -33,8 +35,11 @@ export default function CartScreen() {
 
   const pricing = useQuery({ queryKey: queryKeys.deliveryPricing(), queryFn: () => fetchDeliveryPricing(supabase), staleTime: 30 * 60 * 1000 })
   const slots = useQuery({ queryKey: queryKeys.deliveryTimeSlots(), queryFn: () => fetchDeliveryTimeSlots(supabase), staleTime: 30 * 60 * 1000 })
-  const minFee = minimumDeliveryFee(pricing.data ?? DEFAULT_DELIVERY_PRICING, deliverySlotAt(slots.data ?? [])?.multiplier ?? 1)
-  const estimate = totals.subtotal + (pickup ? 0 : minFee)
+  const rules = pricing.data ?? DEFAULT_DELIVERY_PRICING
+  const minFee = minimumDeliveryFee(rules, deliverySlotAt(slots.data ?? [])?.multiplier ?? 1)
+  const capFee = rules.customerDeliveryFee
+  const fees = customerFees(rules, capFee, totals.subtotal, pickup)
+  const estimate = totals.subtotal + fees.delivery + fees.service
   const change = (line: string, quantity: number) => { tapFeedback(); setQuantity(line, quantity) }
 
   return (
@@ -97,12 +102,14 @@ export default function CartScreen() {
 
             <Reveal index={2} style={[styles.card, styles.ticket]}>
               <Row label={t('mobile.cart.subtotal')} value={`${totals.subtotal} MAD`} />
-              <Row label={t('mobile.cart.delivery_fee')} value={pickup ? '0 MAD' : t('mobile.checkout.fee_from', { fee: minFee })} />
+              <Row label={t('mobile.cart.delivery_fee')} value={pickup ? '0 MAD' : minFee < capFee ? t('mobile.cart.fee_range', { min: minFee, max: capFee }) : `${capFee} MAD`} />
+              {fees.service > 0 && <Row label={t('mobile.checkout.service_fee')} value={`${fees.service} MAD`} />}
               <View style={styles.dashed} />
               <View style={styles.totalRow}>
                 <Text variant="name">{t('mobile.cart.total_estimate')}</Text>
                 <Text variant="display" tabular style={styles.total}>{estimate} MAD</Text>
               </View>
+              {!pickup && <Text variant="caption" color="inkMuted">{t('mobile.cart.exact_with_address')}</Text>}
             </Reveal>
           </ScrollView>
 

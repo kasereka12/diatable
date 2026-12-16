@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Alert, Pressable, RefreshControl, ScrollView, View } from 'react-native'
+import { ActivityIndicator, Alert, Pressable, RefreshControl, ScrollView, View } from 'react-native'
 import { router } from 'expo-router'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
@@ -8,6 +8,7 @@ import { useVendorOrders, useVendorOrderStatus, useVendorTable } from '@/feature
 import { AssignDriverSheet } from '@/features/vendor/AssignDriverSheet'
 import { RestaurantPhoto } from '@/features/restaurants/RestaurantPhoto'
 import { Reveal } from '@/ui/Reveal'
+import { ScreenStatusBar } from '@/ui/ScreenStatusBar'
 import { layout, makeStyles, radii, space, useColors } from '@/theme'
 import { Button } from '@/ui/Button'
 import { Icon } from '@/ui/Icon'
@@ -15,6 +16,7 @@ import { Bell, Bike, CalendarClock, KeyRound, ReceiptText } from '@/ui/icons'
 import { Text } from '@/ui/Text'
 import { useKeepAwake } from 'expo-keep-awake'
 import { usePullRefresh } from '@/lib/usePullRefresh'
+import { tapFeedback } from '@/lib/haptics'
 import { TrustBanner } from '@/features/trust/TrustViews'
 import { usePartnerStatus } from '@/features/trust/useTrust'
 
@@ -63,6 +65,10 @@ export default function VendorOrdersScreen() {
   const move = (order: VendorOrder, next: VendorOrder['status']) =>
     status.mutate({ order, status: next }, { onError: () => Alert.alert(t('mobile.vendor.tab_orders'), t('mobile.vendor.status_error')) })
 
+  /** This order's answer is being sent (optionally: this answer). */
+  const sending = (order: VendorOrder, next?: VendorOrder['status']) =>
+    status.isPending && status.variables?.order.id === order.id && (!next || status.variables.status === next)
+
   const refuse = (order: VendorOrder) =>
     Alert.alert(t('mobile.vendor.refuse_title'), t('mobile.vendor.refuse_body'), [
       { text: t('common.back'), style: 'cancel' },
@@ -101,6 +107,8 @@ export default function VendorOrdersScreen() {
 
   return (
     <View style={styles.screen}>
+      {/* Light status bar text over the dark band. */}
+      <ScreenStatusBar style="light" />
       <ScrollView
         contentContainerStyle={styles.content}
         refreshControl={<RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} tintColor={colors.accent} colors={[colors.accent]} />}
@@ -141,11 +149,12 @@ export default function VendorOrdersScreen() {
             {notes(o) && <View style={styles.noteLight}><Text variant="meta" color="onAccent">« {notes(o)} »</Text></View>}
             <Text variant="meta" color="onAccent">{o.payment_method === 'cash_on_delivery' ? t('mobile.orders.pay_cash') : t('mobile.orders.pay_card')} · {o.delivery_mode === 'pickup' ? t('mobile.orders.pickup') : t('mobile.orders.delivery')}</Text>
             <View style={[styles.row, styles.buttons]}>
-              <Pressable onPress={() => refuse(o)} style={[styles.ghost, styles.flex]} accessibilityRole="button">
-                <Text variant="button" color="onAccent">{t('mobile.vendor.refuse')}</Text>
+              {/* Disabled while the answer is being sent: a slow network must not lead to double taps. */}
+              <Pressable onPress={() => refuse(o)} disabled={sending(o)} style={[styles.ghost, styles.flex, sending(o) && styles.sending]} accessibilityRole="button" accessibilityState={{ disabled: sending(o), busy: sending(o, 'cancelled') }}>
+                {sending(o, 'cancelled') ? <ActivityIndicator color={colors.onAccent} /> : <Text variant="button" color="onAccent">{t('mobile.vendor.refuse')}</Text>}
               </Pressable>
-              <Pressable onPress={() => move(o, 'confirmed')} style={[styles.accept, { flex: 2 }]} accessibilityRole="button">
-                <Text variant="button" color="ink">{o.estimated_prep_min ? t('mobile.vendor.accept_in', { min: o.estimated_prep_min }) : t('mobile.vendor.accept')}</Text>
+              <Pressable onPress={() => { tapFeedback(); move(o, 'confirmed') }} disabled={sending(o)} style={[styles.accept, { flex: 2 }, sending(o) && styles.sending]} accessibilityRole="button" accessibilityState={{ disabled: sending(o), busy: sending(o, 'confirmed') }}>
+                {sending(o, 'confirmed') ? <ActivityIndicator color={colors.ink} /> : <Text variant="button" color="ink">{o.estimated_prep_min ? t('mobile.vendor.accept_in', { min: o.estimated_prep_min }) : t('mobile.vendor.accept')}</Text>}
               </Pressable>
             </View>
           </Reveal>
@@ -265,6 +274,7 @@ const useStyles = makeStyles(colors => ({
   fresh: { borderRadius: radii.lg + 6, backgroundColor: colors.accent, padding: space[4], gap: space[3] },
   ghost: { height: 48, borderRadius: radii.md, borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.6)', alignItems: 'center', justifyContent: 'center' },
   accept: { height: 48, borderRadius: radii.md, backgroundColor: colors.elevated, alignItems: 'center', justifyContent: 'center' },
+  sending: { opacity: 0.7 },
   segment: { flexDirection: 'row', backgroundColor: colors.surfacePressed, borderRadius: radii.md, padding: 4, marginTop: space[1] },
   segItem: { flex: 1, alignItems: 'center', paddingVertical: space[2], borderRadius: radii.md - 2 },
   segOn: { backgroundColor: colors.background },
