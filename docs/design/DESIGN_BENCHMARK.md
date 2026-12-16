@@ -5,7 +5,7 @@ Date : 2026-12-16. Suite de [UX_UI_AUDIT.md](UX_UI_AUDIT.md).
 ## 0. Méthode et limites
 
 - **Outil réellement utilisé** : le MCP Mobbin (`search_screens`), 13 recherches ciblées, une par écran clé de DiaTable. Chaque écran cité a été regardé en image, pas seulement par son titre.
-- **Limite importante : Mobbin n'a pas d'Android.** Toutes les références sont **iOS**. DiaTable est surtout utilisée sur Android : on reprend les principes (hiérarchie, densité, ordre des informations), pas les conventions iOS (grand titre iOS, feuille modale iOS, bouton retour « < » seul).
+- **Limite importante : Mobbin n'a pas d'Android.** Toutes les références sont **iOS**. DiaTable vise **iOS et Android à parts égales**. Pour iOS, les références s'appliquent telles quelles. Pour Android, on garde les principes (hiérarchie, densité, ordre des informations) et on rend les conventions de chaque système là où elles diffèrent : retour système et bouton retour Android, feuilles et dialogues Material, barre d'onglets, zones sûres (encoche iOS, boutons de navigation Android). Règle : **une seule mise en page, des comportements natifs par plateforme**, pas deux designs.
 - **Pas d'app restaurant ni d'app livreur dans Mobbin.** La recherche « commandes entrantes côté commerçant » a renvoyé Shopify, Weverse, Amazon et Universe, pas de tablette restaurant ni d'app coursier (Uber Eats Orders, Glovo Partners, DoorDash Dasher sont absents). Pour ces espaces, les références sont indirectes et marquées comme telles.
 - **Ce qu'on ne copie pas** : logos, couleurs de marque, illustrations, textes. On retient des mécanismes.
 - Liens : chaque référence pointe vers l'écran exact sur Mobbin.

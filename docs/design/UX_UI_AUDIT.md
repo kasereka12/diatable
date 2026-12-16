@@ -23,7 +23,7 @@
 
 ### 0.2 Inspection sur appareil (faite en partie)
 
-**Appareil** : Samsung Android, 1080×2340 à 420 dpi, avec l'APK preview du 16 décembre (build a23440b6). Navigation et captures faites avec `adb`.
+**Appareil** : Samsung Android, 1080×2340 à 420 dpi, avec l'APK preview du 16 décembre (build a23440b6). Navigation et captures faites avec `adb`. **Aucun iPhone testé** : l'app vise iOS et Android, donc chaque correction devra aussi être vérifiée sur iOS (build TestFlight ou simulateur).
 
 **Compte** : un compte client (« Micheline »). **Les espaces restaurant et livreur n'ont pas été inspectés sur l'appareil** : il faudrait un compte de chaque rôle.
 
