@@ -7,6 +7,8 @@ import { useDriver } from '@/features/driver/useDriver'
 import { useDriverCash, type CashPeriod } from '@/features/driver/useDriverCash'
 import { layout, makeStyles, radii, space, useColors } from '@/theme'
 import { Icon } from '@/ui/Icon'
+import { LoadError } from '@/ui/LoadError'
+import { ScreenStatusBar } from '@/ui/ScreenStatusBar'
 import { Wallet } from '@/ui/icons'
 import { Text } from '@/ui/Text'
 import { usePullRefresh } from '@/lib/usePullRefresh'
@@ -33,6 +35,8 @@ export default function DriverCashScreen() {
 
   return (
     <View style={styles.screen}>
+      {/* Light status bar text over the dark band. */}
+      <ScreenStatusBar style="light" />
       {/* Virtualised: a month can hold hundreds of runs, only the visible rows are drawn. */}
       <FlatList<CashRun>
         data={cash.data ?? []}
@@ -104,7 +108,7 @@ export default function DriverCashScreen() {
                 </View>
               </View>
         )}
-        ListEmptyComponent={cash.isPending ? undefined : (
+        ListEmptyComponent={cash.isPending ? undefined : cash.isError ? <LoadError onRetry={() => void cash.refetch()} retrying={cash.isRefetching} /> : (
           <View style={styles.empty}>
             <View style={styles.badge}><Icon icon={Wallet} size="lg" color="inkSecondary" /></View>
             <Text variant="bodyStrong" align="center">{t('mobile.driver.cash_empty')}</Text>

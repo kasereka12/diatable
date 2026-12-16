@@ -6,6 +6,7 @@ import { useDriver, useDriverWork } from '@/features/driver/useDriver'
 import { layout, makeStyles, radii, space, useColors } from '@/theme'
 import { Icon } from '@/ui/Icon'
 import { History } from '@/ui/icons'
+import { LoadError } from '@/ui/LoadError'
 import { Text } from '@/ui/Text'
 import { usePullRefresh } from '@/lib/usePullRefresh'
 
@@ -40,13 +41,13 @@ export default function DriverHistoryScreen() {
             </View>
           </View>
         }
-        ListEmptyComponent={
+        ListEmptyComponent={runs.isPending ? undefined : runs.isError && !runs.data ? <LoadError onRetry={() => void runs.refetch()} retrying={runs.isRefetching} /> : (
           <View style={styles.empty}>
             <View style={styles.badge}><Icon icon={History} size="lg" color="inkSecondary" /></View>
             <Text variant="bodyStrong" align="center">{t('mobile.driver.history_empty')}</Text>
             <Text variant="meta" color="inkMuted" align="center">{t('mobile.driver.history_empty_body')}</Text>
           </View>
-        }
+        )}
       />
     </SafeAreaView>
   )
