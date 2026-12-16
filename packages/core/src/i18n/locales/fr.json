@@ -2915,7 +2915,8 @@
       "code_hint": "Le client voit ce code dans le suivi de sa commande. Utile si votre livreur n’a pas l’application.",
       "code_wrong": "Code faux. Encore {{count}} essai(s).",
       "code_locked": "Trop de codes faux : la remise est bloquée et l’équipe DiaTable est prévenue.",
-      "code_error": "Impossible de confirmer la remise. Réessayez."
+      "code_error": "Impossible de confirmer la remise. Réessayez.",
+      "need_driver": "Attribuez un livreur pour pouvoir clôturer cette livraison."
     },
     "vendorDrivers": {
       "k46": "Supprimer",

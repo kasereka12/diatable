@@ -2915,7 +2915,8 @@
       "code_hint": "The customer sees this code in their order tracking. Useful when your driver does not have the app.",
       "code_wrong": "Wrong code. {{count}} try(ies) left.",
       "code_locked": "Too many wrong codes: the hand-over is locked and the DiaTable team has been told.",
-      "code_error": "Could not confirm the hand-over. Try again."
+      "code_error": "Could not confirm the hand-over. Try again.",
+      "need_driver": "Assign a driver to be able to close this delivery."
     },
     "vendorDrivers": {
       "k46": "Delete",

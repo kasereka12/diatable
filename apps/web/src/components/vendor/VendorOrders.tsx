@@ -382,8 +382,8 @@ export default function VendorOrders({ restaurantId }: { restaurantId: string })
             const pickup = order.delivery_mode === 'pickup'
             const items = order.order_items || []
             const count = items.reduce((n, i) => n + i.quantity, 0)
-            // A run carried by a driver is closed with the customer's code, not here.
-            const canAdvance = nextStatus && !(nextStatus === 'delivered' && !pickup && order.driver_id)
+            // A delivery is closed only once a driver has it, with the customer's code (below).
+            const canAdvance = nextStatus && !(nextStatus === 'delivered' && !pickup)
 
             return (
               <article key={order.id} className="rounded-[22px] overflow-hidden" style={{ backgroundColor: CARD, border: `1px solid ${open ? '#d9cfc2' : LINE}` }}>
@@ -479,6 +479,10 @@ export default function VendorOrders({ restaurantId }: { restaurantId: string })
                         </button>
                       )}
                     </div>
+
+                    {order.status === 'ready' && !pickup && !order.driver_id && (
+                      <p className="mt-3 text-sm" style={{ color: MUTED }}>{t('w.vendorOrders.need_driver')}</p>
+                    )}
 
                     {codeFor === order.id && (
                       <form className="mt-4 rounded-2xl p-4 space-y-3" style={{ backgroundColor: '#f7f2ea' }}
