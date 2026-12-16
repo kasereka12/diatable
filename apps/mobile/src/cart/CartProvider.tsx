@@ -1,5 +1,6 @@
 import { track } from '@/lib/analytics'
-import { createContext, useContext, useEffect, useMemo, useReducer, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useMemo, useReducer, useRef, type ReactNode } from 'react'
+import AsyncStorage from '@react-native-async-storage/async-storage'
 import { Alert } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import {
@@ -31,14 +32,47 @@ interface CartContextValue {
 
 const CartContext = createContext<CartContextValue | null>(null)
 
+/** The cart saved on the phone, so it survives the app being closed or recreated. */
+const CART_KEY = 'diatable.cart'
+/** A saved cart older than this is dropped (menus and prices change). */
+const CART_MAX_AGE_MS = 24 * 60 * 60 * 1000
+
+interface SavedCart { savedAt: number; restaurantId: string; restaurantName: string; items: CartItem[]; deliveryMode: DeliveryMode }
+
 /**
  * The cart, driven by core's pure cartReducer (same rules as the web: one
  * restaurant at a time, switching restaurants asks for confirmation).
- * In memory for now; persisting it is part of the checkout step.
+ * Saved on the phone (AsyncStorage) for 24 hours: Android may close the app
+ * in the background or recreate the screen, and the cart must still be there.
+ * Prices are recomputed by create-order anyway.
  */
 export function CartProvider({ children }: { children: ReactNode }) {
   const { t } = useTranslation()
   const [model, dispatch] = useReducer(cartReducer, initialCartModel)
+
+  // Restore the saved cart once, then save every change.
+  const restored = useRef(false)
+  useEffect(() => {
+    AsyncStorage.getItem(CART_KEY)
+      .then(raw => {
+        const saved = raw ? (JSON.parse(raw) as SavedCart) : null
+        if (!saved || Date.now() - saved.savedAt > CART_MAX_AGE_MS || !saved.items?.length) return
+        dispatch({ type: 'replace', restaurantId: saved.restaurantId, restaurantName: saved.restaurantName, items: saved.items })
+        dispatch({ type: 'setDeliveryMode', mode: saved.deliveryMode })
+      })
+      .catch(() => { /* no saved cart: start empty */ })
+      .finally(() => { restored.current = true })
+  }, [])
+  useEffect(() => {
+    if (!restored.current) return
+    const { restaurantId, restaurantName, items } = model.cart
+    if (!restaurantId || items.length === 0) {
+      AsyncStorage.removeItem(CART_KEY).catch(() => {})
+      return
+    }
+    const saved: SavedCart = { savedAt: Date.now(), restaurantId, restaurantName, items, deliveryMode: model.deliveryMode }
+    AsyncStorage.setItem(CART_KEY, JSON.stringify(saved)).catch(() => {})
+  }, [model.cart, model.deliveryMode])
 
   // Adding a dish from another restaurant: the reducer keeps it pending until confirmed.
   const pending = model.pendingSwitch
