@@ -340,7 +340,7 @@ function Area({ value, onChange, max, label, placeholder }: { value: string; onC
       textAlignVertical="top"
       placeholder={placeholder}
       placeholderTextColor={colors.inkMuted}
-      selectionColor={colors.accent}
+      selectionColor={colors.ink}
       maxFontSizeMultiplier={MAX_FONT_SCALE}
       onFocus={() => setFocused(true)}
       onBlur={() => setFocused(false)}

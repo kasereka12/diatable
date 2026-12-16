@@ -112,7 +112,7 @@ function Tile({ icon, title, sub, onPress, highlight, index }: { icon: LucideIco
   return (
     <Reveal index={index} style={styles.tile}>
       <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`${title}, ${sub}`} style={({ pressed }) => [styles.tileInner, pressed && styles.tilePressed]}>
-        <Icon icon={icon} size="md" color="accent" />
+        <Icon icon={icon} size="md" color="ink" />
         <View>
           <Text variant="bodyStrong" numberOfLines={1}>{title}</Text>
           <Text variant="caption" color={highlight ? 'accent' : 'inkMuted'} numberOfLines={1}>{sub}</Text>
