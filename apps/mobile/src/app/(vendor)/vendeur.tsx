@@ -186,8 +186,8 @@ export default function VendorOrdersScreen() {
               </View>
               {tab === 'active' && (next
                 ? <Button label={t(`mobile.vendor.to_${next}`)} variant={next === 'ready' ? 'primary' : 'secondary'} loading={status.isPending && status.variables?.order.id === o.id} onPress={() => move(o, next)} />
-                : o.status === 'ready' && <Text variant="meta" color="inkMuted">{t('mobile.vendor.wait_driver')}</Text>)}
-              {tab === 'active' && o.delivery_mode === 'delivery' && o.status === 'ready' && (
+                : o.status === 'ready' && <Text variant="meta" color="inkMuted">{t(o.delivery_mode === 'delivery' && !o.driver_id ? 'mobile.vendor.need_driver' : 'mobile.vendor.wait_driver')}</Text>)}
+              {tab === 'active' && o.delivery_mode === 'delivery' && o.status === 'ready' && !!o.driver_id && (
                 <Button
                   icon={KeyRound}
                   variant="secondary"
