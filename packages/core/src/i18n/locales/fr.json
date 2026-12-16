@@ -1354,7 +1354,11 @@
       "total_estimate": "Total estimé",
       "to_checkout": "Choisir l’adresse et payer",
       "fee_range": "{{min}} à {{max}} MAD",
-      "exact_with_address": "Montant exact calculé avec votre adresse, à l’étape suivante."
+      "exact_with_address": "Montant exact calculé avec votre adresse, à l’étape suivante.",
+      "remove": "Supprimer {{name}} du panier",
+      "add_more": "Ajouter des articles",
+      "still_hungry": "Encore faim ?",
+      "delivery_fee_info": "Dépend de la distance et de l'heure de livraison. Jamais plus de {{max}} MAD."
     },
     "settings": {
       "title": "Paramètres",
