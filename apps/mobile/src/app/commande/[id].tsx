@@ -54,7 +54,7 @@ export default function OrderDetailScreen() {
       <SafeAreaView edges={['top', 'bottom']} style={styles.screen}>
         <ScreenHeader title={t('mobile.orders.detail_title')} />
         {order.isPending ? (
-          <ActivityIndicator color={colors.accent} style={styles.loading} />
+          <ActivityIndicator color={colors.ink} style={styles.loading} />
         ) : (
           <View style={styles.center}>
             <Text variant="title" align="center">{order.isError ? t('mobile.orders.error') : t('mobile.orders.not_found')}</Text>
@@ -86,7 +86,7 @@ export default function OrderDetailScreen() {
       },
     )
   }
-  const refresh = <RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} tintColor={colors.accent} colors={[colors.accent]} />
+  const refresh = <RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} tintColor={colors.ink} colors={[colors.ink]} />
   const actions = { onCancel, onContact, contacting: startConversation.isPending, cancelling: cancel.isPending, onReorder: () => reorder.mutate(o), reordering: reorder.isPending }
 
   if (isOrderActive(o.status)) return <LiveOrder order={o} refresh={refresh} {...actions} />
@@ -127,9 +127,10 @@ function LiveOrder({ order: o, refresh, onCancel, onContact, contacting, cancell
         {delivery ? <TrackingMap orderId={o.id} live height={insets.top + 300} flush fallback={spacer} /> : spacer}
         <View style={[styles.sheet, delivery && styles.sheetOverMap]}>
           <View style={styles.handle} />
-          <Reveal>
-            <Text variant="label" color="accent">{t(`mobile.orders.step_${step}`)}</Text>
-            <Text variant="display" accessibilityRole="header">
+          {/* Uber Eats-style: the step in large, the expected time under it. */}
+          <Reveal style={styles.headline}>
+            <Text variant="title" align="center" style={styles.stepTitle} accessibilityRole="header">{t(`mobile.orders.step_${step}`)}</Text>
+            <Text variant="body" color="inkMuted" align="center">
               {o.scheduled_for && eta
                 ? t('mobile.orders.planned_at', { time: clock(eta, i18n.language) })
                 : eta
@@ -137,7 +138,7 @@ function LiveOrder({ order: o, refresh, onCancel, onContact, contacting, cancell
                   : o.restaurants?.name?.trim() ?? t('mobile.orders.detail_title')}
             </Text>
             {live?.late && (
-              <Text variant="meta" color="accent" accessibilityLiveRegion="polite">{t('mobile.orders.late', { count: live.lateMin })}</Text>
+              <Text variant="meta" color="accent" align="center" accessibilityLiveRegion="polite">{t('mobile.orders.late', { count: live.lateMin })}</Text>
             )}
           </Reveal>
           <View style={styles.bars} accessibilityLabel={t('mobile.orders.step_of', { step: done, total: steps.length })}>
@@ -153,7 +154,7 @@ function LiveOrder({ order: o, refresh, onCancel, onContact, contacting, cancell
                 <Text variant="bodyStrong">{o.driver_name}</Text>
                 <Text variant="meta" color="inkMuted">{t('mobile.orders.your_driver')}</Text>
               </View>
-              <Icon icon={Bike} size="md" color="accent" />
+              <Icon icon={Bike} size="md" color="ink" />
             </Reveal>
           ) : null}
 
@@ -162,8 +163,8 @@ function LiveOrder({ order: o, refresh, onCancel, onContact, contacting, cancell
               <Text variant="bodyStrong" numberOfLines={1}>{t('mobile.orders.summary_line', { name: o.restaurants?.name?.trim() ?? '—', count })}</Text>
               <Text variant="meta" color="inkMuted">{paymentLabel(o, t)} · {formatMad(o.total, i18n.language)}</Text>
             </View>
-            <Text variant="label" color="accent">{open ? t('mobile.orders.hide_detail') : t('mobile.orders.show_detail')}</Text>
-            <View style={open ? styles.chevronUp : undefined}><Icon icon={ChevronDown} size="sm" color="accent" /></View>
+            <Text variant="label" color="inkSecondary">{open ? t('mobile.orders.hide_detail') : t('mobile.orders.show_detail')}</Text>
+            <View style={open ? styles.chevronUp : undefined}><Icon icon={ChevronDown} size="sm" color="inkSecondary" /></View>
           </Pressable>
           {open && <Reveal><OrderLines order={o} withFields /></Reveal>}
 
@@ -280,7 +281,7 @@ function OrderLines({ order: o, withFields }: { order: OrderDetail; withFields?:
     <View style={styles.lines}>
       {o.order_items.map(item => (
         <View key={item.id} style={styles.line}>
-          <Text variant="bodyStrong" color="accent" tabular>{item.quantity}×</Text>
+          <Text variant="bodyStrong" tabular>{item.quantity}×</Text>
           <View style={styles.flex}>
             <Text variant="body">{item.name}</Text>
             {item.options?.length ? <Text variant="meta" color="inkMuted">{optionsLabel(item.options)}</Text> : null}
@@ -351,7 +352,11 @@ function HandOverCode({ orderId }: { orderId: string }) {
         <Text variant="bodyStrong" style={styles.codeTitle}>{t('mobile.orders.code_title')}</Text>
         <Text variant="caption" style={styles.codeHint}>{t('mobile.orders.code_hint')}</Text>
       </View>
-      <Text variant="display" tabular style={styles.code}>{code.data}</Text>
+      <View style={styles.digits} accessible={false}>
+        {code.data.split('').map((d, i) => (
+          <View key={i} style={styles.digit}><Text variant="title" tabular style={styles.code}>{d}</Text></View>
+        ))}
+      </View>
     </Reveal>
   )
 }
@@ -376,20 +381,25 @@ const useStyles = makeStyles(colors => ({
   sheet: { backgroundColor: colors.background, paddingHorizontal: layout.gutter, paddingTop: space[2], gap: space[4] },
   sheetOverMap: { marginTop: -radii.sheet, borderTopLeftRadius: radii.sheet, borderTopRightRadius: radii.sheet, ...shadowSoft },
   handle: { alignSelf: 'center', width: 40, height: 5, borderRadius: 3, backgroundColor: colors.line, marginBottom: space[1] },
-  bars: { flexDirection: 'row', gap: 6 },
-  bar: { flex: 1, height: 6, borderRadius: 3 },
-  barDone: { backgroundColor: colors.accent },
+  headline: { gap: 4, marginTop: space[1] },
+  stepTitle: { fontSize: 26, lineHeight: 31 },
+  bars: { flexDirection: 'row', gap: 4 },
+  bar: { flex: 1, height: 4, borderRadius: 2 },
+  barDone: { backgroundColor: colors.action },
   barTodo: { backgroundColor: colors.surface },
-  codeCard: { flexDirection: 'row', alignItems: 'center', gap: space[3], backgroundColor: '#121212', borderRadius: radii.lg + 2, paddingHorizontal: space[4], paddingVertical: space[3] },
+  // Hand-over code: deep green block, digits on black tiles (same in both themes).
+  codeCard: { flexDirection: 'row', alignItems: 'center', gap: space[3], backgroundColor: '#0f3b2e', borderRadius: radii.sm, paddingHorizontal: 14, paddingVertical: space[3] },
   codeTitle: { color: '#ffffff' },
-  codeHint: { color: '#b9b9bf' },
-  code: { color: '#ffffff', letterSpacing: 8, fontSize: 30, lineHeight: 36 },
+  codeHint: { color: '#b9d3c8' },
+  digits: { flexDirection: 'row', gap: 4 },
+  digit: { width: 32, height: 40, borderRadius: 4, backgroundColor: '#000000', alignItems: 'center', justifyContent: 'center' },
+  code: { color: '#ffffff' },
   person: { flexDirection: 'row', alignItems: 'center', gap: space[3] },
   avatar: { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
   summary: { flexDirection: 'row', alignItems: 'center', gap: space[2], paddingTop: space[3], borderTopWidth: 1, borderTopColor: colors.line, minHeight: 56 },
   chevronUp: { transform: [{ rotate: '180deg' }] },
   row: { flexDirection: 'row', gap: space[2] },
-  quick: { flex: 1, minHeight: 76, borderRadius: radii.lg + 2, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center', gap: space[1], paddingHorizontal: space[2] },
+  quick: { flex: 1, minHeight: 76, borderRadius: radii.sm, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center', gap: space[1], paddingHorizontal: space[2] },
   quickPressed: { backgroundColor: colors.surfacePressed },
   floatingBack: { position: 'absolute', left: layout.gutter, width: 44, height: 44, borderRadius: 22, backgroundColor: colors.elevated, alignItems: 'center', justifyContent: 'center', ...shadowSoft },
   topBar: { paddingHorizontal: layout.gutter, paddingTop: space[2] },
@@ -397,7 +407,7 @@ const useStyles = makeStyles(colors => ({
   content: { paddingHorizontal: layout.gutter, paddingTop: space[3], paddingBottom: space[8], gap: space[5] },
   titleBlock: { gap: space[1] },
   okBadge: { alignSelf: 'flex-start', backgroundColor: colors.surface, borderRadius: 6, paddingHorizontal: 8, paddingVertical: 3 },
-  rateCard: { backgroundColor: colors.surface, borderRadius: radii.lg + 4, padding: space[4], gap: space[3] },
+  rateCard: { backgroundColor: colors.surface, borderRadius: radii.sm, padding: space[4], gap: space[3] },
   stars: { flexDirection: 'row', justifyContent: 'space-between' },
   star: { width: 52, height: 52, borderRadius: 26, backgroundColor: colors.background, alignItems: 'center', justifyContent: 'center' },
   starPressed: { transform: [{ scale: 0.92 }] },
