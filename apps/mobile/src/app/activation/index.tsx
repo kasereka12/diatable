@@ -12,9 +12,15 @@ import { layout, makeStyles, space } from '@/theme'
 import { Button } from '@/ui/Button'
 import { ScreenHeader } from '@/ui/ScreenHeader'
 import { Text } from '@/ui/Text'
+import { DriverTheme } from '@/ui/DriverTheme'
 
 /** "Activer mon compte": the partner's checklist (identity, vehicle, deposit, rules). */
 export default function ActivationScreen() {
+  // Dark driver theme unless a home cook is filling the file.
+  return <DriverTheme on={useLocalSearchParams<{ role?: string }>().role !== 'homecook'}><ActivationScreenBody /></DriverTheme>
+}
+
+function ActivationScreenBody() {
   const styles = useStyles()
   const { t } = useTranslation()
   const { session } = useSession()

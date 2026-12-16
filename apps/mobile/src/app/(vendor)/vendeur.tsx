@@ -23,7 +23,9 @@ import { usePartnerStatus } from '@/features/trust/useTrust'
 type Tab = 'active' | 'done'
 
 /**
- * Vendor home: new orders on top in the accent colour (accept / refuse),
+ * Vendor home (Uber Eats merchant-style, validated 2026-12-16): white
+ * header with the open state and today's figures, new orders on top in a
+ * black-outlined card (accept in black / refuse),
  * then the orders in progress with one button for the next step
  * (preparing, ready, handed over for a pickup). Delivery runs are closed by
  * the driver with the customer's code, or here by the restaurant with that
@@ -90,16 +92,16 @@ export default function VendorOrdersScreen() {
   }
   const notes = (o: VendorOrder) => o.order_items.filter(i => i.notes?.trim()).map(i => i.notes!.trim()).join(' · ') || o.delivery_notes?.trim() || null
   const pillStyle = (s: VendorOrder['status']) => (s === 'ready' ? styles.pillReady : s === 'preparing' ? styles.pillCooking : styles.pill)
-  const pillColor = (s: VendorOrder['status']) => (s === 'ready' ? 'success' : s === 'preparing' ? 'accent' : 'inkSecondary') as 'success' | 'accent' | 'inkSecondary'
+  const pillColor = (s: VendorOrder['status']) => (s === 'ready' ? 'success' : s === 'preparing' ? 'ink' : 'inkSecondary') as 'success' | 'ink' | 'inkSecondary'
 
-  /** One dish per line, quantity in the accent colour, options after. */
-  const renderItems = (o: VendorOrder, light = false) => (
+  /** One dish per line, quantity in bold, options after. */
+  const renderItems = (o: VendorOrder) => (
     <View style={styles.items}>
       {o.order_items.map(i => (
-        <Text key={i.id} variant="body" color={light ? 'onAccent' : 'ink'}>
-          <Text variant="bodyStrong" color={light ? 'onAccent' : 'accent'}>{i.quantity}× </Text>
+        <Text key={i.id} variant="body" color="ink">
+          <Text variant="bodyStrong">{i.quantity}× </Text>
           {i.name}
-          {i.options?.length ? <Text variant="meta" color={light ? 'onAccent' : 'inkMuted'}>{`  ${optionsLabel(i.options)}`}</Text> : null}
+          {i.options?.length ? <Text variant="meta" color="inkMuted">{`  ${optionsLabel(i.options)}`}</Text> : null}
         </Text>
       ))}
     </View>
@@ -107,21 +109,19 @@ export default function VendorOrdersScreen() {
 
   return (
     <View style={styles.screen}>
-      {/* Light status bar text over the dark band. */}
-      <ScreenStatusBar style="light" />
+      <ScreenStatusBar style="auto" />
       <ScrollView
         contentContainerStyle={styles.content}
-        refreshControl={<RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} tintColor={colors.accent} colors={[colors.accent]} />}
+        refreshControl={<RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} tintColor={colors.ink} colors={[colors.ink]} />}
       >
         <View style={[styles.band, { paddingTop: insets.top + space[4] }]}>
-          <View style={styles.overscroll} />
           <View style={styles.row}>
             <RestaurantPhoto uri={restaurant.image_url} name={restaurant.name} style={styles.bandPhoto} initialSize={20} />
             <View style={styles.flex}>
-              <Text variant="title" style={styles.white} numberOfLines={1} accessibilityRole="header">{restaurant.name}</Text>
+              <Text variant="title" numberOfLines={1} accessibilityRole="header">{restaurant.name}</Text>
               <View style={styles.row}>
-                <View style={[styles.stateDot, { backgroundColor: restaurant.is_open ? '#3cbf73' : '#9d8f86' }]} />
-                <Text variant="meta" style={restaurant.is_open ? styles.openText : styles.soft}>{restaurant.is_open ? t('mobile.vendor.open_live') : t('mobile.vendor.closed')}</Text>
+                <View style={[styles.stateDot, { backgroundColor: restaurant.is_open ? colors.success : colors.inkMuted }]} />
+                <Text variant="label" color={restaurant.is_open ? 'success' : 'inkMuted'}>{restaurant.is_open ? t('mobile.vendor.open_live') : t('mobile.vendor.closed')}</Text>
               </View>
             </View>
           </View>
@@ -136,25 +136,28 @@ export default function VendorOrdersScreen() {
         {fresh.map((o, i) => (
           <Reveal key={o.id} index={i} style={styles.fresh}>
             <View style={styles.row}>
-              <Icon icon={Bell} size="sm" color="onAccent" />
-              <Text variant="name" color="onAccent" style={styles.flex}>{t('mobile.vendor.new_order')}</Text>
-              <Text variant="meta" color="onAccent">{ago(o.created_at)}</Text>
+              <View style={styles.newBadge}>
+                <Icon icon={Bell} size={14} color="onAccent" />
+                <Text variant="label" color="onAccent">{t('mobile.vendor.new_order')}</Text>
+              </View>
+              <View style={styles.flex} />
+              <Text variant="label" color="inkMuted">{ago(o.created_at)}</Text>
             </View>
             <View style={styles.between}>
-              <Text variant="bodyStrong" color="onAccent" numberOfLines={1} style={styles.flex}>{o.customer_name?.trim() || t('mobile.driver.client')}</Text>
-              <Text variant="name" color="onAccent" tabular>{mad(o.total)}</Text>
+              <Text variant="name" color="ink" numberOfLines={1} style={styles.flex}>{o.customer_name?.trim() || t('mobile.driver.client')}</Text>
+              <Text variant="name" tabular>{mad(o.total)}</Text>
             </View>
-            {when(o) && <Text variant="bodyStrong" color="onAccent">{when(o)}</Text>}
-            {renderItems(o, true)}
-            {notes(o) && <View style={styles.noteLight}><Text variant="meta" color="onAccent">« {notes(o)} »</Text></View>}
-            <Text variant="meta" color="onAccent">{o.payment_method === 'cash_on_delivery' ? t('mobile.orders.pay_cash') : t('mobile.orders.pay_card')} · {o.delivery_mode === 'pickup' ? t('mobile.orders.pickup') : t('mobile.orders.delivery')}</Text>
+            {when(o) && <Text variant="bodyStrong" color="accent">{when(o)}</Text>}
+            {renderItems(o)}
+            {notes(o) && <View style={styles.note}><Text variant="meta" color="inkSecondary">« {notes(o)} »</Text></View>}
+            <Text variant="meta" color="inkMuted">{o.payment_method === 'cash_on_delivery' ? t('mobile.orders.pay_cash') : t('mobile.orders.pay_card')} · {o.delivery_mode === 'pickup' ? t('mobile.orders.pickup') : t('mobile.orders.delivery')}</Text>
             <View style={[styles.row, styles.buttons]}>
               {/* Disabled while the answer is being sent: a slow network must not lead to double taps. */}
               <Pressable onPress={() => refuse(o)} disabled={sending(o)} style={[styles.ghost, styles.flex, sending(o) && styles.sending]} accessibilityRole="button" accessibilityState={{ disabled: sending(o), busy: sending(o, 'cancelled') }}>
-                {sending(o, 'cancelled') ? <ActivityIndicator color={colors.onAccent} /> : <Text variant="button" color="onAccent">{t('mobile.vendor.refuse')}</Text>}
+                {sending(o, 'cancelled') ? <ActivityIndicator color={colors.ink} /> : <Text variant="button" color="ink">{t('mobile.vendor.refuse')}</Text>}
               </Pressable>
               <Pressable onPress={() => { tapFeedback(); move(o, 'confirmed') }} disabled={sending(o)} style={[styles.accept, { flex: 2 }, sending(o) && styles.sending]} accessibilityRole="button" accessibilityState={{ disabled: sending(o), busy: sending(o, 'confirmed') }}>
-                {sending(o, 'confirmed') ? <ActivityIndicator color={colors.ink} /> : <Text variant="button" color="ink">{o.estimated_prep_min ? t('mobile.vendor.accept_in', { min: o.estimated_prep_min }) : t('mobile.vendor.accept')}</Text>}
+                {sending(o, 'confirmed') ? <ActivityIndicator color={colors.onAction} /> : <Text variant="button" color="onAction">{o.estimated_prep_min ? t('mobile.vendor.accept_in', { min: o.estimated_prep_min }) : t('mobile.vendor.accept')}</Text>}
               </Pressable>
             </View>
           </Reveal>
@@ -163,7 +166,7 @@ export default function VendorOrdersScreen() {
         <View style={styles.segment} accessibilityRole="tablist">
           {(['active', 'done'] as const).map(k => (
             <Pressable key={k} onPress={() => setTab(k)} accessibilityRole="tab" accessibilityState={{ selected: tab === k }} style={[styles.segItem, tab === k && styles.segOn]}>
-              <Text variant="bodyStrong" color={tab === k ? 'ink' : 'inkMuted'}>{k === 'active' ? t('mobile.vendor.in_progress', { count: going.length }) : t('mobile.vendor.done_today', { count: done.length })}</Text>
+              <Text variant="label" color={tab === k ? 'onAction' : 'ink'}>{k === 'active' ? t('mobile.vendor.in_progress', { count: going.length }) : t('mobile.vendor.done_today', { count: done.length })}</Text>
             </Pressable>
           ))}
         </View>
@@ -182,7 +185,7 @@ export default function VendorOrdersScreen() {
               {when(o) && (
                 <View style={styles.row}>
                   <Icon icon={CalendarClock} size="sm" color="accent" />
-                  <Text variant="meta" color="accent">{when(o)}</Text>
+                  <Text variant="label" color="accent">{when(o)}</Text>
                 </View>
               )}
               {renderItems(o)}
@@ -240,45 +243,40 @@ function Kpi({ value, label }: { value: string; label: string }) {
   const styles = useStyles()
   return (
     <View style={styles.kpi}>
-      <Text variant="title" style={styles.white} tabular>{value}</Text>
-      <Text variant="caption" style={styles.soft} numberOfLines={1}>{label}</Text>
+      <Text variant="title" tabular>{value}</Text>
+      <Text variant="caption" color="inkMuted" numberOfLines={1}>{label}</Text>
     </View>
   )
 }
 
-const HEADER = '#1d1410'
-
 const useStyles = makeStyles(colors => ({
-  screen: { flex: 1, backgroundColor: colors.surface },
+  screen: { flex: 1, backgroundColor: colors.background },
   content: { paddingHorizontal: layout.gutter, paddingBottom: space[10], gap: space[4] },
-  band: { marginHorizontal: -layout.gutter, backgroundColor: HEADER, paddingHorizontal: layout.gutter, paddingBottom: space[5], gap: space[4], borderBottomLeftRadius: radii.sheet, borderBottomRightRadius: radii.sheet },
-  overscroll: { position: 'absolute', left: 0, right: 0, top: -1000, height: 1000, backgroundColor: HEADER },
-  bandPhoto: { width: 52, height: 52, borderRadius: radii.md },
-  white: { color: '#ffffff' },
-  soft: { color: '#d8c9bf' },
-  openText: { color: '#7ee2a8' },
+  band: { gap: space[4] },
+  bandPhoto: { width: 52, height: 52, borderRadius: radii.sm },
   stateDot: { width: 8, height: 8, borderRadius: 4 },
   kpis: { flexDirection: 'row', gap: space[2] },
-  kpi: { flex: 1, backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: radii.lg, padding: space[3], gap: 2 },
+  kpi: { flex: 1, backgroundColor: colors.surface, borderRadius: radii.sm, padding: space[3], gap: 2 },
   between: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space[3] },
   items: { gap: 2 },
   note: { borderRadius: radii.sm, backgroundColor: colors.surface, paddingHorizontal: space[3], paddingVertical: space[2] },
-  noteLight: { borderRadius: radii.sm, backgroundColor: 'rgba(255,255,255,0.16)', paddingHorizontal: space[3], paddingVertical: space[2] },
   buttons: { marginTop: space[1] },
-  pillCooking: { borderRadius: radii.pill, backgroundColor: colors.surface, paddingHorizontal: space[2], paddingVertical: 3, borderWidth: 1, borderColor: colors.accent },
+  pillCooking: { borderRadius: radii.pill, backgroundColor: colors.surface, paddingHorizontal: space[2], paddingVertical: 3, borderWidth: 1, borderColor: colors.ink },
   pillReady: { borderRadius: radii.pill, backgroundColor: colors.surface, paddingHorizontal: space[2], paddingVertical: 3, borderWidth: 1, borderColor: colors.success },
   head: { flexDirection: 'row', alignItems: 'center', gap: space[3], marginBottom: space[2] },
   state: { borderRadius: radii.pill, paddingHorizontal: space[3], paddingVertical: 4 },
   flex: { flex: 1 },
   row: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
-  fresh: { borderRadius: radii.lg + 6, backgroundColor: colors.accent, padding: space[4], gap: space[3] },
-  ghost: { height: 48, borderRadius: radii.md, borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.6)', alignItems: 'center', justifyContent: 'center' },
-  accept: { height: 48, borderRadius: radii.md, backgroundColor: colors.elevated, alignItems: 'center', justifyContent: 'center' },
+  // New order: outlined in black, an orange tag; accept in black.
+  fresh: { borderRadius: radii.md - 2, borderWidth: 2, borderColor: colors.ink, backgroundColor: colors.background, padding: 14, gap: space[3] - 2 },
+  newBadge: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: colors.accent, borderRadius: radii.xs - 2, paddingHorizontal: 7, paddingVertical: 3 },
+  ghost: { height: 52, borderRadius: radii.sm, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
+  accept: { height: 52, borderRadius: radii.sm, backgroundColor: colors.action, alignItems: 'center', justifyContent: 'center' },
   sending: { opacity: 0.7 },
-  segment: { flexDirection: 'row', backgroundColor: colors.surfacePressed, borderRadius: radii.md, padding: 4, marginTop: space[1] },
-  segItem: { flex: 1, alignItems: 'center', paddingVertical: space[2], borderRadius: radii.md - 2 },
-  segOn: { backgroundColor: colors.background },
-  card: { borderRadius: radii.lg + 4, backgroundColor: colors.background, padding: space[4], gap: space[3] },
+  segment: { flexDirection: 'row', gap: space[2], marginTop: space[1] },
+  segItem: { height: 36, paddingHorizontal: 14, borderRadius: radii.pill, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
+  segOn: { backgroundColor: colors.action },
+  card: { borderRadius: radii.md - 2, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.background, padding: space[4], gap: space[3] },
   pill: { borderRadius: radii.pill, backgroundColor: colors.surface, paddingHorizontal: space[2], paddingVertical: 3 },
   empty: { alignItems: 'center', gap: space[2], paddingTop: space[8] },
   badge: { width: 56, height: 56, borderRadius: radii.pill, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },

@@ -85,7 +85,7 @@ export default function NotificationsScreen() {
       <Text variant="display" accessibilityRole="header" style={styles.title}>{t('mobile.notifications.title')}</Text>
 
       {n.isPending ? (
-        <ActivityIndicator color={colors.accent} style={styles.loading} />
+        <ActivityIndicator color={colors.ink} style={styles.loading} />
       ) : n.isError && !n.data ? (
         <View style={styles.empty}>
           <Text variant="title" align="center">{t('mobile.notifications.error')}</Text>
@@ -99,7 +99,7 @@ export default function NotificationsScreen() {
           renderItem={({ item, index }) => <Reveal index={index}><Row item={item} onPress={() => open(item)} /></Reveal>}
           stickySectionHeadersEnabled={false}
           contentContainerStyle={styles.content}
-          refreshControl={<RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} tintColor={colors.accent} colors={[colors.accent]} />}
+          refreshControl={<RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} tintColor={colors.ink} colors={[colors.ink]} />}
           ListEmptyComponent={
             <Reveal style={styles.empty}>
               <View style={styles.badge}><Icon icon={Bell} size="lg" color="inkSecondary" /></View>
@@ -126,7 +126,7 @@ function Row({ item, onPress }: { item: Notification; onPress: () => void }) {
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}
     >
       <View style={[styles.icon, unread && styles.iconUnread]}>
-        <Icon icon={icon} size="sm" color={unread ? 'accent' : 'inkSecondary'} />
+        <Icon icon={icon} size="sm" color={unread ? 'ink' : 'inkSecondary'} />
       </View>
       <View style={styles.flex}>
         <Text variant={unread ? 'bodyStrong' : 'body'} color={unread ? 'ink' : 'inkSecondary'} numberOfLines={2}>{item.title}</Text>
@@ -151,7 +151,7 @@ const useStyles = makeStyles(colors => ({
   row: { flexDirection: 'row', alignItems: 'flex-start', gap: space[3], paddingVertical: space[3], borderBottomWidth: 1, borderBottomColor: colors.line },
   pressed: { opacity: 0.7 },
   icon: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
-  iconUnread: { backgroundColor: colors.accentSoft },
+  iconUnread: { backgroundColor: colors.surface },
   dot: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.accent, marginTop: 6 },
   flex: { flex: 1, gap: 2 },
   empty: { alignItems: 'center', gap: space[3], paddingHorizontal: space[6], paddingTop: space[10] },

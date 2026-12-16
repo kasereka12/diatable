@@ -49,7 +49,7 @@ export function WhenPicker({ when, onWhen, slots, day, onDay, slot, onSlot, clos
           <View style={styles.row}>
             {days.map(d => (
               <Pressable key={d} onPress={() => onDay(d)} accessibilityRole="radio" accessibilityState={{ checked: day === d }} style={[styles.chip, day === d && styles.chipOn]}>
-                <Text variant="label" color={day === d ? 'onAccent' : 'ink'}>{d === 0 ? t('mobile.checkout.when_today') : t('mobile.checkout.when_tomorrow')}</Text>
+                <Text variant="label" color={day === d ? 'onAction' : 'ink'}>{d === 0 ? t('mobile.checkout.when_today') : t('mobile.checkout.when_tomorrow')}</Text>
               </Pressable>
             ))}
           </View>
@@ -59,7 +59,7 @@ export function WhenPicker({ when, onWhen, slots, day, onDay, slot, onSlot, clos
               const on = slot === iso
               return (
                 <Pressable key={iso} onPress={() => onSlot(iso)} accessibilityRole="radio" accessibilityState={{ checked: on }} style={[styles.chip, on && styles.chipOn]}>
-                  <Text variant="label" color={on ? 'onAccent' : 'ink'} tabular>{time(s.start)}–{time(s.end)}</Text>
+                  <Text variant="label" color={on ? 'onAction' : 'ink'} tabular>{time(s.start)}–{time(s.end)}</Text>
                 </Pressable>
               )
             })}
@@ -83,5 +83,5 @@ const useStyles = makeStyles(colors => ({
   row: { flexDirection: 'row', gap: space[2] },
   slots: { gap: space[2], paddingVertical: 2 },
   chip: { alignItems: 'center', justifyContent: 'center', paddingHorizontal: space[3], height: 36, borderRadius: radii.pill, backgroundColor: colors.surface },
-  chipOn: { backgroundColor: colors.accent },
+  chipOn: { backgroundColor: colors.action },
 }))

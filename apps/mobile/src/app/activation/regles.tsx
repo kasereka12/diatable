@@ -8,9 +8,15 @@ import { roleParam, usePartnerStatus } from '@/features/trust/useTrust'
 import { goBack } from '@/lib/navigation'
 import { useColors } from '@/theme'
 import { ScreenHeader } from '@/ui/ScreenHeader'
+import { DriverTheme } from '@/ui/DriverTheme'
 
 /** The rules of the role (driver rules, Home Chef quality rules), to accept. */
 export default function RulesScreen() {
+  // Dark driver theme unless a home cook is filling the file.
+  return <DriverTheme on={useLocalSearchParams<{ role?: string }>().role !== 'homecook'}><RulesScreenBody /></DriverTheme>
+}
+
+function RulesScreenBody() {
   const colors = useColors()
   const { i18n } = useTranslation()
   const { session } = useSession()

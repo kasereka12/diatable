@@ -44,7 +44,7 @@ export function VehiclePicker({ value, onChange }: { value: VehicleType; onChang
           const on = v === value
           return (
             <Pressable key={v} onPress={() => onChange(v)} accessibilityRole="radio" accessibilityState={{ selected: on }} style={[styles.chip, on && styles.chipOn]}>
-              <Text variant="bodyStrong" color={on ? 'onAccent' : 'ink'}>{t(`mobile.driver.vehicle_${v}`)}</Text>
+              <Text variant="bodyStrong" color={on ? 'onAction' : 'ink'}>{t(`mobile.driver.vehicle_${v}`)}</Text>
             </Pressable>
           )
         })}
@@ -295,7 +295,7 @@ const useStyles = makeStyles(colors => ({
   block: { gap: space[2] },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space[2] },
   chip: { minHeight: 48, justifyContent: 'center', paddingHorizontal: space[4], borderRadius: radii.pill, backgroundColor: colors.surface },
-  chipOn: { backgroundColor: colors.accent },
+  chipOn: { backgroundColor: colors.action },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space[3] },
   slot: { width: '47%', aspectRatio: 4 / 3, borderRadius: radii.md, overflow: 'hidden', backgroundColor: colors.surface },
   slotWide: { width: '100%', aspectRatio: 16 / 9 },

@@ -90,8 +90,8 @@ export function DishOptionsEditor({ value, onChange }: { value: OptionGroupDraft
             ))}
 
             <Pressable onPress={() => setGroup(i, { options: [...g.options, emptyOption()] })} accessibilityRole="button" hitSlop={4} style={styles.link}>
-              <Icon icon={Plus} size={16} color="accent" />
-              <Text variant="label" color="accent">{t('vd.options_add_option')}</Text>
+              <Icon icon={Plus} size={16} color="ink" />
+              <Text variant="label" color="ink">{t('vd.options_add_option')}</Text>
             </Pressable>
           </View>
         )

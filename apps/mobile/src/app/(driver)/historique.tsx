@@ -30,7 +30,7 @@ export default function DriverHistoryScreen() {
         renderItem={({ item }) => <HistoryRow run={item} />}
         ItemSeparatorComponent={() => <View style={styles.divider} />}
         contentContainerStyle={styles.content}
-        refreshControl={<RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} tintColor={colors.accent} colors={[colors.accent]} />}
+        refreshControl={<RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} tintColor={colors.ink} colors={[colors.ink]} />}
         ListHeaderComponent={
           <View style={styles.header}>
             <Text variant="display" accessibilityRole="header">{t('mobile.driver.history_title')}</Text>

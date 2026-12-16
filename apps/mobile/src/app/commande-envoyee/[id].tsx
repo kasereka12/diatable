@@ -83,6 +83,6 @@ const useStyles = makeStyles(colors => ({
   box: { borderRadius: radii.lg, backgroundColor: colors.surface, padding: space[4], gap: space[1] },
   steps: { flexDirection: 'row', gap: 4, marginVertical: space[2] },
   step: { flex: 1, height: 5, borderRadius: 3, backgroundColor: colors.line },
-  stepDone: { backgroundColor: colors.accent },
+  stepDone: { backgroundColor: colors.action },
   flex: { flex: 1 },
 }))

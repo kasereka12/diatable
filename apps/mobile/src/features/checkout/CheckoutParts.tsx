@@ -9,8 +9,9 @@ import { Check, ChevronDown, Clock, UtensilsCrossed, type LucideIcon } from '@/u
 import { Text } from '@/ui/Text'
 
 /**
- * Building blocks of the checkout screen (app/commander.tsx): a recap of the
- * cart, sections in cards with an icon, big choice tiles and a receipt.
+ * Building blocks of the checkout screen (app/commander.tsx), Uber Eats-style
+ * (validated 2026-12-16): a recap of the cart, flat sections split by thin
+ * lines, choice tiles outlined in black when picked, and a plain summary.
  */
 
 /** The table and the cart at the top: photo, name, count, ETA, lines on demand. */
@@ -33,21 +34,21 @@ export function OrderRecap({ name, imageUrl, items, subtotal, eta, onEdit }: {
         {imageUrl ? (
           <Image source={{ uri: imageUrl }} style={styles.thumb} contentFit="cover" transition={150} accessibilityIgnoresInvertColors />
         ) : (
-          <View style={[styles.thumb, styles.thumbEmpty]}><Icon icon={UtensilsCrossed} size="md" color="accent" /></View>
+          <View style={[styles.thumb, styles.thumbEmpty]}><Icon icon={UtensilsCrossed} size="md" color="inkSecondary" /></View>
         )}
         <View style={styles.flex}>
           <Text variant="name" numberOfLines={1}>{name}</Text>
           <Text variant="meta" color="inkMuted" tabular>{t('mobile.checkout.recap_items', { count })} · {subtotal} MAD</Text>
         </View>
         <Pressable onPress={onEdit} hitSlop={8} accessibilityRole="button" style={({ pressed }) => [styles.editBtn, pressed && styles.pressed]}>
-          <Text variant="label" color="accent">{t('mobile.checkout.edit')}</Text>
+          <Text variant="label">{t('mobile.checkout.edit')}</Text>
         </Pressable>
       </View>
 
       {eta ? (
         <View style={styles.etaPill}>
-          <Icon icon={Clock} size="sm" color="accent" />
-          <Text variant="meta" color="accent" tabular>{eta}</Text>
+          <Icon icon={Clock} size="sm" color="ink" />
+          <Text variant="label" tabular>{eta}</Text>
         </View>
       ) : null}
 
@@ -85,8 +86,8 @@ export function SectionCard({ icon, title, aside, children }: { icon: LucideIcon
   return (
     <View style={styles.card}>
       <View style={styles.cardHead}>
-        <View style={styles.badge}><Icon icon={icon} size="sm" color="accent" /></View>
-        <Text variant="nameSmall" style={styles.flex} accessibilityRole="header">{title}</Text>
+        <Icon icon={icon} size="md" color="ink" />
+        <Text variant="name" style={styles.flex} accessibilityRole="header">{title}</Text>
         {aside}
       </View>
       {children}
@@ -114,9 +115,9 @@ export function ChoiceTile({ icon, title, hint, selected, onPress, disabled }: {
     >
       <View style={styles.tileTop}>
         <View style={[styles.tileIcon, selected && styles.tileIconOn]}>
-          <Icon icon={icon} size="md" color={selected ? 'onAccent' : 'ink'} />
+          <Icon icon={icon} size="md" color={selected ? 'onAction' : 'ink'} />
         </View>
-        {selected && <View style={styles.tick}><Icon icon={Check} size={12} color="onAccent" /></View>}
+        {selected && <View style={styles.tick}><Icon icon={Check} size={12} color="onAction" /></View>}
       </View>
       <Text variant="bodyStrong">{title}</Text>
       {hint ? <Text variant="caption" color="inkMuted" numberOfLines={2}>{hint}</Text> : null}
@@ -130,7 +131,7 @@ export function TileRow({ children }: { children: ReactNode }) {
   return <View style={styles.tileRow}>{children}</View>
 }
 
-/** Ticket-like summary: amount rows, a perforated rule, the total. */
+/** Summary: amount rows, then the total in bold. */
 export function Receipt({ title, rows, notes, totalLabel, total, footnote }: {
   title: string
   rows: { label: string; value: string; muted?: boolean; accent?: boolean }[]
@@ -142,22 +143,17 @@ export function Receipt({ title, rows, notes, totalLabel, total, footnote }: {
   const styles = useStyles()
   return (
     <View style={styles.receipt}>
-      <Text variant="nameSmall" accessibilityRole="header">{title}</Text>
-      {rows.map(r => (
+      <Text variant="name" accessibilityRole="header">{title}</Text>
+      {rows.map((r, i) => (
         <View key={r.label} style={styles.row}>
-          <Text variant="body" color="inkSecondary">{r.label}</Text>
-          <Text variant={r.muted ? 'meta' : 'bodyStrong'} color={r.accent ? 'success' : r.muted ? 'inkMuted' : 'ink'} tabular>{r.value}</Text>
+          <Text variant="body" color={i === 0 ? 'ink' : 'inkMuted'}>{r.label}</Text>
+          <Text variant={r.muted ? 'meta' : 'body'} color={r.accent ? 'success' : i === 0 ? 'ink' : 'inkMuted'} tabular>{r.value}</Text>
         </View>
       ))}
       {notes}
-      <View style={styles.perforation}>
-        <View style={[styles.notch, styles.notchLeft]} />
-        <View style={styles.dashes} />
-        <View style={[styles.notch, styles.notchRight]} />
-      </View>
-      <View style={styles.row}>
-        <Text variant="bodyLg">{totalLabel}</Text>
-        <Text variant="display" tabular>{total}</Text>
+      <View style={[styles.row, styles.totalRow]}>
+        <Text variant="name">{totalLabel}</Text>
+        <Text variant="name" tabular>{total}</Text>
       </View>
       {footnote ? <Text variant="caption" color="inkMuted">{footnote}</Text> : null}
     </View>
@@ -172,33 +168,28 @@ const useStyles = makeStyles(colors => ({
   recap: { gap: space[3], padding: space[4], borderRadius: radii.lg, backgroundColor: colors.surface },
   recapHead: { flexDirection: 'row', alignItems: 'center', gap: space[3] },
   thumb: { width: 56, height: 56, borderRadius: radii.md, backgroundColor: colors.elevated },
-  thumbEmpty: { alignItems: 'center', justifyContent: 'center', backgroundColor: colors.accentSoft },
-  editBtn: { paddingHorizontal: space[3], height: 32, borderRadius: radii.pill, backgroundColor: colors.accentSoft, justifyContent: 'center' },
-  etaPill: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', paddingHorizontal: space[3], paddingVertical: 6, borderRadius: radii.pill, backgroundColor: colors.accentSoft },
+  thumbEmpty: { alignItems: 'center', justifyContent: 'center' },
+  editBtn: { paddingHorizontal: space[3], height: 36, borderRadius: radii.pill, backgroundColor: colors.background, justifyContent: 'center' },
+  etaPill: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', paddingHorizontal: space[3], paddingVertical: 6, borderRadius: radii.pill, backgroundColor: colors.background },
   toggle: { flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start' },
   chevronUp: { transform: [{ rotate: '180deg' }] },
   lines: { gap: space[2], paddingTop: space[2], borderTopWidth: 1, borderTopColor: colors.line },
   line: { flexDirection: 'row', alignItems: 'flex-start', gap: space[3] },
   qty: { minWidth: 30, height: 22, paddingHorizontal: 6, borderRadius: 6, backgroundColor: colors.elevated, alignItems: 'center', justifyContent: 'center' },
 
-  // Outlined, not filled: the text fields inside are grey.
-  card: { gap: space[3], padding: space[4], borderRadius: radii.lg, backgroundColor: colors.background, borderWidth: 1, borderColor: colors.line },
+  // Flat section: a thin line above, no box (the text fields inside are grey).
+  card: { gap: space[3], paddingTop: space[4], borderTopWidth: 1, borderTopColor: colors.line },
   cardHead: { flexDirection: 'row', alignItems: 'center', gap: space[3] },
-  badge: { width: 32, height: 32, borderRadius: 16, backgroundColor: colors.accentSoft, alignItems: 'center', justifyContent: 'center' },
 
   tileRow: { flexDirection: 'row', gap: space[3] },
-  tile: { flex: 1, gap: 4, padding: space[3], borderRadius: radii.md, borderWidth: 2, borderColor: colors.line, backgroundColor: colors.background, minHeight: 112 },
-  tileOn: { borderColor: colors.accent, backgroundColor: colors.accentSoft },
+  tile: { flex: 1, gap: 4, padding: space[3], borderRadius: radii.sm, borderWidth: 2, borderColor: colors.line, backgroundColor: colors.background, minHeight: 112 },
+  tileOn: { borderColor: colors.action },
   tileTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: space[1] },
   tileIcon: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
-  tileIconOn: { backgroundColor: colors.accent },
-  tick: { width: 20, height: 20, borderRadius: 10, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' },
+  tileIconOn: { backgroundColor: colors.action },
+  tick: { width: 20, height: 20, borderRadius: 10, backgroundColor: colors.action, alignItems: 'center', justifyContent: 'center' },
 
-  receipt: { gap: space[2], padding: space[4], borderRadius: radii.lg, backgroundColor: colors.surface, overflow: 'hidden' },
+  receipt: { gap: space[2] + 2, paddingTop: space[4], borderTopWidth: 1, borderTopColor: colors.line },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  perforation: { flexDirection: 'row', alignItems: 'center', marginVertical: space[2], marginHorizontal: -space[4] },
-  notch: { width: 18, height: 18, borderRadius: 9, backgroundColor: colors.background },
-  notchLeft: { marginLeft: -9 },
-  notchRight: { marginRight: -9 },
-  dashes: { flex: 1, height: 0, borderTopWidth: 1.5, borderStyle: 'dashed', borderColor: colors.inkMuted, opacity: 0.5, marginHorizontal: space[2] },
+  totalRow: { marginTop: space[1] },
 }))

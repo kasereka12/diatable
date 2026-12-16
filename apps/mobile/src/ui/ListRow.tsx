@@ -40,7 +40,7 @@ export function ListRow({ icon, title, subtitle, value, onPress, selected, acces
       </View>
       {value ? <Text variant="meta" color="inkMuted">{value}</Text> : null}
       {isRadio ? (
-        selected ? <Icon icon={Check} size="md" color="accent" /> : <View style={styles.checkSpace} />
+        selected ? <Icon icon={Check} size="md" color="ink" /> : <View style={styles.checkSpace} />
       ) : onPress ? (
         <Icon icon={ChevronRight} size="md" color="inkMuted" />
       ) : null}

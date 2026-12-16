@@ -55,6 +55,17 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>
 }
 
+/**
+ * Forces a palette for one part of the app (the driver space is always dark,
+ * like the Uber Driver app; validated 2026-12-16). The user's preference is
+ * kept for the rest of the app.
+ */
+export function SchemeOverride({ scheme, colors, children }: { scheme: Scheme; colors: Palette; children: ReactNode }) {
+  const parent = useTheme()
+  const value = useMemo<ThemeValue>(() => ({ ...parent, scheme, colors }), [parent, scheme, colors])
+  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>
+}
+
 export function useTheme(): ThemeValue {
   const value = useContext(ThemeContext)
   if (!value) throw new Error('useTheme must be used inside <ThemeProvider>')

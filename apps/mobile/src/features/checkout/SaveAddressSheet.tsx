@@ -44,7 +44,7 @@ export function SaveAddressSheet({ visible, address, firstOne, saving, onClose, 
           const on = preset === p.key
           return (
             <Pressable key={p.key} onPress={() => setPreset(p.key)} accessibilityRole="radio" accessibilityState={{ checked: on }} style={[styles.tile, on && styles.tileOn]}>
-              <Icon icon={p.icon} size="md" color={on ? 'accent' : 'inkSecondary'} />
+              <Icon icon={p.icon} size="md" color={on ? 'ink' : 'inkSecondary'} />
               <Text variant="label" color={on ? 'ink' : 'inkSecondary'}>{p.label}</Text>
             </Pressable>
           )
@@ -61,5 +61,5 @@ export function SaveAddressSheet({ visible, address, firstOne, saving, onClose, 
 const useStyles = makeStyles(colors => ({
   grid: { flexDirection: 'row', gap: space[2] },
   tile: { flex: 1, alignItems: 'center', gap: 6, paddingVertical: space[3], borderRadius: radii.md, backgroundColor: colors.surface, borderWidth: 2, borderColor: 'transparent' },
-  tileOn: { borderColor: colors.accent, backgroundColor: colors.background },
+  tileOn: { borderColor: colors.action, backgroundColor: colors.background },
 }))

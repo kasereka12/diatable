@@ -6,7 +6,7 @@ export function ScreenLoading() {
   const colors = useColors()
   return (
     <View style={{ flex: 1, backgroundColor: colors.background, alignItems: 'center', justifyContent: 'center' }}>
-      <ActivityIndicator color={colors.accent} size="large" />
+      <ActivityIndicator color={colors.ink} size="large" />
     </View>
   )
 }

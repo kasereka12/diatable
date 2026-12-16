@@ -1,11 +1,11 @@
 import { useEffect, useRef, type ComponentRef } from 'react'
 import { Pressable, ScrollView, StyleSheet, View, type LayoutChangeEvent } from 'react-native'
-import { makeStyles, fonts, layout, space } from '@/theme'
+import { makeStyles, layout, radii, space } from '@/theme'
 import { Text } from '@/ui/Text'
 
 /**
- * Menu category tabs: text tabs, the active one in ink with an accent
- * underline. The active tab is kept in view as the menu scrolls.
+ * Menu category tabs: grey pills, the active one black (Uber Eats-style).
+ * The active tab is kept in view as the menu scrolls.
  */
 export function CategoryTabs({ titles, active, onSelect }: { titles: string[]; active: number; onSelect: (index: number) => void }) {
   const styles = useStyles()
@@ -29,7 +29,7 @@ export function CategoryTabs({ titles, active, onSelect }: { titles: string[]; a
             accessibilityState={{ selected: i === active }}
             style={[styles.tab, i === active && styles.tabActive]}
           >
-            <Text variant="bodyStrong" color={i === active ? 'ink' : 'inkMuted'} style={i === active && styles.labelActive}>{title}</Text>
+            <Text variant="label" color={i === active ? 'onAction' : 'ink'}>{title}</Text>
           </Pressable>
         ))}
       </ScrollView>
@@ -39,8 +39,7 @@ export function CategoryTabs({ titles, active, onSelect }: { titles: string[]; a
 
 const useStyles = makeStyles(colors => ({
   bar: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line, backgroundColor: colors.background },
-  row: { paddingHorizontal: layout.gutter, gap: space[5] },
-  tab: { paddingTop: space[3], paddingBottom: space[3] - 2, borderBottomWidth: 2.5, borderBottomColor: 'transparent' },
-  tabActive: { borderBottomColor: colors.accent },
-  labelActive: { fontFamily: fonts.extrabold },
+  row: { paddingHorizontal: layout.gutter, paddingVertical: space[2], gap: space[2] },
+  tab: { height: 36, paddingHorizontal: 14, borderRadius: radii.pill, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
+  tabActive: { backgroundColor: colors.action },
 }))

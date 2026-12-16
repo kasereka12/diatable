@@ -24,7 +24,7 @@ export function LocationCard() {
   if (loc.status === 'granted' && loc.area === null) {
     return (
       <View style={[styles.card, styles.warn]} accessibilityLiveRegion="polite">
-        <Icon icon={MapPinOff} size="md" color="accent" />
+        <Icon icon={MapPinOff} size="md" color="ink" />
         <View style={styles.text}>
           <Text variant="bodyStrong">{t('mobile.location.outside_title')}</Text>
           <Text variant="meta" color="inkSecondary">{t('mobile.location.outside_body', { city: DEFAULT_CITY })}</Text>
@@ -39,7 +39,7 @@ export function LocationCard() {
   return (
     <View style={styles.card}>
       <View style={styles.row}>
-        <View style={styles.badge}><Icon icon={denied ? MapPinOff : MapPin} size="md" color="accent" /></View>
+        <View style={styles.badge}><Icon icon={denied ? MapPinOff : MapPin} size="md" color="ink" /></View>
         <View style={styles.text}>
           <Text variant="bodyStrong">{denied ? t('mobile.location.denied_title') : t('mobile.location.card_title')}</Text>
           <Text variant="meta" color="inkSecondary">{denied ? t('mobile.location.denied_body') : t('mobile.location.card_body')}</Text>

@@ -19,6 +19,7 @@ import { ScreenHeader } from '@/ui/ScreenHeader'
 import { Text } from '@/ui/Text'
 import { TextField } from '@/ui/TextField'
 import { showToast } from '@/ui/Toast'
+import { DriverTheme } from '@/ui/DriverTheme'
 
 /**
  * Deposit: the amount set by the admin (what is missing to reach it), the
@@ -26,6 +27,11 @@ import { showToast } from '@/ui/Toast'
  * receipt. The admin validates it.
  */
 export default function DepositScreen() {
+  // Dark driver theme unless a home cook is filling the file.
+  return <DriverTheme on={useLocalSearchParams<{ role?: string }>().role !== 'homecook'}><DepositScreenBody /></DriverTheme>
+}
+
+function DepositScreenBody() {
   const styles = useStyles()
   const { t } = useTranslation()
   const { session } = useSession()
@@ -105,7 +111,7 @@ export default function DepositScreen() {
                       {a.note ? <Text variant="caption" color="inkMuted">{a.note}</Text> : null}
                     </View>
                     <Pressable onPress={() => void copy(a.number)} accessibilityRole="button" accessibilityLabel={t('mobile.trust.copy')} hitSlop={8} style={styles.copy}>
-                      <Icon icon={Copy} size="sm" color="accent" />
+                      <Icon icon={Copy} size="sm" color="ink" />
                     </Pressable>
                   </Pressable>
                 )
@@ -118,7 +124,7 @@ export default function DepositScreen() {
                   <Image source={{ uri: proof }} style={styles.proofImage} contentFit="cover" />
                 ) : (
                   <View style={styles.proofEmpty}>
-                    <Icon icon={Camera} size="md" color="accent" />
+                    <Icon icon={Camera} size="md" color="ink" />
                     <View style={styles.flex}>
                       <Text variant="bodyStrong">{t('mobile.trust.proof')}</Text>
                       <Text variant="caption" color="inkSecondary">{t('mobile.trust.proof_hint')}</Text>
@@ -149,7 +155,7 @@ const useStyles = makeStyles(colors => ({
   amount: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: space[4], borderRadius: radii.lg, backgroundColor: colors.ink },
   note: { gap: space[1], padding: space[4], borderRadius: radii.lg, backgroundColor: colors.surface },
   account: { flexDirection: 'row', alignItems: 'center', gap: space[3], padding: space[4], borderRadius: radii.lg, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.elevated },
-  accountOn: { borderColor: colors.accent, borderWidth: 1.5 },
+  accountOn: { borderColor: colors.action, borderWidth: 1.5 },
   copy: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   proof: { borderRadius: radii.lg, overflow: 'hidden' },
   proofEmpty: { flexDirection: 'row', alignItems: 'center', gap: space[3], padding: space[4], borderRadius: radii.lg, borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.line },

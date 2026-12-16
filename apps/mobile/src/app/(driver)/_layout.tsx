@@ -11,6 +11,7 @@ import { RulesView } from '@/features/trust/TrustViews'
 import { usePartnerStatus } from '@/features/trust/useTrust'
 import { useNotificationsRealtime } from '@/features/notifications/useNotifications'
 import { useColors } from '@/theme'
+import { DriverTheme } from '@/ui/DriverTheme'
 import { Button } from '@/ui/Button'
 import { Bike, CircleUserRound, History, Wallet } from '@/ui/icons'
 import { TAB_SAFE_AREA, tabIcon, useTabScreenOptions } from '@/ui/tabBar'
@@ -25,8 +26,18 @@ import { ScreenLoading } from '@/ui/ScreenLoading'
  * (identity, deposit); then the tabs (runs, cash, history, profile).
  * The driver profile cannot also be /profil: two groups resolving to the
  * same URL is a route conflict in Expo Router.
+ * Always dark with green actions (validated 2026-12-16), whatever the
+ * appearance chosen for the rest of the app.
  */
 export default function DriverLayout() {
+  return (
+    <DriverTheme>
+      <DriverSpace />
+    </DriverTheme>
+  )
+}
+
+function DriverSpace() {
   const colors = useColors()
   const { t } = useTranslation()
   const tabScreenOptions = useTabScreenOptions()
