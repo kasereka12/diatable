@@ -1787,7 +1787,8 @@
       "dashboard_short": "Tableau de bord",
       "dashboard_sub": "Carte, statistiques",
       "help_sub": "Questions fréquentes",
-      "close_with_code": "Livrée : saisir le code du client"
+      "close_with_code": "Livrée : saisir le code du client",
+      "need_driver": "Attribuez un livreur : une livraison ne peut être clôturée qu’avec un livreur."
     },
     "driver_review": {
       "cta": "Noter la livraison",
