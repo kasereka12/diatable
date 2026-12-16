@@ -56,7 +56,7 @@ const FLAGS: Record<string, () => ReactElement[]> = {
     <Circle key="i" cx={11.4} cy={12} r={4.4} fill="#e30a17" />,
     <Polygon key="s" points={star(16.2, 12, 2.4)} fill="#ffffff" />,
   ],
-  IN: () => [...h3('#ff9933', '#ffffff', '#138808'), <Circle key="c" cx={12} cy={12} r={2.6} fill="none" stroke="#000080" strokeWidth={0.9} />],
+  IN: () => [...h3('#ff9933', '#ffffff', '#138808'), <Circle key="wheel" cx={12} cy={12} r={2.6} fill="none" stroke="#000080" strokeWidth={0.9} />],
   CN: () => [<Rect key="bg" width={24} height={24} fill="#de2910" />, <Polygon key="s" points={star(8, 8, 4)} fill="#ffde00" />],
   IT: () => v3('#009246', '#ffffff', '#ce2b37'),
   FR: () => v3('#0055a4', '#ffffff', '#ef4135'),
