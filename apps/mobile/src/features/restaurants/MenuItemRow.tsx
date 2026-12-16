@@ -57,7 +57,7 @@ export const MenuItemRow = memo(function MenuItemRow({ item, quantity, disabled:
       ]}
     >
       {quantity > 0 ? (
-        <Text variant="label" color="onAccent" tabular>{quantity}</Text>
+        <Text variant="label" color="onAction" tabular>{quantity}</Text>
       ) : (
         <Icon icon={Plus} size={18} color="ink" />
       )}
@@ -161,9 +161,9 @@ const useStyles = makeStyles(colors => ({
   prep: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   struck: { textDecorationLine: 'line-through' },
   promo: { backgroundColor: colors.accent, borderRadius: radii.pill, paddingHorizontal: 7, paddingVertical: 2 },
-  thumb: { width: 92, height: 92, borderRadius: radii.md },
+  thumb: { width: 104, height: 104, borderRadius: radii.sm },
   thumbPressed: { opacity: 0.85 },
-  addOnThumb: { position: 'absolute', right: -6, bottom: -6 },
+  addOnThumb: { position: 'absolute', right: 6, bottom: 6 },
   addAlone: { justifyContent: 'flex-end' },
   add: {
     width: 34,
@@ -174,7 +174,7 @@ const useStyles = makeStyles(colors => ({
     justifyContent: 'center',
     ...shadowSoft,
   },
-  addActive: { backgroundColor: colors.accent },
+  addActive: { backgroundColor: colors.action },
   addPressed: { transform: [{ scale: 0.92 }] },
   addDisabled: { opacity: 0.4 },
 }))

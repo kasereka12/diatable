@@ -34,15 +34,22 @@ import { useQuery } from '@tanstack/react-query'
 import { goBack } from '@/lib/navigation'
 import { usePullRefresh } from '@/lib/usePullRefresh'
 
-const HERO_HEIGHT = 310
+const HERO_HEIGHT = 220
+const LOGO = 76
+
+/** Up to two initials, for the round badge under the photo (no logo field yet). */
+function initials(name: string): string {
+  return name.trim().split(/\s+/).filter(w => /^\p{L}/u.test(w)).slice(0, 2).map(w => w[0]!.toUpperCase()).join('') || name.trim().slice(0, 1).toUpperCase()
+}
 
 /** Tables already counted as viewed since the app started. */
 const viewedThisSession = new Set<string>()
 
 /**
- * A table's page: tall photo with the name, Home Chef badge and origin set on
- * it, then three key figures (rating, preparation, delivery), contact and
- * the delivery/pickup switch, then the menu by category.
+ * A table's page (Uber Eats-style, validated 2026-12-16): photo, round badge
+ * with the initials, centred name with rating and origin, the delivery/pickup
+ * switch and contact, a two-figure box (delivery fee, preparation), then the
+ * menu by category.
  * Scrolling past the photo brings a compact bar (back, name, category tabs);
  * tabs jump to their section and follow the scroll. "+" adds to the cart.
  */
@@ -219,48 +226,47 @@ export default function RestaurantScreen() {
             <View style={[styles.heroPhoto, { backgroundColor: colors.surface }]} />
           )}
           <LinearGradient colors={['rgba(0,0,0,0.45)', 'transparent']} style={[styles.topShade, { height: insets.top + 70 }]} />
-          <LinearGradient colors={['transparent', 'rgba(10,8,6,0.85)']} style={styles.bottomShade} />
-          {r && (
-            <View style={styles.identity}>
-              {r.type === 'homecook' && <View style={styles.badge}><Text variant="label" style={styles.badgeText}>{t('mobile.home.badge_homecook')}</Text></View>}
-              <Text variant="display" style={styles.heroName} numberOfLines={2} accessibilityRole="header">{r.name.trim()}</Text>
-              <Text variant="meta" style={styles.heroOrigin} numberOfLines={1}>{originLabel(r)}</Text>
-            </View>
-          )}
         </Animated.View>
 
         {/* White sheet over the photo */}
         <View style={styles.sheet}>
           {r ? (
             <>
-              <View style={styles.figures}>
+              <View style={styles.identity}>
+                <View style={styles.logo} accessible={false}>
+                  <Text variant="title" color="onAction" allowFontScaling={false}>{initials(r.name)}</Text>
+                </View>
+                {r.type === 'homecook' && <View style={styles.badge}><Text variant="label">{t('mobile.home.badge_homecook')}</Text></View>}
+                <Text variant="title" align="center" style={styles.name} numberOfLines={2} accessibilityRole="header">{r.name.trim()}</Text>
                 {/* Rating opens the reviews (read, write, edit). */}
                 <Pressable
                   onPress={() => router.push({ pathname: '/avis/[id]', params: { id } })}
                   accessibilityRole="button"
-                  accessibilityLabel={t('mobile.reviews.title')}
-                  style={({ pressed }) => [styles.figure, pressed && styles.figurePressed]}
+                  accessibilityLabel={hasRating ? `${t('mobile.home.rating_a11y', { rating: formatRating(r.rating as number, i18n.language), count: r.reviews })}, ${t('mobile.reviews.title')}` : t('mobile.reviews.title')}
+                  hitSlop={6}
+                  style={({ pressed }) => [styles.metaRow, pressed && styles.pressed]}
                 >
-                  <View style={styles.figureTop}>
-                    <Text variant="name" tabular>{hasRating ? formatRating(r.rating as number, i18n.language) : t('mobile.home.new')}</Text>
-                    {hasRating && <Icon icon={Star} size={14} color="star" fill="star" />}
-                  </View>
-                  <View style={styles.figureTop}>
-                    <Text variant="caption" color="inkMuted" style={hasRating ? styles.underline : undefined}>{hasRating ? t('mobile.restaurant.reviews', { count: r.reviews }) : t('mobile.reviews.title')}</Text>
-                    <Icon icon={ChevronRight} size={12} color="inkMuted" />
-                  </View>
+                  {hasRating ? (
+                    <>
+                      <Text variant="meta" color="ink" tabular>{formatRating(r.rating as number, i18n.language)}</Text>
+                      <Icon icon={Star} size={12} color="ink" fill="ink" />
+                      <Text variant="meta" color="inkMuted" tabular style={styles.underline}>({r.reviews})</Text>
+                    </>
+                  ) : (
+                    <Text variant="meta" color="accent">{t('mobile.home.new')}</Text>
+                  )}
+                  <Text variant="meta" color="inkMuted" numberOfLines={1} style={styles.shrink}> · {originLabel(r)}</Text>
+                  <Icon icon={ChevronRight} size={12} color="inkMuted" />
                 </Pressable>
-                <View style={[styles.figure, styles.figureMid]}>
-                  <Text variant="name" tabular>{prep ? minutesRange(prep).range : '—'}</Text>
-                  <Text variant="caption" color="inkMuted">{t('mobile.restaurant.minutes_label')}</Text>
-                </View>
-                <View style={styles.figure}>
-                  <Text variant="name" tabular>{deliveryFigure.value}</Text>
-                  <Text variant="caption" color="inkMuted">{deliveryFigure.label}</Text>
-                </View>
               </View>
-              <View style={styles.originRow}>
-                <View style={styles.flex} />
+              <View style={styles.modeRow}>
+                <View style={styles.flex}>
+                  <Segmented
+                    options={[{ value: 'delivery', label: t('mobile.restaurant.delivery') }, { value: 'pickup', label: t('mobile.restaurant.pickup') }]}
+                    value={cart.model.deliveryMode}
+                    onChange={cart.setDeliveryMode}
+                  />
+                </View>
                 {r.owner_id ? (
                   <Pressable
                     onPress={onContact}
@@ -276,19 +282,22 @@ export default function RestaurantScreen() {
                   </Pressable>
                 ) : null}
               </View>
+              <View style={styles.figures}>
+                <View style={styles.figure}>
+                  <Text variant="nameSmall" tabular>{deliveryFigure.value}</Text>
+                  <Text variant="caption" color="inkMuted">{deliveryFigure.label}</Text>
+                </View>
+                <View style={[styles.figure, styles.figureRight]}>
+                  <Text variant="nameSmall" tabular>{prep ? t('mobile.restaurant.minutes', minutesRange(prep)) : '—'}</Text>
+                  <Text variant="caption" color="inkMuted">{t('mobile.restaurant.prep_label')}</Text>
+                </View>
+              </View>
               {closed && (
                 <View style={styles.closed}>
                   <Icon icon={Info} size="sm" color="inkSecondary" />
                   <Text variant="meta" color="inkSecondary" style={styles.flex}>{t('mobile.restaurant.closed_banner')}</Text>
                 </View>
               )}
-              <View style={styles.segment}>
-                <Segmented
-                  options={[{ value: 'delivery', label: t('mobile.restaurant.delivery') }, { value: 'pickup', label: t('mobile.restaurant.pickup') }]}
-                  value={cart.model.deliveryMode}
-                  onChange={cart.setDeliveryMode}
-                />
-              </View>
             </>
           ) : (
             <HeaderSkeleton />
@@ -302,7 +311,7 @@ export default function RestaurantScreen() {
               const on = dishFilter === f
               return (
                 <Pressable key={f} onPress={() => setDishFilter(on ? null : f)} accessibilityRole="button" accessibilityState={{ selected: on }} style={[styles.filter, on && styles.filterOn]}>
-                  <Text variant="label" color={on ? 'onAccent' : 'ink'}>{t(`mobile.dish_info.filter_${f}`)}</Text>
+                  <Text variant="label" color={on ? 'onAction' : 'ink'}>{t(`mobile.dish_info.filter_${f}`)}</Text>
                 </Pressable>
               )
             })}
@@ -422,23 +431,21 @@ const useStyles = makeStyles(colors => ({
   // Room at the bottom so the floating cart never hides the last dish.
   content: { paddingBottom: 120 },
   hero: { height: HERO_HEIGHT },
-  bottomShade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 190 },
-  identity: { position: 'absolute', left: layout.gutter, right: layout.gutter, bottom: radii.sheet + space[4], gap: 6 },
-  badge: { alignSelf: 'flex-start', backgroundColor: '#ffffff', borderRadius: 6, paddingHorizontal: 8, paddingVertical: 3 },
-  badgeText: { color: '#121212' },
-  heroName: { color: '#ffffff', fontSize: 32, lineHeight: 37, letterSpacing: -0.8 },
-  heroOrigin: { color: 'rgba(255,255,255,0.9)' },
-  figures: { flexDirection: 'row', borderWidth: 1, borderColor: colors.line, borderRadius: radii.lg, overflow: 'hidden' },
-  figure: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: space[3], gap: 2, minHeight: 64 },
-  figureMid: { borderLeftWidth: 1, borderRightWidth: 1, borderColor: colors.line },
-  figurePressed: { backgroundColor: colors.surfacePressed },
-  figureTop: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  identity: { alignItems: 'center', marginTop: -(LOGO / 2) - space[5], gap: 4 },
+  logo: { width: LOGO, height: LOGO, borderRadius: LOGO / 2, backgroundColor: colors.action, borderWidth: 4, borderColor: colors.background, alignItems: 'center', justifyContent: 'center', marginBottom: 4 },
+  badge: { backgroundColor: colors.surface, borderRadius: radii.xs - 2, paddingHorizontal: 7, paddingVertical: 2 },
+  name: { fontSize: 26, lineHeight: 31 },
+  metaRow: { flexDirection: 'row', alignItems: 'center', gap: 3, maxWidth: '100%' },
+  shrink: { flexShrink: 1 },
+  pressed: { opacity: 0.6 },
+  modeRow: { flexDirection: 'row', alignItems: 'center', gap: space[2], marginTop: space[4] },
+  figures: { flexDirection: 'row', borderWidth: 1, borderColor: colors.line, borderRadius: radii.sm, marginTop: space[3] },
+  figure: { flex: 1, paddingVertical: space[3], paddingHorizontal: 14, gap: 2 },
+  figureRight: { borderLeftWidth: 1, borderColor: colors.line },
   heroPhoto: { width: '100%', height: '100%', borderRadius: 0 },
   topShade: { position: 'absolute', top: 0, left: 0, right: 0 },
+  // Flat white block under the photo; the round badge overlaps the photo edge.
   sheet: {
-    marginTop: -radii.sheet,
-    borderTopLeftRadius: radii.sheet,
-    borderTopRightRadius: radii.sheet,
     backgroundColor: colors.background,
     paddingHorizontal: layout.gutter,
     paddingTop: space[5],
@@ -447,9 +454,7 @@ const useStyles = makeStyles(colors => ({
   },
   underline: { textDecorationLine: 'underline' },
   closed: { flexDirection: 'row', alignItems: 'center', gap: space[2], backgroundColor: colors.surface, borderRadius: radii.md, padding: space[3], marginTop: space[3] },
-  segment: { marginTop: space[4] },
-  originRow: { flexDirection: 'row', alignItems: 'center', gap: space[3], marginTop: space[3] },
-  contact: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 34, paddingHorizontal: space[3], borderRadius: radii.pill, backgroundColor: colors.surface },
+  contact: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 44, paddingHorizontal: space[3], borderRadius: radii.pill, backgroundColor: colors.surface },
   contactPressed: { backgroundColor: colors.surfacePressed },
   section: { paddingHorizontal: layout.gutter },
   sectionTitle: { marginTop: space[5], marginBottom: space[1] },
@@ -473,5 +478,5 @@ const useStyles = makeStyles(colors => ({
   roundRight2: { left: undefined, right: layout.gutter + 48 },
   filters: { gap: space[2], paddingHorizontal: layout.gutter, paddingTop: space[4] },
   filter: { paddingHorizontal: space[3], height: 34, borderRadius: radii.pill, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
-  filterOn: { backgroundColor: colors.accent },
+  filterOn: { backgroundColor: colors.action },
 }))

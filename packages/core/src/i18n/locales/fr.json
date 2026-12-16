@@ -1328,7 +1328,8 @@
       "delivery_max": "livraison max.",
       "delivery_from": "livraison dès",
       "minutes_label": "minutes",
-      "prep_a11y_one": "Préparation {{count}} minutes"
+      "prep_a11y_one": "Préparation {{count}} minutes",
+      "prep_label": "préparation"
     },
     "cart": {
       "view": "Voir le panier",
