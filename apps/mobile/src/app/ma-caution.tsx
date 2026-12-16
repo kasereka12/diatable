@@ -13,9 +13,15 @@ import { Button } from '@/ui/Button'
 import { ScreenHeader } from '@/ui/ScreenHeader'
 import { Text } from '@/ui/Text'
 import { showToast } from '@/ui/Toast'
+import { DriverTheme } from '@/ui/DriverTheme'
 
 /** "Ma caution": balance against the required amount, history (deposits, retentions), top-up, refund request. */
 export default function MyDepositScreen() {
+  // Dark driver theme unless a home cook is filling the file.
+  return <DriverTheme on={useLocalSearchParams<{ role?: string }>().role !== 'homecook'}><MyDepositScreenBody /></DriverTheme>
+}
+
+function MyDepositScreenBody() {
   const styles = useStyles()
   const { t, i18n } = useTranslation()
   const { session } = useSession()

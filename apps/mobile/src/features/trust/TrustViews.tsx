@@ -79,7 +79,7 @@ function StepCard({ step, index }: { step: Step; index: number }) {
           ? <Icon icon={Check} size="sm" color="success" />
           : step.state === 'review'
             ? <Icon icon={Clock} size="sm" color="accent" />
-            : <Text variant="bodyStrong" style={{ color: actionable ? colors.onAccent : colors.inkSecondary }}>{index}</Text>}
+            : <Text variant="bodyStrong" style={{ color: actionable ? colors.onAction : colors.inkSecondary }}>{index}</Text>}
       </View>
       <View style={styles.cardText}>
         <Text variant="bodyStrong">{step.title}</Text>
@@ -153,8 +153,8 @@ export function RulesView({ role, version, onAccepted, gate }: { role: PartnerRo
           {rules.sanctions.map((s, i) => <Text key={i} variant="meta" color="inkSecondary">• {s}</Text>)}
         </View>
         <Pressable onPress={() => setChecked(c => !c)} accessibilityRole="checkbox" accessibilityState={{ checked }} style={styles.checkRow}>
-          <View style={[styles.box, checked && { backgroundColor: colors.accent, borderColor: colors.accent }]}>
-            {checked && <Icon icon={Check} size="sm" color="onAccent" />}
+          <View style={[styles.box, checked && { backgroundColor: colors.action, borderColor: colors.action }]}>
+            {checked && <Icon icon={Check} size="sm" color="onAction" />}
           </View>
           <Text variant="body" style={styles.flex}>{rules.accept}</Text>
         </Pressable>
@@ -175,14 +175,14 @@ const useStyles = makeStyles(colors => ({
   flex: { flex: 1 },
   list: { gap: space[3] },
   track: { height: 8, borderRadius: radii.pill, backgroundColor: colors.surface, overflow: 'hidden' },
-  fill: { height: '100%', borderRadius: radii.pill, backgroundColor: colors.accent },
+  fill: { height: '100%', borderRadius: radii.pill, backgroundColor: colors.action },
   card: { flexDirection: 'row', alignItems: 'center', gap: space[3], padding: space[4], borderRadius: radii.lg, backgroundColor: colors.elevated, borderWidth: 1, borderColor: colors.line, minHeight: 64 },
-  cardActive: { borderColor: colors.accent, borderWidth: 1.5 },
+  cardActive: { borderColor: colors.action, borderWidth: 1.5 },
   pressed: { opacity: 0.85 },
   cardText: { flex: 1, gap: 2 },
   dot: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
   dotDone: { backgroundColor: colors.surface },
-  dotActive: { backgroundColor: colors.accent },
+  dotActive: { backgroundColor: colors.action },
   dotIdle: { backgroundColor: colors.surface },
   banner: { flexDirection: 'row', alignItems: 'center', gap: space[3], padding: space[4], borderRadius: radii.lg, backgroundColor: colors.surface },
   rulesBox: { borderRadius: radii.lg, borderWidth: 1, borderColor: colors.line, paddingHorizontal: space[4] },

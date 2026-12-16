@@ -17,6 +17,7 @@ import { ScreenHeader } from '@/ui/ScreenHeader'
 import { Text } from '@/ui/Text'
 import { goBack } from '@/lib/navigation'
 import { withReason } from '@/lib/errorText'
+import { DriverTheme } from '@/ui/DriverTheme'
 
 const LENGTH = 4
 
@@ -27,6 +28,11 @@ const LENGTH = 4
  * the restaurant does the same for its order (its driver has no app, or forgot).
  */
 export default function HandOverScreen() {
+  // Dark driver theme unless the restaurant is closing the order.
+  return <DriverTheme on={useLocalSearchParams<{ as?: string }>().as !== 'vendor'}><HandOverScreenBody /></DriverTheme>
+}
+
+function HandOverScreenBody() {
   const styles = useStyles()
   const { t, i18n } = useTranslation()
   const { id, as, r } = useLocalSearchParams<{ id: string; as?: string; r?: string }>()
@@ -121,7 +127,7 @@ const useStyles = makeStyles(colors => ({
   boxes: { flexDirection: 'row', justifyContent: 'center', gap: space[3] },
   box: { width: 58, height: 70, borderRadius: radii.md, borderWidth: 2, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' },
   boxFilled: { borderColor: colors.ink },
-  boxCurrent: { borderColor: colors.accent },
+  boxCurrent: { borderColor: colors.action },
   hidden: { position: 'absolute', opacity: 0, width: 1, height: 1 },
   lockedBox: { alignItems: 'center', gap: space[3], borderRadius: radii.lg, backgroundColor: colors.surface, padding: space[5] },
 }))
