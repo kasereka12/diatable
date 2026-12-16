@@ -4,7 +4,7 @@ import { LinearGradient } from 'expo-linear-gradient'
 import { router, useLocalSearchParams } from 'expo-router'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
-import { cartLineId, DEFAULT_DELIVERY_PRICING, DISH_FILTERS, dishPrice, fetchDeliveryPricing, fetchPortionsLeft, getEffectivelyOpen, logRestaurantView, matchesDishFilter, menuHasDishInfo, minimumDeliveryFee, prepWindow, queryKeys, sortOptionGroups, type CartOption, type DishFilter, type MenuItem } from '@diatable/core'
+import { cartLineId, DEFAULT_DELIVERY_PRICING, dishPrice, fetchDeliveryPricing, fetchPortionsLeft, getEffectivelyOpen, logRestaurantView, minimumDeliveryFee, prepWindow, queryKeys, sortOptionGroups, type CartOption, type MenuItem } from '@diatable/core'
 import { useSession } from '@/auth/SessionProvider'
 import { SITE_URL } from '@/lib/env'
 import { supabase } from '@/lib/supabase'
@@ -137,7 +137,6 @@ export default function RestaurantScreen() {
   const restaurantId = id
   // A dish with options (size, side…) opens the choice sheet; others go straight to the cart.
   const [optionsFor, setOptionsFor] = useState<MenuItem | null>(null)
-  const [dishFilter, setDishFilter] = useState<DishFilter | null>(null)
   const [storyFor, setStoryFor] = useState<MenuItem | null>(null)
   const today = new Date().getDay()
   const limitedIds = sections.flatMap(s => s.items).filter(i => i.daily_portions != null).map(i => i.id).sort()
@@ -194,12 +193,8 @@ export default function RestaurantScreen() {
 
   const prep = prepWindow(r?.prep_time_min, r?.prep_time_max)
   const hasRating = !!r && r.reviews > 0 && r.rating != null
-  const allItems = sections.flatMap(s => s.items)
-  const showFilters = menuHasDishInfo(allItems)
-  // Diet / allergen filter: only the matching dishes, empty categories hidden.
-  const visible = dishFilter
-    ? sections.map(s => ({ ...s, items: s.items.filter(i => matchesDishFilter(i, dishFilter)) })).filter(s => s.items.length > 0)
-    : sections
+  // Owner's choice (2026-12-16): no diet filter row, categories only.
+  const visible = sections
   const titles = visible.map(s => s.title)
   const shareUrl = SITE_URL && r ? `${SITE_URL}/restaurants/${r.id}` : null
   const onShare = () => {
@@ -305,25 +300,11 @@ export default function RestaurantScreen() {
         </View>
 
         {/* Menu */}
-        {showFilters && (
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filters}>
-            {DISH_FILTERS.map(f => {
-              const on = dishFilter === f
-              return (
-                <Pressable key={f} onPress={() => setDishFilter(on ? null : f)} accessibilityRole="button" accessibilityState={{ selected: on }} style={[styles.filter, on && styles.filterOn]}>
-                  <Text variant="label" color={on ? 'onAction' : 'ink'}>{t(`mobile.dish_info.filter_${f}`)}</Text>
-                </Pressable>
-              )
-            })}
-          </ScrollView>
-        )}
         {titles.length > 1 && <CategoryTabs titles={titles} active={active} onSelect={jumpTo} />}
         {isMenuPending ? (
           <MenuSkeleton />
         ) : sections.length === 0 ? (
           <Text variant="body" color="inkMuted" style={styles.noMenu}>{t('mobile.restaurant.no_menu')}</Text>
-        ) : visible.length === 0 ? (
-          <Text variant="body" color="inkMuted" style={styles.noMenu}>{t('mobile.dish_info.no_match')}</Text>
         ) : (
           visible.map((s, i) => (
             <View
@@ -476,7 +457,4 @@ const useStyles = makeStyles(colors => ({
   compactBack: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
   roundRight: { left: undefined, right: layout.gutter },
   roundRight2: { left: undefined, right: layout.gutter + 48 },
-  filters: { gap: space[2], paddingHorizontal: layout.gutter, paddingTop: space[4] },
-  filter: { paddingHorizontal: space[3], height: 34, borderRadius: radii.pill, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
-  filterOn: { backgroundColor: colors.action },
 }))
