@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
 import { dishPrice, prepWindow, type MenuItem } from '@diatable/core'
 import { motion, space } from '@/theme'
+import { minutesRange, prepA11y } from '@/features/home/format'
 import { Button } from '@/ui/Button'
 import { Icon } from '@/ui/Icon'
 import { Plus, X } from '@/ui/icons'
@@ -60,8 +61,8 @@ export function DishPhotoViewer({ item, visible, quantity, disabled, onClose, on
           <Pressable onPress={() => {}} style={[styles.info, { paddingBottom: insets.bottom + space[4] }]} accessible={false}>
             <Text variant="title" style={styles.light}>{item.name}</Text>
             {prep ? (
-              <Text variant="meta" tabular style={styles.muted} accessibilityLabel={t('mobile.restaurant.prep_a11y', prep)}>
-                {t('mobile.restaurant.minutes', prep)}
+              <Text variant="meta" tabular style={styles.muted} accessibilityLabel={prepA11y(t, prep)}>
+                {t('mobile.restaurant.minutes', minutesRange(prep))}
               </Text>
             ) : null}
             {item.description ? (

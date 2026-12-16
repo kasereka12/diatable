@@ -34,6 +34,7 @@ import { CARD_PAYMENT_ENABLED } from '@/features/checkout/paymentConfig'
 import { useDeliveryAddress } from '@/features/checkout/useDeliveryAddress'
 import { MapPicker } from '@/features/addresses/MapPicker'
 import { mapsAvailable } from '@/lib/maps'
+import { minutesRange } from '@/features/home/format'
 import { WhenPicker, type When } from '@/features/checkout/WhenPicker'
 import { SaveAddressSheet } from '@/features/checkout/SaveAddressSheet'
 import { PromoSheet } from '@/features/checkout/PromoSheet'
@@ -139,8 +140,8 @@ export default function CheckoutScreen() {
   // Kitchen time, plus the ride when delivered (shown at the top of the screen).
   const etaText = prep.data && (isPickup || estimate)
     ? isPickup
-      ? t('mobile.checkout.eta_pickup', prep.data)
-      : t('mobile.checkout.eta', shiftWindow(prep.data, estimate?.travelMin ?? 0))
+      ? t('mobile.checkout.eta_pickup', minutesRange(prep.data))
+      : t('mobile.checkout.eta', minutesRange(shiftWindow(prep.data, estimate?.travelMin ?? 0)))
     : null
 
   const addressChip = ({ key, icon, label, on, onPress, radio }: { key: string; icon: typeof MapPin; label: string; on: boolean; onPress: () => void; radio?: boolean }) => (

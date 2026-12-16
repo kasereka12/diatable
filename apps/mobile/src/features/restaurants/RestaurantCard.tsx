@@ -3,7 +3,7 @@ import { Animated, Pressable, View } from 'react-native'
 import { router } from 'expo-router'
 import { useTranslation } from 'react-i18next'
 import { getClosedReason, getEffectivelyOpen, nextOpeningToday, prepWindow, type RestaurantWithPlan } from '@diatable/core'
-import { formatRating, originLabel } from '@/features/home/format'
+import { formatRating, minutesRange, originLabel } from '@/features/home/format'
 import { makeStyles, radii, shadowSoft, space } from '@/theme'
 import { Icon } from '@/ui/Icon'
 import { Star } from '@/ui/icons'
@@ -40,7 +40,7 @@ export const RestaurantCard = memo(function RestaurantCard({ restaurant: r }: Re
   const closedLabel = opensAt ? t('mobile.home.opens_at', { time: opensAt }) : t('mobile.home.closed')
   // Preparation window computed from the dishes; unknown: not shown.
   const prep = prepWindow(r.prep_time_min, r.prep_time_max)
-  const minutes = prep ? t('mobile.restaurant.minutes', prep) : null
+  const minutes = prep ? t('mobile.restaurant.minutes', minutesRange(prep)) : null
   const homecook = r.type === 'homecook'
   const rating = r.reviews > 0 && r.rating != null ? t('mobile.home.rating_a11y', { rating: formatRating(r.rating, i18n.language), count: r.reviews }) : t('mobile.home.new')
 
