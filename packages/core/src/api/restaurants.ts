@@ -187,14 +187,34 @@ export async function fetchPlats(client: DiaTableClient, restaurantId: string): 
   return data || []
 }
 
-/** Groups menu items by category (items without a category go to 'Plats Principaux'). */
+/**
+ * Where a menu category goes in a meal, from its free-text name (vendors type
+ * it): starters, then mains, other dishes (grills, sauces…), sides, desserts,
+ * drinks. Unknown names count as dishes. A sort by name put "Boissons"
+ * first and "Plats" last.
+ */
+export function menuCategoryRank(category: string): number {
+  const c = category.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+  if (/\b(entree|starter|aperitif|apero|mezze|amuse)/.test(c)) return 0
+  if (/\b(plat|principa|main|specialit)/.test(c)) return 1
+  if (/\b(accompagnement|garniture|side|extra|supplement)/.test(c)) return 3
+  if (/\b(dessert|sucre|patisserie|gateau|sweet)/.test(c)) return 4
+  if (/\b(boisson|drink|jus|juice|soda|the\b|cafe|bissap)/.test(c)) return 5
+  return 2
+}
+
+/** Groups menu items by category (items without a category go to 'Plats Principaux'), categories in meal order. */
 export function groupMenuByCategory(items: MenuItem[]): MenuByCategory {
-  return items.reduce<MenuByCategory>((acc, item) => {
+  const grouped = items.reduce<MenuByCategory>((acc, item) => {
     const cat = item.category || 'Plats Principaux'
     if (!acc[cat]) acc[cat] = []
     acc[cat].push(item)
     return acc
   }, {})
+  // Same rank: the order of the query (by name) is kept.
+  const names = Object.keys(grouped)
+  names.sort((a, b) => menuCategoryRank(a) - menuCategoryRank(b))
+  return Object.fromEntries(names.map(n => [n, grouped[n]]))
 }
 
 // ─── Avis (reviews) ──────────────────────────────────────────────────────────
