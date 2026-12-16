@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ActivityIndicator, FlatList, RefreshControl, View } from 'react-native'
+import { ActivityIndicator, FlatList, Pressable, RefreshControl, View } from 'react-native'
 import { Redirect, router } from 'expo-router'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
@@ -7,11 +7,10 @@ import type { MyOrder } from '@diatable/core'
 import { useSession } from '@/auth/SessionProvider'
 import { OrderCard } from '@/features/orders/OrderCard'
 import { useMyOrders } from '@/features/orders/useMyOrders'
-import { layout, makeStyles, space, useColors } from '@/theme'
+import { layout, makeStyles, radii, space, useColors } from '@/theme'
 import { Button } from '@/ui/Button'
 import { Icon } from '@/ui/Icon'
 import { ReceiptText } from '@/ui/icons'
-import { Segmented } from '@/ui/Segmented'
 import { Text } from '@/ui/Text'
 import { usePullRefresh } from '@/lib/usePullRefresh'
 
@@ -39,18 +38,24 @@ export default function OrdersScreen() {
     <SafeAreaView edges={['top']} style={styles.screen}>
       <View style={styles.header}>
         <Text variant="display" accessibilityRole="header">{t('mobile.orders.title')}</Text>
-        <Segmented
-          options={[
-            { value: 'active', label: orders.active.length ? `${t('mobile.orders.active')} · ${orders.active.length}` : t('mobile.orders.active') },
-            { value: 'history', label: t('mobile.orders.history') },
-          ]}
-          value={section}
-          onChange={setSection}
-        />
+        {/* Pills, the active one black (Uber Eats-style). */}
+        <View style={styles.chips} accessibilityRole="tablist">
+          {([
+            { value: 'active' as const, label: orders.active.length ? `${t('mobile.orders.active')} · ${orders.active.length}` : t('mobile.orders.active') },
+            { value: 'history' as const, label: t('mobile.orders.history') },
+          ]).map(c => {
+            const on = section === c.value
+            return (
+              <Pressable key={c.value} onPress={() => setSection(c.value)} accessibilityRole="tab" accessibilityState={{ selected: on }} style={[styles.chip, on && styles.chipOn]}>
+                <Text variant="label" color={on ? 'onAction' : 'ink'}>{c.label}</Text>
+              </Pressable>
+            )
+          })}
+        </View>
       </View>
 
       {orders.isPending ? (
-        <ActivityIndicator color={colors.accent} style={styles.loading} />
+        <ActivityIndicator color={colors.ink} style={styles.loading} />
       ) : orders.isError && !orders.data ? (
         <View style={styles.empty}>
           <Text variant="title" align="center">{t('mobile.orders.error')}</Text>
@@ -61,9 +66,9 @@ export default function OrdersScreen() {
           data={list}
           keyExtractor={o => o.id}
           renderItem={({ item }) => <OrderCard order={item} onPress={() => router.push({ pathname: '/commande/[id]', params: { id: item.id } })} />}
-          ItemSeparatorComponent={() => <View style={styles.gap} />}
+          ItemSeparatorComponent={section === 'active' ? () => <View style={styles.gap} /> : undefined}
           contentContainerStyle={styles.content}
-          refreshControl={<RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} tintColor={colors.accent} colors={[colors.accent]} />}
+          refreshControl={<RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} tintColor={colors.ink} colors={[colors.ink]} />}
           ListEmptyComponent={
             <View style={styles.empty}>
               <View style={styles.badge}><Icon icon={ReceiptText} size="lg" color="inkSecondary" /></View>
@@ -84,7 +89,10 @@ export default function OrdersScreen() {
 
 const useStyles = makeStyles(colors => ({
   screen: { flex: 1, backgroundColor: colors.background },
-  header: { paddingHorizontal: layout.gutter, paddingTop: space[5], paddingBottom: space[3], gap: space[4] },
+  header: { paddingHorizontal: layout.gutter, paddingTop: space[5], paddingBottom: space[2], gap: space[3] },
+  chips: { flexDirection: 'row', gap: space[2] },
+  chip: { height: 36, paddingHorizontal: 16, borderRadius: radii.pill, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
+  chipOn: { backgroundColor: colors.action },
   loading: { marginTop: space[10] },
   content: { paddingHorizontal: layout.gutter, paddingTop: space[2], paddingBottom: space[10], flexGrow: 1 },
   gap: { height: space[3] },

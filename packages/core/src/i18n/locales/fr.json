@@ -1013,7 +1013,10 @@
       "reorder_total": "Recommander · {{total}}",
       "number": "N° de commande",
       "late_one": "Retard d’environ {{count}} min : l’heure a été mise à jour.",
-      "late_other": "Retard d’environ {{count}} min : l’heure a été mise à jour."
+      "late_other": "Retard d’environ {{count}} min : l’heure a été mise à jour.",
+      "track": "Suivre",
+      "delivered_on": "Livrée le {{date}}",
+      "cancelled_on": "Annulée le {{date}}"
     },
     "profile": {
       "title": "Profil",

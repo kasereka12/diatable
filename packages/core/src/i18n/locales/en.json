@@ -1013,7 +1013,10 @@
       "reorder_total": "Order again · {{total}}",
       "number": "Order number",
       "late_one": "About {{count}} min late: the time has been updated.",
-      "late_other": "About {{count}} min late: the time has been updated."
+      "late_other": "About {{count}} min late: the time has been updated.",
+      "track": "Track",
+      "delivered_on": "Delivered on {{date}}",
+      "cancelled_on": "Cancelled on {{date}}"
     },
     "profile": {
       "title": "Profile",
