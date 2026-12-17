@@ -320,7 +320,18 @@
     "period_night": "Late-night pick:",
     "featured": "Featured",
     "see_table": "See this table",
-    "slide": "Slide {{n}}"
+    "slide": "Slide {{n}}",
+    "verified_chip": "Every table is verified by DiaTable",
+    "search_label": "Search a table, a dish or a cuisine",
+    "search_short": "A dish, a table, a country…",
+    "by_country": "By country:",
+    "story_label": "The table’s story",
+    "trust_verified": "Vendors verified one by one",
+    "trust_verified_sub": "Every table is approved by our team",
+    "trust_pay": "Pay online or in cash",
+    "trust_pay_sub": "You choose at checkout",
+    "trust_track": "Live delivery tracking",
+    "trust_track_sub": "A handover code at your door"
   },
   "common": {
     "page_of": "Page {{page}} of {{total}}",
@@ -2211,7 +2222,14 @@
     "open": "Open",
     "reviews_count_one": "({{count}} review)",
     "reviews_count_other": "({{count}} reviews)",
-    "see_more": "See more tables"
+    "see_more": "See more tables",
+    "featured_heading": "Table of the week",
+    "read_story": "Read their story",
+    "partner_label": "Join DiaTable",
+    "partner_vendor_title": "Do you cook the food of home?",
+    "partner_vendor_body": "Restaurant or home cook: open your table on DiaTable and tell your story.",
+    "partner_driver_title": "Motorbike courier in Casablanca?",
+    "partner_driver_body": "Pick your runs and follow your earnings in the driver app."
   },
   "w": {
     "notFound": {

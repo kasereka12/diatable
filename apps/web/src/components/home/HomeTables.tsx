@@ -9,6 +9,7 @@ import TableCard from './TableCard'
 import FeaturedTables, { type FeaturedTable } from './FeaturedTables'
 import { useListings } from './useListings'
 import { plainCuisineLabel } from '../../lib/cuisineLabel'
+import Flag, { flagForCuisine } from '../ui/Flag'
 
 /** Tables shown on the home page; the rest is on /restaurants. */
 const HOME_LIMIT = 6
@@ -42,7 +43,10 @@ export function useFeatured() {
  * Below lg the sidebar folds behind a "Filtres" button. `pick` comes from the
  * hero: a cuisine to filter on (or none), and the page scrolls to the tables.
  */
-export default function HomeTables({ pick }: { pick: { cuisine: string | null; at: number } | null }) {
+/** What the hero asks for: a cuisine to filter on, or words to search, then the page scrolls to the tables. */
+export type HomePick = { cuisine: string | null; search?: string; at: number }
+
+export default function HomeTables({ pick }: { pick: HomePick | null }) {
   const { t } = useTranslation()
   const [searchInput, setSearchInput] = useState('')
   const [search, setSearch] = useState('')
@@ -61,6 +65,10 @@ export default function HomeTables({ pick }: { pick: { cuisine: string | null; a
     if (!pick) return
     if (pick.cuisine) {
       setCuisines([pick.cuisine])
+      allRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    } else if (pick.search) {
+      setSearchInput(pick.search)
+      setSearch(pick.search)
       allRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
     } else {
       topRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
@@ -109,9 +117,10 @@ export default function HomeTables({ pick }: { pick: { cuisine: string | null; a
   const toggleCuisine = (c: string) => setCuisines(cs => (cs.includes(c) ? cs.filter(x => x !== c) : [...cs, c]))
 
   const heading = (text: string) => <h3 className="mb-2 mt-5 text-sm font-extrabold text-[#121212] first:mt-0">{text}</h3>
-  const check = (id: string, label: string, checked: boolean, onChange: () => void, n?: number) => (
+  const check = (id: string, label: string, checked: boolean, onChange: () => void, n?: number, flag?: string | null) => (
     <label key={id} htmlFor={id} className="flex cursor-pointer items-center gap-2.5 py-1 text-sm text-[#121212]">
       <input id={id} type="checkbox" checked={checked} onChange={onChange} className="h-[17px] w-[17px] flex-none accent-[#c5611a]" />
+      {flag && <Flag code={flag} size={18} />}
       <span className="flex-1 truncate">{label}</span>
       {n != null && <span className="text-[13px] text-[#5b5b60] tabular-nums">{n}</span>}
     </label>
@@ -142,7 +151,7 @@ export default function HomeTables({ pick }: { pick: { cuisine: string | null; a
       {cuisineOptions.length > 0 && (
         <>
           {heading(t('home_page.cuisine_label'))}
-          {cuisineOptions.map(c => check(`cuisine-${c.value}`, c.label, cuisines.includes(c.value), () => toggleCuisine(c.value), exactCounts ? c.n : undefined))}
+          {cuisineOptions.map(c => check(`cuisine-${c.value}`, c.label, cuisines.includes(c.value), () => toggleCuisine(c.value), exactCounts ? c.n : undefined, flagForCuisine(c.value)))}
         </>
       )}
 

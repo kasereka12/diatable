@@ -121,7 +121,7 @@
     "hero_title": "La table de <em>toute la diaspora</em>",
     "hero_title_before": "DiaTable, la cuisine de la diaspora à Casablanca",
     "hero_title_em": "",
-    "hero_quote": "« Où trouver un bon Thiéboudienne à Casablanca ? »",
+    "hero_quote": "« Où trouver un bon Thiéboudienne à Casablanca ? »",
     "hero_desc_before": "DiaTable est née d'une simple question :",
     "hero_desc_after": "Et si la réponse était une seule plateforme pour tous ?",
     "hero_desc": "DiaTable est née d'une simple question : Et si la réponse était une seule plateforme pour tous ?",
@@ -320,7 +320,18 @@
     "period_night": "Cette nuit, cuisine",
     "featured": "À la une",
     "see_table": "Voir la table",
-    "slide": "Image {{n}}"
+    "slide": "Image {{n}}",
+    "verified_chip": "Chaque table est vérifiée par DiaTable",
+    "search_label": "Rechercher une table, un plat ou une cuisine",
+    "search_short": "Un plat, une table, un pays…",
+    "by_country": "Par pays :",
+    "story_label": "L’histoire de la table",
+    "trust_verified": "Vendeurs vérifiés un par un",
+    "trust_verified_sub": "Chaque table est validée par notre équipe",
+    "trust_pay": "Paiement en ligne ou en espèces",
+    "trust_pay_sub": "Vous choisissez à la commande",
+    "trust_track": "Livraison suivie en direct",
+    "trust_track_sub": "Un code de remise à votre porte"
   },
   "common": {
     "page_of": "Page {{page}} sur {{total}}",
@@ -2211,7 +2222,14 @@
     "open": "Ouvert",
     "reviews_count_one": "({{count}} avis)",
     "reviews_count_other": "({{count}} avis)",
-    "see_more": "Voir plus de tables"
+    "see_more": "Voir plus de tables",
+    "featured_heading": "La table de la semaine",
+    "read_story": "Lire son histoire",
+    "partner_label": "Rejoindre DiaTable",
+    "partner_vendor_title": "Vous cuisinez la cuisine de chez vous ?",
+    "partner_vendor_body": "Restaurant ou cuisine à domicile : ouvrez votre table sur DiaTable et racontez votre histoire.",
+    "partner_driver_title": "Livreur à moto à Casablanca ?",
+    "partner_driver_body": "Choisissez vos courses et suivez vos gains depuis l’application livreur."
   },
   "w": {
     "notFound": {

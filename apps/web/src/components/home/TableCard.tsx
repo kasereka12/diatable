@@ -6,6 +6,7 @@ import { getGradient } from '../../lib/gradients'
 import { getCuisineIcon } from '../../lib/cuisineIcons'
 import { plainCuisineLabel } from '../../lib/cuisineLabel'
 import { restaurantPrefetchProps } from '../../lib/prefetch'
+import Flag, { flagForCuisine } from '../ui/Flag'
 
 /**
  * A table as a desktop "fiche": a framed card with a 4:3 photo and its badge,
@@ -19,6 +20,7 @@ export default function TableCard({ restaurant: r }: { restaurant: RestaurantWit
   const prep = prepWindow(r.prep_time_min, r.prep_time_max)
   const CuisineIcon = getCuisineIcon(r.cuisine)
   const rated = r.reviews > 0 && r.rating != null
+  const flag = flagForCuisine(r.cuisine)
 
   return (
     <Link
@@ -26,6 +28,7 @@ export default function TableCard({ restaurant: r }: { restaurant: RestaurantWit
       {...restaurantPrefetchProps(r.id)}
       className="group flex flex-col overflow-hidden rounded-[14px] border border-[#e7e5e4] bg-white transition-[transform,box-shadow] duration-200 hover:-translate-y-[3px] hover:shadow-[0_12px_28px_rgba(0,0,0,0.08)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c5611a]"
     >
+      <div className="relative">
       <div className="relative aspect-[4/3] overflow-hidden bg-[#f4f4f5]" style={!r.image_url ? { background: getGradient(r.gradient) } : undefined}>
         {r.image_url ? (
           <img src={r.image_url} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
@@ -38,8 +41,11 @@ export default function TableCard({ restaurant: r }: { restaurant: RestaurantWit
           <span className="absolute left-2.5 top-2.5 rounded-md bg-[#121212] px-2 py-1 text-[11px] font-extrabold text-white">{t('home_page.badge_homecook')}</span>
         ) : null}
       </div>
+      {/* The country of the cuisine, over the bottom edge of the photo. */}
+      {flag && <Flag code={flag} size={38} ring={3} className="absolute -bottom-[18px] left-3.5" />}
+      </div>
 
-      <div className="flex-1 px-4 pt-3.5">
+      <div className={`flex-1 px-4 ${flag ? 'pt-6' : 'pt-3.5'}`}>
         <p className="truncate text-[19px] font-extrabold leading-tight tracking-[-0.01em] text-[#121212]">{r.name}</p>
         <p className="mt-0.5 truncate text-sm text-[#5b5b60]">{[plainCuisineLabel(r.cuisine_label), r.location].filter(Boolean).join(' · ')}</p>
         <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm font-semibold">
