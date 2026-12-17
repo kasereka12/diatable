@@ -2679,7 +2679,9 @@
       "k4": "Prête",
       "k3": "En préparation",
       "k2": "Confirmée",
-      "k1": "En attente"
+      "k1": "En attente",
+      "eta_arrive": "Arrivée estimée",
+      "eta_ready": "Prête vers"
     },
     "driverLogin": {
       "k12": "Créer mon profil",
