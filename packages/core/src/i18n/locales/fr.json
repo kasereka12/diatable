@@ -438,7 +438,10 @@
     "next_page": "Page suivante",
     "review_need_order": "Vous pourrez noter ce restaurant après une commande livrée.",
     "copy_link": "Copier le lien",
-    "link_copied": "Lien copié"
+    "link_copied": "Lien copié",
+    "story_title": "L’histoire de la table",
+    "read_more": "Lire la suite",
+    "read_less": "Réduire"
   },
   "profile": {
     "tab_orders": "Commandes",

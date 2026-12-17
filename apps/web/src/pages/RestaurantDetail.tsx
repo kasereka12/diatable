@@ -18,7 +18,7 @@ import type { MenuItem as MenuItemType } from '@diatable/core'
 import type { ReviewWithDate } from '../hooks/useAvis'
 import {
   ArrowLeft, Clock, MessageCircle, ShieldCheck, Star, Utensils,
-  Heart, Pencil, Trash2, Plus, X, ChefHat, ChevronLeft, ChevronRight, Link2, Check,
+  Heart, Pencil, Trash2, Plus, X, ChefHat, ChevronLeft, ChevronRight, Link2, Check, Share2,
 } from 'lucide-react'
 import { dishPrice, getEffectivelyOpen, getClosedReason, prepWindow, promoPercent, queryKeys, sortOptionGroups, type CartOption } from '@diatable/core'
 import DishOptionsModal from '../components/DishOptionsModal'
@@ -26,6 +26,7 @@ import AdBanner from '../components/AdBanner'
 import CartPanel from '../components/cart/CartPanel'
 import CartBar from '../components/cart/CartBar'
 import QuantityStepper from '../components/cart/QuantityStepper'
+import Flag, { flagForCuisine } from '../components/ui/Flag'
 
 const INK = '#1f1a17'
 const PAPER = '#f7f2ea'
@@ -235,6 +236,7 @@ export default function RestaurantDetail() {
   const [submitError, setSubmitError] = useState('')
   const [editingReview, setEditingReview] = useState(false)
   const [copied, setCopied] = useState(false)
+  const [storyOpen, setStoryOpen] = useState(false)
 
   const categories = Object.keys(menuByCategory)
   const currentItems = menuByCategory[categories[activeCategory]] || []
@@ -482,6 +484,7 @@ export default function RestaurantDetail() {
   )
 
   const CuisineIcon = getCuisineIcon(restaurant.cuisine)
+  const flag = flagForCuisine(restaurant.cuisine)
   const address = restaurant.address || 'Casablanca'
   const restaurantPrep = prepWindow(restaurant.prep_time_min, restaurant.prep_time_max)
   const rating = restaurant.rating != null ? Number(restaurant.rating) : null
@@ -496,25 +499,38 @@ export default function RestaurantDetail() {
 
   return (
     <div className="min-h-screen" style={{ backgroundColor: PAPER, color: INK }} ref={ref}>
-      {/* Header */}
-      <header className="max-w-6xl mx-auto px-5 md:px-8 pt-28 md:pt-32 pb-10">
-        <Link to="/restaurants" className="inline-flex items-center gap-1.5 text-sm font-semibold mb-6 hover:underline underline-offset-4" style={{ color: MUTED }}>
-          <ArrowLeft size={16} /> {t('rd.all_restaurants')}
-        </Link>
-        <div className="grid gap-8 lg:gap-12 lg:grid-cols-[1.05fr_1fr] items-center">
-          <div className="order-2 lg:order-1">
-            <p className="text-sm font-bold" style={{ color: TERRA }}>
+      {/* Cover: the table's photo across the page, under the navbar. */}
+      <div className="relative h-[300px] md:h-[380px] overflow-hidden" style={!restaurant.image_url ? { background: getGradient(restaurant.gradient) } : undefined}>
+        {restaurant.image_url ? (
+          <img src={restaurant.image_url} alt="" className="absolute inset-0 w-full h-full object-cover" />
+        ) : (
+          <div className="absolute inset-0 flex items-center justify-center">
+            <CuisineIcon size={88} className="text-white/90" />
+          </div>
+        )}
+        <div className="absolute inset-0" style={{ background: 'linear-gradient(180deg, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0.1) 45%, rgba(107,42,18,0.55) 100%)' }} />
+        <div className="relative max-w-6xl mx-auto px-5 md:px-8 pt-28 md:pt-32">
+          <Link to="/restaurants" className="inline-flex items-center gap-2 rounded-full bg-black/35 px-3.5 py-2 text-sm font-bold text-white backdrop-blur-sm transition-colors hover:bg-black/50">
+            <ArrowLeft size={15} /> {t('rd.all_restaurants')}
+          </Link>
+        </div>
+      </div>
+
+      {/* Header: a white sheet over the bottom of the cover, the country's flag on its edge. */}
+      <header className="max-w-6xl mx-auto px-5 md:px-8 pb-10">
+        <div className="relative -mt-24 rounded-[22px] px-5 py-6 md:px-8 md:py-7" style={{ backgroundColor: CARD, boxShadow: '0 20px 50px -20px rgba(0,0,0,0.35)' }}>
+        <div className="flex flex-col gap-5 lg:flex-row lg:items-start">
+          {flag && <Flag code={flag} size={104} ring={5} className="-mt-16 md:-mt-20" />}
+          <div className="min-w-0 flex-1">
+            <p className="text-[13px] font-extrabold uppercase tracking-[0.12em]" style={{ color: TERRA }}>
               {plainCuisineLabel(restaurant.cuisine_label)}{restaurant.location ? ` · ${restaurant.location}` : ''}
             </p>
-            <h1 className="t-display mt-3">{restaurant.name}</h1>
+            <h1 className="t-display mt-2">{restaurant.name}</h1>
             {isHomecook && (
               <p className="mt-2 font-serif text-lg font-bold" style={{ color: TERRA }}>{t('home_chef_page.slogan', { name: restaurant.name })}</p>
             )}
-            {restaurant.description && (
-              <p className="t-lead mt-4 max-w-xl" style={{ color: BODY }}>{restaurant.description}</p>
-            )}
 
-            <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-[15px]">
+            <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-[15px]">
               <span className="flex items-center gap-2 font-bold" style={{ color: effectivelyOpen ? '#2f6b3a' : '#b42318' }}>
                 <span className="w-2 h-2 rounded-full" style={{ backgroundColor: effectivelyOpen ? '#2f6b3a' : '#b42318' }} />
                 {effectivelyOpen ? t('rd.open') : t('rd.closed')}
@@ -528,14 +544,20 @@ export default function RestaurantDetail() {
               ) : (
                 <span style={{ color: MUTED }}>{t('rd.no_reviews_yet')}</span>
               )}
+              {restaurantPrep && (
+                <span className="flex items-center gap-1.5 font-semibold">
+                  <Clock size={16} style={{ color: MUTED }} /> {t('rd.prep_value', { min: restaurantPrep.min, max: restaurantPrep.max })}
+                </span>
+              )}
               {restaurant.is_verified && (
-                <span className="flex items-center gap-1.5 font-semibold" style={{ color: BODY }}>
-                  <ShieldCheck size={16} style={{ color: TERRA }} /> {t('rd.verified')}
+                <span className="flex items-center gap-1.5 font-semibold" style={{ color: TERRA }}>
+                  <ShieldCheck size={16} /> {t('rd.verified')}
                 </span>
               )}
             </div>
+          </div>
 
-            <div className="mt-6 flex flex-wrap gap-2.5">
+            <div className="flex flex-wrap gap-2.5">
               {!isHomecook && (
                 <button
                   onClick={user ? startConversation : () => navigate('/connexion')}
@@ -557,31 +579,27 @@ export default function RestaurantDetail() {
                 {userLiked ? t('rd.liked') : t('rd.like')}
                 {likesCount > 0 && <span className="font-semibold" style={{ color: MUTED }}>{likesCount}</span>}
               </button>
+              <button
+                onClick={copyLink}
+                className="rounded-full px-5 py-3 text-sm font-bold flex items-center gap-2 border-[1.5px] transition-colors hover:bg-black/[0.04]"
+                style={{ borderColor: '#d9cfc2' }}
+              >
+                {copied ? <Check size={16} style={{ color: TERRA }} /> : <Share2 size={16} />}
+                {copied ? t('rd.link_copied') : t('rd.share')}
+              </button>
             </div>
-          </div>
-
-          <div className="order-1 lg:order-2">
-            <div className="relative aspect-[4/3] rounded-[28px] overflow-hidden" style={!restaurant.image_url ? { background: getGradient(restaurant.gradient) } : undefined}>
-              {restaurant.image_url ? (
-                <img src={restaurant.image_url} alt={restaurant.name} className="w-full h-full object-cover" />
-              ) : (
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <CuisineIcon size={88} className="text-white/90" />
-                </div>
-              )}
-            </div>
-          </div>
         </div>
 
-        {/* Practical facts */}
-        <dl className={`mt-10 grid grid-cols-2 ${facts.length === 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-3'} rounded-[24px] overflow-hidden`} style={{ backgroundColor: CARD, border: `1px solid ${LINE}` }}>
+        {/* Practical facts, on one line inside the sheet */}
+        <dl className={`mt-6 grid grid-cols-2 gap-y-4 pt-5 ${facts.length === 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-3'}`} style={{ borderTop: `1px solid ${LINE}` }}>
           {facts.map((f, i) => (
-            <div key={f.label} className="px-5 py-5 md:px-6" style={{ borderLeft: i % 2 ? `1px solid ${LINE}` : undefined, borderTop: i >= 2 ? `1px solid ${LINE}` : undefined }}>
-              <dt className="text-[13px]" style={{ color: MUTED }}>{f.label}</dt>
+            <div key={f.label} className={`border-[#e8dfd2] ${i % 2 ? 'border-l pl-5' : i ? 'lg:border-l lg:pl-5' : ''}`}>
+              <dt className="text-[12px] font-extrabold uppercase tracking-[0.08em]" style={{ color: MUTED }}>{f.label}</dt>
               <dd className="mt-1 font-bold leading-snug">{f.value}</dd>
             </div>
           ))}
         </dl>
+        </div>
         {isHomecook && (
           <p className="mt-4 flex items-start gap-2.5 text-sm leading-relaxed max-w-3xl" style={{ color: MUTED }}>
             <ChefHat size={16} className="flex-none mt-0.5" style={{ color: TERRA }} aria-hidden="true" />
@@ -594,6 +612,21 @@ export default function RestaurantDetail() {
       <div className="max-w-6xl mx-auto px-5 md:px-8 pb-16">
         <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_21rem] gap-10">
           <div className="min-w-0">
+            {/* The table's story, in the vendor's own words (nothing when they wrote none). */}
+            {restaurant.description && (
+              <section aria-labelledby="story-title" className="mb-10 rounded-[18px] px-6 py-6 md:px-7" style={{ backgroundColor: '#fbefe6', borderLeft: `4px solid ${TERRA}` }}>
+                <h2 id="story-title" className="text-[12px] font-extrabold uppercase tracking-[0.12em]" style={{ color: TERRA }}>{t('rd.story_title')}</h2>
+                <p className={`mt-2 font-serif text-xl font-extrabold italic leading-snug ${storyOpen ? '' : 'line-clamp-3'}`} style={{ color: '#3f3a36' }}>
+                  « {restaurant.description} »
+                </p>
+                {restaurant.description.length > 160 && (
+                  <button type="button" onClick={() => setStoryOpen(o => !o)} aria-expanded={storyOpen} className="mt-3 text-sm font-extrabold hover:underline" style={{ color: TERRA }}>
+                    {storyOpen ? t('rd.read_less') : t('rd.read_more')}
+                  </button>
+                )}
+              </section>
+            )}
+
             {/* Menu */}
             <section aria-labelledby="menu-title">
               <h2 id="menu-title" className="t-h2 mb-5">{t('rd.our_menu')}</h2>
