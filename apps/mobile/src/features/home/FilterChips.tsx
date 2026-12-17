@@ -62,7 +62,7 @@ function Chip({ icon, label, active, trailing, onPress, toggle, a11yLabel }: {
   a11yLabel?: string
 }) {
   const styles = useStyles()
-  const tone = active ? 'onAccent' : 'ink'
+  const tone = active ? 'onAction' : 'ink'
   return (
     <Pressable
       onPress={onPress}
@@ -101,7 +101,7 @@ function SortSheet({ open, value, onClose, onPick }: { open: boolean; value: Lis
                 <Text variant="bodyStrong">{t(`mobile.home.sort_${s}`)}</Text>
                 <Text variant="meta" color="inkMuted">{t(`mobile.home.sort_${s}_hint`)}</Text>
               </View>
-              {value === s && <Icon icon={Check} size="md" color="accent" />}
+              {value === s && <Icon icon={Check} size="md" color="ink" />}
             </Pressable>
           ))}
         </View>
@@ -121,7 +121,7 @@ const useStyles = makeStyles(colors => ({
     borderRadius: radii.pill,
     backgroundColor: colors.surface,
   },
-  chipActive: { backgroundColor: colors.ink },
+  chipActive: { backgroundColor: colors.action },
   pressed: { opacity: 0.8 },
   flex: { flex: 1 },
   backdrop: { flex: 1, backgroundColor: colors.scrim, justifyContent: 'flex-end' },

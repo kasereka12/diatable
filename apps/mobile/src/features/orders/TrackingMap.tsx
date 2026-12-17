@@ -81,7 +81,7 @@ export function TrackingMap({ orderId, live, height = 240, flush = false, fallba
       >
         {data.restaurant && (
           <Marker coordinate={{ latitude: data.restaurant.lat, longitude: data.restaurant.lng }} title={t('mobile.tracking.restaurant')} tracksViewChanges={false}>
-            <Pin icon={ChefHat} color={colors.ink} />
+            <Pin icon={ChefHat} color={colors.accent} />
           </Marker>
         )}
         {data.destination && (
@@ -91,12 +91,13 @@ export function TrackingMap({ orderId, live, height = 240, flush = false, fallba
         )}
         {data.driver && (
           <Marker coordinate={{ latitude: data.driver.lat, longitude: data.driver.lng }} title={t('mobile.tracking.driver')} tracksViewChanges={false}>
-            <Pin icon={Bike} color={colors.accent} large />
+            {/* The driver stands out in black, like Uber; the table in the accent. */}
+            <Pin icon={Bike} color="#000000" large />
           </Marker>
         )}
       </MapView>
       <View style={flush ? styles.captionOver : styles.caption}>
-        <Text variant="meta" color={data.driver ? 'accent' : 'inkMuted'}>
+        <Text variant="meta" color={data.driver ? 'ink' : 'inkMuted'}>
           {data.driver
             ? minutesAgo != null && minutesAgo >= 1
               ? t('mobile.tracking.driver_updated', { count: minutesAgo })

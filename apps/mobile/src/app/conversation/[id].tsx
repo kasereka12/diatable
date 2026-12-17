@@ -81,7 +81,7 @@ export default function ConversationScreen() {
       </View>
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         {messages.isPending ? (
-          <ActivityIndicator color={colors.accent} style={styles.loading} />
+          <ActivityIndicator color={colors.ink} style={styles.loading} />
         ) : (messages.isError && !messages.data) || (conversation.isSuccess && !c) ? (
           <View style={styles.center}>
             <Text variant="title" align="center">{c === null ? t('mobile.messages.not_found') : t('mobile.messages.error')}</Text>
@@ -142,7 +142,7 @@ export default function ConversationScreen() {
             hitSlop={6}
             style={[styles.send, !canSend && styles.sendOff]}
           >
-            <Icon icon={Send} size="sm" color="onAccent" />
+            <Icon icon={Send} size="sm" color="onAction" />
           </Pressable>
         </View>
       </KeyboardAvoidingView>
@@ -224,6 +224,6 @@ const useStyles = makeStyles(colors => ({
     fontSize: 15,
     color: colors.ink,
   },
-  send: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' },
+  send: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.action, alignItems: 'center', justifyContent: 'center' },
   sendOff: { opacity: 0.4 },
 }))

@@ -11,6 +11,7 @@ import { usePullRefresh } from '@/lib/usePullRefresh'
 import { layout, makeStyles, radii, space, useColors } from '@/theme'
 import { Icon } from '@/ui/Icon'
 import { Plus } from '@/ui/icons'
+import { LoadError } from '@/ui/LoadError'
 import { Text } from '@/ui/Text'
 
 const money = (n: number, lang: string) => `${Number(n).toFixed(2).replace('.', lang === 'fr' ? ',' : '.')} MAD`
@@ -60,7 +61,7 @@ export default function VendorMenuScreen() {
         sections={sections}
         keyExtractor={d => d.id}
         contentContainerStyle={styles.content}
-        refreshControl={<RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} tintColor={colors.accent} colors={[colors.accent]} />}
+        refreshControl={<RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} tintColor={colors.ink} colors={[colors.ink]} />}
         ListHeaderComponent={
           <View style={styles.header}>
             <View style={styles.titleRow}>
@@ -72,7 +73,7 @@ export default function VendorMenuScreen() {
                 hitSlop={6}
                 style={({ pressed }) => [styles.addButton, pressed && styles.pressed]}
               >
-                <Icon icon={Plus} size="md" color="onAccent" />
+                <Icon icon={Plus} size="md" color="onAction" />
               </Pressable>
             </View>
             <Text variant="meta" color="inkMuted">
@@ -129,18 +130,18 @@ export default function VendorMenuScreen() {
             hitSlop={4}
             style={({ pressed }) => [styles.addInSection, pressed && styles.pressed]}
           >
-            <Icon icon={Plus} size={16} color="accent" />
-            <Text variant="label" color="accent">{t('mobile.vendor_menu.add_in', { category: section.title })}</Text>
+            <Icon icon={Plus} size={16} color="ink" />
+            <Text variant="label" color="ink">{t('mobile.vendor_menu.add_in', { category: section.title })}</Text>
           </Pressable>
         )}
         ItemSeparatorComponent={() => <View style={styles.divider} />}
-        ListEmptyComponent={!menu.isPending ? (
+        ListEmptyComponent={menu.isError && !menu.data ? <LoadError onRetry={() => void menu.refetch()} retrying={menu.isRefetching} /> : !menu.isPending ? (
           <View style={styles.empty}>
             <Text variant="title" align="center">{t('vd.no_dishes_menu')}</Text>
             <Text variant="body" color="inkMuted" align="center">{t('mobile.vendor_menu.empty_body')}</Text>
             <Pressable onPress={() => add()} accessibilityRole="button" style={({ pressed }) => [styles.emptyButton, pressed && styles.pressed]}>
-              <Icon icon={Plus} size={18} color="onAccent" />
-              <Text variant="button" color="onAccent">{t('vd.add_first_dish')}</Text>
+              <Icon icon={Plus} size={18} color="onAction" />
+              <Text variant="button" color="onAction">{t('vd.add_first_dish')}</Text>
             </Pressable>
           </View>
         ) : undefined}
@@ -155,7 +156,7 @@ const useStyles = makeStyles(colors => ({
   content: { paddingHorizontal: layout.gutter, paddingBottom: space[10] },
   header: { paddingTop: space[5], paddingBottom: space[2], gap: space[1] },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: space[3] },
-  addButton: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' },
+  addButton: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.action, alignItems: 'center', justifyContent: 'center' },
   banner: { marginTop: space[3], padding: space[3], borderRadius: radii.md, backgroundColor: colors.surface },
   section: { paddingTop: space[5], paddingBottom: space[2] },
   row: { flexDirection: 'row', alignItems: 'center', gap: space[3], paddingVertical: space[3] },
@@ -168,7 +169,7 @@ const useStyles = makeStyles(colors => ({
   empty: { alignItems: 'center', gap: space[3], paddingTop: space[8] },
   emptyButton: {
     flexDirection: 'row', alignItems: 'center', gap: space[2], marginTop: space[2],
-    paddingHorizontal: space[5], minHeight: 48, borderRadius: radii.pill, backgroundColor: colors.accent,
+    paddingHorizontal: space[5], minHeight: 48, borderRadius: radii.sm, backgroundColor: colors.action,
   },
   pressed: { opacity: 0.7 },
 }))

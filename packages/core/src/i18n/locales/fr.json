@@ -121,7 +121,7 @@
     "hero_title": "La table de <em>toute la diaspora</em>",
     "hero_title_before": "DiaTable, la cuisine de la diaspora à Casablanca",
     "hero_title_em": "",
-    "hero_quote": "« Où trouver un bon Thiéboudienne à Casablanca ? »",
+    "hero_quote": "« Où trouver un bon Thiéboudienne à Casablanca ? »",
     "hero_desc_before": "DiaTable est née d'une simple question :",
     "hero_desc_after": "Et si la réponse était une seule plateforme pour tous ?",
     "hero_desc": "DiaTable est née d'une simple question : Et si la réponse était une seule plateforme pour tous ?",
@@ -320,7 +320,18 @@
     "period_night": "Cette nuit, cuisine",
     "featured": "À la une",
     "see_table": "Voir la table",
-    "slide": "Image {{n}}"
+    "slide": "Image {{n}}",
+    "verified_chip": "Chaque table est vérifiée par DiaTable",
+    "search_label": "Rechercher une table, un plat ou une cuisine",
+    "search_short": "Un plat, une table, un pays…",
+    "by_country": "Par pays :",
+    "story_label": "L’histoire de la table",
+    "trust_verified": "Vendeurs vérifiés un par un",
+    "trust_verified_sub": "Chaque table est validée par notre équipe",
+    "trust_pay": "Paiement en ligne ou en espèces",
+    "trust_pay_sub": "Vous choisissez à la commande",
+    "trust_track": "Livraison suivie en direct",
+    "trust_track_sub": "Un code de remise à votre porte"
   },
   "common": {
     "page_of": "Page {{page}} sur {{total}}",
@@ -427,7 +438,10 @@
     "next_page": "Page suivante",
     "review_need_order": "Vous pourrez noter ce restaurant après une commande livrée.",
     "copy_link": "Copier le lien",
-    "link_copied": "Lien copié"
+    "link_copied": "Lien copié",
+    "story_title": "L’histoire de la table",
+    "read_more": "Lire la suite",
+    "read_less": "Réduire"
   },
   "profile": {
     "tab_orders": "Commandes",
@@ -917,7 +931,8 @@
       "orders": "Commandes",
       "profile": "Profil",
       "runs": "Courses",
-      "messages": "Messages"
+      "messages": "Messages",
+      "search": "Rechercher"
     },
     "auth": {
       "sign_in_title": "Bon retour à table",
@@ -1080,7 +1095,10 @@
       "reorder_total": "Recommander · {{total}}",
       "number": "N° de commande",
       "late_one": "Retard d’environ {{count}} min : l’heure a été mise à jour.",
-      "late_other": "Retard d’environ {{count}} min : l’heure a été mise à jour."
+      "late_other": "Retard d’environ {{count}} min : l’heure a été mise à jour.",
+      "track": "Suivre",
+      "delivered_on": "Livrée le {{date}}",
+      "cancelled_on": "Annulée le {{date}}"
     },
     "profile": {
       "title": "Profil",
@@ -1381,7 +1399,7 @@
       "no_menu": "Cette table n’a pas encore publié sa carte.",
       "error_title": "Impossible d’ouvrir cette table.",
       "reviews": "{{count}} avis",
-      "minutes": "{{min}}–{{max}} min",
+      "minutes": "{{range}} min",
       "like": "Ajouter aux favoris",
       "unlike": "Retirer des favoris",
       "like_sign_in": "Connectez-vous pour enregistrer vos tables préférées.",
@@ -1394,7 +1412,14 @@
       "share_message": "{{name}} sur DiaTable : {{url}}",
       "delivery_max": "livraison max.",
       "delivery_from": "livraison dès",
-      "minutes_label": "minutes"
+      "minutes_label": "minutes",
+      "prep_a11y_one": "Préparation {{count}} minutes",
+      "prep_label": "préparation",
+      "add_to_cart": "Ajouter {{count}} au panier · {{price}} MAD",
+      "open_dish_a11y": "Ouvre la fiche du plat",
+      "story_title": "L’histoire de la table",
+      "read_more": "Lire la suite",
+      "read_less": "Réduire"
     },
     "cart": {
       "view": "Voir le panier",
@@ -1415,7 +1440,13 @@
       "switch_body": "Votre panier contient des plats de {{current}}. Le vider pour commander chez {{next}} ?",
       "switch_confirm": "Vider et ajouter",
       "total_estimate": "Total estimé",
-      "to_checkout": "Choisir l’adresse et payer"
+      "to_checkout": "Choisir l’adresse et payer",
+      "fee_range": "{{min}} à {{max}} MAD",
+      "exact_with_address": "Montant exact calculé avec votre adresse, à l’étape suivante.",
+      "remove": "Supprimer {{name}} du panier",
+      "add_more": "Ajouter des articles",
+      "still_hungry": "Encore faim ?",
+      "delivery_fee_info": "Dépend de la distance et de l'heure de livraison. Jamais plus de {{max}} MAD."
     },
     "settings": {
       "title": "Paramètres",
@@ -1534,7 +1565,7 @@
       "delivery_fee": "Livraison",
       "total": "Total",
       "fee_note": "Le montant final est confirmé à la validation.",
-      "eta": "Livrée dans {{min}}–{{max}} min environ",
+      "eta": "Livrée dans {{range}} min environ",
       "place": "Commander · {{total}} MAD",
       "placing": "Envoi de la commande…",
       "sign_in_needed": "Connectez-vous pour passer commande.",
@@ -1558,7 +1589,7 @@
       "fee_from": "à partir de {{fee}} MAD",
       "searching": "Recherche de l’adresse…",
       "surge": "Tarif {{label}} (+{{percent}} %)",
-      "eta_pickup": "Prête dans {{min}}–{{max}} min environ",
+      "eta_pickup": "Prête dans {{range}} min environ",
       "card_soon": "Paiement par carte bientôt disponible.",
       "promo_title": "Code promo",
       "promo_label": "Code",
@@ -1786,7 +1817,9 @@
       "table_closed": "Table fermée",
       "dashboard_short": "Tableau de bord",
       "dashboard_sub": "Carte, statistiques",
-      "help_sub": "Questions fréquentes"
+      "help_sub": "Questions fréquentes",
+      "close_with_code": "Livrée : saisir le code du client",
+      "need_driver": "Attribuez un livreur : une livraison ne peut être clôturée qu’avec un livreur."
     },
     "driver_review": {
       "cta": "Noter la livraison",
@@ -2129,6 +2162,9 @@
       "placed": "Placée sur la carte",
       "saved": "Adresse placée sur la carte",
       "chip": "Sur la carte"
+    },
+    "load_error": {
+      "title": "Impossible de charger ces informations."
     }
   },
   "home_page": {
@@ -2189,7 +2225,14 @@
     "open": "Ouvert",
     "reviews_count_one": "({{count}} avis)",
     "reviews_count_other": "({{count}} avis)",
-    "see_more": "Voir plus de tables"
+    "see_more": "Voir plus de tables",
+    "featured_heading": "La table de la semaine",
+    "read_story": "Lire son histoire",
+    "partner_label": "Rejoindre DiaTable",
+    "partner_vendor_title": "Vous cuisinez la cuisine de chez vous ?",
+    "partner_vendor_body": "Restaurant ou cuisine à domicile : ouvrez votre table sur DiaTable et racontez votre histoire.",
+    "partner_driver_title": "Livreur à moto à Casablanca ?",
+    "partner_driver_body": "Choisissez vos courses et suivez vos gains depuis l’application livreur."
   },
   "w": {
     "notFound": {
@@ -2636,7 +2679,9 @@
       "k4": "Prête",
       "k3": "En préparation",
       "k2": "Confirmée",
-      "k1": "En attente"
+      "k1": "En attente",
+      "eta_arrive": "Arrivée estimée",
+      "eta_ready": "Prête vers"
     },
     "driverLogin": {
       "k12": "Créer mon profil",
@@ -2906,7 +2951,15 @@
       "items_other": "{{count}} articles",
       "new_title": "Nouvelle commande",
       "new_body": "Une nouvelle commande vient d’arriver sur DiaTable.",
-      "filters": "Filtres"
+      "filters": "Filtres",
+      "close_with_code": "Livrée : code du client",
+      "code_ask": "Code à 4 chiffres donné par le client",
+      "code_confirm": "Confirmer la remise",
+      "code_hint": "Le client voit ce code dans le suivi de sa commande. Utile si votre livreur n’a pas l’application.",
+      "code_wrong": "Code faux. Encore {{count}} essai(s).",
+      "code_locked": "Trop de codes faux : la remise est bloquée et l’équipe DiaTable est prévenue.",
+      "code_error": "Impossible de confirmer la remise. Réessayez.",
+      "need_driver": "Attribuez un livreur pour pouvoir clôturer cette livraison."
     },
     "vendorDrivers": {
       "k46": "Supprimer",

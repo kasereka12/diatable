@@ -18,11 +18,11 @@ export interface ButtonProps extends Omit<PressableProps, 'children' | 'style'> 
   large?: boolean
 }
 
-/** Net: accent fill for the main action, grey surface for the alternative, text-only for minor links. */
+/** Black fill for the main action (Uber Eats style), grey surface for the alternative, text-only for minor links. */
 const tone: Record<Variant, { bg: ColorRole | null; text: ColorRole }> = {
-  primary:   { bg: 'accent',  text: 'onAccent' },
+  primary:   { bg: 'action',  text: 'onAction' },
   secondary: { bg: 'surface', text: 'ink' },
-  quiet:     { bg: null,      text: 'accent' },
+  quiet:     { bg: null,      text: 'ink' },
 }
 
 export function Button({ label, variant = 'primary', icon, loading, block = true, large, disabled, ...rest }: ButtonProps) {
@@ -45,7 +45,7 @@ export function Button({ label, variant = 'primary', icon, loading, block = true
       <Animated.View
         style={[
           styles.base,
-          { height: large ? layout.touchLarge : 50, backgroundColor: t.bg ? colors[t.bg] : 'transparent' },
+          { height: large ? layout.touchLarge : 52, backgroundColor: t.bg ? colors[t.bg] : 'transparent' },
           variant === 'quiet' && styles.quiet,
           inactive && styles.inactive,
           press.style,
@@ -67,7 +67,7 @@ export function Button({ label, variant = 'primary', icon, loading, block = true
 const styles = StyleSheet.create({
   block: { alignSelf: 'stretch' },
   base: {
-    borderRadius: radii.pill,
+    borderRadius: radii.sm,
     paddingHorizontal: space[6],
     alignItems: 'center',
     justifyContent: 'center',

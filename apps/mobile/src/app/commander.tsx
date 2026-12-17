@@ -34,6 +34,7 @@ import { CARD_PAYMENT_ENABLED } from '@/features/checkout/paymentConfig'
 import { useDeliveryAddress } from '@/features/checkout/useDeliveryAddress'
 import { MapPicker } from '@/features/addresses/MapPicker'
 import { mapsAvailable } from '@/lib/maps'
+import { minutesRange } from '@/features/home/format'
 import { WhenPicker, type When } from '@/features/checkout/WhenPicker'
 import { SaveAddressSheet } from '@/features/checkout/SaveAddressSheet'
 import { PromoSheet } from '@/features/checkout/PromoSheet'
@@ -139,8 +140,8 @@ export default function CheckoutScreen() {
   // Kitchen time, plus the ride when delivered (shown at the top of the screen).
   const etaText = prep.data && (isPickup || estimate)
     ? isPickup
-      ? t('mobile.checkout.eta_pickup', prep.data)
-      : t('mobile.checkout.eta', shiftWindow(prep.data, estimate?.travelMin ?? 0))
+      ? t('mobile.checkout.eta_pickup', minutesRange(prep.data))
+      : t('mobile.checkout.eta', minutesRange(shiftWindow(prep.data, estimate?.travelMin ?? 0)))
     : null
 
   const addressChip = ({ key, icon, label, on, onPress, radio }: { key: string; icon: typeof MapPin; label: string; on: boolean; onPress: () => void; radio?: boolean }) => (
@@ -151,8 +152,8 @@ export default function CheckoutScreen() {
       accessibilityState={radio ? { checked: on } : undefined}
       style={({ pressed }) => [styles.chip, on && styles.chipOn, pressed && styles.pressed]}
     >
-      <Icon icon={icon} size={14} color={on ? 'onAccent' : 'inkSecondary'} />
-      <Text variant="label" color={on ? 'onAccent' : 'ink'}>{label}</Text>
+      <Icon icon={icon} size={14} color={on ? 'onAction' : 'inkSecondary'} />
+      <Text variant="label" color={on ? 'onAction' : 'ink'}>{label}</Text>
     </Pressable>
   )
 
@@ -242,10 +243,10 @@ export default function CheckoutScreen() {
       <SafeAreaView edges={['top', 'bottom']} style={styles.screen}>
         <View style={styles.center}>
           {stage.kind === 'done' ? (
-            <ActivityIndicator color={colors.accent} size="large" />
+            <ActivityIndicator color={colors.ink} size="large" />
           ) : stage.kind === 'paying' ? (
             <>
-              <ActivityIndicator color={colors.accent} size="large" />
+              <ActivityIndicator color={colors.ink} size="large" />
               <Text variant="title" align="center">{t('mobile.checkout.paying_title')}</Text>
               <Text variant="body" color="inkMuted" align="center">{t('mobile.checkout.verifying')}</Text>
             </>
@@ -391,9 +392,9 @@ export default function CheckoutScreen() {
               accessibilityRole="button"
               style={({ pressed }) => [styles.promoRow, pressed && styles.pressed]}
             >
-              <Icon icon={Tag} size="sm" color="accent" />
-              <Text variant="bodyStrong" color="accent" style={styles.flex}>{t('mobile.checkout.promo_have')}</Text>
-              <Icon icon={ChevronRight} size="sm" color="accent" />
+              <Icon icon={Tag} size="md" color="ink" />
+              <Text variant="bodyStrong" style={styles.flex}>{t('mobile.checkout.promo_have')}</Text>
+              <Icon icon={ChevronRight} size="sm" color="inkMuted" />
             </Pressable>
           )}
 
@@ -484,9 +485,9 @@ const useStyles = makeStyles(colors => ({
   content: { paddingHorizontal: layout.gutter, paddingTop: space[2], paddingBottom: space[8], gap: space[4] },
   chips: { gap: space[2], paddingVertical: 2 },
   chip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: space[3], height: 36, borderRadius: radii.pill, backgroundColor: colors.surface },
-  chipOn: { backgroundColor: colors.accent },
-  // A coupon: dashed accent outline.
-  promoRow: { flexDirection: 'row', alignItems: 'center', gap: space[3], borderRadius: radii.md, borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.accent, backgroundColor: colors.accentSoft, paddingHorizontal: space[4], minHeight: 54 },
+  chipOn: { backgroundColor: colors.action },
+  // Promo code: a plain row between thin lines.
+  promoRow: { flexDirection: 'row', alignItems: 'center', gap: space[3], borderTopWidth: 1, borderTopColor: colors.line, minHeight: 56 },
   promoApplied: { flexDirection: 'row', alignItems: 'center', gap: space[2], padding: space[3], borderRadius: radii.md, backgroundColor: colors.surface },
   footer: { paddingHorizontal: layout.gutter, paddingTop: space[3], paddingBottom: space[2], gap: space[2], borderTopWidth: 1, borderTopColor: colors.line, backgroundColor: colors.background },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space[4], paddingHorizontal: space[8] },

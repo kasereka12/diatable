@@ -84,7 +84,7 @@ export default function ReviewsScreen() {
     <SafeAreaView edges={['top', 'bottom']} style={styles.screen}>
       <ScreenHeader title={r ? `${t('mobile.reviews.title')} · ${r.name.trim()}` : t('mobile.reviews.title')} />
       {reviews.isPending ? (
-        <ActivityIndicator color={colors.accent} style={styles.loading} />
+        <ActivityIndicator color={colors.ink} style={styles.loading} />
       ) : reviews.isError && !reviews.data ? (
         <View style={styles.empty}>
           <Text variant="title" align="center">{t('mobile.reviews.error')}</Text>
@@ -100,8 +100,8 @@ export default function ReviewsScreen() {
           contentContainerStyle={styles.content}
           onEndReached={() => { if (reviews.hasNextPage && !reviews.isFetchingNextPage) void reviews.fetchNextPage() }}
           onEndReachedThreshold={0.5}
-          refreshControl={<RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} tintColor={colors.accent} colors={[colors.accent]} />}
-          ListFooterComponent={reviews.isFetchingNextPage ? <ActivityIndicator color={colors.accent} style={styles.more} /> : undefined}
+          refreshControl={<RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} tintColor={colors.ink} colors={[colors.ink]} />}
+          ListFooterComponent={reviews.isFetchingNextPage ? <ActivityIndicator color={colors.ink} style={styles.more} /> : undefined}
           ListEmptyComponent={count === 0 ? (
             <View style={styles.empty}>
               <Text variant="title" align="center">{t('mobile.reviews.none_title')}</Text>

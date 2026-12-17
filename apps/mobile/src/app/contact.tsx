@@ -86,7 +86,7 @@ export default function ContactScreen() {
                     accessibilityState={{ selected: on }}
                     style={[styles.chip, on && styles.chipOn]}
                   >
-                    <Text variant="meta" color={on ? 'onAccent' : 'ink'}>{t(`contact_page.${r}`)}</Text>
+                    <Text variant="meta" color={on ? 'onAction' : 'ink'}>{t(`contact_page.${r}`)}</Text>
                   </Pressable>
                 )
               })}
@@ -119,7 +119,7 @@ const useStyles = makeStyles(colors => ({
   block: { gap: space[2] },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space[2] },
   chip: { paddingHorizontal: space[3], paddingVertical: space[2], borderRadius: radii.pill, backgroundColor: colors.surface },
-  chipOn: { backgroundColor: colors.accent },
+  chipOn: { backgroundColor: colors.action },
   footer: { paddingHorizontal: layout.gutter, paddingVertical: space[3] },
   done: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space[3], paddingHorizontal: space[8] },
   badge: { width: 56, height: 56, borderRadius: radii.pill, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },

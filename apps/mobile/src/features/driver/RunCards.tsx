@@ -199,7 +199,7 @@ export function RunCard({ run, first = true, before = null, hasOthers = false }:
       {/* 1. Pick up */}
       <View style={styles.step}>
         <View style={[styles.stepNum, picked ? styles.stepDone : styles.stepNow]}>
-          {picked ? <Icon icon={Check} size={14} color="onAccent" /> : <Text variant="label" color="onAccent">1</Text>}
+          {picked ? <Icon icon={Check} size={14} color="onAccent" /> : <Text variant="label" color="onAction">1</Text>}
         </View>
         <View style={styles.flex}>
           <Text variant="bodyStrong">{t('mobile.driver.step_pickup', { name: r?.name?.trim() ?? '—' })}</Text>
@@ -218,7 +218,7 @@ export function RunCard({ run, first = true, before = null, hasOthers = false }:
       {/* 2. Deliver */}
       <View style={[styles.step, !picked && styles.stepLater]}>
         <View style={[styles.stepNum, picked ? styles.stepNow : styles.stepTodo]}>
-          <Text variant="label" color={picked ? 'onAccent' : 'inkSecondary'}>2</Text>
+          <Text variant="label" color={picked ? 'onAction' : 'inkSecondary'}>2</Text>
         </View>
         <View style={styles.flex}>
           <Text variant="bodyStrong">{t('mobile.driver.step_deliver', { name: run.customer_name?.trim() || t('mobile.driver.client') })}</Text>
@@ -248,7 +248,7 @@ export function RunCard({ run, first = true, before = null, hasOthers = false }:
         <View style={styles.items}>
           {run.order_items.map((i, k) => (
             <Text key={k} variant="meta" color="inkSecondary">
-              <Text variant="meta" color="accent">{i.quantity}× </Text>{i.name}{i.options?.length ? ` · ${i.options.map(o => o.name).join(', ')}` : ''}
+              <Text variant="meta" color="ink">{i.quantity}× </Text>{i.name}{i.options?.length ? ` · ${i.options.map(o => o.name).join(', ')}` : ''}
             </Text>
           ))}
         </View>
@@ -292,8 +292,8 @@ function Action({ icon, label, onPress, strong }: { icon: typeof Phone; label: s
   const styles = useStyles()
   return (
     <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => [styles.chip, strong && styles.chipStrong, pressed && styles.chipPressed]}>
-      <Icon icon={icon} size="sm" color={strong ? 'onAccent' : 'ink'} />
-      <Text variant="meta" color={strong ? 'onAccent' : 'ink'}>{label}</Text>
+      <Icon icon={icon} size="sm" color={strong ? 'onAction' : 'ink'} />
+      <Text variant="meta" color={strong ? 'onAction' : 'ink'}>{label}</Text>
     </Pressable>
   )
 }
@@ -309,25 +309,25 @@ export function HistoryRow({ run }: { run: DriverRun }) {
         <Text variant="bodyStrong" numberOfLines={1}>{run.restaurant?.name?.trim() ?? '—'}</Text>
         <Text variant="meta" color="inkMuted" numberOfLines={1}>{[run.customer_name, date].filter(Boolean).join(' · ')}</Text>
       </View>
-      <Text variant="bodyStrong" color="accent" tabular>{formatMad(run.total)}</Text>
+      <Text variant="bodyStrong" tabular>{formatMad(run.total)}</Text>
     </View>
   )
 }
 
 const useStyles = makeStyles(colors => ({
   card: { borderRadius: radii.lg, borderWidth: 1, borderColor: colors.line, padding: space[4], gap: space[3], backgroundColor: colors.background },
-  offer: { borderColor: colors.accent, borderWidth: 2 },
+  offer: { borderColor: colors.action, borderWidth: 2 },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space[2] },
   row: { flexDirection: 'row', gap: space[3] },
   flex: { flex: 1, gap: 2 },
   pill: { borderRadius: radii.pill, paddingHorizontal: 10, paddingVertical: 4, backgroundColor: colors.surface },
   pillReady: { backgroundColor: colors.success },
   bar: { height: 4, borderRadius: 2, backgroundColor: colors.line, overflow: 'hidden' },
-  barFill: { height: '100%', backgroundColor: colors.accent },
+  barFill: { height: '100%', backgroundColor: colors.action },
   route: { flexDirection: 'row', gap: space[3] },
   rail: { alignItems: 'center', paddingTop: 5 },
   railDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.ink },
-  railDotEnd: { backgroundColor: colors.accent },
+  railDotEnd: { backgroundColor: colors.action },
   railLine: { flex: 1, width: 2, backgroundColor: colors.line, marginVertical: 2, minHeight: 22 },
   stops: { flex: 1, gap: space[3] },
   earn: { borderRadius: radii.md, backgroundColor: colors.surface, padding: space[3], gap: 2 },
@@ -337,13 +337,13 @@ const useStyles = makeStyles(colors => ({
   stepLater: { opacity: 0.55 },
   stepNum: { width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
   stepDone: { backgroundColor: colors.success },
-  stepNow: { backgroundColor: colors.accent },
+  stepNow: { backgroundColor: colors.action },
   stepTodo: { backgroundColor: colors.surface },
   note: { alignSelf: 'flex-start', borderRadius: radii.sm, backgroundColor: colors.surface, paddingHorizontal: space[2], paddingVertical: 4, marginTop: 4 },
   items: { borderTopWidth: 1, borderTopColor: colors.line, paddingTop: space[3], gap: 2 },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: space[2], marginTop: space[2] },
   chip: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 40, paddingHorizontal: space[3], borderRadius: radii.pill, backgroundColor: colors.surface },
-  chipStrong: { backgroundColor: colors.success },
+  chipStrong: { backgroundColor: colors.action },
   chipPressed: { opacity: 0.8 },
   locked: { borderRadius: radii.md, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.line, paddingVertical: space[4], paddingHorizontal: space[3] },
   reported: { alignSelf: 'flex-start', borderRadius: radii.sm, backgroundColor: colors.surface, paddingHorizontal: space[2], paddingVertical: 3, marginTop: 6 },

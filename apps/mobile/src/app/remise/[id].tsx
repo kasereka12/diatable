@@ -4,10 +4,11 @@ import { Redirect, router, useLocalSearchParams } from 'expo-router'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { queryKeys, type DriverRun } from '@diatable/core'
+import { queryKeys, type DriverRun, type VendorOrder } from '@diatable/core'
 import { useSession } from '@/auth/SessionProvider'
 import { useDriver } from '@/features/driver/useDriver'
 import { useConfirmDelivery } from '@/features/driver/useDriverCash'
+import { useVendorConfirmDelivery, vendorKeys } from '@/features/vendor/useVendor'
 import { layout, makeStyles, radii, space } from '@/theme'
 import { Button } from '@/ui/Button'
 import { Icon } from '@/ui/Icon'
@@ -16,22 +17,32 @@ import { ScreenHeader } from '@/ui/ScreenHeader'
 import { Text } from '@/ui/Text'
 import { goBack } from '@/lib/navigation'
 import { withReason } from '@/lib/errorText'
+import { DriverTheme } from '@/ui/DriverTheme'
 
 const LENGTH = 4
 
 /**
  * The driver closes a run: the customer reads out the 4-digit code shown in
  * their order, the driver types it. Wrong codes say how many tries are left;
- * after 5 the run is locked and the admins are told.
+ * after 5 the run is locked and the admins are told. With ?as=vendor&r=<restaurant>
+ * the restaurant does the same for its order (its driver has no app, or forgot).
  */
 export default function HandOverScreen() {
+  // Dark driver theme unless the restaurant is closing the order.
+  return <DriverTheme on={useLocalSearchParams<{ as?: string }>().as !== 'vendor'}><HandOverScreenBody /></DriverTheme>
+}
+
+function HandOverScreenBody() {
   const styles = useStyles()
   const { t, i18n } = useTranslation()
-  const { id } = useLocalSearchParams<{ id: string }>()
+  const { id, as, r } = useLocalSearchParams<{ id: string; as?: string; r?: string }>()
+  const asVendor = as === 'vendor'
   const { session } = useSession()
   const driver = useDriver()
   const queryClient = useQueryClient()
-  const confirm = useConfirmDelivery(driver.data?.id)
+  const driverConfirm = useConfirmDelivery(driver.data?.id)
+  const vendorConfirm = useVendorConfirmDelivery(r)
+  const confirm = asVendor ? vendorConfirm : driverConfirm
   const input = useRef<ComponentRef<typeof TextInput>>(null)
   const [code, setCode] = useState('')
   const [message, setMessage] = useState<string | null>(null)
@@ -39,8 +50,10 @@ export default function HandOverScreen() {
 
   if (!session) return <Redirect href="/connexion" />
 
-  const runs = queryClient.getQueryData<{ active: DriverRun[] }>(queryKeys.driverRuns(driver.data?.id))
-  const run = runs?.active.find(r => r.id === id)
+  const runs = asVendor
+    ? queryClient.getQueryData<{ active: VendorOrder[] }>(vendorKeys.orders(r))
+    : queryClient.getQueryData<{ active: DriverRun[] }>(queryKeys.driverRuns(driver.data?.id))
+  const run = (runs?.active as (DriverRun | VendorOrder)[] | undefined)?.find(o => o.id === id)
   const amount = run ? `${Number(run.total).toFixed(2).replace('.', i18n.language === 'fr' ? ',' : '.')} MAD` : null
 
   const submit = () => {
@@ -66,7 +79,7 @@ export default function HandOverScreen() {
         {run ? (
           <View style={styles.card}>
             <Text variant="name">{run.customer_name?.trim() || t('mobile.driver.client')}</Text>
-            {amount && <Text variant="body" color="inkSecondary">{t('mobile.driver.handover_collect')} <Text variant="bodyStrong" tabular>{amount}</Text></Text>}
+            {amount && !asVendor && <Text variant="body" color="inkSecondary">{t('mobile.driver.handover_collect')} <Text variant="bodyStrong" tabular>{amount}</Text></Text>}
           </View>
         ) : null}
 
@@ -114,7 +127,7 @@ const useStyles = makeStyles(colors => ({
   boxes: { flexDirection: 'row', justifyContent: 'center', gap: space[3] },
   box: { width: 58, height: 70, borderRadius: radii.md, borderWidth: 2, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' },
   boxFilled: { borderColor: colors.ink },
-  boxCurrent: { borderColor: colors.accent },
+  boxCurrent: { borderColor: colors.action },
   hidden: { position: 'absolute', opacity: 0, width: 1, height: 1 },
   lockedBox: { alignItems: 'center', gap: space[3], borderRadius: radii.lg, backgroundColor: colors.surface, padding: space[5] },
 }))

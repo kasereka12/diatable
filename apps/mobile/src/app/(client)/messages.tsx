@@ -22,7 +22,7 @@ import { Text } from '@/ui/Text'
  * Messages: a search over the tables, then the conversation tied to an
  * order in progress as a dark card on top (its step and time), then the
  * other conversations, most recent first. Unread ones stand out (bold,
- * orange time, count). Kept live by the inbox listener in the tabs layout.
+ * an orange dot, Uber Eats-style). Kept live by the inbox listener in the tabs layout.
  */
 export default function MessagesScreen() {
   const styles = useStyles()
@@ -84,7 +84,7 @@ export default function MessagesScreen() {
         )}
       </View>
       {conversations.isPending ? (
-        <ActivityIndicator color={colors.accent} style={styles.loading} />
+        <ActivityIndicator color={colors.ink} style={styles.loading} />
       ) : conversations.isError && !conversations.data ? (
         <View style={styles.empty}>
           <Text variant="title" align="center">{t('mobile.messages.error')}</Text>
@@ -105,7 +105,7 @@ export default function MessagesScreen() {
             </Reveal>
           )}
           contentContainerStyle={styles.content}
-          refreshControl={<RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} tintColor={colors.accent} colors={[colors.accent]} />}
+          refreshControl={<RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} tintColor={colors.ink} colors={[colors.ink]} />}
           ListEmptyComponent={live ? undefined : (
             <Reveal style={styles.empty}>
               <View style={styles.badge}><Icon icon={MessageCircle} size="lg" color="inkSecondary" /></View>
@@ -153,20 +153,16 @@ const ConversationRow = memo(function ConversationRow({ conversation: c, name, u
       <RestaurantPhoto uri={c.restaurant?.image_url ?? null} name={name} style={styles.thumb} initialSize={20} />
       <View style={styles.flex}>
         <View style={styles.line}>
-          <Text variant={unread ? 'bodyStrong' : 'body'} numberOfLines={1} style={styles.shrink}>{name}</Text>
+          <Text variant={unread ? 'name' : 'bodyStrong'} numberOfLines={1} style={styles.shrink}>{name}</Text>
           {homecook && <View style={styles.chef}><Text variant="caption" style={styles.chefText}>{t('mobile.messages.home_chef')}</Text></View>}
           <View style={styles.flex} />
-          {time ? <Text variant="caption" color={unread ? 'accent' : 'inkMuted'}>{time}</Text> : null}
+          {time ? <Text variant="caption" color={unread ? 'ink' : 'inkMuted'}>{time}</Text> : null}
         </View>
         <View style={styles.line}>
           <Text variant="meta" color={unread ? 'ink' : 'inkMuted'} numberOfLines={1} style={styles.flex}>
             {c.last_message ?? t('mobile.messages.chat_empty', { name })}
           </Text>
-          {unread > 0 && (
-            <View style={styles.count}>
-              <Text variant="label" color="onAccent" tabular>{unread > 99 ? '99+' : unread}</Text>
-            </View>
-          )}
+          {unread > 0 && <View style={styles.dot} />}
         </View>
       </View>
     </Pressable>
@@ -176,26 +172,26 @@ const ConversationRow = memo(function ConversationRow({ conversation: c, name, u
 const useStyles = makeStyles(colors => ({
   screen: { flex: 1, backgroundColor: colors.background },
   header: { paddingHorizontal: layout.gutter, paddingTop: space[5], paddingBottom: space[2], gap: space[3] },
-  search: { flexDirection: 'row', alignItems: 'center', gap: space[2], height: 46, borderRadius: 23, backgroundColor: colors.surface, paddingHorizontal: space[4] },
+  search: { flexDirection: 'row', alignItems: 'center', gap: space[2], height: 44, borderRadius: radii.pill, backgroundColor: colors.surface, paddingHorizontal: space[4] },
   input: { flex: 1, fontFamily: fonts.semibold, fontSize: 15, color: colors.ink, paddingVertical: 0 },
   loading: { marginTop: space[10] },
   content: { paddingHorizontal: layout.gutter, paddingBottom: space[10], flexGrow: 1 },
-  live: { flexDirection: 'row', alignItems: 'center', gap: space[3], backgroundColor: '#121212', borderRadius: radii.lg + 4, padding: space[3] + 2, marginTop: space[2], marginBottom: space[2] },
+  live: { flexDirection: 'row', alignItems: 'center', gap: space[3], backgroundColor: '#000000', borderRadius: radii.md - 2, padding: space[3] + 2, marginTop: space[2], marginBottom: space[2] },
   livePressed: { opacity: 0.9 },
   liveThumb: { width: 48, height: 48, borderRadius: 24 },
-  liveStep: { color: '#f0a37e' },
+  liveStep: { color: '#bdbdbd' },
   liveSoft: { color: '#c9c9ce' },
-  liveCount: { minWidth: 22, height: 22, borderRadius: 11, paddingHorizontal: 6, backgroundColor: '#ea6d38', alignItems: 'center', justifyContent: 'center' },
+  liveCount: { minWidth: 22, height: 22, borderRadius: 11, paddingHorizontal: 6, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' },
   white: { color: '#ffffff' },
-  row: { flexDirection: 'row', alignItems: 'center', gap: space[3], paddingVertical: space[3], borderBottomWidth: 1, borderBottomColor: colors.line },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: space[3] },
   pressed: { opacity: 0.7 },
-  thumb: { width: 52, height: 52, borderRadius: 26 },
+  thumb: { width: 56, height: 56, borderRadius: 28 },
   flex: { flex: 1 },
   shrink: { flexShrink: 1 },
   line: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
-  chef: { backgroundColor: colors.accentSoft, borderRadius: 5, paddingHorizontal: 6, paddingVertical: 1 },
-  chefText: { color: colors.accent },
-  count: { minWidth: 20, height: 20, borderRadius: 10, paddingHorizontal: 6, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' },
+  chef: { backgroundColor: colors.surface, borderRadius: radii.xs - 2, paddingHorizontal: 6, paddingVertical: 1 },
+  chefText: { color: colors.inkSecondary },
+  dot: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.accent },
   empty: { alignItems: 'center', gap: space[3], paddingHorizontal: space[6], paddingTop: space[10] },
   badge: { width: 56, height: 56, borderRadius: radii.pill, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
 }))

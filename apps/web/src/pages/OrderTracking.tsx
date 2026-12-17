@@ -11,7 +11,7 @@ import { useConfirm } from '../context/ConfirmContext'
 import { supabase } from '../lib/supabase'
 import {
   Package, Clock, CheckCircle, Utensils, Truck, XCircle,
-  ArrowLeft, MessageCircle, ChefHat
+  ArrowLeft, MessageCircle, ChefHat, KeyRound, Check
 } from 'lucide-react'
 import PaginationControls from '../components/ui/PaginationControls'
 import { fetchDeliveryCode, liveEta, type EtaOrder } from '@diatable/core'
@@ -72,10 +72,16 @@ function HandOverCode({ orderId }: { orderId: string }) {
   }, [orderId])
   if (!code) return null
   return (
-    <div className="mb-4 rounded-xl border-2 p-4" style={{ borderColor: '#1f1f1f', backgroundColor: '#fff' }}>
-      <p className="text-xs font-semibold" style={{ color: '#80716a' }}>{t('w.orderTracking.k9')}</p>
-      <p className="text-3xl font-bold tabular-nums tracking-[0.4em]" style={{ color: '#1f1f1f' }}>{code}</p>
-      <p className="text-sm mt-1" style={{ color: '#504640' }}>{t('w.orderTracking.k10')}</p>
+    <div className="rounded-[18px] p-5 md:p-6 text-white" style={{ backgroundColor: '#1f1f1f' }}>
+      <p className="flex items-center gap-2 text-[13px] font-extrabold uppercase tracking-[0.1em]" style={{ color: '#ffd28a' }}>
+        <KeyRound size={15} aria-hidden="true" /> {t('w.orderTracking.k9')}
+      </p>
+      <p className="mt-3 flex gap-2" aria-label={code}>
+        {code.split('').map((d, i) => (
+          <span key={i} aria-hidden="true" className="flex-1 rounded-xl py-2 text-center font-serif text-4xl font-black tabular-nums" style={{ backgroundColor: 'rgba(255,255,255,0.08)' }}>{d}</span>
+        ))}
+      </p>
+      <p className="mt-3 text-sm leading-relaxed text-white/70">{t('w.orderTracking.k10')}</p>
     </div>
   )
 }
@@ -89,7 +95,7 @@ function OrderCard({ order, onSelect }: { order: TrackOrder; onSelect: (o: Track
     <button
       onClick={() => onSelect(order)}
       className="w-full rounded-2xl p-5 shadow-sm hover:-translate-y-0.5 transition-all text-left"
-      style={{ backgroundColor: '#f8f8f8', border: '1px solid rgba(80,70,64,0.07)' }}
+      style={{ backgroundColor: '#fff', border: '1px solid #e7e5e4' }}
       onMouseEnter={e => e.currentTarget.style.boxShadow = '0 6px 20px rgba(80,70,64,0.12)'}
       onMouseLeave={e => e.currentTarget.style.boxShadow = '0 2px 8px rgba(80,70,64,0.06)'}
     >
@@ -142,46 +148,55 @@ function OrderDetail({ order, onBack, onCancel }: { order: TrackOrder; onBack: (
         <ArrowLeft size={16} /> {t('w.orderTracking.k13')}
       </button>
 
-      {/* Header */}
-      <div className="rounded-2xl p-6 shadow-sm"
-        style={{ backgroundColor: '#f8f8f8', border: '1px solid rgba(80,70,64,0.07)' }}>
-        <div className="flex items-start justify-between gap-3 mb-4">
-          <div>
-            <h2 className="font-serif text-xl font-bold" style={{ color: '#1f1f1f' }}>{order.restaurant?.name}</h2>
-            <p className="text-sm mt-0.5" style={{ color: '#80716a' }}>{t('w.orderTracking.k14')}{order.id.slice(0, 8)}</p>
+      {/* Header: a terracotta band with the table, the status, the steps and the arrival time */}
+      <div className="rounded-[22px] px-6 py-7 md:px-8 text-white"
+        style={{ background: 'linear-gradient(135deg, #6b2a12 0%, #8a3a17 55%, #a8481c 100%)' }}>
+        <p className="text-sm text-white/75">{t('w.orderTracking.k14')}{order.id.slice(0, 8)}</p>
+        <div className="mt-2 flex flex-wrap items-end justify-between gap-5">
+          <div className="min-w-0">
+            <h2 className="font-serif text-[clamp(1.9rem,4vw,2.75rem)] font-black leading-tight">{stepLabel(order, status)}</h2>
+            <p className="mt-1 font-semibold text-white/90">{order.restaurant?.name}</p>
           </div>
-          <span className={`inline-flex items-center gap-1 text-xs font-bold px-3 py-1.5 rounded-full ${status.bg} ${status.color} ${status.border} border`}>
-            <status.icon size={14} /> {stepLabel(order, status)}
-          </span>
+          {eta && etaTime && (
+            <div className="text-left md:text-right">
+              <p className="text-[12px] font-extrabold uppercase tracking-[0.1em]" style={{ color: '#ffd28a' }}>
+                {t(order.delivery_mode === 'pickup' ? 'w.orderTracking.eta_ready' : 'w.orderTracking.eta_arrive')}
+              </p>
+              <p className="font-serif text-5xl font-black leading-none tabular-nums">{etaTime}</p>
+              {eta.late && <p className="mt-1 text-sm text-white/80" aria-live="polite">{t('mobile.orders.late', { count: eta.lateMin })}</p>}
+            </div>
+          )}
         </div>
 
-        {/* Progress tracker */}
+        {/* Steps */}
         {order.status !== 'cancelled' && (
-          <div className="flex items-center gap-1 mb-4">
+          <ol className="mt-7 grid grid-cols-5">
             {STEPS.map((step, i) => {
-              const done = i <= currentStep
+              const done = i < currentStep
+              const now = i === currentStep
               return (
-                <div key={step} className="flex-1 flex items-center">
-                  <div className="h-1.5 w-full rounded-full transition-all"
-                    style={{ backgroundColor: done ? '#c5611a' : 'rgba(80,70,64,0.12)' }} />
-                </div>
+                <li key={step} className="min-w-0">
+                  <div className="flex h-[26px] items-center">
+                    <span className="flex h-[26px] w-[26px] flex-none items-center justify-center rounded-full"
+                      style={done ? { backgroundColor: '#ffd28a' } : now ? { backgroundColor: '#fff', boxShadow: '0 0 0 6px rgba(255,255,255,0.2)' } : { border: '2px solid rgba(255,255,255,0.4)' }}>
+                      {done && <Check size={14} strokeWidth={3} style={{ color: '#6b2a12' }} />}
+                      {now && <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: '#c5611a' }} />}
+                    </span>
+                    {i < STEPS.length - 1 && <span className="mx-1.5 h-[3px] flex-1 rounded-full" style={{ backgroundColor: done ? '#ffd28a' : 'rgba(255,255,255,0.3)' }} />}
+                  </div>
+                  <p className={`mt-2.5 pr-2 text-[13px] leading-snug ${now ? 'whitespace-nowrap font-extrabold text-white sm:whitespace-normal' : done ? 'hidden font-semibold text-white sm:block' : 'hidden text-white/60 sm:block'}`}>
+                    {STATUS_CONFIG[step].label}
+                  </p>
+                </li>
               )
             })}
-          </div>
+          </ol>
         )}
+      </div>
 
-        {eta && etaTime && (
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mb-4">
-            <p className="flex items-center gap-1.5 text-sm font-bold" style={{ color: '#1f1f1f' }}>
-              <Clock size={15} style={{ color: '#c5611a' }} />
-              {t(order.delivery_mode === 'pickup' ? 'mobile.orders.ready_at' : 'mobile.orders.arrive_at', { time: etaTime })}
-            </p>
-            {eta.late && <p className="text-sm" style={{ color: '#a8481c' }} aria-live="polite">{t('mobile.orders.late', { count: eta.lateMin })}</p>}
-          </div>
-        )}
+      {order.driver_id && order.delivery_mode !== 'pickup' && !['delivered', 'cancelled'].includes(order.status) && <HandOverCode orderId={order.id} />}
 
-        {order.driver_id && order.delivery_mode !== 'pickup' && !['delivered', 'cancelled'].includes(order.status) && <HandOverCode orderId={order.id} />}
-
+      <div className="rounded-[18px] p-6 bg-white" style={{ border: '1px solid #e7e5e4' }}>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
           {[
             { label: t('w.orderTracking.k15'), value: new Date(order.created_at).toLocaleDateString(dateLocale(), { day: 'numeric', month: 'short', year: 'numeric' }) },
@@ -199,7 +214,7 @@ function OrderDetail({ order, onBack, onCancel }: { order: TrackOrder; onBack: (
 
       {/* Items */}
       <div className="rounded-2xl p-6 shadow-sm"
-        style={{ backgroundColor: '#f8f8f8', border: '1px solid rgba(80,70,64,0.07)' }}>
+        style={{ backgroundColor: '#fff', border: '1px solid #e7e5e4' }}>
         <h3 className="font-serif font-bold mb-4" style={{ color: '#1f1f1f' }}>{t('w.orderTracking.k19')}</h3>
         <div className="space-y-3">
           {(order.order_items || []).map(item => (
@@ -230,14 +245,14 @@ function OrderDetail({ order, onBack, onCancel }: { order: TrackOrder; onBack: (
           <div className="flex justify-between text-base font-bold pt-2"
             style={{ borderTop: '1px solid rgba(80,70,64,0.08)' }}>
             <span style={{ color: '#1f1f1f' }}>{t('w.orderTracking.k23')}</span>
-            <span style={{ color: '#c5611a' }}>{Number(order.total).toFixed(2)} MAD</span>
+            <span style={{ color: '#1f1f1f' }}>{Number(order.total).toFixed(2)} MAD</span>
           </div>
         </div>
       </div>
 
       {/* Actions */}
       <div className="flex gap-3">
-        <Link to="/messages" className="btn btn-gold text-sm flex items-center gap-2">
+        <Link to="/messages" className="inline-flex items-center gap-2 rounded-xl bg-[#1f1f1f] px-5 py-3 text-sm font-extrabold text-white transition-colors hover:bg-black">
           <MessageCircle size={16} /> {t('w.orderTracking.k24')}
         </Link>
         {canCancel && (
@@ -384,7 +399,7 @@ export default function OrderTracking() {
 
   if (selectedOrder) {
     return (
-      <div className="min-h-screen pt-24 pb-12" style={{ backgroundColor: '#eae5d9' }}>
+      <div className="min-h-screen pt-24 pb-12" style={{ backgroundColor: '#faf7f2' }}>
         <div className="max-w-3xl mx-auto px-6">
           <OrderDetail order={selectedOrder} onBack={() => setSelectedOrder(null)} onCancel={cancelOrder} />
         </div>
@@ -393,7 +408,7 @@ export default function OrderTracking() {
   }
 
   return (
-    <div className="min-h-screen pt-24 pb-12" style={{ backgroundColor: '#eae5d9' }}>
+    <div className="min-h-screen pt-24 pb-12" style={{ backgroundColor: '#faf7f2' }}>
       <div className="max-w-3xl mx-auto px-6">
         <div className="mb-8">
           <Link to="/profil"
@@ -437,7 +452,7 @@ export default function OrderTracking() {
           <div className="text-center py-12" style={{ color: '#80716a' }}>{t('w.orderTracking.k30')}</div>
         ) : displayedOrders.length === 0 ? (
           <div className="rounded-2xl p-12 text-center shadow-sm"
-            style={{ backgroundColor: '#f8f8f8', border: '1px solid rgba(80,70,64,0.07)' }}>
+            style={{ backgroundColor: '#fff', border: '1px solid #e7e5e4' }}>
             <Package size={48} className="mx-auto mb-4" style={{ color: 'rgba(80,70,64,0.20)' }} />
             <p className="font-serif font-bold text-lg mb-2" style={{ color: '#1f1f1f' }}>
               {activeTab === 'active' ? t('w.orderTracking.k31') : t('w.orderTracking.k32')}

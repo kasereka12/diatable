@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { ArrowRight, ChevronLeft, ChevronRight, Star } from 'lucide-react'
+import { ArrowRight, BookOpen, ChevronLeft, ChevronRight, Star } from 'lucide-react'
 import type { Restaurant } from '@diatable/core'
 import { getGradient } from '../../lib/gradients'
 import { getCuisineIcon } from '../../lib/cuisineIcons'
 import { plainCuisineLabel } from '../../lib/cuisineLabel'
+import Flag, { flagForCuisine } from '../ui/Flag'
 
 export type FeaturedTable = Pick<Restaurant,
   'id' | 'name' | 'image_url' | 'gradient' | 'cuisine' | 'cuisine_label' | 'location' | 'description' | 'rating' | 'reviews'> & {
@@ -39,6 +40,7 @@ export default function FeaturedTables({ tables }: { tables: FeaturedTable[] }) 
   const index = i % n
   const r = tables[index]
   const CuisineIcon = getCuisineIcon(r.cuisine)
+  const flag = flagForCuisine(r.cuisine)
   const go = (k: number) => setI(((k % n) + n) % n)
   const auto = n > 1 && !reduced
 
@@ -53,7 +55,10 @@ export default function FeaturedTables({ tables }: { tables: FeaturedTable[] }) 
       onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setPaused(false) }}
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="featured-title" className="text-2xl font-extrabold tracking-[-0.02em] text-[#121212]">{t('home_page.featured_title')}</h2>
+        <div>
+          <p className="text-[13px] font-extrabold uppercase tracking-[0.12em] text-[#c5611a]">{t('home_page.featured_title')}</p>
+          <h2 id="featured-title" className="mt-1 font-serif text-[clamp(1.75rem,3vw,2.25rem)] font-black leading-tight text-[#121212]">{t('home_page.featured_heading')}</h2>
+        </div>
         {n > 1 && (
           <div className="flex items-center gap-2">
             <button type="button" onClick={() => go(index - 1)} aria-label={t('home_page.featured_prev')}
@@ -80,9 +85,17 @@ export default function FeaturedTables({ tables }: { tables: FeaturedTable[] }) 
             : <span className="absolute inset-0 flex items-center justify-center"><CuisineIcon size={64} className="text-white/90" /></span>}
         </Link>
         <div>
-          <p className="text-sm font-extrabold text-[#c8481a]">{[plainCuisineLabel(r.cuisine_label), r.location].filter(Boolean).join(' · ')}</p>
+          <p className="flex items-center gap-3 text-sm font-extrabold text-[#c8481a]">
+            {flag && <Flag code={flag} size={44} ring={3} />}
+            {[plainCuisineLabel(r.cuisine_label), r.location].filter(Boolean).join(' · ')}
+          </p>
           <h3 className="mt-1.5 text-[clamp(1.75rem,3vw,2.25rem)] font-extrabold leading-[1.05] tracking-[-0.02em] text-[#121212]">{r.name}</h3>
-          {r.description && <p className="mt-3 line-clamp-3 text-base leading-relaxed text-[#5b5b60]">{r.description}</p>}
+          {/* The vendor's own words: their table's story. */}
+          {r.description && (
+            <blockquote className="mt-4 line-clamp-4 border-l-[3px] border-[#c5611a] pl-4 font-serif text-lg font-extrabold italic leading-snug text-[#3f3a36]">
+              « {r.description} »
+            </blockquote>
+          )}
           {r.reviews > 0 && r.rating != null && (
             <p className="mt-3 flex items-center gap-1.5 text-sm font-bold text-[#121212]">
               <Star size={15} className="fill-[#f4a828] text-[#f4a828]" />
@@ -92,6 +105,11 @@ export default function FeaturedTables({ tables }: { tables: FeaturedTable[] }) 
           <Link to={`/restaurants/${r.id}`} className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#c8481a] px-5 py-3 text-[15px] font-extrabold text-white transition-colors hover:bg-[#b5431a]">
             {t('home_page.see_menu')} <ArrowRight size={16} />
           </Link>
+          {r.description && (
+            <Link to={`/restaurants/${r.id}`} className="ml-2.5 mt-5 inline-flex items-center gap-2 rounded-xl border-[1.5px] border-[#121212] px-[18px] py-[10.5px] text-[15px] font-extrabold text-[#121212] transition-colors hover:bg-[#f4f4f5]">
+              <BookOpen size={16} aria-hidden="true" /> {t('home_page.read_story')}
+            </Link>
+          )}
         </div>
       </div>
 

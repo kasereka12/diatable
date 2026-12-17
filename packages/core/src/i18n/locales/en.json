@@ -320,7 +320,18 @@
     "period_night": "Late-night pick:",
     "featured": "Featured",
     "see_table": "See this table",
-    "slide": "Slide {{n}}"
+    "slide": "Slide {{n}}",
+    "verified_chip": "Every table is verified by DiaTable",
+    "search_label": "Search a table, a dish or a cuisine",
+    "search_short": "A dish, a table, a country…",
+    "by_country": "By country:",
+    "story_label": "The table’s story",
+    "trust_verified": "Vendors verified one by one",
+    "trust_verified_sub": "Every table is approved by our team",
+    "trust_pay": "Pay online or in cash",
+    "trust_pay_sub": "You choose at checkout",
+    "trust_track": "Live delivery tracking",
+    "trust_track_sub": "A handover code at your door"
   },
   "common": {
     "page_of": "Page {{page}} of {{total}}",
@@ -427,7 +438,10 @@
     "next_page": "Next page",
     "review_need_order": "You can review this restaurant after a delivered order.",
     "copy_link": "Copy link",
-    "link_copied": "Link copied"
+    "link_copied": "Link copied",
+    "story_title": "The table’s story",
+    "read_more": "Read more",
+    "read_less": "Show less"
   },
   "profile": {
     "tab_orders": "Orders",
@@ -917,7 +931,8 @@
       "orders": "Orders",
       "profile": "Profile",
       "runs": "Runs",
-      "messages": "Messages"
+      "messages": "Messages",
+      "search": "Search"
     },
     "auth": {
       "sign_in_title": "Welcome back to the table",
@@ -1080,7 +1095,10 @@
       "reorder_total": "Order again · {{total}}",
       "number": "Order number",
       "late_one": "About {{count}} min late: the time has been updated.",
-      "late_other": "About {{count}} min late: the time has been updated."
+      "late_other": "About {{count}} min late: the time has been updated.",
+      "track": "Track",
+      "delivered_on": "Delivered on {{date}}",
+      "cancelled_on": "Cancelled on {{date}}"
     },
     "profile": {
       "title": "Profile",
@@ -1381,7 +1399,7 @@
       "no_menu": "This table hasn’t published its menu yet.",
       "error_title": "Couldn’t open this table.",
       "reviews": "{{count}} reviews",
-      "minutes": "{{min}}–{{max}} min",
+      "minutes": "{{range}} min",
       "like": "Add to favourites",
       "unlike": "Remove from favourites",
       "like_sign_in": "Sign in to save your favourite tables.",
@@ -1394,7 +1412,14 @@
       "share_message": "{{name}} on DiaTable: {{url}}",
       "delivery_max": "max. delivery",
       "delivery_from": "delivery from",
-      "minutes_label": "minutes"
+      "minutes_label": "minutes",
+      "prep_a11y_one": "Preparation {{count}} minutes",
+      "prep_label": "preparation",
+      "add_to_cart": "Add {{count}} to cart · {{price}} MAD",
+      "open_dish_a11y": "Opens the dish page",
+      "story_title": "The story behind the table",
+      "read_more": "Read more",
+      "read_less": "Show less"
     },
     "cart": {
       "view": "View cart",
@@ -1415,7 +1440,13 @@
       "switch_body": "Your cart has dishes from {{current}}. Empty it to order from {{next}}?",
       "switch_confirm": "Empty and add",
       "total_estimate": "Estimated total",
-      "to_checkout": "Choose address and pay"
+      "to_checkout": "Choose address and pay",
+      "fee_range": "{{min}} to {{max}} MAD",
+      "exact_with_address": "Exact amount calculated with your address, at the next step.",
+      "remove": "Remove {{name}} from the cart",
+      "add_more": "Add items",
+      "still_hungry": "Still hungry?",
+      "delivery_fee_info": "Depends on the distance and the delivery time. Never more than {{max}} MAD."
     },
     "settings": {
       "title": "Settings",
@@ -1534,7 +1565,7 @@
       "delivery_fee": "Delivery",
       "total": "Total",
       "fee_note": "The final amount is confirmed when you order.",
-      "eta": "Delivered in about {{min}}–{{max}} min",
+      "eta": "Delivered in about {{range}} min",
       "place": "Order · {{total}} MAD",
       "placing": "Sending your order…",
       "sign_in_needed": "Sign in to place an order.",
@@ -1558,7 +1589,7 @@
       "fee_from": "from {{fee}} MAD",
       "searching": "Finding the address…",
       "surge": "{{label}} rate (+{{percent}}%)",
-      "eta_pickup": "Ready in about {{min}}–{{max}} min",
+      "eta_pickup": "Ready in about {{range}} min",
       "card_soon": "Card payment coming soon.",
       "promo_title": "Promo code",
       "promo_label": "Code",
@@ -1786,7 +1817,9 @@
       "table_closed": "Table closed",
       "dashboard_short": "Dashboard",
       "dashboard_sub": "Menu, statistics",
-      "help_sub": "Frequent questions"
+      "help_sub": "Frequent questions",
+      "close_with_code": "Delivered: enter the customer’s code",
+      "need_driver": "Assign a driver: a delivery can only be closed once a driver has it."
     },
     "driver_review": {
       "cta": "Rate the delivery",
@@ -2129,6 +2162,9 @@
       "placed": "Placed on the map",
       "saved": "Address placed on the map",
       "chip": "On the map"
+    },
+    "load_error": {
+      "title": "This could not be loaded."
     }
   },
   "home_page": {
@@ -2189,7 +2225,14 @@
     "open": "Open",
     "reviews_count_one": "({{count}} review)",
     "reviews_count_other": "({{count}} reviews)",
-    "see_more": "See more tables"
+    "see_more": "See more tables",
+    "featured_heading": "Table of the week",
+    "read_story": "Read their story",
+    "partner_label": "Join DiaTable",
+    "partner_vendor_title": "Do you cook the food of home?",
+    "partner_vendor_body": "Restaurant or home cook: open your table on DiaTable and tell your story.",
+    "partner_driver_title": "Motorbike courier in Casablanca?",
+    "partner_driver_body": "Pick your runs and follow your earnings in the driver app."
   },
   "w": {
     "notFound": {
@@ -2636,7 +2679,9 @@
       "k4": "Ready",
       "k3": "Preparing",
       "k2": "Confirmed",
-      "k1": "Pending"
+      "k1": "Pending",
+      "eta_arrive": "Estimated arrival",
+      "eta_ready": "Ready around"
     },
     "driverLogin": {
       "k12": "Create my profile",
@@ -2906,7 +2951,15 @@
       "items_other": "{{count}} items",
       "new_title": "New order",
       "new_body": "A new order just arrived on DiaTable.",
-      "filters": "Filters"
+      "filters": "Filters",
+      "close_with_code": "Delivered: customer code",
+      "code_ask": "4-digit code given by the customer",
+      "code_confirm": "Confirm hand-over",
+      "code_hint": "The customer sees this code in their order tracking. Useful when your driver does not have the app.",
+      "code_wrong": "Wrong code. {{count}} try(ies) left.",
+      "code_locked": "Too many wrong codes: the hand-over is locked and the DiaTable team has been told.",
+      "code_error": "Could not confirm the hand-over. Try again.",
+      "need_driver": "Assign a driver to be able to close this delivery."
     },
     "vendorDrivers": {
       "k46": "Delete",

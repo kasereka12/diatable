@@ -4,7 +4,7 @@ import { router } from 'expo-router'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { dishPrice, fetchPortionsLeft, fetchRestaurantListings, fetchTodayRendezvous, prepWindow, queryKeys } from '@diatable/core'
-import { formatRating } from '@/features/home/format'
+import { formatRating, minutesRange } from '@/features/home/format'
 import { useOrigin } from '@/features/origin/useOrigin'
 import { RestaurantPhoto } from '@/features/restaurants/RestaurantPhoto'
 import { prefetchRestaurant } from '@/lib/prefetch'
@@ -102,7 +102,7 @@ export function TasteOfHome() {
                 <RestaurantPhoto uri={r.image_url} name={r.name} style={styles.tilePhoto} initialSize={22} />
                 <Text variant="bodyStrong" numberOfLines={1}>{r.name.trim()}</Text>
                 <Text variant="meta" color="inkMuted" numberOfLines={1}>
-                  {[r.reviews > 0 && r.rating != null ? `${formatRating(r.rating, i18n.language)} ★` : null, prepWindow(r.prep_time_min, r.prep_time_max) ? t('mobile.restaurant.minutes', prepWindow(r.prep_time_min, r.prep_time_max) as { min: number; max: number }) : r.location].filter(Boolean).join(' · ')}
+                  {[r.reviews > 0 && r.rating != null ? `${formatRating(r.rating, i18n.language)} ★` : null, prepWindow(r.prep_time_min, r.prep_time_max) ? t('mobile.restaurant.minutes', minutesRange(prepWindow(r.prep_time_min, r.prep_time_max) as { min: number; max: number })) : r.location].filter(Boolean).join(' · ')}
                 </Text>
               </Pressable>
             ))}

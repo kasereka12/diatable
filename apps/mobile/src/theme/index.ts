@@ -1,6 +1,6 @@
 import { Platform, type ViewStyle } from 'react-native'
-export { lightColors, darkColors, type ColorRole, type Palette } from './colors'
-export { ThemeProvider, useTheme, useColors, makeStyles, type ThemePreference, type Scheme } from './ThemeProvider'
+export { lightColors, darkColors, driverColors, type ColorRole, type Palette } from './colors'
+export { ThemeProvider, SchemeOverride, useTheme, useColors, makeStyles, type ThemePreference, type Scheme } from './ThemeProvider'
 export { fontAssets, fonts, typeScale, MAX_FONT_SCALE, type TypeVariant } from './typography'
 
 /** 4-pt spacing scale. */

@@ -17,6 +17,7 @@ import {
   saveVendorDish,
   setDishImage,
   setVendorOrderStatus,
+  vendorConfirmDelivery,
   type OptionGroupInput,
   type VendorDish,
   type VendorOrder,
@@ -105,6 +106,17 @@ export function useVendorOrderStatus(restaurantId: string | undefined) {
   return useMutation({
     mutationFn: ({ order, status }: { order: VendorOrder; status: VendorOrder['status'] }) => setVendorOrderStatus(supabase, order.id, status),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: vendorKeys.orders(restaurantId) }),
+  })
+}
+
+/** The restaurant closes a delivery run with the customer's code. */
+export function useVendorConfirmDelivery(restaurantId: string | undefined) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ orderId, code }: { orderId: string; code: string }) => vendorConfirmDelivery(supabase, orderId, code),
+    onSuccess: result => {
+      if (result.result === 'ok') void queryClient.invalidateQueries({ queryKey: vendorKeys.orders(restaurantId) })
+    },
   })
 }
 

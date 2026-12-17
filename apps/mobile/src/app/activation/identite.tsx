@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native'
-import { Redirect } from 'expo-router'
+import { Redirect, useLocalSearchParams } from 'expo-router'
 import { Image } from 'expo-image'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useQuery } from '@tanstack/react-query'
@@ -19,12 +19,18 @@ import { ScreenHeader } from '@/ui/ScreenHeader'
 import { Text } from '@/ui/Text'
 import { TextField } from '@/ui/TextField'
 import { showToast } from '@/ui/Toast'
+import { DriverTheme } from '@/ui/DriverTheme'
 
 type Slot = 'front' | 'back' | 'selfie'
 const SLOTS: Slot[] = ['front', 'back', 'selfie']
 
 /** Identity: CIN number, recto, verso and a selfie holding the card. Checked by the admin. */
 export default function IdentityScreen() {
+  // Dark driver theme unless a home cook is filling the file.
+  return <DriverTheme on={useLocalSearchParams<{ role?: string }>().role !== 'homecook'}><IdentityScreenBody /></DriverTheme>
+}
+
+function IdentityScreenBody() {
   const styles = useStyles()
   const { t } = useTranslation()
   const { session } = useSession()

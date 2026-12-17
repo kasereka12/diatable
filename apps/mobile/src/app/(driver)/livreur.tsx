@@ -15,6 +15,7 @@ import { useAvatar } from '@/features/profile/useAvatar'
 import { usePartnerStatus } from '@/features/trust/useTrust'
 import { fonts, layout, makeStyles, radii, space } from '@/theme'
 import { Icon } from '@/ui/Icon'
+import { ScreenStatusBar } from '@/ui/ScreenStatusBar'
 import { Reveal } from '@/ui/Reveal'
 import { Button } from '@/ui/Button'
 import { Camera, HandCoins, ShieldCheck, UserRoundPen, type LucideIcon } from '@/ui/icons'
@@ -57,6 +58,8 @@ export default function DriverProfileScreen() {
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.scroll}>
+      {/* Light status bar text over the dark band. */}
+      <ScreenStatusBar style="light" />
       <View style={[styles.header, { paddingTop: insets.top + space[5] }]}>
         <View style={styles.overscroll} />
         <View style={styles.identity}>
@@ -135,7 +138,7 @@ function Tile({ icon, title, sub, onPress, highlight, index }: { icon: LucideIco
   return (
     <Reveal index={index} style={styles.tile}>
       <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`${title}, ${sub}`} style={({ pressed }) => [styles.tileInner, pressed && styles.tilePressed]}>
-        <Icon icon={icon} size="md" color="accent" />
+        <Icon icon={icon} size="md" color="ink" />
         <View>
           <Text variant="bodyStrong" numberOfLines={1}>{title}</Text>
           <Text variant="caption" color={highlight ? 'accent' : 'inkMuted'} numberOfLines={1}>{sub}</Text>
@@ -186,18 +189,19 @@ function EditDriver({ driver, onDone }: { driver: DeliveryDriver; onDone: () => 
   )
 }
 
-const HEADER = '#1d1410'
+// Flat black band: the driver space is dark, like the Uber Driver app.
+const HEADER = '#000000'
 
 const useStyles = makeStyles(colors => ({
   screen: { flex: 1, backgroundColor: colors.background },
   scroll: { paddingBottom: space[10] },
   white: { color: '#ffffff' },
-  soft: { color: '#d8c9bf' },
+  soft: { color: '#9d9da4' },
   header: { backgroundColor: HEADER, paddingHorizontal: layout.gutter, paddingBottom: space[5], gap: space[4], borderBottomLeftRadius: radii.sheet, borderBottomRightRadius: radii.sheet },
   overscroll: { position: 'absolute', left: 0, right: 0, top: -1000, height: 1000, backgroundColor: HEADER },
   identity: { flexDirection: 'row', alignItems: 'center', gap: space[3] },
   avatarWrap: { width: 64, height: 64 },
-  avatar: { width: 64, height: 64, borderRadius: 32, backgroundColor: '#c8481a', borderWidth: 3, borderColor: 'rgba(255,255,255,0.9)', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  avatar: { width: 64, height: 64, borderRadius: 32, backgroundColor: '#26262a', borderWidth: 0, borderColor: 'transparent', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   avatarImage: { width: '100%', height: '100%' },
   avatarText: { fontFamily: fonts.extrabold, fontSize: 22, lineHeight: 28, color: '#ffffff' },
   avatarBadge: { position: 'absolute', right: -2, bottom: -2, width: 26, height: 26, borderRadius: 13, backgroundColor: '#ffffff', borderWidth: 2, borderColor: HEADER, alignItems: 'center', justifyContent: 'center' },

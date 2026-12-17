@@ -26,7 +26,7 @@ export default function FavoritesScreen() {
     <SafeAreaView edges={['top', 'bottom']} style={styles.screen}>
       <ScreenHeader title={t('mobile.account.favorites')} />
       {favorites.isPending ? (
-        <ActivityIndicator color={colors.accent} style={styles.loading} />
+        <ActivityIndicator color={colors.ink} style={styles.loading} />
       ) : (
         <FlatList
           data={favorites.data ?? []}

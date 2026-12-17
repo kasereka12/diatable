@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
+import { useLocalSearchParams } from 'expo-router'
 import { useTranslation } from 'react-i18next'
 import { getEffectivelyOpen, type RestaurantWithPlan } from '@diatable/core'
 import { Text } from '@/ui/Text'
@@ -38,6 +39,8 @@ export default function HomeScreen() {
   const online = useOnline()
 
   const { t } = useTranslation()
+  // Set by the tab bar's search pill: focuses the search field.
+  const { focus } = useLocalSearchParams<{ focus?: string }>()
 
   const [selection, setSelection] = useState<BubbleSelection>({ type: 'all', cuisine: null })
   const [listFilters, setListFilters] = useState<ListFilters>(DEFAULT_LIST_FILTERS)
@@ -120,7 +123,7 @@ export default function HomeScreen() {
         stickyHeaderIndices={[1]}
         ListHeaderComponent={
           <View style={styles.header}>
-            <HomeTop search={searchInput} onSearchChange={setSearchInput} />
+            <HomeTop search={searchInput} onSearchChange={setSearchInput} focusKey={focus} />
             <LocationCard />
             {!searchInput.trim() && <ReorderStrip />}
             {!searchInput.trim() && <TasteOfHome />}

@@ -60,8 +60,8 @@ const useStyles = makeStyles(colors => ({
     gap: space[3],
     minHeight: 58,
     paddingHorizontal: space[4],
-    borderRadius: radii.lg,
-    // Ink bar (dark in light mode, light in dark mode): stands apart from the orange buttons.
+    borderRadius: radii.pill,
+    // Black pill (white in dark mode), like the other primary actions.
     backgroundColor: colors.ink,
     ...shadowFloat,
   },

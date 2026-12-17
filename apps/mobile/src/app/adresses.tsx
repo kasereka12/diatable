@@ -41,7 +41,7 @@ export default function AddressesScreen() {
     <SafeAreaView edges={['top', 'bottom']} style={styles.screen}>
       <ScreenHeader title={t('mobile.addresses.title')} />
       {addresses.isPending ? (
-        <ActivityIndicator color={colors.accent} style={styles.loading} />
+        <ActivityIndicator color={colors.ink} style={styles.loading} />
       ) : (
         <FlatList
           data={addresses.data ?? []}
@@ -57,14 +57,14 @@ export default function AddressesScreen() {
                 accessibilityHint={mapsAvailable ? t('mobile.map_picker.open') : undefined}
                 style={({ pressed }) => [styles.rowMain, pressed && styles.pressed]}
               >
-                <View style={styles.badge}><Icon icon={MapPin} size="md" color="accent" /></View>
+                <View style={styles.badge}><Icon icon={MapPin} size="md" color="ink" /></View>
                 <View style={styles.flex}>
                   <Text variant="bodyStrong">{item.label}</Text>
                   <Text variant="meta" color="inkMuted" numberOfLines={2}>{item.address}</Text>
                   {mapsAvailable && (
                     item.latitude != null
                       ? <View style={styles.placed}><Icon icon={Check} size={12} color="success" /><Text variant="caption" color="success">{t('mobile.map_picker.placed')}</Text></View>
-                      : <Text variant="caption" color="accent">{t('mobile.map_picker.open')}</Text>
+                      : <Text variant="caption" color="inkSecondary">{t('mobile.map_picker.open')}</Text>
                   )}
                 </View>
               </Pressable>

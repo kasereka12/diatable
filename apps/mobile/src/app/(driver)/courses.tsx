@@ -61,7 +61,7 @@ export default function DriverRunsScreen() {
       {inRun && <StayAwake />}
       <ScrollView
         contentContainerStyle={styles.content}
-        refreshControl={<RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} tintColor={colors.accent} colors={[colors.accent]} />}
+        refreshControl={<RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} tintColor={colors.ink} colors={[colors.ink]} />}
       >
         <View>
           <Text variant="display" accessibilityRole="header">{t('mobile.driver.hello', { name: firstName })}</Text>
@@ -70,32 +70,32 @@ export default function DriverRunsScreen() {
         {d.type !== 'restaurant' && <TrustBanner role="driver" status={trust.data} />}
 
         {/* Availability, location and today's earnings */}
-        <View style={[styles.hero, { backgroundColor: d.is_available ? colors.success : colors.surface }]}>
+        <View style={[styles.hero, { backgroundColor: d.is_available ? colors.action : colors.surface }]}>
           <View style={styles.heroTop}>
             <View style={styles.flex}>
-              <Text variant="name" color={d.is_available ? 'onAccent' : 'ink'}>{d.is_available ? t('mobile.driver.available') : t('mobile.driver.busy')}</Text>
+              <Text variant="name" color={d.is_available ? 'onAction' : 'ink'}>{d.is_available ? t('mobile.driver.available') : t('mobile.driver.busy')}</Text>
               <View style={styles.gpsRow}>
-                <Icon icon={MapPin} size={14} color={d.is_available ? 'onAccent' : gps === 'denied' ? 'danger' : 'inkMuted'} />
-                <Text variant="meta" color={d.is_available ? 'onAccent' : 'inkMuted'}>{t(`mobile.driver.gps_${gpsKey}`)}</Text>
+                <Icon icon={MapPin} size={14} color={d.is_available ? 'onAction' : gps === 'denied' ? 'danger' : 'inkMuted'} />
+                <Text variant="meta" color={d.is_available ? 'onAction' : 'inkMuted'}>{t(`mobile.driver.gps_${gpsKey}`)}</Text>
               </View>
             </View>
             <Switch
               value={d.is_available}
               onValueChange={v => actions.availability.mutate(v)}
               disabled={actions.availability.isPending}
-              trackColor={{ true: colors.onAccent, false: colors.line }}
-              thumbColor={d.is_available ? colors.success : undefined}
+              trackColor={{ true: colors.onAction, false: colors.line }}
+              thumbColor={d.is_available ? colors.action : undefined}
               accessibilityLabel={t('mobile.driver.available')}
             />
           </View>
           <View style={styles.kpis}>
-            <View style={[styles.kpi, { backgroundColor: d.is_available ? 'rgba(255,255,255,0.16)' : colors.background }]}>
-              <Text variant="caption" color={d.is_available ? 'onAccent' : 'inkMuted'}>{t('mobile.driver.kpi_earned')}</Text>
-              <Text variant="title" color={d.is_available ? 'onAccent' : 'ink'} tabular>{`${cash.summary.earned.toFixed(0)} MAD`}</Text>
+            <View style={[styles.kpi, { backgroundColor: d.is_available ? 'rgba(0,0,0,0.12)' : colors.background }]}>
+              <Text variant="caption" color={d.is_available ? 'onAction' : 'inkMuted'}>{t('mobile.driver.kpi_earned')}</Text>
+              <Text variant="title" color={d.is_available ? 'onAction' : 'ink'} tabular>{`${cash.summary.earned.toFixed(0)} MAD`}</Text>
             </View>
-            <View style={[styles.kpi, { backgroundColor: d.is_available ? 'rgba(255,255,255,0.16)' : colors.background }]}>
-              <Text variant="caption" color={d.is_available ? 'onAccent' : 'inkMuted'}>{t('mobile.driver.kpi_runs')}</Text>
-              <Text variant="title" color={d.is_available ? 'onAccent' : 'ink'} tabular>{cash.summary.runs}</Text>
+            <View style={[styles.kpi, { backgroundColor: d.is_available ? 'rgba(0,0,0,0.12)' : colors.background }]}>
+              <Text variant="caption" color={d.is_available ? 'onAction' : 'inkMuted'}>{t('mobile.driver.kpi_runs')}</Text>
+              <Text variant="title" color={d.is_available ? 'onAction' : 'ink'} tabular>{cash.summary.runs}</Text>
             </View>
           </View>
           {!d.is_available && <Text variant="meta" color="inkMuted">{t('mobile.driver.busy_body')}</Text>}
@@ -159,7 +159,7 @@ const useStyles = makeStyles(colors => ({
   kpi: { flex: 1, borderRadius: radii.md, paddingHorizontal: space[3], paddingVertical: space[2] },
   section: { gap: space[3], marginTop: space[2] },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
-  dot: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.accent },
+  dot: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.action },
   empty: { alignItems: 'center', gap: space[2], paddingVertical: space[6] },
   badge: { width: 56, height: 56, borderRadius: radii.pill, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
 }))

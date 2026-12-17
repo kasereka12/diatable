@@ -94,8 +94,8 @@ export function AssignDriverSheet({ order, restaurantId, onClose }: {
           <Text variant="caption" color="inkMuted" numberOfLines={1}>{details}</Text>
         </View>
         {isCurrent
-          ? <Icon icon={Check} size="md" color="accent" />
-          : <Text variant="label" color={canPick ? 'accent' : 'inkMuted'}>{full ? t('mobile.assign.full') : t('mobile.assign.choose')}</Text>}
+          ? <Icon icon={Check} size="md" color="ink" />
+          : <Text variant="label" color={canPick ? 'ink' : 'inkMuted'}>{full ? t('mobile.assign.full') : t('mobile.assign.choose')}</Text>}
       </Pressable>
     )
   }
@@ -123,7 +123,7 @@ export function AssignDriverSheet({ order, restaurantId, onClose }: {
 
         {currentExternal && (
           <View style={[styles.driver, styles.driverCurrent]}>
-            <Icon icon={Bike} size="md" color="accent" />
+            <Icon icon={Bike} size="md" color="ink" />
             <View style={styles.flex}>
               <Text variant="bodyStrong" numberOfLines={1}>{currentExternal}</Text>
               <Text variant="caption" color="inkMuted">{t('mobile.assign.current_external')}</Text>
@@ -178,7 +178,7 @@ const useStyles = makeStyles(colors => ({
   list: { gap: space[2] },
   center: { alignItems: 'center', gap: space[2], paddingVertical: space[5] },
   driver: { flexDirection: 'row', alignItems: 'center', gap: space[3], padding: space[3], borderRadius: radii.md, backgroundColor: colors.surface },
-  driverCurrent: { borderWidth: 1.5, borderColor: colors.accent },
+  driverCurrent: { borderWidth: 1.5, borderColor: colors.action },
   avatar: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.background },
   avatarFree: { backgroundColor: colors.background, borderWidth: 1.5, borderColor: colors.success },
   flex: { flex: 1 },

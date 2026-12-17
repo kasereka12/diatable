@@ -3,7 +3,7 @@ import { Animated, Pressable, View } from 'react-native'
 import { router } from 'expo-router'
 import { useTranslation } from 'react-i18next'
 import { getClosedReason, getEffectivelyOpen, nextOpeningToday, prepWindow, type RestaurantWithPlan } from '@diatable/core'
-import { formatRating, originLabel } from '@/features/home/format'
+import { formatRating, minutesRange, originLabel } from '@/features/home/format'
 import { makeStyles, radii, shadowSoft, space } from '@/theme'
 import { Icon } from '@/ui/Icon'
 import { Star } from '@/ui/icons'
@@ -16,15 +16,16 @@ export interface RestaurantCardProps {
   restaurant: RestaurantWithPlan
 }
 
-/** Rating chip: gold star + "4,7", or "Nouveau" without reviews. */
-export function RatingChip({ restaurant: r }: { restaurant: Pick<RestaurantWithPlan, 'rating' | 'reviews'> }) {
+/** Rating line: "4,7 ★ (32)", or "Nouveau" without reviews. */
+function RatingLine({ restaurant: r }: { restaurant: Pick<RestaurantWithPlan, 'rating' | 'reviews'> }) {
   const styles = useStyles()
   const { t, i18n } = useTranslation()
-  const has = r.reviews > 0 && r.rating != null
+  if (!(r.reviews > 0 && r.rating != null)) return <Text variant="label" color="accent">{t('mobile.home.new')}</Text>
   return (
-    <View style={styles.chip}>
-      {has && <Icon icon={Star} size={12} color="star" fill="star" />}
-      <Text variant="label" tabular>{has ? formatRating(r.rating as number, i18n.language) : t('mobile.home.new')}</Text>
+    <View style={styles.rating}>
+      <Text variant="label" tabular>{formatRating(r.rating, i18n.language)}</Text>
+      <Icon icon={Star} size={12} color="ink" fill="ink" />
+      <Text variant="meta" color="inkMuted" tabular>({r.reviews})</Text>
     </View>
   )
 }
@@ -40,7 +41,7 @@ export const RestaurantCard = memo(function RestaurantCard({ restaurant: r }: Re
   const closedLabel = opensAt ? t('mobile.home.opens_at', { time: opensAt }) : t('mobile.home.closed')
   // Preparation window computed from the dishes; unknown: not shown.
   const prep = prepWindow(r.prep_time_min, r.prep_time_max)
-  const minutes = prep ? t('mobile.restaurant.minutes', prep) : null
+  const minutes = prep ? t('mobile.restaurant.minutes', minutesRange(prep)) : null
   const homecook = r.type === 'homecook'
   const rating = r.reviews > 0 && r.rating != null ? t('mobile.home.rating_a11y', { rating: formatRating(r.rating, i18n.language), count: r.reviews }) : t('mobile.home.new')
 
@@ -77,19 +78,12 @@ export const RestaurantCard = memo(function RestaurantCard({ restaurant: r }: Re
               )}
             </View>
           )}
-          {minutes && (
-            <View style={[styles.pill, styles.pillBottomRight]}>
-              <Text variant="label" tabular>{minutes}</Text>
-            </View>
-          )}
         </View>
-        <View style={styles.titleRow}>
-          <Text variant="name" numberOfLines={1} style={styles.flex}>{r.name}</Text>
-          <RatingChip restaurant={r} />
-        </View>
+        <Text variant="name" numberOfLines={1} style={styles.title}>{r.name}</Text>
         <Text variant="meta" color="inkMuted" numberOfLines={1}>
-          {originLabel(r)}
+          {[originLabel(r), minutes].filter(Boolean).join(' · ')}
         </Text>
+        <RatingLine restaurant={r} />
       </Animated.View>
     </Pressable>
   )
@@ -97,26 +91,17 @@ export const RestaurantCard = memo(function RestaurantCard({ restaurant: r }: Re
 
 const useStyles = makeStyles(colors => ({
   closedCard: { opacity: 0.6 },
-  listPhoto: { width: '100%', aspectRatio: 16 / 9, borderRadius: radii.lg },
+  listPhoto: { width: '100%', aspectRatio: 16 / 9, borderRadius: 12 },
+  // Square-ish badges on the photo, like Uber Eats offers.
   pill: {
     backgroundColor: colors.elevated,
-    borderRadius: radii.pill,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
+    borderRadius: radii.xs - 2,
+    paddingHorizontal: 7,
+    paddingVertical: 3,
     ...shadowSoft,
   },
   pillsTopLeft: { position: 'absolute', top: 10, left: 10, flexDirection: 'row', gap: 6 },
   pillPromo: { backgroundColor: colors.accent },
-  pillBottomRight: { position: 'absolute', bottom: 10, right: 10 },
-  titleRow: { flexDirection: 'row', alignItems: 'center', gap: space[2], marginTop: space[2] + 2 },
-  flex: { flex: 1 },
-  chip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 3,
-    backgroundColor: colors.surface,
-    borderRadius: radii.pill,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-  },
+  title: { marginTop: space[2] + 2 },
+  rating: { flexDirection: 'row', alignItems: 'center', gap: 3, marginTop: 1 },
 }))

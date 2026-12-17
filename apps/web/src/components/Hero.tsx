@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
-import { ArrowRight, ChevronDown } from 'lucide-react'
+import { ArrowRight, Bike, ChevronDown, CreditCard, Search, ShieldCheck } from 'lucide-react'
+import Flag, { flagForCuisine } from './ui/Flag'
 import { useListings } from './home/useListings'
 import { useFeatured } from './home/HomeTables'
 import type { FeaturedTable } from './home/FeaturedTables'
@@ -72,8 +73,9 @@ const videoAllowed = () =>
  * with it. Clicking the cuisine filters the tables below. Without tables yet,
  * the original headline and plate stay.
  */
-export default function Hero({ onPickCuisine, onFind }: { onPickCuisine: (cuisine: string) => void; onFind: () => void }) {
+export default function Hero({ onPickCuisine, onFind }: { onPickCuisine: (cuisine: string) => void; onFind: (query: string) => void }) {
   const { t, i18n } = useTranslation()
+  const [query, setQuery] = useState('')
   const listings = useListings({})
   const [idx, setIdx] = useState(0)
   const [out, setOut] = useState(false)
@@ -181,6 +183,7 @@ export default function Hero({ onPickCuisine, onFind }: { onPickCuisine: (cuisin
       {...restaurantPrefetchProps(slide.table.id)}
       className="inline-flex max-w-full items-center gap-2 rounded-full bg-black/45 py-1.5 pl-3 pr-3.5 text-sm text-white backdrop-blur-sm transition-colors hover:bg-black/60"
     >
+      {flagForCuisine(slide.table.cuisine) && <Flag code={flagForCuisine(slide.table.cuisine)!} size={20} />}
       <span className="truncate font-semibold">{slide.table.name}</span>
       <ArrowRight size={14} className="shrink-0" />
     </Link>
@@ -209,7 +212,7 @@ export default function Hero({ onPickCuisine, onFind }: { onPickCuisine: (cuisin
       </div>
 
 
-      <div className="relative mx-auto grid min-h-[600px] max-w-7xl grid-cols-1 content-end items-center gap-8 px-4 pb-14 pt-28 sm:px-6 md:min-h-0 md:content-center md:grid-cols-2 md:gap-12 md:px-12 md:pb-20 md:pt-36">
+      <div className="relative mx-auto grid min-h-[600px] max-w-7xl grid-cols-1 content-end items-center gap-8 px-4 pb-14 pt-28 sm:px-6 md:min-h-0 md:content-center md:grid-cols-2 md:gap-12 md:px-12 md:pb-14 md:pt-36">
         <div className="relative z-10 text-white">
           {!isDesktop && (tableLink || dots) && (
             <div className="mb-5 flex flex-col items-start gap-3">
@@ -217,6 +220,9 @@ export default function Hero({ onPickCuisine, onFind }: { onPickCuisine: (cuisin
               {dots}
             </div>
           )}
+          <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#ffd28a]/35 bg-black/20 px-3.5 py-1.5 text-[13px] font-bold text-[#ffd28a]">
+            <ShieldCheck size={15} aria-hidden="true" /> {t('hero.verified_chip')}
+          </p>
           {current ? (
             <h1 className="font-serif font-black leading-[1.04] tracking-tight" style={titleStyle}>
               {t(`hero.period_${period}`)}{' '}
@@ -237,17 +243,67 @@ export default function Hero({ onPickCuisine, onFind }: { onPickCuisine: (cuisin
           <p className="mt-5 max-w-xl text-base leading-relaxed text-white/90 md:text-lg">
             {current ? t('hero.tonight_sub') : t('hero.subtext')}
           </p>
-          <button
-            type="button"
-            onClick={onFind}
-            className="mt-7 inline-flex items-center gap-2.5 rounded-full bg-[#1f1f1f] px-6 py-3.5 font-semibold text-white transition-transform hover:-translate-y-0.5"
+          {/* Search: the words filter the tables below (name, dish, cuisine), then the page scrolls to them. */}
+          <form
+            role="search"
+            onSubmit={e => { e.preventDefault(); onFind(query.trim()) }}
+            className="mt-7 flex max-w-xl items-center gap-2 rounded-full bg-white p-1.5 shadow-[0_18px_40px_-18px_rgba(0,0,0,0.6)]"
           >
-            {t('hero.find_food')} <ChevronDown size={18} strokeWidth={2.5} />
-          </button>
+            <label className="flex min-w-0 flex-1 items-center gap-2 pl-3 text-[#121212] sm:gap-2.5 sm:pl-4">
+              <Search size={18} className="flex-none text-[#71717a]" aria-hidden="true" />
+              <span className="sr-only">{t('hero.search_label')}</span>
+              <input
+                type="search"
+                value={query}
+                onChange={e => setQuery(e.target.value)}
+                placeholder={t('hero.search_short')}
+                className="w-full min-w-0 bg-transparent py-2.5 text-[15px] font-medium text-[#121212] placeholder:text-[#71717a] outline-none"
+              />
+            </label>
+            <button
+              type="submit"
+              className="inline-flex flex-none items-center gap-2 rounded-full bg-[#1f1f1f] px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-black sm:px-5 sm:text-[15px]"
+            >
+              {t('hero.find_food')} <ChevronDown size={17} strokeWidth={2.5} aria-hidden="true" className="hidden sm:block" />
+            </button>
+          </form>
+
+          {/* The cuisines that really have tables online, with their flag: one click filters the tables. */}
+          {cuisines.length > 1 && (
+            <div className="mt-5 flex flex-wrap items-center gap-2">
+              <span className="mr-1 text-[13px] text-white/75">{t('hero.by_country')}</span>
+              {cuisines.map(c => {
+                const code = flagForCuisine(c.value)
+                return (
+                  <button
+                    key={c.value}
+                    type="button"
+                    onClick={() => onPickCuisine(c.value)}
+                    className={`inline-flex items-center gap-1.5 rounded-full border py-1.5 text-[13px] font-bold transition-colors ${code ? 'pl-1.5 pr-3' : 'px-3'} ${current?.value === c.value ? 'border-white bg-white text-[#121212]' : 'border-white/20 bg-white/10 text-white hover:bg-white/20'}`}
+                  >
+                    {code && <Flag code={code} size={20} />}
+                    {c.label}
+                  </button>
+                )
+              })}
+            </div>
+          )}
         </div>
 
         {/* Wider screens: the dish photo as a rounded card beside the text (the round shape stays the logo's). Photos crossfade with the word. */}
         <div className="relative mx-auto hidden aspect-[4/5] w-full max-w-[420px] md:block">
+          {/* The story of the table on screen, as its vendor wrote it (nothing when there is none). */}
+          {slide?.kind === 'table' && slide.table.description && (
+            <Link
+              to={`/restaurants/${slide.table.id}`}
+              key={slide.table.id}
+              className="feat-in absolute -left-10 top-14 z-10 hidden w-[250px] rounded-2xl bg-white p-4 text-[#121212] shadow-[0_18px_40px_-12px_rgba(0,0,0,0.45)] lg:block"
+            >
+              <span className="block text-[11px] font-extrabold uppercase tracking-[0.1em] text-[#c5611a]">{t('hero.story_label')}</span>
+              <span className="mt-1.5 line-clamp-3 font-serif text-[15px] font-extrabold italic leading-snug">« {slide.table.description} »</span>
+              <span className="mt-2 block truncate text-xs text-[#5b5b60]">{slide.table.name}</span>
+            </Link>
+          )}
           <div className="absolute inset-0 overflow-hidden rounded-3xl bg-[#f1eee8] shadow-[0_18px_40px_-18px_rgba(0,0,0,0.55)]">
             {slides.length > 0 ? (
               <>
@@ -273,6 +329,25 @@ export default function Hero({ onPickCuisine, onFind }: { onPickCuisine: (cuisin
           </div>
         </div>
       </div>
+
+      {/* What DiaTable guarantees, in three lines. */}
+      <ul className="relative mx-auto grid max-w-7xl grid-cols-1 gap-3 px-4 pb-10 sm:px-6 md:grid-cols-3 md:gap-0 md:px-12">
+        {([
+          [ShieldCheck, 'verified'],
+          [CreditCard, 'pay'],
+          [Bike, 'track'],
+        ] as const).map(([Icon, key], i) => (
+          <li key={key} className={`flex items-center gap-3 border-t border-white/15 pt-3 text-white md:items-start md:pt-5 ${i ? 'md:border-l md:pl-7' : ''}`}>
+            <span className="flex h-8 w-8 flex-none items-center justify-center rounded-[10px] bg-white/10 md:h-10 md:w-10">
+              <Icon size={18} className="text-[#ffd28a]" aria-hidden="true" />
+            </span>
+            <span>
+              <span className="block text-[15px] font-bold">{t(`hero.trust_${key}`)}</span>
+              <span className="hidden text-[13px] text-white/70 md:block">{t(`hero.trust_${key}_sub`)}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
     </section>
   )
 }

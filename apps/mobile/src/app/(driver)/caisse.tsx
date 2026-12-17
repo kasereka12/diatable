@@ -7,6 +7,8 @@ import { useDriver } from '@/features/driver/useDriver'
 import { useDriverCash, type CashPeriod } from '@/features/driver/useDriverCash'
 import { layout, makeStyles, radii, space, useColors } from '@/theme'
 import { Icon } from '@/ui/Icon'
+import { LoadError } from '@/ui/LoadError'
+import { ScreenStatusBar } from '@/ui/ScreenStatusBar'
 import { Wallet } from '@/ui/icons'
 import { Text } from '@/ui/Text'
 import { usePullRefresh } from '@/lib/usePullRefresh'
@@ -33,6 +35,8 @@ export default function DriverCashScreen() {
 
   return (
     <View style={styles.screen}>
+      {/* Light status bar text over the dark band. */}
+      <ScreenStatusBar style="light" />
       {/* Virtualised: a month can hold hundreds of runs, only the visible rows are drawn. */}
       <FlatList<CashRun>
         data={cash.data ?? []}
@@ -40,7 +44,7 @@ export default function DriverCashScreen() {
         contentContainerStyle={styles.content}
         initialNumToRender={15}
         windowSize={7}
-        refreshControl={<RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} tintColor={colors.accent} colors={[colors.accent]} />}
+        refreshControl={<RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} tintColor={colors.ink} colors={[colors.ink]} />}
         ListHeaderComponent={
         <View style={styles.header}>
         <View style={[styles.band, { paddingTop: insets.top + space[4] }]}>
@@ -104,7 +108,7 @@ export default function DriverCashScreen() {
                 </View>
               </View>
         )}
-        ListEmptyComponent={cash.isPending ? undefined : (
+        ListEmptyComponent={cash.isPending ? undefined : cash.isError ? <LoadError onRetry={() => void cash.refetch()} retrying={cash.isRefetching} /> : (
           <View style={styles.empty}>
             <View style={styles.badge}><Icon icon={Wallet} size="lg" color="inkSecondary" /></View>
             <Text variant="bodyStrong" align="center">{t('mobile.driver.cash_empty')}</Text>
@@ -116,7 +120,8 @@ export default function DriverCashScreen() {
   )
 }
 
-const HEADER = '#1d1410'
+// Flat black band: the driver space is dark, like the Uber Driver app.
+const HEADER = '#000000'
 
 const useStyles = makeStyles(colors => ({
   screen: { flex: 1, backgroundColor: colors.background },
@@ -126,7 +131,7 @@ const useStyles = makeStyles(colors => ({
   band: { marginHorizontal: -layout.gutter, backgroundColor: HEADER, paddingHorizontal: layout.gutter, paddingBottom: space[5], gap: space[4], borderBottomLeftRadius: radii.sheet, borderBottomRightRadius: radii.sheet },
   overscroll: { position: 'absolute', left: 0, right: 0, top: -1000, height: 1000, backgroundColor: HEADER },
   white: { color: '#ffffff' },
-  soft: { color: '#d8c9bf' },
+  soft: { color: '#9d9da4' },
   peach: { color: '#f0a37e' },
   big: { fontSize: 40, lineHeight: 46 },
   segment: { flexDirection: 'row', backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: radii.md, padding: 4 },

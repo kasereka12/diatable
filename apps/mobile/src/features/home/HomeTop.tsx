@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { type ComponentRef, useEffect, useRef, useState } from 'react'
 import { Pressable, TextInput, View } from 'react-native'
 import { router } from 'expo-router'
 import { useTranslation } from 'react-i18next'
@@ -12,11 +12,13 @@ import { Bell, CircleUserRound, MapPin, Search, X } from '@/ui/icons'
 import { Text } from '@/ui/Text'
 
 /**
- * Top of Home (Net): delivery scope on the left, account on the right, then
- * the search field. The scope is a plain label until address selection
- * exists (no chevron: it does not open anything yet).
+ * Top of Home (Uber Eats direction): the delivery area in bold on the left,
+ * the bell (or sign-in) on the right, then the search field. The area is a
+ * plain label until address selection exists (no chevron: it does not open
+ * anything yet). `focusKey` changes when the tab bar's search pill is
+ * pressed: the field then takes the focus.
  */
-export function HomeTop({ search, onSearchChange }: { search: string; onSearchChange: (v: string) => void }) {
+export function HomeTop({ search, onSearchChange, focusKey }: { search: string; onSearchChange: (v: string) => void; focusKey?: string }) {
   const styles = useStyles()
   const colors = useColors()
   const { t } = useTranslation()
@@ -24,6 +26,10 @@ export function HomeTop({ search, onSearchChange }: { search: string; onSearchCh
   const { place, area } = useUserLocation()
   const [focused, setFocused] = useState(false)
   const notifications = useNotifications()
+  const input = useRef<ComponentRef<typeof TextInput>>(null)
+  useEffect(() => {
+    if (focusKey) input.current?.focus()
+  }, [focusKey])
   const firstName = profile?.full_name?.trim().split(/\s+/)[0]
   const period = greetingPeriod(new Date().getHours())
 
@@ -32,13 +38,13 @@ export function HomeTop({ search, onSearchChange }: { search: string; onSearchCh
       {/* Where we deliver (small), the greeting (large), the bell, as in the mockup. */}
       <View style={styles.row}>
         <View style={styles.place}>
-          <View style={styles.placeLine}>
-            <Icon icon={MapPin} size={14} color="accent" />
-            <Text variant="meta" color="inkMuted" numberOfLines={1} style={styles.placeText}>{place && area ? `${place}, ${DEFAULT_CITY}` : DEFAULT_CITY}</Text>
-          </View>
-          <Text variant="display" accessibilityRole="header" style={styles.greeting}>
+          <Text variant="meta" color="inkMuted" numberOfLines={1}>
             {firstName ? t(`mobile.home.greet_${period}_name`, { name: firstName }) : t(`mobile.home.greet_${period}`)}
           </Text>
+          <View style={styles.placeLine}>
+            <Icon icon={MapPin} size={18} color="ink" />
+            <Text variant="title" accessibilityRole="header" numberOfLines={1} style={styles.placeText}>{place && area && place !== DEFAULT_CITY ? place : DEFAULT_CITY}</Text>
+          </View>
         </View>
         {session ? (
           <Pressable
@@ -61,11 +67,12 @@ export function HomeTop({ search, onSearchChange }: { search: string; onSearchCh
       <View style={[styles.search, focused && styles.searchFocused]}>
         <Icon icon={Search} size="md" color="inkMuted" />
         <TextInput
+          ref={input}
           value={search}
           onChangeText={onSearchChange}
           placeholder={t('mobile.home.search_placeholder')}
           placeholderTextColor={colors.inkMuted}
-          selectionColor={colors.accent}
+          selectionColor={colors.ink}
           maxFontSizeMultiplier={MAX_FONT_SCALE}
           returnKeyType="search"
           autoCorrect={false}
@@ -92,20 +99,19 @@ function greetingPeriod(h: number): 'morning' | 'day' | 'evening' {
 }
 
 const useStyles = makeStyles(colors => ({
-  greeting: { fontSize: 26, lineHeight: 31 },
   wrap: { paddingHorizontal: layout.gutter, gap: space[4] },
   row: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between' },
   place: { gap: 2, flex: 1, marginEnd: space[3] },
   placeText: { flexShrink: 1 },
-  placeLine: { flexDirection: 'row', alignItems: 'center', gap: space[1] },
+  placeLine: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   avatar: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
   dot: { position: 'absolute', top: 10, right: 11, width: 9, height: 9, borderRadius: 5, backgroundColor: colors.accent, borderWidth: 1.5, borderColor: colors.surface },
   search: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: space[2],
-    minHeight: 50,
-    paddingHorizontal: space[4] + 2,
+    minHeight: 48,
+    paddingHorizontal: space[4],
     borderRadius: radii.pill,
     backgroundColor: colors.surface,
     borderWidth: 1.5,
