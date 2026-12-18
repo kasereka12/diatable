@@ -212,7 +212,7 @@ export default function Hero({ onPickCuisine, onFind }: { onPickCuisine: (cuisin
       </div>
 
 
-      <div className="relative mx-auto grid min-h-[600px] max-w-7xl grid-cols-1 content-end items-center gap-8 px-4 pb-14 pt-28 sm:px-6 md:min-h-0 md:content-center md:grid-cols-2 md:gap-12 md:px-12 md:pb-14 md:pt-36">
+      <div className="relative mx-auto grid min-h-[520px] max-w-7xl grid-cols-1 content-end items-center gap-8 px-4 pb-14 pt-28 sm:px-6 md:min-h-0 md:content-center md:grid-cols-2 md:gap-12 md:px-12 md:pb-14 md:pt-36">
         <div className="relative z-10 text-white">
           {!isDesktop && (tableLink || dots) && (
             <div className="mb-5 flex flex-col items-start gap-3">
@@ -220,11 +220,11 @@ export default function Hero({ onPickCuisine, onFind }: { onPickCuisine: (cuisin
               {dots}
             </div>
           )}
-          <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#ffd28a]/35 bg-black/20 px-3.5 py-1.5 text-[13px] font-bold text-[#ffd28a]">
+          <p className="mb-5 hidden items-center gap-2 rounded-full border border-[#ffd28a]/35 md:inline-flex bg-black/20 px-3.5 py-1.5 text-[13px] font-bold text-[#ffd28a]">
             <ShieldCheck size={15} aria-hidden="true" /> {t('hero.verified_chip')}
           </p>
           {current ? (
-            <h1 className="font-serif font-black leading-[1.04] tracking-tight" style={titleStyle}>
+            <h1 className="sr-only font-serif font-black leading-[1.04] tracking-tight md:not-sr-only" style={titleStyle}>
               {t(`hero.period_${period}`)}{' '}
               <button
                 type="button"
@@ -236,18 +236,18 @@ export default function Hero({ onPickCuisine, onFind }: { onPickCuisine: (cuisin
               </button>
             </h1>
           ) : (
-            <h1 className="font-serif font-black leading-[1.04] tracking-tight" style={titleStyle}>
+            <h1 className="sr-only font-serif font-black leading-[1.04] tracking-tight md:not-sr-only" style={titleStyle}>
               {t('hero.headline1')} <em className="italic text-[#ffd28a]">{t('hero.headline_shimmer')}</em> {t('hero.headline2')}
             </h1>
           )}
-          <p className="mt-5 max-w-xl text-base leading-relaxed text-white/90 md:text-lg">
+          <p className="mt-5 hidden max-w-xl text-base leading-relaxed text-white/90 md:block md:text-lg">
             {current ? t('hero.tonight_sub') : t('hero.subtext')}
           </p>
           {/* Search: the words filter the tables below (name, dish, cuisine), then the page scrolls to them. */}
           <form
             role="search"
             onSubmit={e => { e.preventDefault(); onFind(query.trim()) }}
-            className="mt-7 flex max-w-xl items-center gap-2 rounded-full bg-white p-1.5 shadow-[0_18px_40px_-18px_rgba(0,0,0,0.6)]"
+            className="flex max-w-xl items-center gap-2 rounded-full bg-white p-1.5 md:mt-7 shadow-[0_18px_40px_-18px_rgba(0,0,0,0.6)]"
           >
             <label className="flex min-w-0 flex-1 items-center gap-2 pl-3 text-[#121212] sm:gap-2.5 sm:pl-4">
               <Search size={18} className="flex-none text-[#71717a]" aria-hidden="true" />
@@ -270,7 +270,7 @@ export default function Hero({ onPickCuisine, onFind }: { onPickCuisine: (cuisin
 
           {/* The cuisines that really have tables online, with their flag: one click filters the tables. */}
           {cuisines.length > 1 && (
-            <div className="mt-5 flex flex-wrap items-center gap-2">
+            <div className="mt-5 hidden flex-wrap items-center gap-2 md:flex">
               <span className="mr-1 text-[13px] text-white/75">{t('hero.by_country')}</span>
               {cuisines.map(c => {
                 const code = flagForCuisine(c.value)
@@ -331,7 +331,7 @@ export default function Hero({ onPickCuisine, onFind }: { onPickCuisine: (cuisin
       </div>
 
       {/* What DiaTable guarantees, in three lines. */}
-      <ul className="relative mx-auto grid max-w-7xl grid-cols-1 gap-3 px-4 pb-10 sm:px-6 md:grid-cols-3 md:gap-0 md:px-12">
+      <ul className="relative mx-auto hidden max-w-7xl grid-cols-1 gap-3 md:grid px-4 pb-10 sm:px-6 md:grid-cols-3 md:gap-0 md:px-12">
         {([
           [ShieldCheck, 'verified'],
           [CreditCard, 'pay'],
