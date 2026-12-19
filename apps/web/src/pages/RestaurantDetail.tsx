@@ -236,7 +236,6 @@ export default function RestaurantDetail() {
   const [submitError, setSubmitError] = useState('')
   const [editingReview, setEditingReview] = useState(false)
   const [copied, setCopied] = useState(false)
-  const [storyOpen, setStoryOpen] = useState(false)
 
   const categories = Object.keys(menuByCategory)
   const currentItems = menuByCategory[categories[activeCategory]] || []
@@ -529,6 +528,9 @@ export default function RestaurantDetail() {
             {isHomecook && (
               <p className="mt-2 font-serif text-lg font-bold" style={{ color: TERRA }}>{t('home_chef_page.slogan', { name: restaurant.name })}</p>
             )}
+            {restaurant.description && (
+              <p className="t-lead mt-3 max-w-2xl" style={{ color: BODY }}>{restaurant.description}</p>
+            )}
 
             <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-[15px]">
               <span className="flex items-center gap-2 font-bold" style={{ color: effectivelyOpen ? '#2f6b3a' : '#b42318' }}>
@@ -612,21 +614,6 @@ export default function RestaurantDetail() {
       <div className="max-w-6xl mx-auto px-5 md:px-8 pb-16">
         <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_21rem] gap-10">
           <div className="min-w-0">
-            {/* The table's story, in the vendor's own words (nothing when they wrote none). */}
-            {restaurant.description && (
-              <section aria-labelledby="story-title" className="mb-10 rounded-[18px] px-6 py-6 md:px-7" style={{ backgroundColor: '#fbefe6', borderLeft: `4px solid ${TERRA}` }}>
-                <h2 id="story-title" className="text-[12px] font-extrabold uppercase tracking-[0.12em]" style={{ color: TERRA }}>{t('rd.story_title')}</h2>
-                <p className={`mt-2 font-serif text-xl font-extrabold italic leading-snug ${storyOpen ? '' : 'line-clamp-3'}`} style={{ color: '#3f3a36' }}>
-                  « {restaurant.description} »
-                </p>
-                {restaurant.description.length > 160 && (
-                  <button type="button" onClick={() => setStoryOpen(o => !o)} aria-expanded={storyOpen} className="mt-3 text-sm font-extrabold hover:underline" style={{ color: TERRA }}>
-                    {storyOpen ? t('rd.read_less') : t('rd.read_more')}
-                  </button>
-                )}
-              </section>
-            )}
-
             {/* Menu */}
             <section aria-labelledby="menu-title">
               <h2 id="menu-title" className="t-h2 mb-5">{t('rd.our_menu')}</h2>

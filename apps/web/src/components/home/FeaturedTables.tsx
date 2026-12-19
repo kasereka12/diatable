@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { ArrowRight, BookOpen, ChevronLeft, ChevronRight, Star } from 'lucide-react'
+import { ArrowRight, ChevronLeft, ChevronRight, Star } from 'lucide-react'
 import type { Restaurant } from '@diatable/core'
 import { getGradient } from '../../lib/gradients'
 import { getCuisineIcon } from '../../lib/cuisineIcons'
@@ -90,12 +90,7 @@ export default function FeaturedTables({ tables }: { tables: FeaturedTable[] }) 
             {[plainCuisineLabel(r.cuisine_label), r.location].filter(Boolean).join(' · ')}
           </p>
           <h3 className="mt-1.5 text-[clamp(1.75rem,3vw,2.25rem)] font-extrabold leading-[1.05] tracking-[-0.02em] text-[#121212]">{r.name}</h3>
-          {/* The vendor's own words: their table's story. */}
-          {r.description && (
-            <blockquote className="mt-4 line-clamp-4 border-l-[3px] border-[#c5611a] pl-4 font-serif text-lg font-extrabold italic leading-snug text-[#3f3a36]">
-              « {r.description} »
-            </blockquote>
-          )}
+          {r.description && <p className="mt-3 line-clamp-3 text-base leading-relaxed text-[#5b5b60]">{r.description}</p>}
           {r.reviews > 0 && r.rating != null && (
             <p className="mt-3 flex items-center gap-1.5 text-sm font-bold text-[#121212]">
               <Star size={15} className="fill-[#f4a828] text-[#f4a828]" />
@@ -105,11 +100,6 @@ export default function FeaturedTables({ tables }: { tables: FeaturedTable[] }) 
           <Link to={`/restaurants/${r.id}`} className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#c8481a] px-5 py-3 text-[15px] font-extrabold text-white transition-colors hover:bg-[#b5431a]">
             {t('home_page.see_menu')} <ArrowRight size={16} />
           </Link>
-          {r.description && (
-            <Link to={`/restaurants/${r.id}`} className="ml-2.5 mt-5 inline-flex items-center gap-2 rounded-xl border-[1.5px] border-[#121212] px-[18px] py-[10.5px] text-[15px] font-extrabold text-[#121212] transition-colors hover:bg-[#f4f4f5]">
-              <BookOpen size={16} aria-hidden="true" /> {t('home_page.read_story')}
-            </Link>
-          )}
         </div>
       </div>
 

@@ -325,7 +325,6 @@
     "search_label": "Search a table, a dish or a cuisine",
     "search_short": "A dish, a table, a country…",
     "by_country": "By country:",
-    "story_label": "The table’s story",
     "trust_verified": "Vendors verified one by one",
     "trust_verified_sub": "Every table is approved by our team",
     "trust_pay": "Pay online or in cash",
@@ -438,10 +437,7 @@
     "next_page": "Next page",
     "review_need_order": "You can review this restaurant after a delivered order.",
     "copy_link": "Copy link",
-    "link_copied": "Link copied",
-    "story_title": "The table’s story",
-    "read_more": "Read more",
-    "read_less": "Show less"
+    "link_copied": "Link copied"
   },
   "profile": {
     "tab_orders": "Orders",
@@ -2227,7 +2223,6 @@
     "reviews_count_other": "({{count}} reviews)",
     "see_more": "See more tables",
     "featured_heading": "Table of the week",
-    "read_story": "Read their story",
     "partner_label": "Join DiaTable",
     "partner_vendor_title": "Do you cook the food of home?",
     "partner_vendor_body": "Restaurant or home cook: open your table on DiaTable and tell your story.",
