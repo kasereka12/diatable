@@ -13,6 +13,7 @@ import {
 import PartnerFilePanel, { PartnerRulesGate } from '../components/partner/PartnerFilePanel'
 import { supabase } from '../lib/supabase'
 import { useToast } from '../context/ToastContext'
+import { isAllowedPhoto, photoExt } from '../lib/photoFile'
 import { useAuth } from '../context/AuthContext'
 import { keepSnapshot, peekSnapshot } from '../lib/memorySnapshot'
 import { VEHICLE_LABEL } from '../hooks/useDeliveryDrivers'
@@ -996,6 +997,8 @@ type DocKey = 'license' | 'front' | 'back' | 'left' | 'right'
 function PhotoPicker({ label, preview, onChange, compact }: {
   label: string; preview?: string | null; onChange: (f: File | null) => void; compact?: boolean
 }) {
+  const { t } = useTranslation()
+  const toast = useToast()
   const inputId = 'driver-doc-' + label.replace(/\s+/g, '-').toLowerCase()
   return (
     <div>
@@ -1018,7 +1021,7 @@ function PhotoPicker({ label, preview, onChange, compact }: {
           </>
         )}
         <input id={inputId} type="file" accept="image/*" className="hidden"
-          onChange={e => onChange(e.target.files?.[0] || null)} />
+          onChange={e => { const f = e.target.files?.[0] || null; e.target.value = ''; if (f && !isAllowedPhoto(f)) { toast.error(t('common.image_invalid')); return } onChange(f) }} />
       </label>
     </div>
   )
@@ -1052,9 +1055,8 @@ function DriverDocsForm({ driver, onSubmitted, onSignOut }: {
   }
 
   async function uploadDoc(key: DocKey, file: File): Promise<string> {
-    const ext = file.name.split('.').pop()
-    const path = `${driver.id}/${key}_${Date.now()}.${ext}`
-    const { error: upErr } = await supabase.storage.from('driver-documents').upload(path, file, { upsert: true })
+    const path = `${driver.id}/${key}_${Date.now()}.${photoExt(file)}`
+    const { error: upErr } = await supabase.storage.from('driver-documents').upload(path, file, { contentType: file.type, upsert: true })
     if (upErr) throw upErr
     // Private bucket: the row stores the path, shown through signed URLs.
     return path

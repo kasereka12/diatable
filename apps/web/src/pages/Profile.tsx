@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient, keepPreviousData } from '@tanstack/react-query'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
+import { AVATAR_MAX_BYTES, isAllowedPhoto, photoExt } from '../lib/photoFile'
 import { supabase } from '../lib/supabase'
 import { getCuisineIcon } from '../lib/cuisineIcons'
 import { getGradient } from '../lib/gradients'
@@ -107,10 +108,9 @@ export default function Profile() {
   // Profile photo: square image in the public "avatars" bucket, under the user's own folder.
   async function changePhoto(file: File) {
     if (!user) return
-    if (!file.type.startsWith('image/') || file.size > 5 * 1024 * 1024) { toast.error(t('profile.photo_invalid')); return }
+    if (!isAllowedPhoto(file, AVATAR_MAX_BYTES)) { toast.error(t('profile.photo_invalid')); return }
     setUploading(true)
-    const ext = (file.name.split('.').pop() || 'jpg').toLowerCase()
-    const path = `${user.id}/avatar_${Date.now()}.${ext}`
+    const path = `${user.id}/avatar_${Date.now()}.${photoExt(file)}`
     const up = await supabase.storage.from(AVATAR_BUCKET).upload(path, file, { contentType: file.type, upsert: true, cacheControl: '31536000' })
     if (up.error) { setUploading(false); toast.error(t('profile.photo_error')); return }
     const url = supabase.storage.from(AVATAR_BUCKET).getPublicUrl(path).data.publicUrl
