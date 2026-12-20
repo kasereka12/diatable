@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react'
 import type React from 'react'
 import { supabase, callEdgeFunction } from '../../lib/supabase'
 import { useToast } from '../../context/ToastContext'
+import { isAllowedPhoto, photoExt } from '../../lib/photoFile'
 import { Bike, Plus, Phone, CheckCircle, Clock, X, AlertCircle, Camera, FileText, PauseCircle, PlayCircle, Trash2, Mail, Lock, Eye, EyeOff } from 'lucide-react'
 import { VEHICLE_LABEL } from '../../hooks/useDeliveryDrivers'
 import { useConfirm } from '../../context/ConfirmContext'
@@ -31,6 +32,8 @@ interface Driver {
 function PhotoPicker({ label, preview, onChange, compact }: {
   label: string; preview?: string | null; onChange: (f: File | null) => void; compact?: boolean
 }) {
+  const { t } = useTranslation()
+  const toast = useToast()
   const inputId = 'vendor-driver-doc-' + label.replace(/\s+/g, '-').toLowerCase()
   return (
     <div>
@@ -49,7 +52,7 @@ function PhotoPicker({ label, preview, onChange, compact }: {
           </>
         )}
         <input id={inputId} type="file" accept="image/*" className="hidden"
-          onChange={e => onChange(e.target.files?.[0] || null)} />
+          onChange={e => { const f = e.target.files?.[0] || null; e.target.value = ''; if (f && !isAllowedPhoto(f)) { toast.error(t('common.image_invalid')); return } onChange(f) }} />
       </label>
     </div>
   )
@@ -98,9 +101,8 @@ export default function VendorDrivers({ restaurantId }: { restaurantId: string }
   }
 
   async function uploadDoc(tempId: string, key: DocKey, file: File): Promise<string> {
-    const ext = file.name.split('.').pop()
-    const path = `${tempId}/${key}_${Date.now()}.${ext}`
-    const { error: upErr } = await supabase.storage.from('driver-documents').upload(path, file, { upsert: true })
+    const path = `${tempId}/${key}_${Date.now()}.${photoExt(file)}`
+    const { error: upErr } = await supabase.storage.from('driver-documents').upload(path, file, { contentType: file.type, upsert: true })
     if (upErr) throw upErr
     // Private bucket: the row stores the path, shown through signed URLs.
     return path

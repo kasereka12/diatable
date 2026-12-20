@@ -1,5 +1,7 @@
 import { dateLocale } from '../../lib/locale'
 import { useTranslation } from 'react-i18next'
+import { useToast } from '../../context/ToastContext'
+import { isAllowedPhoto } from '../../lib/photoFile'
 import { useCallback, useEffect, useState } from 'react'
 import { Check, Clock, Copy, Upload } from 'lucide-react'
 import {
@@ -19,17 +21,19 @@ const mad = (n: number) => `${Number(n).toFixed(2)} MAD`
 
 async function upload(userId: string, name: string, file: File): Promise<string> {
   const path = trustPath(userId, name)
-  const { error } = await supabase.storage.from(TRUST_BUCKET).upload(path, file, { contentType: file.type || 'image/jpeg', upsert: true })
+  const { error } = await supabase.storage.from(TRUST_BUCKET).upload(path, file, { contentType: file.type, upsert: true })
   if (error) throw error
   return path
 }
 
 function FileField({ label, file, onFile }: { label: string; file: File | null; onFile: (f: File | null) => void }) {
+  const { t } = useTranslation()
+  const toast = useToast()
   return (
     <label className="flex items-center gap-3 rounded-xl border-[1.5px] border-dashed border-gray-300 px-3 py-3 cursor-pointer hover:border-[#a8481c]">
       <Upload size={16} className="text-[#a8481c] flex-none" />
       <span className="text-sm text-[#1f1a17] flex-1 truncate">{file ? file.name : label}</span>
-      <input type="file" accept="image/*" className="sr-only" onChange={e => onFile(e.target.files?.[0] ?? null)} />
+      <input type="file" accept="image/*" className="sr-only" onChange={e => { const f = e.target.files?.[0] ?? null; e.target.value = ''; if (f && !isAllowedPhoto(f)) { toast.error(t('common.image_invalid')); return } onFile(f) }} />
     </label>
   )
 }

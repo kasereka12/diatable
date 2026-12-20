@@ -492,7 +492,7 @@
     "photo_none": "No photo",
     "photo_saved": "Photo saved.",
     "photo_error": "The photo could not be saved.",
-    "photo_invalid": "Pick an image of 5 MB at most.",
+    "photo_invalid": "Choose a JPEG, PNG or WebP photo of 5 MB or less.",
     "remove_favorite": "Remove from favourites",
     "password": "Password",
     "edit": "Edit",

@@ -492,7 +492,7 @@
     "photo_none": "Pas de photo",
     "photo_saved": "Photo enregistrée.",
     "photo_error": "La photo n’a pas pu être enregistrée.",
-    "photo_invalid": "Choisissez une image de 5 Mo maximum.",
+    "photo_invalid": "Choisissez une photo JPEG, PNG ou WebP de 5 Mo maximum.",
     "remove_favorite": "Retirer des favoris",
     "password": "Mot de passe",
     "edit": "Modifier",

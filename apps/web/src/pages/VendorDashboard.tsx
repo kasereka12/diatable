@@ -17,6 +17,7 @@ import {
 import PartnerFilePanel, { PartnerRulesGate } from '../components/partner/PartnerFilePanel'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
+import { isAllowedPhoto, photoExt } from '../lib/photoFile'
 
 /** Public photos are cached one year; their URL changes when the photo does. */
 const PHOTO_CACHE_SECONDS = '31536000'
@@ -549,10 +550,9 @@ export default function VendorDashboard() {
   async function uploadRestaurantImage() {
     if (!restImageFile || !restaurant) return
     setUploadingRestImage(true)
-    const ext = restImageFile.name.split('.').pop()
-    const path = `${restaurant.id}/cover.${ext}`
+    const path = `${restaurant.id}/cover.${photoExt(restImageFile)}`
     // Cached one year (browsers, CDN): a new photo gets a new ?v= in its URL.
-    const { error } = await supabase.storage.from('restaurant-images').upload(path, restImageFile, { upsert: true, cacheControl: PHOTO_CACHE_SECONDS })
+    const { error } = await supabase.storage.from('restaurant-images').upload(path, restImageFile, { contentType: restImageFile.type, upsert: true, cacheControl: PHOTO_CACHE_SECONDS })
     if (error) toast.error(t('common.action_failed'))
     else {
       const { data } = supabase.storage.from('restaurant-images').getPublicUrl(path)
@@ -693,7 +693,9 @@ export default function VendorDashboard() {
 
   function handleDishImageSelect(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
+    e.target.value = ''
     if (!file) return
+    if (!isAllowedPhoto(file)) { toast.error(t('common.image_invalid')); return }
     setDishImageFile(file); setDishImagePreview(URL.createObjectURL(file))
   }
 
@@ -702,9 +704,8 @@ export default function VendorDashboard() {
   async function uploadDishImage(dishId: any) {
     if (!dishImageFile) return null
     setUploadingImage(true)
-    const ext = dishImageFile.name.split('.').pop()
-    const path = `${restaurant.id}/${dishId}.${ext}`
-    const { error } = await supabase.storage.from('menuimages').upload(path, dishImageFile, { upsert: true, cacheControl: PHOTO_CACHE_SECONDS })
+    const path = `${restaurant.id}/${dishId}.${photoExt(dishImageFile)}`
+    const { error } = await supabase.storage.from('menuimages').upload(path, dishImageFile, { contentType: dishImageFile.type, upsert: true, cacheControl: PHOTO_CACHE_SECONDS })
     setUploadingImage(false)
     if (error) { setSaveMsg(`Erreur upload : ${error.message}`); setTimeout(() => setSaveMsg(''), 4000); return null }
     const { data } = supabase.storage.from('menuimages').getPublicUrl(path)
@@ -1062,7 +1063,7 @@ export default function VendorDashboard() {
                 <ImageIcon size={12} />
                 {restImagePreview ? t('vd.change_photo') : t('vd.add_photo')}
                 <input type="file" accept="image/*" className="hidden"
-                  onChange={e => { const f = e.target.files?.[0]; if (f) { setRestImageFile(f); setRestImagePreview(URL.createObjectURL(f)) } }} />
+                  onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; if (!f) return; if (!isAllowedPhoto(f)) { toast.error(t('common.image_invalid')); return } setRestImageFile(f); setRestImagePreview(URL.createObjectURL(f)) }} />
               </label>
             </div>
 
