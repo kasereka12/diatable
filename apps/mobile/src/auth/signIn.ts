@@ -1,6 +1,6 @@
 import * as Linking from 'expo-linking'
 import { isAuthApiError, isAuthRetryableFetchError, isAuthWeakPasswordError } from '@supabase/supabase-js'
-import { fetchProfile, PHONE_OTP_CHANNEL, queryKeys } from '@diatable/core'
+import { fetchProfile, isStrongPassword, PHONE_OTP_CHANNEL, queryKeys } from '@diatable/core'
 import { queryClient } from '@/lib/queryClient'
 import { supabase } from '@/lib/supabase'
 import { toMoroccanE164 } from './phone'
@@ -128,6 +128,7 @@ export async function signInWithPassword(credentials: Credentials): Promise<void
 export async function signUp(credentials: Credentials & { fullName: string }): Promise<SignUpResult> {
   try {
     const { email, password } = normalise(credentials)
+    if (!isStrongPassword(password)) throw new AuthFormError('weak_password')
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
@@ -223,6 +224,7 @@ export const looksLikeEmail = (value: string) => EMAIL_RE.test(value.trim())
 /** New password for an email account (signed in). */
 export async function changePassword(password: string): Promise<void> {
   if (!password) throw new AuthFormError('missing_fields')
+  if (!isStrongPassword(password)) throw new AuthFormError('weak_password')
   try {
     const { error } = await supabase.auth.updateUser({ password })
     if (error) throw error

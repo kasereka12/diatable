@@ -226,8 +226,8 @@
     "strength_good": "Bien",
     "strength_strong": "Fort",
     "pwd_mismatch": "Les mots de passe ne correspondent pas.",
-    "pwd_short": "Le mot de passe doit contenir au moins 6 caractères.",
-    "pwd_placeholder": "Minimum 6 caractères",
+    "pwd_short": "Le mot de passe doit contenir au moins 8 caractères, avec des lettres et des chiffres.",
+    "pwd_placeholder": "8 caractères minimum, lettres et chiffres",
     "continue": "Continuer"
   },
   "contact_page": {
@@ -953,7 +953,7 @@
         "email_not_confirmed": "Confirmez votre e-mail avant de vous connecter.",
         "rate_limited": "Trop de tentatives. Réessayez dans quelques minutes.",
         "already_registered": "Un compte existe déjà avec cet e-mail.",
-        "weak_password": "Mot de passe trop court (6 caractères minimum).",
+        "weak_password": "Mot de passe trop faible : 8 caractères minimum, avec des lettres et des chiffres.",
         "account_suspended": "Votre compte a été suspendu temporairement. Contactez le support pour plus d’informations.",
         "account_banned": "Votre compte a été banni. Contactez le support si vous pensez qu’il s’agit d’une erreur.",
         "network": "Connexion impossible. Vérifiez votre réseau puis réessayez.",
