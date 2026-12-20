@@ -15,6 +15,7 @@ export * from './utils/orderSteps'
 export * from './utils/liveEta'
 export * from './config/origins'
 export * from './utils/geo'
+export * from './utils/searchTerm'
 export * from './utils/prepTime'
 
 // Supabase access (injectable: no env, no singleton)

@@ -349,7 +349,8 @@
     "close": "Close",
     "lang_fr": "FR",
     "lang_en": "EN",
-    "action_failed": "That did not go through. Try again."
+    "action_failed": "That did not go through. Try again.",
+    "image_invalid": "Choose a JPEG, PNG or WebP photo of 10 MB or less."
   },
   "cart": {
     "title": "My cart",
