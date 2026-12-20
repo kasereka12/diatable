@@ -3,6 +3,7 @@ import { ActivityIndicator, FlatList, KeyboardAvoidingView, Platform, Pressable,
 import { Redirect, router, useLocalSearchParams } from 'expo-router'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
+import { conversationPartnerName } from '@diatable/core'
 import { useSession } from '@/auth/SessionProvider'
 import { formatClock } from '@/features/messaging/format'
 import { useChat, type ChatMessage } from '@/features/messaging/useMessaging'
@@ -39,7 +40,7 @@ export default function ConversationScreen() {
   if (!session) return <Redirect href="/" />
 
   const c = conversation.data
-  const name = (c ? (c.customer_id === userId ? c.restaurant?.name : c.customer?.full_name) : '')?.trim() || t('mobile.messages.title')
+  const name = (c ? conversationPartnerName(c, userId) : '') || t('mobile.messages.title')
   // Inverted list: newest first in data, shown at the bottom.
   const data = [...list].reverse()
   const lastMineId = data.find(m => m.sender_id === userId && !m.status)?.id

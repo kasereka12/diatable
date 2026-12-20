@@ -3,7 +3,7 @@ import { ActivityIndicator, FlatList, Pressable, RefreshControl, TextInput, View
 import { Redirect, router } from 'expo-router'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
-import type { ConversationWithParties, MyOrder } from '@diatable/core'
+import { conversationPartnerName, type ConversationWithParties, type MyOrder } from '@diatable/core'
 import { useSession } from '@/auth/SessionProvider'
 import { formatMessageTime } from '@/features/messaging/format'
 import { useConversations, useUnreadMessages } from '@/features/messaging/useMessaging'
@@ -36,7 +36,7 @@ export default function MessagesScreen() {
   const [query, setQuery] = useState('')
 
   const userId = session?.user.id
-  const nameOf = (c: ConversationWithParties) => ((c.customer_id === userId ? c.restaurant?.name : c.customer?.full_name)?.trim() || '—')
+  const nameOf = (c: ConversationWithParties) => conversationPartnerName(c, userId) || '—'
 
   // The conversation with a table the customer is waiting for right now.
   const live = useMemo(() => {
