@@ -301,7 +301,8 @@
     "close": "Fermer",
     "lang_fr": "FR",
     "lang_en": "EN",
-    "action_failed": "L’action n’a pas abouti. Réessayez."
+    "action_failed": "L’action n’a pas abouti. Réessayez.",
+    "image_invalid": "Choisissez une photo JPEG, PNG ou WebP de 10 Mo maximum."
   },
   "cart": {
     "title": "Mon panier",
