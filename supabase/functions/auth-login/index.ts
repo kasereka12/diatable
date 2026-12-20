@@ -39,7 +39,7 @@ Deno.serve(async (req: Request) => {
     // suspended/banned user can't just skip the client-side check.
     if (authRes.ok && data.access_token && data.user?.id) {
       const profRes = await fetch(
-        `${Deno.env.get('SUPABASE_URL')}/rest/v1/profiles?id=eq.${data.user.id}&select=status`,
+        `${Deno.env.get('SUPABASE_URL')}/rest/v1/profiles?id=eq.${data.user.id}&select=status,role`,
         {
           headers: {
             'apikey': Deno.env.get('SUPABASE_ANON_KEY')!,
@@ -49,6 +49,9 @@ Deno.serve(async (req: Request) => {
       )
       const profRows = await profRes.json()
       const status = profRows?.[0]?.status
+      // Sent back with the session: the site opens the right space without
+      // reading the profile again (one round trip less at sign-in).
+      data.role = profRows?.[0]?.role ?? null
 
       if (status === 'suspended' || status === 'banned') {
         // Invalidate the session we just issued
