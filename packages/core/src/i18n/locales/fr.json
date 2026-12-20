@@ -325,7 +325,6 @@
     "search_label": "Rechercher une table, un plat ou une cuisine",
     "search_short": "Un plat, une table, un pays…",
     "by_country": "Par pays :",
-    "story_label": "L’histoire de la table",
     "trust_verified": "Vendeurs vérifiés un par un",
     "trust_verified_sub": "Chaque table est validée par notre équipe",
     "trust_pay": "Paiement en ligne ou en espèces",
@@ -438,10 +437,7 @@
     "next_page": "Page suivante",
     "review_need_order": "Vous pourrez noter ce restaurant après une commande livrée.",
     "copy_link": "Copier le lien",
-    "link_copied": "Lien copié",
-    "story_title": "L’histoire de la table",
-    "read_more": "Lire la suite",
-    "read_less": "Réduire"
+    "link_copied": "Lien copié"
   },
   "profile": {
     "tab_orders": "Commandes",
@@ -2227,7 +2223,6 @@
     "reviews_count_other": "({{count}} avis)",
     "see_more": "Voir plus de tables",
     "featured_heading": "La table de la semaine",
-    "read_story": "Lire son histoire",
     "partner_label": "Rejoindre DiaTable",
     "partner_vendor_title": "Vous cuisinez la cuisine de chez vous ?",
     "partner_vendor_body": "Restaurant ou cuisine à domicile : ouvrez votre table sur DiaTable et racontez votre histoire.",

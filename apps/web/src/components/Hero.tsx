@@ -193,12 +193,12 @@ export default function Hero({ onPickCuisine, onFind }: { onPickCuisine: (cuisin
   return (
     <section
       id="home"
-      className="relative w-full overflow-hidden"
+      className="relative flex min-h-[100svh] w-full flex-col overflow-hidden"
       style={{ background: 'linear-gradient(135deg, #6b2a12 0%, #8a3a17 55%, #a8481c 100%)' }}
     >
-      {/* Phones: full-bleed moving background (video, or the dish photos drifting) under a dark veil. */}
-      <div className="absolute inset-0 md:hidden" aria-hidden="true">
-        {slides.length > 0 ? (!isDesktop && media(false)) : photos.map((c, i) => (
+      {/* The carousel fills the screen: the video and the featured tables (or the dish photos drifting) under a dark veil. */}
+      <div className="absolute inset-0" aria-hidden="true">
+        {slides.length > 0 ? media(false) : photos.map((c, i) => (
           <img
             key={c.value}
             src={c.image}
@@ -208,13 +208,14 @@ export default function Hero({ onPickCuisine, onFind }: { onPickCuisine: (cuisin
             style={{ opacity: i === idx % photos.length ? 1 : 0 }}
           />
         ))}
-        <div className="absolute inset-0 bg-gradient-to-b from-black/45 via-black/45 to-black/75" />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/45 via-black/40 to-black/75" />
+        <div className="absolute inset-0 hidden bg-gradient-to-r from-black/55 via-black/20 to-transparent md:block" />
       </div>
 
 
-      <div className="relative mx-auto grid min-h-[600px] max-w-7xl grid-cols-1 content-end items-center gap-8 px-4 pb-14 pt-28 sm:px-6 md:min-h-0 md:content-center md:grid-cols-2 md:gap-12 md:px-12 md:pb-14 md:pt-36">
-        <div className="relative z-10 text-white">
-          {!isDesktop && (tableLink || dots) && (
+      <div className="relative mx-auto flex w-full max-w-7xl flex-1 flex-col justify-end px-4 pb-24 pt-28 sm:px-6 md:px-12 md:pb-12 md:pt-36">
+        <div className="relative z-10 max-w-2xl text-white">
+          {(tableLink || dots) && (
             <div className="mb-5 flex flex-col items-start gap-3">
               {tableLink}
               {dots}
@@ -290,48 +291,10 @@ export default function Hero({ onPickCuisine, onFind }: { onPickCuisine: (cuisin
           )}
         </div>
 
-        {/* Wider screens: the dish photo as a rounded card beside the text (the round shape stays the logo's). Photos crossfade with the word. */}
-        <div className="relative mx-auto hidden aspect-[4/5] w-full max-w-[420px] md:block">
-          {/* The story of the table on screen, as its vendor wrote it (nothing when there is none). */}
-          {slide?.kind === 'table' && slide.table.description && (
-            <Link
-              to={`/restaurants/${slide.table.id}`}
-              key={slide.table.id}
-              className="feat-in absolute -left-10 top-14 z-10 hidden w-[250px] rounded-2xl bg-white p-4 text-[#121212] shadow-[0_18px_40px_-12px_rgba(0,0,0,0.45)] lg:block"
-            >
-              <span className="block text-[11px] font-extrabold uppercase tracking-[0.1em] text-[#c5611a]">{t('hero.story_label')}</span>
-              <span className="mt-1.5 line-clamp-3 font-serif text-[15px] font-extrabold italic leading-snug">« {slide.table.description} »</span>
-              <span className="mt-2 block truncate text-xs text-[#5b5b60]">{slide.table.name}</span>
-            </Link>
-          )}
-          <div className="absolute inset-0 overflow-hidden rounded-3xl bg-[#f1eee8] shadow-[0_18px_40px_-18px_rgba(0,0,0,0.55)]">
-            {slides.length > 0 ? (
-              <>
-                {isDesktop && media(true)}
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/55 to-transparent" />
-                <div className="absolute inset-x-4 bottom-4 flex items-end justify-between gap-3">
-                  <div className="min-w-0">{tableLink}</div>
-                  {dots}
-                </div>
-              </>
-            ) : cuisines.length === 0 ? (
-              <img src={heroBg} alt="" className="h-full w-full object-cover" />
-            ) : cuisines.map((c, i) => (
-              <img
-                key={c.value}
-                src={c.image}
-                alt=""
-                loading={i === 0 ? 'eager' : 'lazy'}
-                className="absolute inset-0 h-full w-full object-cover transition-opacity duration-700"
-                style={{ opacity: i === idx % cuisines.length ? 1 : 0 }}
-              />
-            ))}
-          </div>
-        </div>
       </div>
 
       {/* What DiaTable guarantees, in three lines. */}
-      <ul className="relative mx-auto hidden max-w-7xl grid-cols-1 gap-3 md:grid px-4 pb-10 sm:px-6 md:grid-cols-3 md:gap-0 md:px-12">
+      <ul className="relative mx-auto hidden w-full max-w-7xl grid-cols-1 gap-3 md:grid px-4 pb-10 sm:px-6 md:grid-cols-3 md:gap-0 md:px-12">
         {([
           [ShieldCheck, 'verified'],
           [CreditCard, 'pay'],
