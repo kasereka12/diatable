@@ -221,9 +221,6 @@ export default function Hero({ onPickCuisine, onFind }: { onPickCuisine: (cuisin
               {dots}
             </div>
           )}
-          <p className="mb-5 hidden items-center gap-2 rounded-full border border-[#ffd28a]/35 md:inline-flex bg-black/20 px-3.5 py-1.5 text-[13px] font-bold text-[#ffd28a]">
-            <ShieldCheck size={15} aria-hidden="true" /> {t('hero.verified_chip')}
-          </p>
           {current ? (
             <h1 className="font-serif font-black leading-[1.04] tracking-tight" style={titleStyle}>
               {t(`hero.period_${period}`)}{' '}
