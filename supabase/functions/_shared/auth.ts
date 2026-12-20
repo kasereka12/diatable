@@ -15,6 +15,8 @@ const jwks = createRemoteJWKSet(new URL(`${SUPABASE_URL}/auth/v1/.well-known/jwk
 export interface Caller {
   id: string
   email: string | null
+  /** Assurance level of the session: 'aal2' once confirmed with a 2FA code. */
+  aal: string | null
 }
 
 function unauthorized(reason: string): Response {
@@ -35,7 +37,7 @@ export async function requireCaller(req: Request): Promise<Caller> {
   try {
     const { payload } = await jwtVerify(token, jwks, { issuer: `${SUPABASE_URL}/auth/v1` })
     if (payload.role !== 'authenticated' || typeof payload.sub !== 'string') throw new Error(`role ${String(payload.role)}`)
-    return { id: payload.sub, email: typeof payload.email === 'string' ? payload.email : null }
+    return { id: payload.sub, email: typeof payload.email === 'string' ? payload.email : null, aal: typeof payload.aal === 'string' ? payload.aal : null }
   } catch (e) {
     jwksError = e instanceof Error ? e.message : String(e)
   }
@@ -46,7 +48,7 @@ export async function requireCaller(req: Request): Promise<Caller> {
     const client = createClient(SUPABASE_URL, key, { auth: { persistSession: false } })
     const { data, error } = await client.auth.getUser(token)
     if (error || !data.user) throw new Error(error?.message ?? 'no user')
-    return { id: data.user.id, email: data.user.email ?? null }
+    return { id: data.user.id, email: data.user.email ?? null, aal: null }
   } catch (e) {
     throw unauthorized(`jwks: ${jwksError}; auth: ${e instanceof Error ? e.message : String(e)}`)
   }
