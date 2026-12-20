@@ -1,5 +1,5 @@
-import { rest, SITE_ORIGIN } from './_supabase'
-import { clip, restaurantJsonLd, type SeoRestaurant } from '../apps/web/src/lib/seo'
+import { rest, SITE_ORIGIN } from './_supabase.js'
+import { clip, restaurantJsonLd, type SeoRestaurant } from '../apps/web/src/lib/seo.js'
 
 /**
  * Restaurant pages for link-preview bots and crawlers (WhatsApp, Facebook,

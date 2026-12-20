@@ -1,4 +1,4 @@
-import { rest, SITE_ORIGIN } from './_supabase'
+import { rest, SITE_ORIGIN } from './_supabase.js'
 
 /** Public pages, most important first. */
 const PAGES: { path: string; priority: string; changefreq: string }[] = [
