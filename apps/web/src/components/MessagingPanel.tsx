@@ -265,12 +265,12 @@ export default function MessagingPanel({ heightClass = 'h-[calc(100vh-240px)] mi
 
   const filtered = conversations.filter(c => {
     if (!search) return true
-    const name = isVendor ? c.customer?.full_name : c.restaurant?.name
+    const name = isVendor ? (c.customer_name || c.customer?.full_name) : c.restaurant?.name
     return (name || '').toLowerCase().includes(search.toLowerCase())
   })
 
   const getConvName = (conv: any) => {
-    if (isVendor) return conv.customer?.full_name || t('w.messagingPanel.k4')
+    if (isVendor) return conv.customer_name || conv.customer?.full_name || t('w.messagingPanel.k4')
     return conv.restaurant?.name || t('w.messagingPanel.k5')
   }
 
