@@ -2557,7 +2557,7 @@
     "authContext": {
       "k9": "Une erreur est survenue.",
       "k8": "Adresse email invalide.",
-      "k7": "Le mot de passe doit contenir au moins 6 caractères.",
+      "k7": "Le mot de passe doit contenir au moins 8 caractères, avec des lettres et des chiffres.",
       "k6": "Cette adresse email est déjà utilisée. Essayez de vous connecter.",
       "k5": "Une erreur serveur est survenue. Veuillez réessayer dans quelques instants.",
       "k1": "Trop de tentatives. Réessayez plus tard.",
@@ -2728,7 +2728,7 @@
       "k30": "Le compte n’a pas pu être créé. Réessayez.",
       "k29": "Indiquez votre numéro de téléphone.",
       "k28": "Les mots de passe ne correspondent pas.",
-      "k27": "Le mot de passe doit contenir au moins 6 caractères.",
+      "k27": "Le mot de passe doit contenir au moins 8 caractères, avec des lettres et des chiffres.",
       "k26": "Indiquez votre adresse e-mail.",
       "k25": "Indiquez votre nom complet.",
       "k24": "Vous recevez le motif et pouvez renvoyer les documents corrigés.",
@@ -3001,7 +3001,7 @@
       "k6": "Le numéro de permis est requis.",
       "k5": "La plaque d'immatriculation est requise.",
       "k4": "La marque du véhicule est requise.",
-      "k3": "Le mot de passe doit contenir au moins 6 caractères.",
+      "k3": "Le mot de passe doit contenir au moins 8 caractères, avec des lettres et des chiffres.",
       "k2": "L'adresse e-mail est requise : elle sert à la connexion du livreur.",
       "k1": "Le nom est requis."
     },

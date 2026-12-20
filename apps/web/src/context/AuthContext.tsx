@@ -159,7 +159,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const msg = (data.msg || data.error || '').toLowerCase()
       if (msg.includes('already registered') || msg.includes('already been registered'))
         return { error: { message: t('w.authContext.k6') } }
-      if (msg.includes('password') && msg.includes('short'))
+      if (msg.includes('password') && (msg.includes('short') || msg.includes('should') || msg.includes('weak')))
         return { error: { message: t('w.authContext.k7') } }
       if (msg.includes('invalid') && msg.includes('email'))
         return { error: { message: t('w.authContext.k8') } }

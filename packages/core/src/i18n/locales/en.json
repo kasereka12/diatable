@@ -2557,7 +2557,7 @@
     "authContext": {
       "k9": "Something went wrong.",
       "k8": "Invalid email address.",
-      "k7": "The password must be at least 6 characters.",
+      "k7": "The password needs at least 8 characters, with letters and digits.",
       "k6": "This email address is already in use. Try signing in.",
       "k5": "A server error occurred. Please try again in a moment.",
       "k1": "Too many attempts. Try again later.",
@@ -2728,7 +2728,7 @@
       "k30": "The account could not be created. Try again.",
       "k29": "Enter your phone number.",
       "k28": "The passwords do not match.",
-      "k27": "The password must be at least 6 characters.",
+      "k27": "The password needs at least 8 characters, with letters and digits.",
       "k26": "Enter your email address.",
       "k25": "Enter your full name.",
       "k24": "You get the reason and can send corrected documents.",
@@ -3001,7 +3001,7 @@
       "k6": "The licence number is required.",
       "k5": "The registration plate is required.",
       "k4": "The vehicle make is required.",
-      "k3": "The password must be at least 6 characters.",
+      "k3": "The password needs at least 8 characters, with letters and digits.",
       "k2": "The email address is required: the driver uses it to sign in.",
       "k1": "The name is required."
     },
