@@ -2563,7 +2563,9 @@
       "k1": "Too many attempts. Try again later.",
       "k4": "Sign-in error.",
       "k3": "Please confirm your email before signing in.",
-      "k2": "Wrong email or password."
+      "k2": "Wrong email or password.",
+      "k10": "Your account has been temporarily suspended. Contact support for more information.",
+      "k11": "Your account has been banned. Contact support if you think this is a mistake."
     },
     "useDeliveryDrivers": {
       "k4": "On foot",

@@ -2563,7 +2563,9 @@
       "k1": "Trop de tentatives. Réessayez plus tard.",
       "k4": "Erreur de connexion.",
       "k3": "Veuillez confirmer votre email avant de vous connecter.",
-      "k2": "Email ou mot de passe incorrect."
+      "k2": "Email ou mot de passe incorrect.",
+      "k10": "Votre compte a été suspendu temporairement. Contactez le support pour plus d’informations.",
+      "k11": "Votre compte a été banni. Contactez le support si vous pensez qu’il s’agit d’une erreur."
     },
     "useDeliveryDrivers": {
       "k4": "Piéton",

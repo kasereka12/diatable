@@ -109,33 +109,34 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     writeCachedProfile(data)
   }
 
+  // Direct sign-in with Supabase Auth, like the app (no Edge Function: no
+  // cold start). Supabase Auth limits attempts per IP itself. A suspended or
+  // banned profile gets no session: the account is banned in Supabase Auth
+  // too (migration 20261242), and checked here for the right message.
   async function signIn(email: string, password: string): Promise<AuthResult> {
-    const res = await callEdgeFunction('auth-login', { email, password })
-    const data = await res.json()
+    const { data, error } = await supabase.auth.signInWithPassword({ email: email.trim().toLowerCase(), password })
 
-    if (!res.ok) {
-      if (res.status === 429) {
-        const retryAfter = res.headers.get('Retry-After')
-        return { error: { message: retryAfter
-          ? t('w.tpl.too_many', { seconds: retryAfter })
-          : t('w.authContext.k1') } }
-      }
-      const msg = (data.error_description || data.msg || data.error || '').toLowerCase()
-      if (msg.includes('invalid') || msg.includes('credentials'))
-        return { error: { message: t('w.authContext.k2') } }
-      if (msg.includes('email not confirmed'))
-        return { error: { message: t('w.authContext.k3') } }
-      return { error: { message: data.error_description || data.msg || t('w.authContext.k4') } }
+    if (error) {
+      const code = (error as { code?: string }).code ?? ''
+      if (error.status === 429 || code.startsWith('over_')) return { error: { message: t('w.authContext.k1') } }
+      if (code === 'invalid_credentials') return { error: { message: t('w.authContext.k2') } }
+      if (code === 'email_not_confirmed') return { error: { message: t('w.authContext.k3') } }
+      if (code === 'user_banned') return { error: { message: t('w.authContext.k11') } }
+      return { error: { message: t('w.authContext.k4') } }
     }
 
-    // Hydrate the Supabase JS client with the session received from the Edge Function
-    const { error: sessionError } = await supabase.auth.setSession({
-      access_token: data.access_token,
-      refresh_token: data.refresh_token,
-    })
-    if (sessionError) return { error: { message: sessionError.message } }
+    const { data: prof } = await supabase
+      .from('profiles')
+      .select('status, role')
+      .eq('id', data.user.id)
+      .maybeSingle()
+    const row = prof as { status?: string; role?: string } | null
+    if (row?.status === 'suspended' || row?.status === 'banned') {
+      await supabase.auth.signOut()
+      return { error: { message: t(row.status === 'banned' ? 'w.authContext.k11' : 'w.authContext.k10') } }
+    }
 
-    return { data, error: null }
+    return { data: { user: data.user, role: row?.role ?? null }, error: null }
   }
 
   async function signUp(email: string, password: string, fullName: string, role = 'client'): Promise<AuthResult> {
