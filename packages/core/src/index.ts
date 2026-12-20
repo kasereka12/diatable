@@ -6,6 +6,7 @@ export * from './types/supabase'
 
 // Validation (zod schemas + error flattening)
 export * from './validation/schemas'
+export * from './validation/password'
 
 // Pure utilities
 export * from './utils/scheduleParser'

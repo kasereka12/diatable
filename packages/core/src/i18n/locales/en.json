@@ -201,8 +201,8 @@
     "strength_good": "Good",
     "strength_strong": "Strong",
     "pwd_mismatch": "Passwords do not match.",
-    "pwd_short": "Password must be at least 6 characters.",
-    "pwd_placeholder": "Minimum 6 characters",
+    "pwd_short": "The password needs at least 8 characters, with letters and digits.",
+    "pwd_placeholder": "At least 8 characters, letters and digits",
     "continue": "Continue"
   },
   "contact_page": {
@@ -876,7 +876,7 @@
         "email_not_confirmed": "Confirm your email before signing in.",
         "rate_limited": "Too many attempts. Try again in a few minutes.",
         "already_registered": "An account already exists with this email.",
-        "weak_password": "Password too short (6 characters minimum).",
+        "weak_password": "Password too weak: at least 8 characters, with letters and digits.",
         "account_suspended": "Your account has been temporarily suspended. Contact support for more information.",
         "account_banned": "Your account has been banned. Contact support if you think this is a mistake.",
         "network": "Can’t connect. Check your network and try again.",
