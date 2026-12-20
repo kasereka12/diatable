@@ -214,7 +214,7 @@ Deno.serve(async (req: Request) => {
           headers: buildResponseHeaders(req, { 'Content-Type': 'application/json' }),
         })
       }
-      if (!Number.isFinite(quantity) || quantity < 1 || quantity > 50) {
+      if (!Number.isInteger(quantity) || quantity < 1 || quantity > 50) {
         return new Response(JSON.stringify({ error: 'Quantité invalide' }), {
           status: 400,
           headers: buildResponseHeaders(req, { 'Content-Type': 'application/json' }),
