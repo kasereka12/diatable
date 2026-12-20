@@ -17,6 +17,7 @@ import {
 } from 'lucide-react'
 // Excel export library (~900 kB): loaded only when an export is clicked.
 import type ExcelJS from 'exceljs'
+import { ilikeTerm } from '@diatable/core'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
@@ -628,8 +629,8 @@ function SectionUsers() {
       let query = supabase.from('profiles').select('*', { count: 'exact' })
       if (roleFilter !== 'tous') query = query.eq('role', roleFilter)
       if (debouncedSearch) {
-        const term = `%${debouncedSearch.replace(/[%_]/g, '')}%`
-        query = query.or(`full_name.ilike.${term},email.ilike.${term}`)
+        const term = ilikeTerm(debouncedSearch)
+        if (term) query = query.or(`full_name.ilike.${term},email.ilike.${term}`)
       }
       const { data, error: err, count } = await query.order('created_at', { ascending: false }).range(from, to)
       if (err) throw err
@@ -1216,8 +1217,8 @@ function SectionRestaurants({ access }: { access: AdminAccess }) {
       else if (statusFilter === 'verified') query = query.eq('is_verified', true)
       else if (statusFilter === 'inactive') query = query.eq('is_active', false)
       if (debouncedSearch) {
-        const term = `%${debouncedSearch.replace(/[%_]/g, '')}%`
-        query = query.or(`name.ilike.${term},location.ilike.${term}`)
+        const term = ilikeTerm(debouncedSearch)
+        if (term) query = query.or(`name.ilike.${term},location.ilike.${term}`)
       }
       const { data, error: err, count } = await query.order('created_at', { ascending: false }).range(from, to)
       if (err) throw err
@@ -1391,8 +1392,8 @@ function SectionOrders({ canEdit = true }: { canEdit?: boolean }) {
         .select('*, restaurant:restaurants!inner(name, flag), customer:profiles!orders_customer_id_fkey!inner(full_name, email)', { count: 'exact' })
       if (statusFilter !== 'tous') query = query.eq('status', statusFilter)
       if (debouncedSearch) {
-        const term = `%${debouncedSearch.replace(/[%_]/g, '')}%`
-        query = query.or(`restaurant.name.ilike.${term},customer.full_name.ilike.${term},customer.email.ilike.${term}`)
+        const term = ilikeTerm(debouncedSearch)
+        if (term) query = query.or(`restaurant.name.ilike.${term},customer.full_name.ilike.${term},customer.email.ilike.${term}`)
       }
       const { data, error: err, count } = await query.order('created_at', { ascending: false }).range(from, to)
       if (err) throw err
@@ -2828,8 +2829,8 @@ function SectionDrivers({ canManageFleet }: { canManageFleet: boolean }) {
       .from('delivery_drivers')
       .select('*, restaurant:restaurants(name, flag)', { count: 'exact' })
     if (debouncedSearch) {
-      const term = `%${debouncedSearch.replace(/[%_]/g, '')}%`
-      query = query.or(`full_name.ilike.${term},phone.ilike.${term}`)
+      const term = ilikeTerm(debouncedSearch)
+      if (term) query = query.or(`full_name.ilike.${term},phone.ilike.${term}`)
     }
     const { data, count } = await query.order('is_active', { ascending: false }).order('created_at', { ascending: false }).range(from, to)
     setDrivers(data || [])
