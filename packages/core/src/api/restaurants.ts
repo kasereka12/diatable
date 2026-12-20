@@ -10,6 +10,7 @@ import type {
   VendeurStats,
 } from '../types/supabase'
 import { orderPrepWindow, type PrepWindow } from '../utils/prepTime'
+import { ilikeTerm } from '../utils/searchTerm'
 
 // Data loaders shared by every DiaTable app. Each one takes the Supabase client
 // as its first argument (no singleton, no env access in core).
@@ -61,8 +62,8 @@ export async function fetchRestaurantListings(
   if (filters.minRating) query = query.gte('rating', filters.minRating)
   if (filters.promo) query = query.eq('has_promo', true)
   if (filters.search) {
-    const term = `%${filters.search.replace(/[%_]/g, '')}%`
-    query = query.or(`name.ilike.${term},cuisine_label.ilike.${term}`)
+    const term = ilikeTerm(filters.search)
+    if (term) query = query.or(`name.ilike.${term},cuisine_label.ilike.${term}`)
   }
 
   // Every sort ends on id so pages never overlap.
