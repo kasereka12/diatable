@@ -3982,5 +3982,17 @@
     "settle_ok": "Valider",
     "cancel": "Annuler",
     "settle_invalid": "Montant invalide."
+  },
+  "admin_mfa": {
+    "title": "Vérification en deux étapes",
+    "setup_intro": "Pour protéger l’espace admin, reliez une application d’authentification (Google Authenticator, Microsoft Authenticator…) à votre compte. Scannez ce code avec l’application :",
+    "qr_alt": "QR code à scanner avec l’application d’authentification",
+    "secret_label": "Ou saisissez cette clé dans l’application :",
+    "verify_intro": "Saisissez le code à 6 chiffres affiché dans votre application d’authentification.",
+    "code_label": "Code à 6 chiffres",
+    "submit": "Valider",
+    "wrong_code": "Code incorrect ou expiré. Réessayez.",
+    "error": "La vérification n’a pas pu démarrer. Rechargez la page dans un instant.",
+    "sign_out": "Se déconnecter"
   }
 }

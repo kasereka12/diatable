@@ -3982,5 +3982,17 @@
     "settle_ok": "Confirm",
     "cancel": "Cancel",
     "settle_invalid": "Invalid amount."
+  },
+  "admin_mfa": {
+    "title": "Two-step verification",
+    "setup_intro": "To protect the admin space, link an authenticator app (Google Authenticator, Microsoft Authenticator…) to your account. Scan this code with the app:",
+    "qr_alt": "QR code to scan with the authenticator app",
+    "secret_label": "Or type this key in the app:",
+    "verify_intro": "Type the 6-digit code shown in your authenticator app.",
+    "code_label": "6-digit code",
+    "submit": "Confirm",
+    "wrong_code": "Wrong or expired code. Try again.",
+    "error": "The check could not start. Reload the page in a moment.",
+    "sign_out": "Sign out"
   }
 }
