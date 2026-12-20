@@ -226,8 +226,8 @@
     "strength_good": "Good",
     "strength_strong": "Strong",
     "pwd_mismatch": "Passwords do not match.",
-    "pwd_short": "Password must be at least 6 characters.",
-    "pwd_placeholder": "Minimum 6 characters",
+    "pwd_short": "The password needs at least 8 characters, with letters and digits.",
+    "pwd_placeholder": "At least 8 characters, letters and digits",
     "continue": "Continue"
   },
   "contact_page": {
@@ -953,7 +953,7 @@
         "email_not_confirmed": "Confirm your email before signing in.",
         "rate_limited": "Too many attempts. Try again in a few minutes.",
         "already_registered": "An account already exists with this email.",
-        "weak_password": "Password too short (6 characters minimum).",
+        "weak_password": "Password too weak: at least 8 characters, with letters and digits.",
         "account_suspended": "Your account has been temporarily suspended. Contact support for more information.",
         "account_banned": "Your account has been banned. Contact support if you think this is a mistake.",
         "network": "Can’t connect. Check your network and try again.",
@@ -2557,13 +2557,15 @@
     "authContext": {
       "k9": "Something went wrong.",
       "k8": "Invalid email address.",
-      "k7": "The password must be at least 6 characters.",
+      "k7": "The password needs at least 8 characters, with letters and digits.",
       "k6": "This email address is already in use. Try signing in.",
       "k5": "A server error occurred. Please try again in a moment.",
       "k1": "Too many attempts. Try again later.",
       "k4": "Sign-in error.",
       "k3": "Please confirm your email before signing in.",
-      "k2": "Wrong email or password."
+      "k2": "Wrong email or password.",
+      "k10": "Your account has been temporarily suspended. Contact support for more information.",
+      "k11": "Your account has been banned. Contact support if you think this is a mistake."
     },
     "useDeliveryDrivers": {
       "k4": "On foot",
@@ -2726,7 +2728,7 @@
       "k30": "The account could not be created. Try again.",
       "k29": "Enter your phone number.",
       "k28": "The passwords do not match.",
-      "k27": "The password must be at least 6 characters.",
+      "k27": "The password needs at least 8 characters, with letters and digits.",
       "k26": "Enter your email address.",
       "k25": "Enter your full name.",
       "k24": "You get the reason and can send corrected documents.",
@@ -2999,7 +3001,7 @@
       "k6": "The licence number is required.",
       "k5": "The registration plate is required.",
       "k4": "The vehicle make is required.",
-      "k3": "The password must be at least 6 characters.",
+      "k3": "The password needs at least 8 characters, with letters and digits.",
       "k2": "The email address is required: the driver uses it to sign in.",
       "k1": "The name is required."
     },
@@ -3980,5 +3982,17 @@
     "settle_ok": "Confirm",
     "cancel": "Cancel",
     "settle_invalid": "Invalid amount."
+  },
+  "admin_mfa": {
+    "title": "Two-step verification",
+    "setup_intro": "To protect the admin space, link an authenticator app (Google Authenticator, Microsoft Authenticator…) to your account. Scan this code with the app:",
+    "qr_alt": "QR code to scan with the authenticator app",
+    "secret_label": "Or type this key in the app:",
+    "verify_intro": "Type the 6-digit code shown in your authenticator app.",
+    "code_label": "6-digit code",
+    "submit": "Confirm",
+    "wrong_code": "Wrong or expired code. Try again.",
+    "error": "The check could not start. Reload the page in a moment.",
+    "sign_out": "Sign out"
   }
 }

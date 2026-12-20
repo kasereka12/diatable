@@ -226,8 +226,8 @@
     "strength_good": "Bien",
     "strength_strong": "Fort",
     "pwd_mismatch": "Les mots de passe ne correspondent pas.",
-    "pwd_short": "Le mot de passe doit contenir au moins 6 caractères.",
-    "pwd_placeholder": "Minimum 6 caractères",
+    "pwd_short": "Le mot de passe doit contenir au moins 8 caractères, avec des lettres et des chiffres.",
+    "pwd_placeholder": "8 caractères minimum, lettres et chiffres",
     "continue": "Continuer"
   },
   "contact_page": {
@@ -953,7 +953,7 @@
         "email_not_confirmed": "Confirmez votre e-mail avant de vous connecter.",
         "rate_limited": "Trop de tentatives. Réessayez dans quelques minutes.",
         "already_registered": "Un compte existe déjà avec cet e-mail.",
-        "weak_password": "Mot de passe trop court (6 caractères minimum).",
+        "weak_password": "Mot de passe trop faible : 8 caractères minimum, avec des lettres et des chiffres.",
         "account_suspended": "Votre compte a été suspendu temporairement. Contactez le support pour plus d’informations.",
         "account_banned": "Votre compte a été banni. Contactez le support si vous pensez qu’il s’agit d’une erreur.",
         "network": "Connexion impossible. Vérifiez votre réseau puis réessayez.",
@@ -2557,13 +2557,15 @@
     "authContext": {
       "k9": "Une erreur est survenue.",
       "k8": "Adresse email invalide.",
-      "k7": "Le mot de passe doit contenir au moins 6 caractères.",
+      "k7": "Le mot de passe doit contenir au moins 8 caractères, avec des lettres et des chiffres.",
       "k6": "Cette adresse email est déjà utilisée. Essayez de vous connecter.",
       "k5": "Une erreur serveur est survenue. Veuillez réessayer dans quelques instants.",
       "k1": "Trop de tentatives. Réessayez plus tard.",
       "k4": "Erreur de connexion.",
       "k3": "Veuillez confirmer votre email avant de vous connecter.",
-      "k2": "Email ou mot de passe incorrect."
+      "k2": "Email ou mot de passe incorrect.",
+      "k10": "Votre compte a été suspendu temporairement. Contactez le support pour plus d’informations.",
+      "k11": "Votre compte a été banni. Contactez le support si vous pensez qu’il s’agit d’une erreur."
     },
     "useDeliveryDrivers": {
       "k4": "Piéton",
@@ -2726,7 +2728,7 @@
       "k30": "Le compte n’a pas pu être créé. Réessayez.",
       "k29": "Indiquez votre numéro de téléphone.",
       "k28": "Les mots de passe ne correspondent pas.",
-      "k27": "Le mot de passe doit contenir au moins 6 caractères.",
+      "k27": "Le mot de passe doit contenir au moins 8 caractères, avec des lettres et des chiffres.",
       "k26": "Indiquez votre adresse e-mail.",
       "k25": "Indiquez votre nom complet.",
       "k24": "Vous recevez le motif et pouvez renvoyer les documents corrigés.",
@@ -2999,7 +3001,7 @@
       "k6": "Le numéro de permis est requis.",
       "k5": "La plaque d'immatriculation est requise.",
       "k4": "La marque du véhicule est requise.",
-      "k3": "Le mot de passe doit contenir au moins 6 caractères.",
+      "k3": "Le mot de passe doit contenir au moins 8 caractères, avec des lettres et des chiffres.",
       "k2": "L'adresse e-mail est requise : elle sert à la connexion du livreur.",
       "k1": "Le nom est requis."
     },
@@ -3980,5 +3982,17 @@
     "settle_ok": "Valider",
     "cancel": "Annuler",
     "settle_invalid": "Montant invalide."
+  },
+  "admin_mfa": {
+    "title": "Vérification en deux étapes",
+    "setup_intro": "Pour protéger l’espace admin, reliez une application d’authentification (Google Authenticator, Microsoft Authenticator…) à votre compte. Scannez ce code avec l’application :",
+    "qr_alt": "QR code à scanner avec l’application d’authentification",
+    "secret_label": "Ou saisissez cette clé dans l’application :",
+    "verify_intro": "Saisissez le code à 6 chiffres affiché dans votre application d’authentification.",
+    "code_label": "Code à 6 chiffres",
+    "submit": "Valider",
+    "wrong_code": "Code incorrect ou expiré. Réessayez.",
+    "error": "La vérification n’a pas pu démarrer. Rechargez la page dans un instant.",
+    "sign_out": "Se déconnecter"
   }
 }

@@ -1,3 +1,4 @@
+import { isStrongPassword } from '@diatable/core'
 import { useTranslation } from 'react-i18next'
 import { useState, useEffect } from 'react'
 import type React from 'react'
@@ -113,7 +114,7 @@ export default function VendorDrivers({ restaurantId }: { restaurantId: string }
     setError('')
     if (!form.full_name.trim())      return setError(t('w.vendorDrivers.k1'))
     if (!form.email.trim())          return setError(t('w.vendorDrivers.k2'))
-    if (form.password.length < 6)    return setError(t('w.vendorDrivers.k3'))
+    if (!isStrongPassword(form.password))    return setError(t('w.vendorDrivers.k3'))
     if (!form.vehicle_brand.trim())  return setError(t('w.vendorDrivers.k4'))
     if (!form.vehicle_plate.trim())  return setError(t('w.vendorDrivers.k5'))
     if (!form.license_number.trim()) return setError(t('w.vendorDrivers.k6'))

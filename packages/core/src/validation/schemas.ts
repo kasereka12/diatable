@@ -1,4 +1,5 @@
 import { z, type ZodError } from 'zod'
+import { isStrongPassword } from './password'
 
 // The messages below are written in French. Each app tells core its current
 // language (setValidationLanguage), and flattenErrors returns the English
@@ -12,6 +13,7 @@ const EN_MESSAGES: Record<string, string> = {
   'Format invalide, ex : 0612345678 ou +212612345678': 'Invalid format, e.g. 0612345678 or +212612345678',
   'Email invalide': 'Invalid email',
   'Minimum 6 caractères': 'At least 6 characters',
+  '8 caractères minimum, avec des lettres et des chiffres': 'At least 8 characters, with letters and digits',
   'Minimum 2 caractères': 'At least 2 characters',
   'Minimum 10 caractères': 'At least 10 characters',
   'Les mots de passe ne correspondent pas': 'The passwords do not match',
@@ -52,7 +54,7 @@ export const registerSchema = z
   .object({
     fullName: z.string().min(2, 'Minimum 2 caractères'),
     email:    z.string().email('Email invalide'),
-    password: z.string().min(6, 'Minimum 6 caractères'),
+    password: z.string().refine(isStrongPassword, '8 caractères minimum, avec des lettres et des chiffres'),
     confirm:  z.string().min(1, 'Requis'),
     role:     z.enum(['client', 'vendor', 'driver']),
   })
@@ -67,7 +69,7 @@ export const forgotPasswordSchema = z.object({
 
 export const changePasswordSchema = z
   .object({
-    password: z.string().min(6, 'Minimum 6 caractères'),
+    password: z.string().refine(isStrongPassword, '8 caractères minimum, avec des lettres et des chiffres'),
     confirm:  z.string().min(1, 'Requis'),
   })
   .refine(d => d.password === d.confirm, {

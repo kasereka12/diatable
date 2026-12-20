@@ -1,3 +1,4 @@
+import { isStrongPassword } from '@diatable/core'
 import i18n from 'i18next'
 import { useTranslation } from 'react-i18next'
 import { useState } from 'react'
@@ -55,7 +56,7 @@ export default function DriverOnboarding() {
     if (!hasAccount) {
       if (!form.full_name.trim()) return setError(t('w.driverOnboarding.k25'))
       if (!form.email.trim()) return setError(t('w.driverOnboarding.k26'))
-      if (form.password.length < 6) return setError(t('w.driverOnboarding.k27'))
+      if (!isStrongPassword(form.password)) return setError(t('w.driverOnboarding.k27'))
       if (form.password !== form.confirm) return setError(t('w.driverOnboarding.k28'))
     }
     if (!form.phone.trim()) return setError(t('w.driverOnboarding.k29'))
