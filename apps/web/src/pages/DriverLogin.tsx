@@ -4,7 +4,7 @@ import type React from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Bike, Globe, AlertCircle, Mail, Eye, EyeOff } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
-import { supabase } from '../lib/supabase'
+import { roleAfterSignIn } from '../lib/authRole'
 
 export default function DriverLogin() {
   const { t } = useTranslation()
@@ -24,18 +24,11 @@ export default function DriverLogin() {
     if (!password.trim()) return setError(t('w.driverLogin.k2'))
 
     setLoading(true)
-    const { error: authErr } = await signIn(email.trim(), password)
+    const { data, error: authErr } = await signIn(email.trim(), password)
     if (authErr) { setLoading(false); return setError(authErr.message) }
 
-    const { data: { user } } = await supabase.auth.getUser()
-    const { data: prof } = await supabase
-      .from('profiles')
-      .select('role')
-      .eq('id', user?.id ?? '')
-      .maybeSingle()
-
+    const role = await roleAfterSignIn(data)
     setLoading(false)
-    const role = (prof as { role?: string } | null)?.role
     navigate(role === 'driver' ? '/livreur' : '/devenir-livreur', { replace: true })
   }
 

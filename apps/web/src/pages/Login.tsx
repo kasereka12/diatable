@@ -7,7 +7,7 @@ import { useAuth } from '../context/AuthContext'
 import { Eye, EyeOff } from 'lucide-react'
 import Logo from '../assets/Logo.png'
 import { loginSchema, flattenErrors } from '@diatable/core'
-import { supabase } from '../lib/supabase'
+import { roleAfterSignIn } from '../lib/authRole'
 
 
 export default function Login() {
@@ -32,22 +32,16 @@ export default function Login() {
     const result = loginSchema.safeParse({ email, password })
     if (!result.success) { setFieldErrors(flattenErrors(result.error)); return }
     setLoading(true)
-    const { error } = await signIn(email, password)
+    const { data, error } = await signIn(email, password)
     if (error) { setLoading(false); setError(error.message); return }
     track('login', { method: 'email' })
 
-    // Redirect based on role
-    const { data: { user: authUser } } = await supabase.auth.getUser()
-    if (authUser) {
-      const { data: prof } = await supabase
-        .from('profiles').select('role').eq('id', authUser.id).single()
-      const role = (prof as { role?: string } | null)?.role
-      setLoading(false)
-      if (role === 'admin' || role === 'staff') return navigate('/admin', { replace: true })
-      if (role === 'vendor') return navigate('/tableau-de-bord', { replace: true })
-      if (role === 'driver') return navigate('/livreur', { replace: true })
-    }
+    // Redirect based on role (sent back with the session by auth-login)
+    const role = await roleAfterSignIn(data)
     setLoading(false)
+    if (role === 'admin' || role === 'staff') return navigate('/admin', { replace: true })
+    if (role === 'vendor') return navigate('/tableau-de-bord', { replace: true })
+    if (role === 'driver') return navigate('/livreur', { replace: true })
     navigate(from, { replace: true })
   }
 
