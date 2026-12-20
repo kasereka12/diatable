@@ -82,7 +82,8 @@ Deno.serve(async (req: Request) => {
     const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!)
     const { data: me } = await admin.from('profiles').select('role, staff_team, status').eq('id', caller.id).maybeSingle()
     const allowed = me && (me.role === 'admin' || (me.role === 'staff' && me.staff_team === 'marketing' && (me.status ?? 'active') === 'active'))
-    if (!allowed) return json({ error: 'forbidden' }, 403)
+    // Admin and staff rights need a session confirmed with the 2FA code (migration 20261243).
+    if (!allowed || caller.aal !== 'aal2') return json({ error: 'forbidden' }, 403)
 
     if (!PROPERTY || !SA_JSON) return json({ configured: false })
 
