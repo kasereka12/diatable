@@ -9,6 +9,13 @@ import { messageSchema } from '../validation/schemas'
 export interface ConversationWithParties extends Conversation {
   restaurant: { id?: string; name: string; image_url: string | null; type?: 'restaurant' | 'homecook' | 'popup'; cuisine_label?: string | null } | null
   customer: { full_name: string | null } | null
+  /** Set by the database (migration 20261241): readable by the vendor, unlike the profile. */
+  customer_name?: string | null
+}
+
+/** Name of the other side of a conversation, as the user sees it. */
+export function conversationPartnerName(c: ConversationWithParties, userId: string | null | undefined): string {
+  return ((c.customer_id === userId ? c.restaurant?.name : (c.customer_name || c.customer?.full_name)) ?? '').trim()
 }
 
 export type MessageRow = Message
