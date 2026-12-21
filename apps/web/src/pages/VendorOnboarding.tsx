@@ -1,12 +1,13 @@
 import i18n from 'i18next'
 import { useTranslation } from 'react-i18next'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { TABS } from '../data/restaurants'
 import {
   Store, HomeIcon, Zap, Phone, MessageCircle, Instagram, Check, Sparkles, Lock,
-  ArrowRight, Users, ShieldCheck, Percent, ChevronDown, LayoutDashboard,
+  ArrowRight, Users, ShieldCheck, Percent, ChevronDown, LayoutDashboard, Clock,
 } from 'lucide-react'
+import heroImg from '../assets/top-view-shakh-plov-delicious.jpg'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
@@ -14,6 +15,13 @@ import {
   vendorStep0Schema, vendorStep1Schema, vendorStep2Schema, vendorStep3Schema,
   flattenErrors,
 } from '@diatable/core'
+
+// Brand palette (same values as the rest of the site)
+const TERRA = '#c5611a'
+const TERRA_DEEP = '#a04d12'
+const SOFT = '#fbefe6'
+const CREAM = '#f2ebe0'
+const INK = '#1f1f1f'
 
 const VALUE_PROPS = [
   { icon: Users,       get title() { return i18n.t('w.vendorOnboarding.k1') }, get desc() { return i18n.t('w.vendorOnboarding.k2') } },
@@ -23,10 +31,10 @@ const VALUE_PROPS = [
 ]
 
 const VENDOR_STEPS = [
-  { get title() { return i18n.t('w.vendorOnboarding.k9') },              get desc() { return i18n.t('w.vendorOnboarding.k10') } },
-  { get title() { return i18n.t('w.vendorOnboarding.k11') },                    get desc() { return i18n.t('w.vendorOnboarding.k12') } },
-  { get title() { return i18n.t('w.vendorOnboarding.k13') },              get desc() { return i18n.t('w.vendorOnboarding.k14') } },
-  { get title() { return i18n.t('w.vendorOnboarding.k15') },            get desc() { return i18n.t('w.vendorOnboarding.k16') } },
+  { get title() { return i18n.t('w.vendorOnboarding.k9') },  get desc() { return i18n.t('w.vendorOnboarding.k10') } },
+  { get title() { return i18n.t('w.vendorOnboarding.k11') }, get desc() { return i18n.t('w.vendorOnboarding.k12') } },
+  { get title() { return i18n.t('w.vendorOnboarding.k13') }, get desc() { return i18n.t('w.vendorOnboarding.k14') } },
+  { get title() { return i18n.t('w.vendorOnboarding.k15') }, get desc() { return i18n.t('w.vendorOnboarding.k16') } },
 ]
 
 const FAQ_ITEMS = [
@@ -40,14 +48,14 @@ const FAQ_ITEMS = [
 
 function FaqItem({ q, a, open, onToggle }: { q: string; a: string; open: boolean; onToggle: () => void }) {
   return (
-    <div className="border-b border-white/10 last:border-0">
-      <button type="button" onClick={onToggle}
+    <div className="border-b border-black/[0.08] last:border-0">
+      <button type="button" onClick={onToggle} aria-expanded={open}
         className="w-full flex items-center justify-between gap-4 py-5 text-left">
-        <span className="font-medium text-white text-sm md:text-base">{q}</span>
-        <ChevronDown size={18} className={`flex-shrink-0 text-white/40 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
+        <span className="font-semibold text-dark text-sm md:text-base">{q}</span>
+        <ChevronDown size={18} className={`flex-shrink-0 text-dark/40 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
       </button>
       {open && (
-        <p className="text-white/50 text-sm leading-relaxed pb-5 pr-8">{a}</p>
+        <p className="text-dark/60 text-sm leading-relaxed pb-5 pr-8">{a}</p>
       )}
     </div>
   )
@@ -87,9 +95,26 @@ const CUISINE_MAP = Object.fromEntries(
   })
 )
 
-// Shared select style (dark bg so options are readable in native picker)
-const SELECT_CLS = `w-full bg-[#1e1e35] border border-white/10 rounded-xl px-4 py-3 text-white text-sm
-  focus:outline-none focus:border-gold transition-all appearance-none`
+// Light form controls, terracotta focus ring
+const INPUT_CLS = `w-full bg-white border border-black/10 rounded-xl px-4 py-3 text-dark text-sm
+  placeholder:text-dark/35 focus:outline-none focus:border-[#c5611a] focus:ring-4 focus:ring-[#c5611a]/10 transition-all`
+const SELECT_CLS = `${INPUT_CLS} appearance-none pr-10 cursor-pointer`
+const LABEL_CLS = 'flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-dark/55 mb-1.5'
+
+function Select({ value, onChange, children }: { value: string; onChange: (v: string) => void; children: ReactNode }) {
+  return (
+    <div className="relative">
+      <select value={value} onChange={e => onChange(e.target.value)} className={SELECT_CLS}>
+        {children}
+      </select>
+      <ChevronDown size={16} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-dark/40 pointer-events-none" />
+    </div>
+  )
+}
+
+function FieldError({ msg }: { msg?: string }) {
+  return msg ? <p className="text-red-600 text-xs mt-1">{msg}</p> : null
+}
 
 // Phone helpers
 const MAX_LOCAL_DIGITS = 9   // after +212
@@ -188,143 +213,174 @@ export default function VendorOnboarding() {
     navigate('/tableau-de-bord')
   }
 
-  const progressPct = (step / (STEPS.length - 1)) * 100
+  const primaryBtn = 'font-semibold rounded-xl transition-all text-sm text-white disabled:opacity-60 hover:shadow-[0_8px_24px_rgba(197,97,26,0.30)]'
 
   return (
-    <div className="min-h-screen bg-dark">
-      {/* Top bar */}
-      <div className="relative z-10 flex items-center justify-between px-6 py-6 max-w-6xl mx-auto">
-        <a href="/" className="font-serif text-xl font-bold text-white flex items-center gap-1">
-          Dia<span className="text-gold">Table</span>
-        </a>
-        {!user && (
-          <a href="/connexion" className="text-sm text-white/50 hover:text-white transition-colors">
-            {t('w.vendorOnboarding.k55')} <span className="text-gold font-semibold">{t('w.vendorOnboarding.k56')}</span>
-          </a>
-        )}
-      </div>
+    <div className="min-h-screen pt-[68px]" style={{ backgroundColor: CREAM }}>
 
-      {/* Hero */}
-      <section className="relative overflow-hidden px-6 pt-10 pb-24">
-        <div className="absolute inset-0 zellige-pattern opacity-30 pointer-events-none" />
-        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-dark pointer-events-none" />
-        <div className="relative max-w-3xl mx-auto text-center">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/[0.06] border border-white/10 text-xs font-bold uppercase tracking-widest text-gold mb-6">
-            <Store size={13} /> {t('w.vendorOnboarding.k57')}
+      {/* Hero — split, text left / photo right */}
+      <section className="px-6 md:px-12 lg:px-20 pt-12 md:pt-16 pb-16">
+        <div className="max-w-6xl mx-auto grid lg:grid-cols-[1.05fr_1fr] gap-12 items-center">
+          <div>
+            <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] mb-5" style={{ color: TERRA }}>
+              <Store size={14} /> {t('w.vendorOnboarding.k57')}
+            </p>
+            <h1 className="t-display text-dark mb-5">
+              {t('w.vendorOnboarding.k58')} {t('w.vendorOnboarding.k59')}{' '}
+              <span className="italic" style={{ color: TERRA }}>{t('w.vendorOnboarding.k60')}</span>
+            </h1>
+            <p className="text-dark/60 text-base md:text-lg max-w-xl mb-8 leading-relaxed">
+              {t('w.vendorOnboarding.k61')}
+            </p>
+            <div className="flex flex-wrap items-center gap-3 mb-9">
+              <a href="#inscription"
+                className="inline-flex items-center gap-2 text-white font-semibold px-7 py-3.5 rounded-full transition-all hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(197,97,26,0.35)]"
+                style={{ backgroundColor: TERRA }}>
+                {t('w.vendorOnboarding.k62')} <ArrowRight size={18} />
+              </a>
+              <a href="#comment"
+                className="inline-flex items-center gap-2 font-semibold px-7 py-3.5 rounded-full border border-black/15 text-dark hover:bg-white transition-all">
+                {t('w.vendorOnboarding.k64')}
+              </a>
+            </div>
+            {/* Who can join */}
+            <p className="text-xs font-semibold uppercase tracking-wide text-dark/45 mb-3">{t('w.vendorOnboarding.k65')}</p>
+            <div className="flex flex-wrap gap-2">
+              {TYPES.map(ty => (
+                <span key={ty.id} className="inline-flex items-center gap-2 bg-white rounded-full px-4 py-2 text-sm font-medium text-dark">
+                  <ty.Icon size={15} style={{ color: TERRA }} /> {ty.label}
+                </span>
+              ))}
+            </div>
           </div>
-          <h1 className="t-display text-white mb-5">
-            {t('w.vendorOnboarding.k58')}<br />{t('w.vendorOnboarding.k59')} <span className="text-gold">{t('w.vendorOnboarding.k60')}</span>
-          </h1>
-          <p className="text-white/60 text-base md:text-lg max-w-xl mx-auto mb-9">
-            {t('w.vendorOnboarding.k61')}
-          </p>
-          <a href="#inscription"
-            className="inline-flex items-center gap-2 bg-gold hover:bg-gold-light text-dark font-semibold px-8 py-4 rounded-full transition-all hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(244,168,40,0.4)]">
-            {t('w.vendorOnboarding.k62')} <ArrowRight size={18} />
-          </a>
+
+          <div className="relative">
+            <img src={heroImg} alt="" className="w-full aspect-[4/3] lg:aspect-[5/6] object-cover rounded-[28px]" />
+            <div className="absolute left-4 right-4 sm:left-auto sm:right-auto sm:-left-6 bottom-6 sm:max-w-[290px] bg-white rounded-2xl p-4 shadow-[0_18px_40px_rgba(0,0,0,0.14)] flex items-start gap-3">
+              <span className="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0" style={{ backgroundColor: SOFT }}>
+                <Percent size={18} style={{ color: TERRA }} />
+              </span>
+              <div>
+                <p className="font-semibold text-dark text-sm">{t('w.vendorOnboarding.k3')}</p>
+                <p className="text-dark/55 text-xs leading-relaxed mt-0.5">{t('w.vendorOnboarding.k4')}</p>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
       {/* Value props */}
-      <section className="relative px-6 py-16" style={{ backgroundColor: '#1c1b2a' }}>
-        <div className="max-w-6xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      <section className="px-6 md:px-12 lg:px-20 pb-20">
+        <div className="max-w-6xl mx-auto grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
           {VALUE_PROPS.map(({ icon: Icon, title, desc }) => (
-            <div key={title} className="bg-white/[0.04] border border-white/10 rounded-2xl p-6">
-              <div className="w-11 h-11 rounded-xl bg-gold/15 flex items-center justify-center mb-4">
-                <Icon size={20} className="text-gold" />
+            <div key={title} className="bg-white rounded-2xl p-4 md:p-6">
+              <div className="w-10 h-10 md:w-11 md:h-11 rounded-full flex items-center justify-center mb-3 md:mb-4" style={{ backgroundColor: SOFT }}>
+                <Icon size={20} style={{ color: TERRA }} />
               </div>
-              <h3 className="t-h3 text-white mb-2">{title}</h3>
-              <p className="text-white/50 text-sm leading-relaxed">{desc}</p>
+              <h3 className="font-semibold text-dark text-sm md:text-base mb-1.5 leading-snug">{title}</h3>
+              <p className="text-dark/55 text-xs md:text-sm leading-relaxed">{desc}</p>
             </div>
           ))}
         </div>
       </section>
 
-      {/* How it works */}
-      <section className="px-6 py-20">
-        <div className="max-w-5xl mx-auto">
-          <div className="text-center mb-14">
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold mb-3">{t('w.vendorOnboarding.k63')}</p>
-            <h2 className="t-h2 text-white">{t('w.vendorOnboarding.k64')}</h2>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-            {VENDOR_STEPS.map((s, i) => (
-              <div key={s.title}>
-                <div className="w-12 h-12 rounded-full flex items-center justify-center font-serif font-black text-lg text-gold mb-4"
-                  style={{ backgroundColor: 'rgba(244,168,40,0.15)', border: '1px solid rgba(244,168,40,0.30)' }}>
-                  {i + 1}
-                </div>
-                <h3 className="t-h3 text-white mb-2">{s.title}</h3>
-                <p className="text-white/50 text-sm leading-relaxed">{s.desc}</p>
+      {/* Sign-up — stepper panel + form */}
+      <section id="inscription" className="px-4 md:px-12 lg:px-20 pb-24 scroll-mt-24">
+        <div className="max-w-6xl mx-auto bg-white rounded-[28px] overflow-hidden grid lg:grid-cols-[340px_1fr] shadow-[0_24px_60px_rgba(0,0,0,0.06)]">
+
+          {/* Left panel */}
+          <aside className="text-white p-7 md:p-9" style={{ backgroundColor: INK }}>
+            <p className="text-xs font-bold uppercase tracking-[0.18em] mb-3" style={{ color: '#e08a4a' }}>{t('w.vendorOnboarding.k57')}</p>
+            <h2 className="font-serif text-2xl md:text-[1.7rem] font-bold leading-tight mb-6">{t('w.vendorOnboarding.k67')}</h2>
+
+            {/* Mobile: compact progress */}
+            <div className="lg:hidden">
+              <div className="flex justify-between text-xs text-white/60 mb-2">
+                <span className="text-white font-semibold">{STEPS[step]}</span>
+                <span>{t('w.vendorOnboarding.k66')} {step + 1} / {STEPS.length}</span>
               </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Who can join */}
-      <section className="px-6 py-16" style={{ backgroundColor: '#1c1b2a' }}>
-        <div className="max-w-2xl mx-auto bg-white/[0.04] border border-white/10 rounded-2xl p-8">
-          <h3 className="t-h3 text-white mb-5">{t('w.vendorOnboarding.k65')}</h3>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            {TYPES.map(t => (
-              <div key={t.id} className="flex flex-col items-center text-center gap-2 bg-white/[0.03] border border-white/10 rounded-xl p-4">
-                <t.Icon size={22} className="text-gold" />
-                <span className="text-white text-sm font-semibold">{t.label}</span>
+              <div className="h-1.5 bg-white/10 rounded-full overflow-hidden">
+                <div className="h-full rounded-full transition-all duration-500" style={{ width: `${((step + 1) / STEPS.length) * 100}%`, backgroundColor: TERRA }} />
               </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <div className="relative px-4 py-24 scroll-mt-6" id="inscription">
-        <div className="w-full max-w-lg mx-auto">
-          {/* Progress */}
-          <div className="mb-6">
-            <div className="flex justify-between text-xs text-muted mb-2">
-              <span>{STEPS[step]}</span>
-              <span>{t('w.vendorOnboarding.k66')} {step + 1} / {STEPS.length}</span>
             </div>
-            <div className="h-1.5 bg-white/10 rounded-full overflow-hidden">
-              <div className="h-full bg-gold rounded-full transition-all duration-500"
-                style={{ width: `${progressPct}%` }} />
-            </div>
-          </div>
 
-          <div className="bg-white/[0.04] border border-white/10 rounded-2xl p-8 backdrop-blur-sm">
+            {/* Desktop: vertical stepper */}
+            <ol className="hidden lg:block mb-10">
+              {STEPS.map((label, i) => {
+                const done = i < step
+                const active = i === step
+                return (
+                  <li key={label} className="relative flex items-center gap-3.5 pb-6 last:pb-0">
+                    {i < STEPS.length - 1 && (
+                      <span className="absolute left-[15px] top-8 bottom-0 w-px" style={{ backgroundColor: done ? TERRA : 'rgba(255,255,255,0.15)' }} />
+                    )}
+                    <span className="relative z-10 w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0 transition-all"
+                      style={done || active
+                        ? { backgroundColor: TERRA, color: '#fff' }
+                        : { border: '1px solid rgba(255,255,255,0.25)', color: 'rgba(255,255,255,0.55)' }}>
+                      {done ? <Check size={14} strokeWidth={3} /> : i + 1}
+                    </span>
+                    <span className={`text-sm ${active ? 'text-white font-semibold' : done ? 'text-white/80' : 'text-white/45'}`}>{label}</span>
+                  </li>
+                )
+              })}
+            </ol>
+
+            <ul className="hidden lg:block space-y-3 pt-6 border-t border-white/10">
+              {[
+                { Icon: Percent, text: t('w.vendorOnboarding.k3') },
+                { Icon: Clock, text: t('w.vendorOnboarding.k12') },
+                { Icon: ShieldCheck, text: t('w.vendorOnboarding.k5') },
+              ].map(({ Icon, text }) => (
+                <li key={text} className="flex items-start gap-2.5 text-sm text-white/70">
+                  <Icon size={16} className="mt-0.5 flex-shrink-0" style={{ color: '#e08a4a' }} /> {text}
+                </li>
+              ))}
+            </ul>
+          </aside>
+
+          {/* Form */}
+          <div className="p-6 sm:p-9 md:p-12">
+            <div className="max-w-xl">
 
             {/* Step 0: Type & Nom */}
             {step === 0 && (
               <div>
-                <h2 className="t-h3 text-white mb-1">{t('w.vendorOnboarding.k67')}</h2>
-                <p className="text-muted text-sm mb-6">{t('w.vendorOnboarding.k68')}</p>
+                <h3 className="font-serif text-2xl font-bold text-dark mb-1">{t('w.vendorOnboarding.k29')}</h3>
+                <p className="text-dark/55 text-sm mb-7">{t('w.vendorOnboarding.k68')}</p>
 
-                <div className="grid grid-cols-3 gap-3 mb-6">
-                  {TYPES.map(t => (
-                    <button key={t.id} onClick={() => set('type', t.id)}
-                      className={`p-4 rounded-xl border-2 text-center transition-all
-                        ${form.type === t.id ? 'border-gold bg-gold/10' : 'border-white/10 bg-white/[0.03] hover:border-white/20'}`}>
-                      <div className="flex justify-center mb-1.5">
-                        <t.Icon size={24} className={form.type === t.id ? 'text-gold' : 'text-muted'} />
-                      </div>
-                      <div className={`text-xs font-semibold ${form.type === t.id ? 'text-white' : 'text-muted'}`}>{t.label}</div>
-                    </button>
-                  ))}
+                <div className="grid grid-cols-3 gap-3 mb-7">
+                  {TYPES.map(ty => {
+                    const on = form.type === ty.id
+                    return (
+                      <button key={ty.id} type="button" onClick={() => set('type', ty.id)} aria-pressed={on}
+                        className="relative p-4 rounded-2xl border-2 text-center transition-all hover:border-black/20"
+                        style={on ? { borderColor: TERRA, backgroundColor: SOFT } : { borderColor: 'rgba(0,0,0,0.08)' }}>
+                        {on && (
+                          <span className="absolute top-2 right-2 w-5 h-5 rounded-full flex items-center justify-center" style={{ backgroundColor: TERRA }}>
+                            <Check size={12} strokeWidth={3} className="text-white" />
+                          </span>
+                        )}
+                        <div className="flex justify-center mb-2">
+                          <ty.Icon size={24} style={{ color: on ? TERRA : 'rgba(31,31,31,0.45)' }} />
+                        </div>
+                        <div className={`text-xs font-semibold ${on ? 'text-dark' : 'text-dark/60'}`}>{ty.label}</div>
+                      </button>
+                    )
+                  })}
                 </div>
 
-                <div className="space-y-4">
+                <div className="space-y-5">
                   <div>
-                    <label className="block text-xs font-bold uppercase tracking-widest text-light/60 mb-1.5">{t('w.vendorOnboarding.k69')}</label>
+                    <label className={LABEL_CLS}>{t('w.vendorOnboarding.k69')}</label>
                     <input value={form.name} onChange={e => set('name', e.target.value)}
-                      placeholder={t('w.vendorOnboarding.k70')}
-                      className="w-full bg-white/[0.06] border border-white/10 rounded-xl px-4 py-3 text-white text-sm placeholder-muted focus:outline-none focus:border-gold transition-all" />
-                    {stepErrors.name && <p className="text-red-400 text-xs mt-1">{stepErrors.name}</p>}
+                      placeholder={t('w.vendorOnboarding.k70')} className={INPUT_CLS} />
+                    <FieldError msg={stepErrors.name} />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold uppercase tracking-widest text-light/60 mb-1.5">{t('w.vendorOnboarding.k71')}</label>
+                    <label className={LABEL_CLS}>{t('w.vendorOnboarding.k71')}</label>
                     <textarea value={form.description} onChange={e => set('description', e.target.value)}
-                      rows={3} placeholder={t('w.vendorOnboarding.k72')}
-                      className="w-full bg-white/[0.06] border border-white/10 rounded-xl px-4 py-3 text-white text-sm placeholder-muted focus:outline-none focus:border-gold transition-all resize-none" />
+                      rows={3} placeholder={t('w.vendorOnboarding.k72')} className={`${INPUT_CLS} resize-none`} />
                   </div>
                 </div>
               </div>
@@ -333,35 +389,30 @@ export default function VendorOnboarding() {
             {/* Step 1: Localisation */}
             {step === 1 && (
               <div>
-                <h2 className="t-h3 text-white mb-1">{t('w.vendorOnboarding.k73')}</h2>
-                <p className="text-muted text-sm mb-6">
-                  {isHomecook
-                    ? t('w.vendorOnboarding.k74')
-                    : t('w.vendorOnboarding.k75')}
+                <h3 className="font-serif text-2xl font-bold text-dark mb-1">{t('w.vendorOnboarding.k73')}</h3>
+                <p className="text-dark/55 text-sm mb-7">
+                  {isHomecook ? t('w.vendorOnboarding.k74') : t('w.vendorOnboarding.k75')}
                 </p>
-                <div className="space-y-4">
+                <div className="space-y-5">
                   <div>
-                    <label className="block text-xs font-bold uppercase tracking-widest text-light/60 mb-1.5">{t('w.vendorOnboarding.k76')}</label>
-                    <select value={form.city} onChange={e => set('city', e.target.value)} className={SELECT_CLS}>
-                      <option value="" className="bg-[#1e1e35]">{t('w.vendorOnboarding.k77')}</option>
-                      {VILLES.map(v => <option key={v} value={v} className="bg-[#1e1e35]">{v}</option>)}
-                    </select>
-                    {stepErrors.city && <p className="text-red-400 text-xs mt-1">{stepErrors.city}</p>}
+                    <label className={LABEL_CLS}>{t('w.vendorOnboarding.k76')}</label>
+                    <Select value={form.city} onChange={v => set('city', v)}>
+                      <option value="">{t('w.vendorOnboarding.k77')}</option>
+                      {VILLES.map(v => <option key={v} value={v}>{v}</option>)}
+                    </Select>
+                    <FieldError msg={stepErrors.city} />
                   </div>
 
                   {isHomecook ? (
-                    <div className="flex items-start gap-3 bg-white/[0.05] border border-white/10 rounded-xl px-4 py-3">
-                      <Lock size={16} className="text-gold mt-0.5 flex-shrink-0" />
-                      <p className="text-muted text-sm leading-relaxed">
-                        {t('w.vendorOnboarding.k78')}
-                      </p>
+                    <div className="flex items-start gap-3 rounded-xl px-4 py-3.5" style={{ backgroundColor: SOFT }}>
+                      <Lock size={16} className="mt-0.5 flex-shrink-0" style={{ color: TERRA }} />
+                      <p className="text-dark/70 text-sm leading-relaxed">{t('w.vendorOnboarding.k78')}</p>
                     </div>
                   ) : (
                     <div>
-                      <label className="block text-xs font-bold uppercase tracking-widest text-light/60 mb-1.5">{t('w.vendorOnboarding.k79')}</label>
+                      <label className={LABEL_CLS}>{t('w.vendorOnboarding.k79')}</label>
                       <input value={form.address} onChange={e => set('address', e.target.value)}
-                        placeholder={t('w.vendorOnboarding.k80')}
-                        className="w-full bg-white/[0.06] border border-white/10 rounded-xl px-4 py-3 text-white text-sm placeholder-muted focus:outline-none focus:border-gold transition-all" />
+                        placeholder={t('w.vendorOnboarding.k80')} className={INPUT_CLS} />
                     </div>
                   )}
                 </div>
@@ -371,55 +422,51 @@ export default function VendorOnboarding() {
             {/* Step 2: Cuisine & Horaires */}
             {step === 2 && (
               <div>
-                <h2 className="t-h3 text-white mb-1">{t('w.vendorOnboarding.k81')}</h2>
-                <p className="text-muted text-sm mb-6">{t('w.vendorOnboarding.k82')}</p>
+                <h3 className="font-serif text-2xl font-bold text-dark mb-1">{t('w.vendorOnboarding.k81')}</h3>
+                <p className="text-dark/55 text-sm mb-7">{t('w.vendorOnboarding.k82')}</p>
                 <div className="space-y-5">
                   <div>
-                    <label className="block text-xs font-bold uppercase tracking-widest text-light/60 mb-1.5">{t('w.vendorOnboarding.k83')}</label>
-                    <select value={form.cuisine} onChange={e => set('cuisine', e.target.value)} className={SELECT_CLS}>
-                      <option value="" className="bg-[#1e1e35]">{t('w.vendorOnboarding.k84')}</option>
-                      {TABS.filter(t => t.id !== 'all').map(t => (
-                        <option key={t.id} value={t.id} className="bg-[#1e1e35]">{t.label}</option>
+                    <label className={LABEL_CLS}>{t('w.vendorOnboarding.k83')}</label>
+                    <Select value={form.cuisine} onChange={v => set('cuisine', v)}>
+                      <option value="">{t('w.vendorOnboarding.k84')}</option>
+                      {TABS.filter(tab => tab.id !== 'all').map(tab => (
+                        <option key={tab.id} value={tab.id}>{tab.label}</option>
                       ))}
-                      <option value="__custom__" className="bg-[#1e1e35]">{t('w.vendorOnboarding.k85')}</option>
-                    </select>
-                    {stepErrors.cuisine && <p className="text-red-400 text-xs mt-1">{stepErrors.cuisine}</p>}
+                      <option value="__custom__">{t('w.vendorOnboarding.k85')}</option>
+                    </Select>
+                    <FieldError msg={stepErrors.cuisine} />
                     {form.cuisine === '__custom__' && (
-                      <input
-                        value={form.cuisineCustom}
-                        onChange={e => set('cuisineCustom', e.target.value)}
-                        placeholder={t('w.vendorOnboarding.k86')}
-                        className="mt-2 w-full bg-white/[0.06] border border-white/10 rounded-xl px-4 py-3 text-white text-sm placeholder-muted focus:outline-none focus:border-gold transition-all"
-                      />
+                      <input value={form.cuisineCustom} onChange={e => set('cuisineCustom', e.target.value)}
+                        placeholder={t('w.vendorOnboarding.k86')} className={`${INPUT_CLS} mt-2`} />
                     )}
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold uppercase tracking-widest text-light/60 mb-2">{t('w.vendorOnboarding.k87')}</label>
-                    <select value={form.joursOuverture} onChange={e => set('joursOuverture', e.target.value)} className={SELECT_CLS}>
-                      {JOURS_OPTIONS.map(j => <option key={j} value={j} className="bg-[#1e1e35]">{j}</option>)}
-                    </select>
+                    <label className={LABEL_CLS}>{t('w.vendorOnboarding.k87')}</label>
+                    <Select value={form.joursOuverture} onChange={v => set('joursOuverture', v)}>
+                      {JOURS_OPTIONS.map(j => <option key={j} value={j}>{j}</option>)}
+                    </Select>
                   </div>
 
                   {form.joursOuverture !== 'Sur commande uniquement' && (
                     <div className="grid grid-cols-2 gap-3">
                       <div>
-                        <label className="block text-xs font-bold uppercase tracking-widest text-light/60 mb-1.5">{t('w.vendorOnboarding.k88')}</label>
-                        <select value={form.heureOuverture} onChange={e => set('heureOuverture', e.target.value)} className={SELECT_CLS}>
-                          {HEURE_OPTIONS.map(h => <option key={h} value={h} className="bg-[#1e1e35]">{h}</option>)}
-                        </select>
+                        <label className={LABEL_CLS}>{t('w.vendorOnboarding.k88')}</label>
+                        <Select value={form.heureOuverture} onChange={v => set('heureOuverture', v)}>
+                          {HEURE_OPTIONS.map(h => <option key={h} value={h}>{h}</option>)}
+                        </Select>
                       </div>
                       <div>
-                        <label className="block text-xs font-bold uppercase tracking-widest text-light/60 mb-1.5">{t('w.vendorOnboarding.k89')}</label>
-                        <select value={form.heureFermeture} onChange={e => set('heureFermeture', e.target.value)} className={SELECT_CLS}>
-                          {HEURE_OPTIONS.map(h => <option key={h} value={h} className="bg-[#1e1e35]">{h}</option>)}
-                        </select>
+                        <label className={LABEL_CLS}>{t('w.vendorOnboarding.k89')}</label>
+                        <Select value={form.heureFermeture} onChange={v => set('heureFermeture', v)}>
+                          {HEURE_OPTIONS.map(h => <option key={h} value={h}>{h}</option>)}
+                        </Select>
                       </div>
                     </div>
                   )}
 
-                  <div className="bg-white/[0.04] border border-white/10 rounded-xl px-4 py-2.5 text-sm text-gold font-medium">
-                    {t('w.vendorOnboarding.k90')} {hoursString}
+                  <div className="flex items-center gap-2.5 rounded-xl px-4 py-3 text-sm font-medium" style={{ backgroundColor: SOFT, color: TERRA_DEEP }}>
+                    <Clock size={15} className="flex-shrink-0" /> {t('w.vendorOnboarding.k90')} {hoursString}
                   </div>
                 </div>
               </div>
@@ -428,51 +475,48 @@ export default function VendorOnboarding() {
             {/* Step 3: Contact */}
             {step === 3 && (
               <div>
-                <h2 className="t-h3 text-white mb-1">{t('w.vendorOnboarding.k91')}</h2>
-                <p className="text-muted text-sm mb-6">{t('w.vendorOnboarding.k92')}</p>
+                <h3 className="font-serif text-2xl font-bold text-dark mb-1">{t('w.vendorOnboarding.k91')}</h3>
+                <p className="text-dark/55 text-sm mb-7">{t('w.vendorOnboarding.k92')}</p>
                 <div className="space-y-5">
-                  {/* Phone */}
                   {[
                     { key: 'phone',    label: t('w.vendorOnboarding.k93'), Icon: Phone },
                     { key: 'whatsapp', label: 'WhatsApp',  Icon: MessageCircle },
-                  ].map(f => (
-                    <div key={f.key}>
-                      <label className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-light/60 mb-1.5">
-                        <f.Icon size={12} /> {f.label}
-                      </label>
-                      <div className="flex rounded-xl overflow-hidden border border-white/10 focus-within:border-gold transition-all">
-                        <span className="bg-white/[0.08] px-4 py-3 text-gold text-sm font-semibold flex items-center select-none flex-shrink-0">
-                          +212
-                        </span>
-                        <input
-                          type="tel"
-                          inputMode="numeric"
-                          value={(form as Record<string, string>)[f.key]}
-                          onChange={e => set(f.key, formatPhone(e.target.value))}
-                          maxLength={MAX_LOCAL_DIGITS}
-                          placeholder="6 12 34 56 78"
-                          className="flex-1 bg-white/[0.06] px-4 py-3 text-white text-sm placeholder-muted focus:outline-none"
-                        />
-                        <span className={`flex items-center pr-3 text-xs font-medium flex-shrink-0 ${(form as Record<string, string>)[f.key].length === MAX_LOCAL_DIGITS ? 'text-green-400' : 'text-muted'}`}>
-                          {(form as Record<string, string>)[f.key].length}/{MAX_LOCAL_DIGITS}
-                        </span>
+                  ].map(f => {
+                    const val = (form as Record<string, string>)[f.key]
+                    return (
+                      <div key={f.key}>
+                        <label className={LABEL_CLS}><f.Icon size={12} /> {f.label}</label>
+                        <div className="flex rounded-xl overflow-hidden border border-black/10 bg-white focus-within:border-[#c5611a] focus-within:ring-4 focus-within:ring-[#c5611a]/10 transition-all">
+                          <span className="px-4 py-3 text-sm font-semibold flex items-center select-none flex-shrink-0 text-dark/70 border-r border-black/[0.08]" style={{ backgroundColor: CREAM }}>
+                            +212
+                          </span>
+                          <input
+                            type="tel"
+                            inputMode="numeric"
+                            value={val}
+                            onChange={e => set(f.key, formatPhone(e.target.value))}
+                            maxLength={MAX_LOCAL_DIGITS}
+                            placeholder="6 12 34 56 78"
+                            className="flex-1 min-w-0 px-4 py-3 text-dark text-sm placeholder:text-dark/35 focus:outline-none"
+                          />
+                          <span className={`flex items-center pr-3 text-xs font-medium flex-shrink-0 ${val.length === MAX_LOCAL_DIGITS ? 'text-green-600' : 'text-dark/35'}`}>
+                            {val.length}/{MAX_LOCAL_DIGITS}
+                          </span>
+                        </div>
+                        <FieldError msg={stepErrors[f.key]} />
                       </div>
-                      {stepErrors[f.key] && <p className="text-red-400 text-xs mt-1">{stepErrors[f.key]}</p>}
-                    </div>
-                  ))}
+                    )
+                  })}
 
-                  {/* Instagram */}
                   <div>
-                    <label className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-light/60 mb-1.5">
-                      <Instagram size={12} /> {t('w.vendorOnboarding.k95')}
-                    </label>
-                    <div className="flex rounded-xl overflow-hidden border border-white/10 focus-within:border-gold transition-all">
-                      <span className="bg-white/[0.08] px-4 py-3 text-muted text-sm flex items-center select-none flex-shrink-0">@</span>
+                    <label className={LABEL_CLS}><Instagram size={12} /> {t('w.vendorOnboarding.k95')}</label>
+                    <div className="flex rounded-xl overflow-hidden border border-black/10 bg-white focus-within:border-[#c5611a] focus-within:ring-4 focus-within:ring-[#c5611a]/10 transition-all">
+                      <span className="px-4 py-3 text-dark/50 text-sm flex items-center select-none flex-shrink-0 border-r border-black/[0.08]" style={{ backgroundColor: CREAM }}>@</span>
                       <input
                         value={form.instagram}
                         onChange={e => set('instagram', e.target.value.replace('@', ''))}
                         placeholder="monrestaurant"
-                        className="flex-1 bg-white/[0.06] px-3 py-3 text-white text-sm placeholder-muted focus:outline-none"
+                        className="flex-1 min-w-0 px-3 py-3 text-dark text-sm placeholder:text-dark/35 focus:outline-none"
                       />
                     </div>
                   </div>
@@ -482,25 +526,25 @@ export default function VendorOnboarding() {
 
             {/* Step 4: Confirmation */}
             {step === 4 && (
-              <div className="text-center py-4">
-                <div className="flex justify-center mb-5">
-                  <Sparkles size={56} className="text-gold" />
+              <div className="py-2">
+                <div className="w-14 h-14 rounded-full flex items-center justify-center mb-5" style={{ backgroundColor: SOFT }}>
+                  <Sparkles size={26} style={{ color: TERRA }} />
                 </div>
-                <h2 className="t-h3 text-white mb-3">{t('w.vendorOnboarding.k96')}</h2>
-                <p className="text-muted text-sm mb-6 leading-relaxed">
-                  {t('w.vendorOnboarding.k67')} <span className="text-white font-semibold">"{form.name || t('w.vendorOnboarding.k97')}"</span> {t('w.vendorOnboarding.k98')}
+                <h3 className="font-serif text-2xl font-bold text-dark mb-2">{t('w.vendorOnboarding.k96')}</h3>
+                <p className="text-dark/60 text-sm mb-7 leading-relaxed">
+                  {t('w.vendorOnboarding.k67')} <span className="text-dark font-semibold">"{form.name || t('w.vendorOnboarding.k97')}"</span> {t('w.vendorOnboarding.k98')}
                 </p>
-                <div className="bg-white/[0.04] border border-white/10 rounded-xl p-4 text-left space-y-2 mb-6">
+                <div className="rounded-2xl border border-black/[0.08] divide-y divide-black/[0.06] mb-2">
                   {[
-                    [t('w.vendorOnboarding.k99'),      form.name || '—'],
-                    [t('w.vendorOnboarding.k100'),    form.city || '—'],
-                    [t('w.vendorOnboarding.k101'),  form.cuisine === '__custom__' ? (form.cuisineCustom || t('w.vendorOnboarding.k102')) : (CUISINE_MAP[form.cuisine]?.label || form.cuisine || '—')],
+                    [t('w.vendorOnboarding.k99'),  form.name || '—'],
+                    [t('w.vendorOnboarding.k100'), form.city || '—'],
+                    [t('w.vendorOnboarding.k101'), form.cuisine === '__custom__' ? (form.cuisineCustom || t('w.vendorOnboarding.k102')) : (CUISINE_MAP[form.cuisine]?.label || form.cuisine || '—')],
                     [t('w.vendorOnboarding.k103'), hoursString],
                     [t('w.vendorOnboarding.k32'),  form.phone ? `+212 ${form.phone}` : form.whatsapp ? `+212 ${form.whatsapp}` : '—'],
                   ].map(([k, v]) => (
-                    <div key={k} className="flex justify-between text-sm">
-                      <span className="text-muted">{k}</span>
-                      <span className="text-white font-medium">{v}</span>
+                    <div key={k} className="flex justify-between gap-4 text-sm px-4 py-3">
+                      <span className="text-dark/50">{k}</span>
+                      <span className="text-dark font-medium text-right">{v}</span>
                     </div>
                   ))}
                 </div>
@@ -508,44 +552,62 @@ export default function VendorOnboarding() {
             )}
 
             {/* Navigation buttons */}
-            <div className="flex gap-3 mt-7">
+            <div className="flex gap-3 mt-8">
               {step > 0 && step < 4 && (
-                <button onClick={prev}
-                  className="flex-1 py-3.5 rounded-xl border border-white/20 text-white text-sm font-medium hover:bg-white/5 transition-all">
+                <button type="button" onClick={prev}
+                  className="flex-1 py-3.5 rounded-xl border border-black/15 text-dark text-sm font-medium hover:bg-black/[0.03] transition-all">
                   {t('w.vendorOnboarding.k104')}
                 </button>
               )}
               {step < 3 && (
-                <button onClick={validateAndNext}
-                  className="flex-[2] bg-gold hover:bg-gold-light text-dark font-semibold py-3.5 rounded-xl transition-all text-sm hover:shadow-[0_8px_24px_rgba(244,168,40,0.4)]">
+                <button type="button" onClick={validateAndNext}
+                  className={`flex-[2] py-3.5 ${primaryBtn}`} style={{ backgroundColor: TERRA }}>
                   {t('w.vendorOnboarding.k105')}
                 </button>
               )}
               {step === 3 && (
-                <button onClick={handleSubmit} disabled={submitting}
-                  className="flex-[2] bg-gold hover:bg-gold-light text-dark font-semibold py-3.5 rounded-xl transition-all text-sm hover:shadow-[0_8px_24px_rgba(244,168,40,0.4)] flex items-center justify-center gap-2 disabled:opacity-60">
+                <button type="button" onClick={handleSubmit} disabled={submitting}
+                  className={`flex-[2] py-3.5 flex items-center justify-center gap-2 ${primaryBtn}`} style={{ backgroundColor: TERRA }}>
                   {submitting ? t('w.vendorOnboarding.k106') : <><span>{t('w.vendorOnboarding.k107')}</span><Check size={16} /></>}
                 </button>
               )}
               {step === 4 && (
-                <button onClick={handleFinish}
-                  className="w-full bg-gold hover:bg-gold-light text-dark font-semibold py-3.5 rounded-xl transition-all text-sm">
+                <button type="button" onClick={handleFinish}
+                  className={`w-full py-3.5 ${primaryBtn}`} style={{ backgroundColor: TERRA }}>
                   {t('w.vendorOnboarding.k108')}
                 </button>
               )}
             </div>
+            </div>
           </div>
         </div>
-      </div>
+      </section>
+
+      {/* How it works */}
+      <section id="comment" className="px-6 md:px-12 lg:px-20 py-20 bg-white scroll-mt-24">
+        <div className="max-w-6xl mx-auto">
+          <p className="text-xs font-bold uppercase tracking-[0.18em] mb-3" style={{ color: TERRA }}>{t('w.vendorOnboarding.k63')}</p>
+          <h2 className="t-h2 text-dark mb-12">{t('w.vendorOnboarding.k64')}</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+            {VENDOR_STEPS.map((s, i) => (
+              <div key={s.title} className="border-t-2 pt-5" style={{ borderColor: i === 0 ? TERRA : 'rgba(0,0,0,0.08)' }}>
+                <p className="font-serif text-3xl font-bold mb-3" style={{ color: TERRA }}>{String(i + 1).padStart(2, '0')}</p>
+                <h3 className="font-semibold text-dark mb-1.5">{s.title}</h3>
+                <p className="text-dark/55 text-sm leading-relaxed">{s.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
 
       {/* FAQ */}
-      <section className="px-6 py-20" style={{ backgroundColor: '#1c1b2a' }}>
-        <div className="max-w-2xl mx-auto">
-          <div className="text-center mb-10">
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold mb-3">{t('w.vendorOnboarding.k109')}</p>
-            <h2 className="t-h2 text-white">{t('w.vendorOnboarding.k110')}</h2>
-          </div>
+      <section className="px-6 md:px-12 lg:px-20 py-20">
+        <div className="max-w-6xl mx-auto grid lg:grid-cols-[1fr_1.4fr] gap-10">
           <div>
+            <p className="text-xs font-bold uppercase tracking-[0.18em] mb-3" style={{ color: TERRA }}>{t('w.vendorOnboarding.k109')}</p>
+            <h2 className="t-h2 text-dark">{t('w.vendorOnboarding.k110')}</h2>
+          </div>
+          <div className="bg-white rounded-2xl px-6">
             {FAQ_ITEMS.map((item, i) => (
               <FaqItem key={item.q} q={item.q} a={item.a} open={openFaq === i} onToggle={() => setOpenFaq(openFaq === i ? null : i)} />
             ))}
@@ -554,13 +616,15 @@ export default function VendorOnboarding() {
       </section>
 
       {/* Final CTA */}
-      <section className="px-6 py-20 text-center">
-        <div className="max-w-xl mx-auto">
-          <Sparkles size={28} className="text-gold mx-auto mb-4" />
-          <h2 className="t-h2 text-white mb-3">{t('w.vendorOnboarding.k111')}</h2>
-          <p className="text-white/50 text-sm mb-8">{t('w.vendorOnboarding.k112')}</p>
+      <section className="px-4 md:px-12 lg:px-20 pb-20">
+        <div className="max-w-6xl mx-auto rounded-[28px] px-8 py-14 md:px-14 flex flex-col md:flex-row md:items-center md:justify-between gap-6" style={{ backgroundColor: INK }}>
+          <div>
+            <h2 className="font-serif text-2xl md:text-3xl font-bold text-white mb-2">{t('w.vendorOnboarding.k111')}</h2>
+            <p className="text-white/60 text-sm">{t('w.vendorOnboarding.k112')}</p>
+          </div>
           <a href="#inscription"
-            className="inline-flex items-center gap-2 bg-gold hover:bg-gold-light text-dark font-semibold px-8 py-4 rounded-full transition-all hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(244,168,40,0.4)]">
+            className="inline-flex items-center justify-center gap-2 text-white font-semibold px-7 py-3.5 rounded-full transition-all hover:-translate-y-0.5 flex-shrink-0"
+            style={{ backgroundColor: TERRA }}>
             {t('w.vendorOnboarding.k62')} <ArrowRight size={18} />
           </a>
         </div>

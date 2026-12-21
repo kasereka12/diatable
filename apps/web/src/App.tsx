@@ -183,9 +183,9 @@ export default function App() {
 
                 {/* Protected: vendor onboarding (any user — sets up vendor profile) */}
                 <Route path="/devenir-vendeur" element={
-                  <ProtectedRoute>
+                  <Layout><ProtectedRoute>
                     <Suspense fallback={<PageLoader />}><VendorOnboarding /></Suspense>
-                  </ProtectedRoute>
+                  </ProtectedRoute></Layout>
                 } />
 
                 {/* Protected: vendor dashboard (pas de navbar/footer) */}
