@@ -20,7 +20,8 @@ interface AuthContextValue {
   signIn:            (email: string, password: string) => Promise<AuthResult>
   signUp:            (email: string, password: string, fullName: string, role?: string) => Promise<AuthResult>
   signOut:           () => Promise<void>
-  signInWithGoogle:  () => Promise<AuthResult>
+  /** After Google, the browser comes back to this page of the site (default /profil). */
+  signInWithGoogle:  (returnPath?: string) => Promise<AuthResult>
   signInWithMagicLink: (email: string) => Promise<AuthResult>
   signInWithPhone:     (phone: string) => Promise<AuthResult>
   verifyPhoneOtp:      (phone: string, token: string) => Promise<AuthResult>
@@ -184,8 +185,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await supabase.auth.signOut()
   }
 
-  async function signInWithGoogle(): Promise<AuthResult> {
-    return supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: `${window.location.origin}/profil` } })
+  async function signInWithGoogle(returnPath = '/profil'): Promise<AuthResult> {
+    return supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: `${window.location.origin}${returnPath}` } })
   }
 
   async function signInWithMagicLink(email: string): Promise<AuthResult> {

@@ -78,7 +78,9 @@ export default function Register() {
   }
 
   async function handleGoogle() {
-    const { error } = await signInWithGoogle()
+    // A Google account starts as a client: a future vendor goes on to create
+    // their table (/devenir-vendeur), which makes the account a vendor.
+    const { error } = await signInWithGoogle(role === 'vendor' ? '/devenir-vendeur' : '/profil')
     if (error) setError(error.message)
   }
 
@@ -214,6 +216,14 @@ export default function Register() {
                     {role === 'vendor' ? t('register_page.role_vendor') : role === 'driver' ? t('w.register.k1') : t('register_page.role_client')}
                   </span>
                 </p>
+                {role === 'vendor' && (
+                  <p className="text-sm mb-6 -mt-3" style={{ color: '#80716a' }}>
+                    {t('register_page.vendor_has_account')}{' '}
+                    <Link to="/connexion" state={{ from: { pathname: '/devenir-vendeur' } }} className="font-semibold" style={{ color: '#c5611a' }}>
+                      {t('register_page.vendor_sign_in')}
+                    </Link>
+                  </p>
+                )}
 
                 {/* Google */}
                 <button
