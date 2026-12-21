@@ -228,7 +228,7 @@ export default function Login() {
 
           <p className="text-center text-sm mt-6" style={{ color: '#80716a' }}>
             {t('login_page.no_account')}{' '}
-            <Link to="/inscription"
+            <Link to={from.startsWith('/devenir-vendeur') ? '/inscription?role=vendor' : '/inscription'}
               className="font-semibold transition-colors"
               style={{ color: '#c5611a' }}
               onMouseEnter={e => e.currentTarget.style.color = '#d9722a'}

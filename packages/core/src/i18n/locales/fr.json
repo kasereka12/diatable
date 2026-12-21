@@ -228,7 +228,9 @@
     "pwd_mismatch": "Les mots de passe ne correspondent pas.",
     "pwd_short": "Le mot de passe doit contenir au moins 8 caractères, avec des lettres et des chiffres.",
     "pwd_placeholder": "8 caractères minimum, lettres et chiffres",
-    "continue": "Continuer"
+    "continue": "Continuer",
+    "vendor_has_account": "Vous avez déjà un compte DiaTable, même client ? N’en créez pas un autre :",
+    "vendor_sign_in": "connectez-vous, puis ajoutez votre table."
   },
   "contact_page": {
     "label": "Parlons-nous",
@@ -3084,7 +3086,7 @@
       "k66": "Étape",
       "k65": "Qui peut rejoindre DiaTable ?",
       "k64": "Comment ça marche",
-      "k63": "Simple &amp; rapide",
+      "k63": "Simple & rapide",
       "k61": "Rejoignez DiaTable et touchez des milliers d'expatriés qui cherchent votre cuisine : restaurant, cuisine à domicile ou pop-up.",
       "k60": "votre pays au Maroc ?",
       "k59": "de",

@@ -228,7 +228,9 @@
     "pwd_mismatch": "Passwords do not match.",
     "pwd_short": "The password needs at least 8 characters, with letters and digits.",
     "pwd_placeholder": "At least 8 characters, letters and digits",
-    "continue": "Continue"
+    "continue": "Continue",
+    "vendor_has_account": "Already have a DiaTable account, even as a customer? No need for a new one:",
+    "vendor_sign_in": "sign in, then add your table."
   },
   "contact_page": {
     "label": "Let's talk",
@@ -3084,7 +3086,7 @@
       "k66": "Step",
       "k65": "Who can join DiaTable?",
       "k64": "How it works",
-      "k63": "Simple &amp; quick",
+      "k63": "Simple & quick",
       "k61": "Join DiaTable and reach thousands of expats looking for your cooking: restaurant, home cooking or pop-up.",
       "k60": "your country in Morocco?",
       "k59": "of",
