@@ -2,7 +2,7 @@ import { dateLocale } from '../lib/locale'
 import i18n from 'i18next'
 import React, { useState, useEffect, useMemo, useRef } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { useTranslation } from 'react-i18next'
+import { useTranslation, Trans } from 'react-i18next'
 import { plainCuisineLabel } from '../lib/cuisineLabel'
 import Logo from '../assets/LogoBlanc.png'
 import LogoDark from '../assets/Logo.png'
@@ -1831,7 +1831,7 @@ export default function VendorDashboard() {
               {t('vd.stats_locked_title', { plan: planName })}
             </p>
             <p className="text-xs max-w-xs mb-4" style={{ color: C.muted }}>
-              {t('vd.stats_locked_sub', { plan: planName })}
+              <Trans i18nKey="vd.stats_locked_sub" values={{ plan: planName }} components={{ strong: <strong /> }} />
             </p>
             <button onClick={() => setActiveSection('abonnement')}
               className="px-5 py-2 rounded-full text-sm font-semibold transition-all"
@@ -2384,7 +2384,7 @@ export default function VendorDashboard() {
             </div>
             <p className="font-serif font-bold text-lg mb-2" style={{ color: C.dark }}>{t('vd.messages_pro')}</p>
             <p className="text-sm max-w-sm mx-auto mb-6" style={{ color: C.muted }}>
-              {t('vd.messages_pro_desc')}
+              <Trans i18nKey="vd.messages_pro_desc" components={{ strong: <strong /> }} />
             </p>
             <button onClick={() => setActiveSection('abonnement')}
               className="px-6 py-2.5 rounded-full text-sm font-semibold inline-flex items-center gap-2"
@@ -3202,7 +3202,7 @@ export default function VendorDashboard() {
             {!dbLoading && restaurant && !restaurant.is_verified && (
               <div className="flex items-center gap-3 bg-amber-50 border-b border-amber-200 px-5 py-3 lg:px-8">
                 <AlertCircle size={16} className="text-amber-500 flex-shrink-0" />
-                <p className="text-sm text-amber-800 font-medium">{t('vd.pending_verification')}</p>
+                <p className="text-sm text-amber-800 font-medium"><Trans i18nKey="vd.pending_verification" components={{ strong: <strong /> }} /></p>
               </div>
             )}
             {!dbLoading && restaurant && menuItems.length === 0 && (
