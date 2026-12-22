@@ -4,7 +4,7 @@ import { useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { TABS } from '../data/restaurants'
 import {
-  Store, HomeIcon, Zap, Phone, MessageCircle, Instagram, Check, Sparkles, Lock,
+  Store, HomeIcon, Phone, MessageCircle, Instagram, Check, Sparkles, Lock,
   ArrowRight, Users, ShieldCheck, Percent, ChevronDown, LayoutDashboard, Clock,
 } from 'lucide-react'
 import heroImg from '../assets/top-view-shakh-plov-delicious.jpg'
@@ -68,7 +68,6 @@ const VILLES = ['Casablanca', 'Rabat', 'Marrakech', 'Tanger', 'Fès', 'Agadir', 
 const TYPES = [
   { id: 'restaurant', Icon: Store,    get label() { return i18n.t('w.vendorOnboarding.k42') } },
   { id: 'homecook',   Icon: HomeIcon, get label() { return i18n.t('w.vendorOnboarding.k43') } },
-  { id: 'popup',      Icon: Zap,      get label() { return i18n.t('w.vendorOnboarding.k44') } },
 ]
 
 // Hours presets: jours → string
@@ -349,7 +348,7 @@ export default function VendorOnboarding() {
                 <h3 className="font-serif text-2xl font-bold text-dark mb-1">{t('w.vendorOnboarding.k29')}</h3>
                 <p className="text-dark/55 text-sm mb-7">{t('w.vendorOnboarding.k68')}</p>
 
-                <div className="grid grid-cols-3 gap-3 mb-7">
+                <div className="grid grid-cols-2 gap-3 mb-7">
                   {TYPES.map(ty => {
                     const on = form.type === ty.id
                     return (
